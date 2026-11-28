@@ -49,6 +49,8 @@ Clicking a genome shows its brain with the same diagram as the Population tab. I
 
 The line above the diagram gives the genus, the number of genes, connections and neurons, the pruned genes, the stamina (with the Stamina action) and the think cost per step (with `SENSOR_COSTS` or `ACTION_COSTS`). A genome longer than **Max genome size** is marked: it still works, but mutation never makes it longer.
 
+Under the diagram, **What drives each action** is the same table as in the Population tab, with the editor's neuron names, and it follows every edit. It shows **effects**, while the gene table shows **weights**: an effect is the weight times what reaches the connection, added up over every path from a sensor to an action. A sensor counts per unit of its value, and a constant neuron (one without inputs, drawn dashed) always gives 0.5, so its effect is half its weight. For example, a gene N1 → Reproduction with weight 1.786 from a constant N1 shows as +0.89. Like the Stamina weight and the stamina it gives ((weight + 4) / 8), the numbers differ but say the same thing.
+
 ## Editing
 
 Every change applies at once and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change), and **Revert** goes back to the genes of the file.

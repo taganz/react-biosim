@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { FaCheck, FaClipboard, FaCode, FaTimes, FaTrash } from "react-icons/fa";
 import Button from "@/components/global/Button";
+import NetworkInfluenceTable from "@/components/simulation/tabs/population/NetworkInfluenceTable";
+import { computeInfluences } from "@/simulation/creature/brain/Helpers/networkInfluence";
+import { initialNeuronOutput } from "@/simulation/creature/brain/buildNetwork";
 import NetworkDiagram, { NETWORK_COLORS, NetworkLegend, formatWeight } from "@/components/simulation/tabs/population/NetworkDiagram";
 import { GENUS_LABELS } from "@/components/simulation/tabs/population/genusLabels";
 import { Gene } from "@/simulation/creature/brain/Genome";
@@ -154,6 +157,23 @@ export default function GenomeEditor({
           number in the genes, so the diagram and the table below use the same names.
         </p>
       </section>
+
+      {view.built.network.connections.length > 0 && (
+        <section className="flex max-w-[640px] flex-col gap-2">
+          <h3 className="font-bold">What drives each action</h3>
+          <p className="text-xs">
+            The same table as in the Population tab. The gene table below shows <b>weights</b>; this one shows
+            <b> effects</b>: the weight times what reaches the connection. A sensor counts per unit of its value, and
+            a constant neuron (no inputs) always gives {initialNeuronOutput}, so its effect is half its weight.
+          </p>
+          <NetworkInfluenceTable
+            influences={computeInfluences(view.built.network, initialNeuronOutput)}
+            sensorLabels={sensorLabels}
+            actionLabels={actionLabels}
+            neuronLabels={view.neuronLabels}
+          />
+        </section>
+      )}
 
       {message && <p role="alert" className="bg-red p-2 text-sm">{message}</p>}
 

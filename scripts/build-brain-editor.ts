@@ -19,6 +19,7 @@ const CLASS_SOURCES = [
   "components/brain-editor",
   "components/global/Button.tsx",
   "components/simulation/tabs/population/NetworkDiagram.tsx",
+  "components/simulation/tabs/population/NetworkInfluenceTable.tsx",
 ];
 
 async function buildCss(): Promise<string> {
