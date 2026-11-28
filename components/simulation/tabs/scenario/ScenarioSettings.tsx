@@ -546,7 +546,7 @@ export default function ScenarioSettings() {
               min={1}
             />
             <p className="text-xs">
-              A creature older than this dies.
+              A creature older than this, give or take up to 10% drawn at birth, dies, so creatures born together do not all die in the same step.
               {!isContinuous && " In generational runs it only matters if it is shorter than the generation."}
             </p>
           </div>

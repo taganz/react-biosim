@@ -22,6 +22,8 @@ export type DeathCause = "old" | "basalConsumption" | "attacked" | "health" | "u
 const distanceStraightMin = 35;   // <--- ajustar, passar a parametres de la simulacio?
 const distanceStraightMax = 120;   // <--- ajustar, passar a parametres de la simulacio?  - treure?
 const stepsStoppedPenalization = 100;
+// each creature lives up to Maximum age ± this share, so that creatures born together do not all die in the same step
+export const maxAgeVariation = 0.1;
 
   
 
@@ -54,6 +56,8 @@ export default class Creature {
   brain : CreatureBrain;
   _genus : Genus;
   _age : number = 0;
+  // its own Maximum age is the parameter times this, drawn at birth between 1 - maxAgeVariation and 1 + maxAgeVariation
+  maxAgeFactor : number;
   // stamina accumulated towards the next run of the brain: it runs when this reaches 1
   thinkCharge : number = 0;
 
@@ -126,8 +130,9 @@ export default class Creature {
     }
     this._genus = CreatureGenus.getGenus(this.brain); 
     // a random phase, so that creatures with the same stamina do not think in the same steps.
-    // Drawn only with stamina below 1, so runs without the Stamina action repeat as before
+    // Drawn only with stamina below 1
     if (this.brain.stamina < 1) this.thinkCharge = random();
+    this.maxAgeFactor = 1 + (random() * 2 - 1) * maxAgeVariation;
     
     //this._worldWater = this.generations.worldController.worldWater;
     this._mass = new CreatureMass(this, firstGeneration);
@@ -166,12 +171,13 @@ export default class Creature {
     return this._color;
   }
 
-  // in generational runs creatures are replaced when the generation ends, so
-  // the limit only applies when it is shorter than the generation
+  // Maximum age ± maxAgeVariation. In generational runs creatures are replaced when the
+  // generation ends, so the limit only applies when it is shorter than the generation
   get maxAge(): number {
+    const own = Math.max(1, Math.round(this.generations.maxAge * this.maxAgeFactor));
     return this.generations.isContinuous
-      ? this.generations.maxAge
-      : Math.min(this.generations.maxAge, this.generations.worldController.stepsPerGen + 1);
+      ? own
+      : Math.min(own, this.generations.worldController.stepsPerGen + 1);
   }
 
   computeStep(): void {

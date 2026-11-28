@@ -37,6 +37,7 @@ export default function serializeSpecies(worldController: WorldController) : Sav
         mass: creature.mass,
         massAtBirth: creature.massAtBirth,
         age: creature._age,
+        maxAgeFactor: creature.maxAgeFactor,
         ...(creature.brain.stamina < 1
           ? { thinkCharge: creature.thinkCharge, urgeToMove: [creature.urgeToMove[0], creature.urgeToMove[1]] as [number, number] }
           : {}),
@@ -101,6 +102,10 @@ export default function serializeSpecies(worldController: WorldController) : Sav
       // without it, a resumed continuous run has no deaths of old age until maxAge steps have passed
       if (savedCreature.age !== undefined) {
         creature._age = savedCreature.age;
+      }
+      // without it, the creature keeps the factor drawn by the constructor
+      if (savedCreature.maxAgeFactor !== undefined) {
+        creature.maxAgeFactor = savedCreature.maxAgeFactor;
       }
       if (savedCreature.thinkCharge !== undefined) {
         creature.thinkCharge = savedCreature.thinkCharge;

@@ -31,7 +31,7 @@
   "species": [                       // SavedSpecies[], largest first
     { "genes": [ -1234567, ... ],
       "creatures": [ { "position": [x, y], "lastPosition": [x, y],
-                       "lastMovement": [dx, dy], "mass": 1, "massAtBirth": 1, "age": 120 } ] }
+                       "lastMovement": [dx, dy], "mass": 1, "massAtBirth": 1, "age": 120, "maxAgeFactor": 1.04 } ] }
   ],
   "cellWater": [ 50, 49.873, ... ],  // water of each cell, row by row (y, then x), 3 decimals
   "stats": {                         // SavedGenerationRegistry
@@ -49,7 +49,7 @@ Notes:
 - **Strategies and methods** are saved by their `name`, and loading looks the name up in `populationMap` / `selectionMap`. An unknown name falls back to *Asexual Random* or *Inside Reproduction Area*, with a console warning.
 - **Older files** are brought to the current format by [migrateSavedSimulationData](../../simulation/serialization/migrateSavedSimulationData.ts) before anything else reads them (see [Compatibility](#compatibility)).
 - **Map objects** are saved by class name. Each type needs an entry in `objectFormatters` in [objectsSerialization.ts](../../simulation/serialization/formatters/objectsSerialization.ts): `RectangleObject`, `EllipseObject`, the reproduction and health areas in both shapes, and `RectangleSpawnArea`.
-- **Creatures** are grouped by species, because creatures of a species share a genome. Each species saves its `id`, `parentId` and `firstGen` (see [species](../reference/log-file.md#species)); species of older files load as roots with an id computed from their genes. Only position, movement, mass and age are saved for each creature, and for a creature with stamina below 1 its `thinkCharge` and `urgeToMove`, so a resumed run thinks in the same steps and keeps its inertia. Ids, health and `distanceCovered` are not saved: they restart when the file is loaded. Files saved before October 2026 have no `age`, so their creatures start again at age 0: in a continuous run none of them dies of old age until `maxAge` steps have passed.
+- **Creatures** are grouped by species, because creatures of a species share a genome. Each species saves its `id`, `parentId` and `firstGen` (see [species](../reference/log-file.md#species)); species of older files load as roots with an id computed from their genes. Only position, movement, mass, age and `maxAgeFactor` (its own maximum age over **Maximum age**; files without it draw a new one) are saved for each creature, and for a creature with stamina below 1 its `thinkCharge` and `urgeToMove`, so a resumed run thinks in the same steps and keeps its inertia. Ids, health and `distanceCovered` are not saved: they restart when the file is loaded. Files saved before October 2026 have no `age`, so their creatures start again at age 0: in a continuous run none of them dies of old age until `maxAge` steps have passed.
 - **`cellWater`** is saved with the creatures, so a resumed run continues with the water the cells had. Files without it (older files, setups, generation starts) give the cells the first rain. Resuming checks that it fits the world (same number of cells, and no more water than the total): otherwise it also falls back to the first rain.
 - `stats` is left out when **Include the stats history** is unchecked (`serializeSimulationData(worldController, false)`).
 - The run state in `worldControllerData` (`simCode`, `currentGen`, `currentStep`, times and speed) is read from the controller when saving, so a file records where the run is now.

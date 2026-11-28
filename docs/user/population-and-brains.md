@@ -84,7 +84,7 @@ At the top of the **Creature** section there are some buttons:
 The section is updated at every step:
 
 - **Identity**: id, species (colour code and id), genus and its parent (id and the generation the parent was born in; most selection methods restart the ids every generation).
-- **Life**: alive or dead, health, age against the maximum age, and the generation and step it was born. In generational runs the maximum age is the length of the generation, or **Maximum age** if it is shorter.
+- **Life**: alive or dead, health, age against the creature's own maximum age (**Maximum age** ± up to 10%), and the generation and step it was born. In generational runs the maximum age is the length of the generation, or **Maximum age** if it is shorter.
 - **Body**: mass against the maximum mass, mass at birth, basal consumption per step and thinking cost (what the sensors and actions of its brain cost in each step it thinks). "Enough mass to move / reproduce" tell whether the creature has the mass that each action needs (attacking needs none) ([Creatures](../model/creatures.md)). Without metabolism the mass never changes.
 - **Movement**: position, last movement, direction, the distance index used by *Greatest Distance* selection (it is not the number of cells travelled), steps without moving, and the water in its cell.
 - **Activity**: children, and for animals attacks and kills, with the kills of plants and of other animals apart.

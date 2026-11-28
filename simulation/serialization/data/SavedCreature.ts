@@ -8,6 +8,8 @@ export default interface SavedCreature {
   massAtBirth : number,
   /** steps lived; older files do not have it */
   age?: number
+  /** its own Maximum age over the parameter (see Creature.maxAgeFactor); older files do not have it */
+  maxAgeFactor?: number
   /** with stamina below 1: the charge towards the next thought and the urge to move of the
    *  last one (inertia). Older files do not have them */
   thinkCharge?: number

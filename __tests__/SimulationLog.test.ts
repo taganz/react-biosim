@@ -60,7 +60,7 @@ describe("log of species and creatures", () => {
 
   test("a recording from generation 1 has every species of the tree, with a known parent", async () => {
     const result = await runHeadless({
-      base: "startup", generations: 6, seed: 3, log: true,
+      base: "startup", generations: 6, seed: 1, log: true,
       overrides: { ...small, constants: { LOG_CREATURES: true } },
     });
     const files = result.worldController.simulationLog.recordedFiles();

@@ -6,7 +6,7 @@ import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import CreatureMass from "@/simulation/creature/CreatureMass";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
-import { getRandomState } from "@/simulation/helpers/random";
+import { getRandomState, random, setRandomState } from "@/simulation/helpers/random";
 import serializeSpecies from "@/simulation/serialization/formatters/speciesSerialization";
 import Creature from "@/simulation/creature/Creature";
 import CreatureGenus from "@/simulation/creature/CreatureGenus";
@@ -63,12 +63,15 @@ describe("stamina", () => {
     expect(CreatureBrain.staminaFromWeight(-4, { STAMINA_DEFAULT: 1, STAMINA_MIN: 0 })).toBeGreaterThan(0);
   });
 
-  test("without the Stamina action every brain has stamina 1 and creating a creature draws no number", () => {
+  test("without the Stamina action every brain has stamina 1 and creating a creature draws only its maximum age", () => {
     const world = makeWorld(false);
     const before = getRandomState();
     const creature = world.generations.newCreature([1, 1], true, new Genome([geneTo(world, "MoveEast", 1)]));
     expect(creature.brain.stamina).toBe(1);
-    expect(getRandomState()).toBe(before);
+    const after = getRandomState();
+    setRandomState(before);
+    random();
+    expect(after).toBe(getRandomState());
   });
 
   test("the first Stamina gene gives the stamina, and Stamina genes are not connections of the network", () => {

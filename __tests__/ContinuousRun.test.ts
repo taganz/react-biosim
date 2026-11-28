@@ -7,6 +7,7 @@ import { serializeWorldGenerationData } from "@/simulation/serialization/formatt
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import generationRegistryFormatter from "@/simulation/serialization/formatters/generationRegistryFormatter";
 import { populationSampleInterval } from "@/simulation/world/stats/GenerationRegistry";
+import serializeSpecies, { deserializeSpecies } from "@/simulation/serialization/formatters/speciesSerialization";
 
 /* continuous runs: a generation is only a time window and the creatures carry on */
 
@@ -101,6 +102,21 @@ describe("continuous simulation type", () => {
   test("in generational runs a maxAge longer than the generation does nothing", () => {
     start("generational", 5, 1000);
     expect(worldController.generations.currentCreatures[0].maxAge).toBe(6);
+  });
+
+  test("each creature lives up to maxAge give or take 10%, kept in the save", () => {
+    start("continuous", 1000, 1000);
+    const creatures = worldController.generations.currentCreatures;
+    for (const creature of creatures) {
+      expect(creature.maxAge).toBeGreaterThanOrEqual(900);
+      expect(creature.maxAge).toBeLessThanOrEqual(1100);
+    }
+    expect(new Set(creatures.map((c) => c.maxAge)).size).toBeGreaterThan(1);
+
+    const saved = serializeSpecies(worldController);
+    const loaded = deserializeSpecies(worldController, saved).flatMap((species) => species.creatures);
+    expect(loaded.map((c) => c.maxAgeFactor).sort())
+      .toEqual(saved.flatMap((species) => species.creatures.map((c) => c.maxAgeFactor)).sort());
   });
 
   test("the Age sensor is the age of the creature over maxAge", () => {
