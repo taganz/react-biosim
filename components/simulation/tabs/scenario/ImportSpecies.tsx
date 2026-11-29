@@ -3,7 +3,7 @@
 import { ChangeEvent, useState } from "react";
 import { useAtom } from "jotai";
 import classNames from "classnames";
-import { FaCheck, FaPlus } from "react-icons/fa";
+import { FaCheck, FaExclamationTriangle, FaPlus } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import { ToggleGroup } from "@/components/global/ToggleGroup";
 import Toggle from "@/components/global/Toggle";
@@ -17,6 +17,7 @@ import {
   sameGeneMeaning,
   SpeciesFile,
 } from "@/simulation/creature/importSpecies";
+import { MissingDecoding } from "@/simulation/creature/brain/geneTranslation";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
 
 type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
@@ -27,6 +28,20 @@ type Imported = { fileName: string; file: SpeciesFile };
 type Source = "creatures" | "defaultSpecies";
 
 type Item = { name: string; genome: Genome; detail?: string; share?: number };
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+// "Enable 2 sensors and 1 action", "Raise Max neurons to 30", or both
+function enableLabel(missing: MissingDecoding): string {
+  const lists = [
+    missing.sensors.length > 0 && plural(missing.sensors.length, "sensor"),
+    missing.actions.length > 0 && plural(missing.actions.length, "action"),
+  ].filter(Boolean);
+  const enable = lists.length > 0 ? `Enable ${lists.join(" and ")}` : "";
+  const raise = missing.maxNeurons !== null ? `raise Max neurons to ${missing.maxNeurons}` : "";
+  if (enable && raise) return `${enable} and ${raise}`;
+  return enable || raise.charAt(0).toUpperCase() + raise.slice(1);
+}
 
 function describeError(error: unknown): string {
   if (error instanceof SyntaxError) return "it is not a valid simulation file (invalid JSON).";
@@ -169,9 +184,12 @@ export default function ImportSpecies() {
             </p>
           )}
           {lacksSomething && missing && (
-            <div className="flex flex-col items-start gap-2 border border-grey-mid p-2 text-xs">
-              <p>The genes of these species use what this scenario does not have:</p>
-              <ul className="list-inside list-disc">
+            <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
+              <p className="flex items-center gap-2 font-bold">
+                <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
+                These species need what this scenario lacks
+              </p>
+              <ul className="list-inside list-disc text-xs">
                 {missing.sensors.length > 0 && <li>Sensors: {missing.sensors.join(", ")}</li>}
                 {missing.actions.length > 0 && <li>Actions: {missing.actions.join(", ")}</li>}
                 {missing.maxNeurons !== null && (
@@ -180,13 +198,12 @@ export default function ImportSpecies() {
                   </li>
                 )}
               </ul>
-              <p>
-                Added as they are, genes with a missing sensor or action are deleted, and those with a missing
-                neuron connect to another one. Enable them first to keep every gene; the species already in the
-                list keep their brains.
+              <p className="text-xs">
+                Added now, they lose the genes that use a missing sensor or action, and those with a missing neuron
+                connect to another one. Enable them first: the species already in the list keep their brains.
               </p>
-              <Button variant="dark" onClick={enableMissing}>
-                Enable them
+              <Button variant="primary" icon={<FaCheck className="inline-block" />} onClick={enableMissing}>
+                {enableLabel(missing)}
               </Button>
             </div>
           )}
