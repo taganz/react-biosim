@@ -96,6 +96,11 @@ td input.changed { border-color: var(--warn); background: var(--warn-soft); }
 .sim-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; flex-wrap: wrap; }
 .sim-head h2 { color: var(--accent); }
 .species-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.paste { display: grid; gap: 6px; }
+.paste[hidden] { display: none; }
+.paste textarea { width: 100%; min-height: 58px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: 12.5px; resize: vertical; }
+.paste .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.paste .bad { color: var(--bad); }
 .species-pick select { max-width: 280px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px 18px; }
 .ctrl { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; min-width: 0; }
@@ -187,7 +192,7 @@ td input.changed { border-color: var(--warn); background: var(--warn-soft); }
 
   <footer class="foot">
     <p><b>Modelo.</b> Línea continua: valor esperado (movimiento, ataque y celda libre como medias). Banda: el 80 % central de 200 vidas sorteadas; línea discontinua: la mediana. El agua de la celda no se agota: se limita con «agua máxima de la celda». Una muerte por edad ocurre cuando la edad supera la edad máxima.</p>
-    <p><b>Especies.</b> Los genes se leen igual que <span class="mono">Genome.geneToConnection</span>, con las listas de sensores y acciones del fichero ordenadas según la tabla actual. El género sale de todas las conexiones del genoma (el motor usa las que quedan tras podar el cerebro), y los sensores y acciones se cuentan sin podar: el coste de pensar es aproximado. La salida de las acciones depende del cerebro y no se calcula: ajústala con los controles. <b>Copiar genoma</b>, junto a la especie de cada simulador, copia sus genes en hexadecimal, en el mismo formato que la aplicación. <b>Copiar JSON</b> la copia como una entrada de <span class="mono">POPULATION_DEFAULT_SPECIES</span>, por ejemplo <span class="mono">{"name":"fichero #3","genome":[…]}</span>, para pegarla dentro de la lista de esa constante en <i>Scenario → Constants</i> y empezar con ella la generación 1 de la estrategia <i>Default Species</i>.</p>
+    <p><b>Especies.</b> Los genes se leen igual que <span class="mono">Genome.geneToConnection</span>, con las listas de sensores y acciones del fichero ordenadas según la tabla actual. El género sale de todas las conexiones del genoma (el motor usa las que quedan tras podar el cerebro), y los sensores y acciones se cuentan sin podar: el coste de pensar es aproximado. La salida de las acciones depende del cerebro y no se calcula: ajústala con los controles. <b>Copiar genoma</b>, junto a la especie de cada simulador, copia sus genes en hexadecimal, en el mismo formato que la aplicación. <b>Copiar JSON</b> la copia como una entrada de <span class="mono">POPULATION_DEFAULT_SPECIES</span>, por ejemplo <span class="mono">{"name":"fichero #3","genome":[…]}</span>, para pegarla dentro de la lista de esa constante en <i>Scenario → Constants</i> y empezar con ella la generación 1 de la estrategia <i>Default Species</i>. <b>Pegar genoma</b> simula un genoma de otro fichero: acepta el hexadecimal de la aplicación o de <b>Copiar genoma</b>, una lista de genes, una o varias entradas de <b>Copiar JSON</b> o la lista entera de <span class="mono">POPULATION_DEFAULT_SPECIES</span>. Los genomas pegados aparecen en el grupo <i>Pegadas</i> de los dos simuladores y se leen con las listas de sensores y acciones del fichero cargado (al cargar otro, se vuelven a leer); sin fichero, como si estuvieran todos activados. Un gen apunta a un sensor o una acción por su posición en esas listas, así que una especie solo se lee como evolucionó si las listas de los dos ficheros coinciden.</p>
   </footer>
 </div>
 
@@ -234,6 +239,8 @@ const state = {
   source: Object.fromEntries(PARAMS.map(p => [p[0], "arranque"])),
   file: null,        // { name, gen, wcd, water, species: [...], enabledSensors, enabledActions }
   stepsPerGen: 300,
+  pasted: [],        // genomes pasted by hand: { name, genes }, decoded again when a file is loaded
+  pastedSpecies: [], // those genomes decoded with the tables of the loaded file
 };
 
 // ---------------------------------------------------------------- simulators: inputs
@@ -444,32 +451,94 @@ function loadSim(name, text) {
   const enabledActions = actionTable.filter(a => fileActions.includes(a));
   const unknownS = fileSensors.filter(s => !SENSOR_TABLE.includes(s)), unknownA = fileActions.filter(a => !actionTable.includes(a));
   const staminaEnabled = enabledActions.includes("Stamina");
-  const sensorCosts = wcd.SENSOR_COSTS || {}, actionCosts = wcd.ACTION_COSTS || {};
+  const ctx = { enabledSensors, enabledActions, staminaEnabled, P, sensorCosts: wcd.SENSOR_COSTS || {}, actionCosts: wcd.ACTION_COSTS || {} };
   const species = (data.species || []).map((sp, i) => {
-    const dec = decodeSpecies(sp.genes || [], enabledSensors, enabledActions, P, staminaEnabled);
     const cr = sp.creatures || [];
     const masses = cr.map(c => c.mass).filter(v => typeof v === "number");
     const ages = cr.filter(c => typeof c.age === "number" && typeof c.mass === "number").map(c => [c.age, c.mass]);
     const mb = cr.length ? cr[0].massAtBirth : null;
-    const s = { idx: i, ...dec, n: cr.length, meanMass: masses.length ? masses.reduce((a, b) => a + b, 0) / masses.length : null, massAtBirth: mb, points: ages,
-      hex: ((sp.genes || [0])[0] >>> 0).toString(16).padStart(8, "0").slice(0, 6),
-      // the genome as Genome.toHexadecimalString writes it, to paste it in the app
-      genome: (sp.genes || []).map(g => (g >>> 0).toString(16).padStart(8, "0")).join(" "),
-      // the genes as the file saves them, for the JSON entry of POPULATION_DEFAULT_SPECIES
-      genes: (sp.genes || []).slice() };
-    s.thinkCost = (PP) => s.sensors.reduce((a, n) => a + (typeof sensorCosts[n] === "number" ? sensorCosts[n] : PP.MASS_COST_PER_SENSOR), 0)
-      + s.actions.reduce((a, n) => a + (typeof actionCosts[n] === "number" ? actionCosts[n] : PP.MASS_COST_PER_ACTION), 0);
-    return s;
+    return makeSpecies(sp.genes || [], ctx, { idx: i, key: String(i), label: `#${i + 1}`, name: `${name.replace(/\.sim$/i, "")} #${i + 1}`,
+      n: cr.length, meanMass: masses.length ? masses.reduce((a, b) => a + b, 0) / masses.length : null, massAtBirth: mb, points: ages });
   }).sort((a, b) => b.n - a.n);
   state.P = { ...P }; state.fileP = { ...P }; state.source = source;
   state.stepsPerGen = typeof wcd.stepsPerGen === "number" ? wcd.stepsPerGen : 300;
-  state.file = { name, gen, wcd, water: data.waterData || null, species, enabledSensors, enabledActions, unknownS, unknownA, unused, metabolism: gen.metabolismEnabled, staminaEnabled, version: data.version };
+  state.file = { name, gen, wcd, water: data.waterData || null, species, enabledSensors, enabledActions, unknownS, unknownA, unused, metabolism: gen.metabolismEnabled, staminaEnabled, version: data.version, ctx };
+  decodePasted();
   for (const k of Object.keys(sims)) { sims[k].species = null; sims[k].genus = SIM_DEFS[k].genus; sims[k].x = { ...SIM_DEFS[k].inputs, maxAge: state.stepsPerGen }; }
   // load the most numerous plant and animal species
   const firstPlant = species.find(s => s.genus === "plant" && !s.broken), firstHerb = species.find(s => s.genus === "attack_plant" && !s.broken);
   if (firstPlant) applySpecies("plant", firstPlant);
   if (firstHerb) applySpecies("herb", firstHerb);
   renderAll();
+}
+// a species from its genes, decoded with the tables of ctx; extra holds what the file knows of its creatures
+function makeSpecies(genes, ctx, extra) {
+  const dec = decodeSpecies(genes, ctx.enabledSensors, ctx.enabledActions, ctx.P, ctx.staminaEnabled);
+  const s = { n: 0, meanMass: null, massAtBirth: null, points: [], ...extra, ...dec,
+    hex: ((genes[0] ?? 0) >>> 0).toString(16).padStart(8, "0").slice(0, 6),
+    // the genome as Genome.toHexadecimalString writes it, to paste it in the app
+    genome: genes.map(g => (g >>> 0).toString(16).padStart(8, "0")).join(" "),
+    // the genes as the file saves them, for the JSON entry of POPULATION_DEFAULT_SPECIES
+    genes: genes.slice() };
+  s.thinkCost = (PP) => s.sensors.reduce((a, n) => a + (typeof ctx.sensorCosts[n] === "number" ? ctx.sensorCosts[n] : PP.MASS_COST_PER_SENSOR), 0)
+    + s.actions.reduce((a, n) => a + (typeof ctx.actionCosts[n] === "number" ? ctx.actionCosts[n] : PP.MASS_COST_PER_ACTION), 0);
+  return s;
+}
+// without a file, pasted genomes are read as if every sensor and action were enabled
+function pasteCtx() {
+  if (state.file) return state.file.ctx;
+  return { enabledSensors: SENSOR_TABLE, enabledActions: ACTION_TABLE, staminaEnabled: true, P: state.P, sensorCosts: {}, actionCosts: {} };
+}
+function decodePasted() {
+  const ctx = pasteCtx();
+  state.pastedSpecies = state.pasted.map((p, i) => makeSpecies(p.genes, ctx, { idx: i, key: `p${i}`, label: "pegada", name: p.name, pasted: true }));
+}
+function findSpecies(key) {
+  return (state.file ? state.file.species : []).find(s => s.key === key) || state.pastedSpecies.find(s => s.key === key);
+}
+// reads what the copy buttons and the app copy: a hexadecimal genome ("8a0e1fff 0123abcd ..."), a list of genes,
+// a POPULATION_DEFAULT_SPECIES entry ({"name":..,"genome":[..]}), several entries or the whole list
+function parseGenomes(text) {
+  const t = text.trim();
+  if (!t) throw new Error("el texto está vacío");
+  const toGenes = (arr, what) => {
+    if (!Array.isArray(arr) || !arr.length) throw new Error(`${what} no tiene genes`);
+    return arr.map(g => {
+      if (typeof g === "string" && /^(0x)?[0-9a-f]{1,8}$/i.test(g.trim())) return parseInt(g.trim().replace(/^0x/i, ""), 16) | 0;
+      if (typeof g !== "number" || !Number.isInteger(g) || g < -0x80000000 || g > 0xffffffff) throw new Error(`${JSON.stringify(g)} no es un gen (un entero de 32 bits)`);
+      return g | 0;
+    });
+  };
+  if (/^[[{]/.test(t)) {
+    let data;
+    try { data = JSON.parse(t); } catch (e) {
+      // several entries copied one after another, without the brackets of the list
+      try { data = JSON.parse(`[${t}]`); } catch { throw new Error(`no es un JSON válido (${e.message})`); }
+    }
+    if (data && !Array.isArray(data) && Array.isArray(data.POPULATION_DEFAULT_SPECIES)) data = data.POPULATION_DEFAULT_SPECIES;
+    if (Array.isArray(data) && data.length && data.every(g => typeof g === "number" || typeof g === "string")) return [{ name: null, genes: toGenes(data, "la lista") }];
+    const list = Array.isArray(data) ? data : [data];
+    return list.map((e, i) => {
+      if (!e || typeof e !== "object") throw new Error(`la entrada ${i + 1} no es un objeto con genome`);
+      return { name: typeof e.name === "string" && e.name ? e.name : null, genes: toGenes(e.genome ?? e.genes, `la entrada ${i + 1}`) };
+    });
+  }
+  const tokens = t.split(/[\s,;]+/).filter(Boolean);
+  const bad = tokens.find(x => !/^(0x)?[0-9a-f]{1,8}$/i.test(x));
+  if (bad) throw new Error(`«${bad.slice(0, 20)}» no es un gen en hexadecimal (hasta 8 cifras)`);
+  return [{ name: null, genes: tokens.map(x => parseInt(x.replace(/^0x/i, ""), 16) | 0) }];
+}
+// adds the pasted genomes (an identical one is reused) and returns the first of them
+function addPasted(entries) {
+  const keys = [];
+  for (const e of entries) {
+    const same = state.pasted.findIndex(p => p.genes.length === e.genes.length && p.genes.every((g, i) => g === e.genes[i]));
+    if (same >= 0) { if (e.name) state.pasted[same].name = e.name; keys.push(same); continue; }
+    state.pasted.push({ name: e.name || `pegada ${state.pasted.length + 1}`, genes: e.genes });
+    keys.push(state.pasted.length - 1);
+  }
+  decodePasted();
+  return state.pastedSpecies[keys[0]];
 }
 function applySpecies(kind, s) {
   const sim = sims[kind]; const x = sim.x;
@@ -537,7 +606,12 @@ function buildSim(kind) {
   el.innerHTML = `
     <div class="sim-head">
       <div><h2>${def.title}</h2><p class="muted small" data-role="genusLine"></p></div>
-      <div class="species-pick"><label class="small muted" for="sp-${kind}">Especie</label><select id="sp-${kind}"></select><button class="btn small" data-role="copyGenome" title="Copia los genes en hexadecimal, como los copia la aplicación">Copiar genoma</button><button class="btn small" data-role="copyJson" title="Copia la especie como una entrada JSON de POPULATION_DEFAULT_SPECIES, para pegarla en la lista de Constants de la aplicación">Copiar JSON</button></div>
+      <div class="species-pick"><label class="small muted" for="sp-${kind}">Especie</label><select id="sp-${kind}"></select><button class="btn small" data-role="copyGenome" title="Copia los genes en hexadecimal, como los copia la aplicación">Copiar genoma</button><button class="btn small" data-role="copyJson" title="Copia la especie como una entrada JSON de POPULATION_DEFAULT_SPECIES, para pegarla en la lista de Constants de la aplicación">Copiar JSON</button><button class="btn small" data-role="pasteToggle" aria-expanded="false" aria-controls="paste-${kind}" title="Simula un genoma copiado de otro fichero o de la aplicación">Pegar genoma</button></div>
+    </div>
+    <div class="paste" id="paste-${kind}" data-role="paste" hidden>
+      <label class="small muted" for="pasteText-${kind}">Genoma en hexadecimal (como lo copian la aplicación y <b>Copiar genoma</b>) o JSON de <b>Copiar JSON</b> / <span class="mono">POPULATION_DEFAULT_SPECIES</span></label>
+      <textarea id="pasteText-${kind}" data-role="pasteText" spellcheck="false" placeholder="8a0e1fff 0123abcd …   o   {&quot;name&quot;:&quot;…&quot;,&quot;genome&quot;:[…]}"></textarea>
+      <div class="row"><button class="btn small primary" data-role="pasteUse">Simular</button><button class="btn small" data-role="pasteCancel">Cancelar</button><span class="small muted" data-role="pasteMsg"></span></div>
     </div>
     <div class="controls" data-role="controls"></div>
     <div class="kpis" data-role="kpis"></div>
@@ -582,14 +656,36 @@ function buildSim(kind) {
   el.querySelector(`#sp-${kind}`).addEventListener("change", (e) => {
     const v = e.target.value; const f = state.file;
     if (v === "") { sim.species = null; sim.genus = SIM_DEFS[kind].genus; }
-    else applySpecies(kind, f.species.find(s => String(s.idx) === v));
+    else applySpecies(kind, findSpecies(v));
     renderSim(kind); renderSpecies();
   });
+  // pasting a genome: it joins the pasted species of both simulators and this one simulates it
+  const pasteBox = el.querySelector('[data-role="paste"]'), pasteText = el.querySelector('[data-role="pasteText"]');
+  const pasteMsg = el.querySelector('[data-role="pasteMsg"]'), pasteToggle = el.querySelector('[data-role="pasteToggle"]');
+  const showPaste = (open) => {
+    pasteBox.hidden = !open; pasteToggle.setAttribute("aria-expanded", String(open));
+    pasteMsg.textContent = ""; pasteMsg.classList.remove("bad");
+    if (open) pasteText.focus();
+  };
+  pasteToggle.addEventListener("click", () => showPaste(pasteBox.hidden));
+  el.querySelector('[data-role="pasteCancel"]').addEventListener("click", () => showPaste(false));
+  const usePaste = () => {
+    let entries;
+    try { entries = parseGenomes(pasteText.value); }
+    catch (e) { pasteMsg.textContent = `No se pudo leer: ${e.message}.`; pasteMsg.classList.add("bad"); return; }
+    const s = addPasted(entries);
+    applySpecies(kind, s);
+    pasteText.value = "";
+    showPaste(false);
+    renderSims(); renderSpecies();
+  };
+  el.querySelector('[data-role="pasteUse"]').addEventListener("click", usePaste);
+  pasteText.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); usePaste(); } else if (e.key === "Escape") showPaste(false); });
   // the genome in hexadecimal, or the species as a JSON entry of POPULATION_DEFAULT_SPECIES
-  // named after the file and its number in the list, like the app's Top species
+  // named after the file and its number in the list (or the name it was pasted with), like the app's Top species
   const copyButtons = [
     ["copyGenome", "Copiar genoma", (s) => s.genome],
-    ["copyJson", "Copiar JSON", (s) => JSON.stringify({ name: `${state.file.name.replace(/\.sim$/i, "")} #${s.idx + 1}`, genome: s.genes })],
+    ["copyJson", "Copiar JSON", (s) => JSON.stringify({ name: s.name, genome: s.genes })],
   ];
   for (const [role, label, textOf] of copyButtons) {
     const btn = el.querySelector(`[data-role="${role}"]`);
@@ -636,12 +732,16 @@ function syncControls(kind) {
   if (f) {
     const okGenus = kind === "plant" ? ["plant", "unknown"] : ["attack_plant"];
     f.species.filter(s => okGenus.includes(s.genus)).slice(0, 300).forEach(s => {
-      opts.push(`<option value="${s.idx}">#${s.idx + 1} ${GENUS_LABEL[s.genus]} · ${s.total} genes · ${s.n} criaturas</option>`);
+      opts.push(`<option value="${s.key}">#${s.idx + 1} ${GENUS_LABEL[s.genus]} · ${s.total} genes · ${s.n} criaturas</option>`);
     });
   }
+  // pasted genomes are offered in both simulators, whatever their genus: they were pasted on purpose
+  if (state.pastedSpecies.length) {
+    opts.push(`<optgroup label="Pegadas">${state.pastedSpecies.map(s => `<option value="${s.key}">${esc(s.name)} · ${GENUS_LABEL[s.genus]} · ${s.total} genes</option>`).join("")}</optgroup>`);
+  }
   sel.innerHTML = opts.join("");
-  sel.value = sim.species ? String(sim.species.idx) : "";
-  sel.disabled = !f;
+  sel.value = sim.species ? sim.species.key : "";
+  sel.disabled = !f && !state.pastedSpecies.length;
   document.querySelectorAll(`#sim-${kind} [data-role="copyGenome"], #sim-${kind} [data-role="copyJson"]`)
     .forEach(btn => { btn.disabled = !sim.species; });
 }
@@ -656,7 +756,7 @@ function renderSim(kind) {
   const net = netAtBirth(d, x);
   const s = sim.species;
   el.querySelector('[data-role="genusLine"]').innerHTML = s
-    ? `Especie #${s.idx + 1} <span class="genus ${s.genus}">${GENUS_LABEL[s.genus]}</span> · masa al nacer ${fmtN(d.birth)} · acciones: ${s.actions.map(a => `<span class="mono">${a}</span>`).join(", ") || "ninguna"}`
+    ? `${s.pasted ? `Pegada: ${esc(s.name)}` : `Especie #${s.idx + 1}`} <span class="genus ${s.genus}">${GENUS_LABEL[s.genus]}</span>${s.pasted && !state.file ? " · leída con todos los sensores y acciones (sin fichero)" : ""}${s.broken ? " · genes que no apuntan a nada" : ""} · masa al nacer ${fmtN(d.birth)} · acciones: ${s.actions.map(a => `<span class="mono">${a}</span>`).join(", ") || "ninguna"}`
     : `Genérica · masa al nacer ${fmtN(d.birth)} · máxima ${fmtN(d.maxMass)}`;
   // break-even
   const fixed = d.basal + (d.birth > d.mthr ? x.pmove * d.mcost : 0) + x.st * (d.think + x.patt * d.atry);
