@@ -22,18 +22,24 @@ export type LoadedSpeciesSummary = {
 // The species with most creatures in a loaded file. A file saved during a generation has species,
 // one saved at its start has one genome per creature, and a setup has neither (no creatures)
 export function summarizeLoadedSpecies(simulationData: SimulationData, limit = 10, minPercentage = 1): LoadedSpeciesSummary {
+  const entries = simulationData.startGenomes
+    ? simulationData.startGenomes.map((genome) => ({ genome, creatures: 1 }))
+    : (simulationData.species ?? []).map((species) => ({ genome: species.genome, creatures: species.creatures.length }));
+  return summarizeGenomeCounts(entries, limit, minPercentage);
+}
+
+// Joins the entries with the same genome and keeps the most numerous ones
+export function summarizeGenomeCounts(
+  entries: Iterable<{ genome: Genome; creatures: number }>,
+  limit = 10,
+  minPercentage = 1
+): LoadedSpeciesSummary {
   const counts = new Map<string, { genome: Genome; creatures: number }>();
-  const add = (genome: Genome, creatures: number) => {
+  for (const { genome, creatures } of entries) {
     const key = genome.toDecimalString(false);
     const entry = counts.get(key);
     if (entry) entry.creatures += creatures;
     else counts.set(key, { genome, creatures });
-  };
-
-  if (simulationData.startGenomes) {
-    simulationData.startGenomes.forEach((genome) => add(genome, 1));
-  } else {
-    simulationData.species?.forEach((species) => add(species.genome, species.creatures.length));
   }
 
   const all = Array.from(counts.values()).filter((entry) => entry.creatures > 0);

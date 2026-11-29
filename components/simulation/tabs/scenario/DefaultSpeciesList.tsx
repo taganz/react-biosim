@@ -6,6 +6,7 @@ import Button from "@/components/global/Button";
 import Genome from "@/simulation/creature/brain/Genome";
 import { simulationDataAtom } from "../../store";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
+import ImportSpecies from "./ImportSpecies";
 
 type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
 
@@ -34,10 +35,10 @@ export default function DefaultSpeciesList() {
       <h4 className="font-bold">Species of generation 1</h4>
       <p className="text-xs">
         Generation 1 is made of these genomes, copied without mutation, in equal shares. Later generations
-        are children of the survivors, as in Asexual Zone. Add species with the + button of
-        &quot;Top species in the loaded file&quot;, or edit POPULATION_DEFAULT_SPECIES under Constants. Genes
-        refer to sensors and actions by their position among the enabled ones, so keep the same ones enabled
-        as in the run the genomes come from. Apply changes with Restart.
+        are children of the survivors, as in Asexual Zone. Add species from a .sim file below, with the + button
+        of &quot;Top species in the loaded file&quot;, or edit POPULATION_DEFAULT_SPECIES under Constants. Genes
+        refer to sensors and actions by their position among the enabled ones: species imported from a file are
+        rewritten for the ones enabled now, so enable the sensors and actions first. Apply changes with Restart.
       </p>
       {species.length > 0 ? (
         <ol className="flex flex-col gap-2">
@@ -73,6 +74,7 @@ export default function DefaultSpeciesList() {
           The list is empty, so generation 1 gets random genomes, as in Asexual Zone.
         </p>
       )}
+      <ImportSpecies />
     </div>
   );
 }
