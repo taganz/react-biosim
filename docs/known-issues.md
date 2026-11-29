@@ -19,7 +19,6 @@ Checked against the code in October 2026. Each item links to the page that expla
 | **Files saved before October 2026 resume with young creatures and full cells** | They have no creature `age` and no `cellWater`. Every creature starts again at age 0 and every cell gets the first rain, so the first resumed generations of a continuous run have few deaths. Save the run again to get a file with both. | [Save format](development/serialization.md) |
 | **An older sample file does not match its genomes** | Genes address sensors by position in the enabled list, so a file whose list changed after its creatures evolved runs different brains. `public/plants_2024_05_19.sim` lists the removed `Touch` sensor, which loading ignores. | [Sensors and actions](reference/sensors-and-actions.md) |
 | **`public/sim W19 generation 16_herbivores.sim` does not load** | It was saved with an older metabolism: its creatures carry far more mass (one has about 53,000) than the world has water, and restoring them runs out of water. | [Save format](development/serialization.md) |
-| **Update simulation while paused runs one step** | `resumeRun` restarts the loop, and the pause is applied again after the first step. |  [Architecture](development/architecture.md#ui--engine-applying-settings) |
 
 ### User interface
 
