@@ -5,13 +5,15 @@ interface Props {
   influences: Influence[];
   sensorLabels: string[];
   actionLabels: string[];
+  // name of each internal neuron; N0, N1... when missing (the brain editor shows the number in the genes)
+  neuronLabels?: string[];
 }
 
-const describePath = ({ via, value }: InfluencePath) =>
-  `${via.length === 0 ? "direct" : `via ${via.map((neuron) => `N${neuron}`).join(" → ")}`} ${formatWeight(value)}`;
-
-export default function NetworkInfluenceTable({ influences, sensorLabels, actionLabels }: Props) {
+export default function NetworkInfluenceTable({ influences, sensorLabels, actionLabels, neuronLabels }: Props) {
   if (influences.length === 0) return null;
+  const neuronName = (neuron: number) => neuronLabels?.[neuron] ?? `N${neuron}`;
+  const describePath = ({ via, value }: InfluencePath) =>
+    `${via.length === 0 ? "direct" : `via ${via.map(neuronName).join(" → ")}`} ${formatWeight(value)}`;
 
   const maxEffect = Math.max(...influences.map((influence) => Math.abs(influence.total)), 0.0001);
 
@@ -37,7 +39,7 @@ export default function NetworkInfluenceTable({ influences, sensorLabels, action
             const sourceLabel =
               source.type === "sensor"
                 ? sensorLabels[source.index] ?? `Sensor ${source.index}`
-                : `Constant N${source.neuron}`;
+                : `Constant ${neuronName(source.neuron)}`;
             const color = total >= 0 ? NETWORK_COLORS.positive : NETWORK_COLORS.negative;
 
             return (
