@@ -5,6 +5,7 @@ import migrateSavedSimulationData, { SAVE_FORMAT_VERSION } from "./migrateSavedS
 import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { decodingFromData, translateGenome } from "@/simulation/creature/brain/geneTranslation";
+import { setupOf } from "./setupData";
 
 /*
 The genomes of a .sim file, for the brain editor (app/brain-editor): read them, change them and
@@ -17,9 +18,11 @@ its current enabled lists, and it is written in the current format.
  * - species: a species of the world, with its creatures;
  * - startGenome: a genome of a generation start (My scenarios), with its count;
  * - defaultSpecies: an entry of POPULATION_DEFAULT_SPECIES, the generation 1 of Default Species;
- * - plantGenes: the plant genes of the Plants and Herbivores strategy.
+ * - plantGenes: the plant genes of the Plants and Herbivores strategy;
+ * - new: a species made in the brain editor by cloning a genome. It is not in the file:
+ *   listGenomes never returns it and applyGenomeEdits refuses it. Save as setup takes it.
  */
-export type GenomeSource = "species" | "startGenome" | "defaultSpecies" | "plantGenes";
+export type GenomeSource = "species" | "startGenome" | "defaultSpecies" | "plantGenes" | "new";
 
 export type GenomeEntry = {
   /** unique in the file: source and position */
@@ -101,6 +104,36 @@ export function applyGenomeEdits(data: SavedSimulationData, edits: ReadonlyMap<s
     }
   }
   return result;
+}
+
+/** an entry of POPULATION_DEFAULT_SPECIES */
+export type DefaultSpeciesEntry = { name: string; genome: Gene[] };
+
+export const DEFAULT_SPECIES_STRATEGY = "DefaultSpeciesPopulation";
+
+/**
+ * The file as a setup (see setupOf): no creatures, history or run state, so loading it starts a
+ * new run from generation 1. With species, it uses the Default Species strategy and they become
+ * POPULATION_DEFAULT_SPECIES, so generation 1 is made of them. Identical genomes are kept once,
+ * with the first name. Without species, the strategy and POPULATION_DEFAULT_SPECIES of the file stay.
+ */
+export function setupWithDefaultSpecies(data: SavedSimulationData, species: readonly DefaultSpeciesEntry[]): SavedSimulationData {
+  const result: SavedSimulationData = structuredClone(setupOf(data));
+  result.version = SAVE_FORMAT_VERSION;
+  if (species.length === 0) return result;
+  const unique: DefaultSpeciesEntry[] = [];
+  for (const entry of species) {
+    if (entry.genome.length === 0) throw new Error(`${entry.name} has no genes: a genome needs at least one.`);
+    if (!unique.some((other) => sameGenes(other.genome, entry.genome))) unique.push({ name: entry.name, genome: entry.genome.slice() });
+  }
+  result.constants = { ...(result.constants ?? {}), POPULATION_DEFAULT_SPECIES: unique };
+  result.worldGenerationsData.populationStrategy = DEFAULT_SPECIES_STRATEGY;
+  return result;
+}
+
+/** the name of the setup file: "<name> setup.sim" */
+export function setupFileName(name: string): string {
+  return `${name.replace(/\.(sim|json|txt)$/i, "").replace(/ edited$/, "")} setup.sim`;
 }
 
 /** the file as text, indented when PRETTIFY_OUTPUT_TO_FILE is set, as the app saves it */

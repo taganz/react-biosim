@@ -8,7 +8,10 @@ import {
   MAX_WEIGHT, addGene, addNeuron, describeGenome, editorContext, encodeGene, freeNeuronId, geneToHex,
   parseGenomeText, removeAction, removeGeneAt, removeNeuron, removeSensor, setGeneWeight,
 } from "@/simulation/creature/brain/genomeEditing";
-import { applyGenomeEdits, changeGeneLists, editedFileName, listGenomes, parseSimFile, previewGeneLists, stringifySimFile, translateGenes } from "@/simulation/serialization/genomeFile";
+import {
+  DEFAULT_SPECIES_STRATEGY, applyGenomeEdits, changeGeneLists, editedFileName, listGenomes, parseSimFile, previewGeneLists,
+  setupFileName, setupWithDefaultSpecies, stringifySimFile, translateGenes,
+} from "@/simulation/serialization/genomeFile";
 import deserializeSimulationData, { serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { computeSpeciesId } from "@/simulation/creature/speciesId";
 import { setSeed } from "@/simulation/helpers/random";
@@ -157,6 +160,8 @@ describe("genome file", () => {
     expect(saved.startGenomes![0]).toEqual({ genes: [7], count: 3 });
     expect(saved.constants.POPULATION_DEFAULT_SPECIES[0]).toEqual({ name: "a", genome: [8, 9] });
     expect(() => applyGenomeEdits(data, new Map([["startGenome:0", []]]))).toThrow();
+    // a species cloned in the editor is not in the file
+    expect(() => applyGenomeEdits(data, new Map([["new:0", [7]]]))).toThrow();
   });
 
   test("other enabled sensors and actions keep the brains, except for what is removed", () => {
@@ -199,5 +204,61 @@ describe("genome file", () => {
 
   test("names the edited file", () => {
     expect(editedFileName("sim Q63 generation 98438.sim")).toBe("sim Q63 generation 98438 edited.sim");
+    expect(setupFileName("sim Q63 generation 98438.sim")).toBe("sim Q63 generation 98438 setup.sim");
+    expect(setupFileName("turn right edited.sim")).toBe("turn right setup.sim");
+  });
+
+  test("saves a setup that starts generation 1 with the chosen species", () => {
+    const text = fs.readFileSync(path.join(__dirname, "../public/turn right generation 5574.sim"), "utf-8");
+    const data = parseSimFile(text);
+    const species = listGenomes(data).filter((entry) => entry.source === "species");
+    const chosen = [
+      { name: "first", genome: species[0].genes },
+      { name: "second", genome: species[1].genes },
+      { name: "first again", genome: species[0].genes.slice() },
+    ];
+    const setup = setupWithDefaultSpecies(data, chosen);
+
+    // no creatures, history or run state
+    expect(setup.species).toBeUndefined();
+    expect(setup.stats).toBeUndefined();
+    expect(setup.startGenomes).toBeUndefined();
+    expect(setup.cellWater).toBeUndefined();
+    expect(setup.worldControllerData.runSeed).toBeUndefined();
+    expect(setup.worldControllerData.rngState).toBeUndefined();
+    expect(setup.worldControllerData.currentGen).toBe(1);
+    expect(setup.worldControllerData.currentStep).toBe(1);
+    // the settings and the map stay
+    expect(setup.worldGenerationsData.enabledSensors).toEqual(data.worldGenerationsData.enabledSensors);
+    expect(setup.worldObjects).toEqual(data.worldObjects);
+    // identical genomes once, with the first name
+    expect(setup.worldGenerationsData.populationStrategy).toBe(DEFAULT_SPECIES_STRATEGY);
+    expect(setup.constants.POPULATION_DEFAULT_SPECIES).toEqual([
+      { name: "first", genome: species[0].genes },
+      { name: "second", genome: species[1].genes },
+    ]);
+    // the file is not changed
+    expect(data.species!.length).toBe(species.length);
+    expect(data.worldGenerationsData.populationStrategy).not.toBe(DEFAULT_SPECIES_STRATEGY);
+
+    // the app starts a run with them, as it loads a setup
+    const reloaded = parseSimFile(stringifySimFile(setup));
+    const worldController = new WorldController(TEST_SIMULATION_DATA);
+    const simulationData = deserializeSimulationData(worldController, reloaded);
+    worldController.startRun(simulationData);
+    worldController.pause();
+    expect(worldController.currentGen).toBe(1);
+    const genomes = new Set(worldController.generations.currentCreatures.map((creature) => creature.brain.genome.genes.join()));
+    expect(genomes).toEqual(new Set([species[0].genes.join(), species[1].genes.join()]));
+  });
+
+  test("a setup without species keeps the strategy of the file", () => {
+    const text = fs.readFileSync(path.join(__dirname, "../public/turn right generation 5574.sim"), "utf-8");
+    const data = parseSimFile(text);
+    const setup = setupWithDefaultSpecies(data, []);
+    expect(setup.species).toBeUndefined();
+    expect(setup.worldGenerationsData.populationStrategy).toBe(data.worldGenerationsData.populationStrategy);
+    expect(setup.constants.POPULATION_DEFAULT_SPECIES).toEqual(data.constants.POPULATION_DEFAULT_SPECIES);
+    expect(() => setupWithDefaultSpecies(data, [{ name: "empty", genome: [] }])).toThrow();
   });
 });

@@ -81,6 +81,8 @@ When a run resumes, every saved creature is rebuilt for the new world (see [Arch
 | `serializeSetup` | Settings and map; no `species`, `stats` or `startGenomes`; run state at generation 1 | `loadSavedSimulationAndStartRun` → `startRun()` |
 | `serializeGenerationStart` | Settings, map, `startGenomes`, and `stats` if asked; `currentStep` is 1 | `loadSavedWorldAndResumeRun` → `startGeneration()` |
 
+`serializeSetup` takes the full file and drops what belongs to the run with `setupOf()` ([setupData.ts](../../simulation/serialization/setupData.ts)). The brain editor uses the same function for **Save as setup**, through `setupWithDefaultSpecies()` in [genomeFile.ts](../../simulation/serialization/genomeFile.ts), which also sets the *Default Species* strategy and `POPULATION_DEFAULT_SPECIES`.
+
 `startGenomes` are the genomes of the creatures that started the current generation. `WorldGenerations.startGenomes` records them each time a generation is populated (`populate`, `selectionAndRepopulate`, `populateWithGenomes`), and `resumeRun` keeps or rebuilds them. Creatures that share a genome are saved once with a `count`.
 
 `WorldController.startGeneration(sim)` builds the world like `startRun`, keeps `simCode` and `currentGen` from the file, copies `stats` if present, and calls `WorldGenerations.populateWithGenomes()`. That places one creature per genome, without mutation, split among the spawn areas by size if there are any and at random otherwise, the same way the first generation of *Asexual Zone* does. The population strategy is not called, so a strategy with its own placement rules (plants and animals, for example) is not followed for that one generation.

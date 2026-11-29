@@ -11,6 +11,7 @@ import Genome from "@/simulation/creature/brain/Genome";
 import {serializeWorldControllerData} from "./worldControllerDataSerialization";
 import WorldWater from "@/simulation/water/WorldWater";
 import migrateSavedSimulationData, { SAVE_FORMAT_VERSION } from "../migrateSavedSimulationData";
+import { setupOf } from "../setupData";
 
 // takes a parsed file of any version: migrateSavedSimulationData() brings it to the current format
 export default function deserializeSimulationData(worldController: WorldController, file: unknown) : SimulationData {
@@ -50,13 +51,7 @@ export function serializeSimulationData(worldController: WorldController, includ
 
 // settings and map only: loading it starts a new run from generation 1
 export function serializeSetup(worldController: WorldController) : SavedSimulationData {
-  const { species, cellWater, ...setup } = serializeSimulationData(worldController, false);
-  // the seed setting stays; the random state belongs to the run
-  const { runSeed, rngState, ...worldControllerData } = setup.worldControllerData;
-  return {
-    ...setup,
-    worldControllerData: { ...worldControllerData, currentGen: 1, currentStep: 1, lastGenerationDuration: 0, totalTime: 0 },
-  };
+  return setupOf(serializeSimulationData(worldController, false));
 }
 
 /**

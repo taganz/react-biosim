@@ -35,13 +35,20 @@ The list on the left has every genome of the file, in groups:
 | Genomes that start the generation | The genomes of a *Save generation* scenario, with how many creatures carry each |
 | Species of generation 1 | The entries of `POPULATION_DEFAULT_SPECIES`, used by the *Default Species* strategy |
 | Plant genes | The plant genes of the *Plants and Animals* strategy |
+| New species | Species you cloned in the editor (see below); they are not in the file |
 
-Each genome shows its color (the same as in the app), its genes and its genus (plant or animal, from its brain), and an **edited** mark once it is changed. Two buttons copy it:
+Each genome shows its color (the same as in the app), its genes and its genus (plant or animal, from its brain), and an **edited** mark once it is changed. Its checkbox picks it for [Save as setup](#saving-as-a-setup); **Tick all** and **Untick all**, next to the title of each group, do it for the whole group. Two buttons copy it:
 
 - **Copy genome** (clipboard icon) copies the genes in hexadecimal, as the Population and Scenario tabs copy them.
 - **Copy JSON** (code icon) copies it as an entry of `POPULATION_DEFAULT_SPECIES`, for example `{"name":"vertical boxes #3","genome":[…]}`, to paste inside that list in *Scenario → Constants*.
 
 **Copy all as JSON** copies the whole list, with the edits, as a complete `POPULATION_DEFAULT_SPECIES` value.
+
+### New species
+
+The third button of a genome (**Clone**) makes a new species with the genes the genome has at that moment, edits included. It goes to the **New species** group, ticked for [Save as setup](#saving-as-a-setup), and opens so you can edit it like any other genome, while the original stays as it was. Above its brain, **Name of the new species** sets the name it gets in `POPULATION_DEFAULT_SPECIES` (at first the name of the original followed by *copy*), and **Delete** removes it. A new species can be cloned again, and **Revert** takes it back to the genes it was cloned with.
+
+New species live only in the editor until you save them: **Save .sim file** does not include them, so use **Save as setup** or copy them as JSON. They are lost when you open another file. **Apply** of other sensors and actions rewrites them like the genomes of the file, and **Undo last apply** goes back to the state before that Apply, so it also removes the new species made after it.
 
 ## The brain
 
@@ -70,6 +77,14 @@ A genome always keeps at least one gene: a change that would delete all of them 
 An edited species becomes a new species that comes from the one it was, as after a mutation: its id is computed from the new genes and the old id, its parent is the old id, and its first generation is the generation of the file (see [species](../reference/log-file.md#species)). Its creatures keep their positions, mass and age.
 
 Loading the saved file resumes the run with the edited brains. A file saved at the start of a generation (*Save generation*) starts it with the edited genomes, and edited `POPULATION_DEFAULT_SPECIES` are used the next time a run starts with the *Default Species* strategy.
+
+## Saving as a setup
+
+**Save as setup**, in its own box under **Save**, downloads the file as a setup, named `<file> setup.sim` unless you change the name. A setup is what **Save setup** in *My scenarios* writes (see [export](export.md)): the settings and the map, with the applied sensors, actions and Max neurons, but no creatures, species, stats history, generation start genomes or cell water, and no random state of the run (`runSeed`, `rngState`; the **Seed** setting stays). The run state goes back to generation 1, step 1. Loading it with **Load .sim file** starts a new run.
+
+The ticked genomes, with their edits, become the species of generation 1: the setup uses the [Default Species](../reference/population-and-selection.md#default-species-defaultspeciespopulation) strategy, with them as `POPULATION_DEFAULT_SPECIES`, named as **Copy JSON** names them. Genomes of any group can be ticked, new species included; identical genomes (a species and the start genome it came from, for example) are kept once. The box warns when this replaces the strategy of the file: *Default Species* places creatures as *Asexual Zone* does, and shares generation 1 equally among the species. With nothing ticked, the setup keeps the strategy and the `POPULATION_DEFAULT_SPECIES` of the file.
+
+Because the setup keeps the enabled sensors and actions of the file, its species keep the brains they had in it.
 
 ## Standalone file
 
