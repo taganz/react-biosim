@@ -35,12 +35,12 @@ export function detectAll(grid: Grid, origin: GridPosition, radius: number): Det
     const detected: DetectedCreature[] = [];
     const x0 = origin[0];
     const y0 = origin[1];
-    // Boundaries to check
+    // Boundaries to check, both inclusive
     const topLeft = grid.clamp(x0 - absRadius, y0 - absRadius);
-    const bottomRight = grid.clamp(x0 + absRadius + 1, y0 + absRadius + 1);
+    const bottomRight = grid.clamp(x0 + absRadius, y0 + absRadius);
 
-    for (let i = topLeft[0]; i < bottomRight[0]; i++) {
-        for (let j = topLeft[1]; j < bottomRight[1]; j++) {
+    for (let i = topLeft[0]; i <= bottomRight[0]; i++) {
+        for (let j = topLeft[1]; j <= bottomRight[1]; j++) {
             if (!(i == x0 && j == y0)) {  // Checking if not the origin
                 const creature = grid.cell(i, j).creature;
                 if (creature != null) {
@@ -75,15 +75,15 @@ export function detectClosest(grid: Grid, origin: GridPosition, radius: number, 
     const absRadius = Math.abs(radius);
     const x0 = origin[0];
     const y0 = origin[1];
-    // same bounds as detectAll (the end is exclusive)
+    // same bounds as detectAll, both inclusive
     const [minX, minY] = grid.clamp(x0 - absRadius, y0 - absRadius);
-    const [endX, endY] = grid.clamp(x0 + absRadius + 1, y0 + absRadius + 1);
+    const [maxX, maxY] = grid.clamp(x0 + absRadius, y0 + absRadius);
 
     for (let distance = 1; distance <= absRadius; distance++) {
         const fromX = Math.max(x0 - distance, minX);
-        const toX = Math.min(x0 + distance, endX - 1);
+        const toX = Math.min(x0 + distance, maxX);
         const fromY = Math.max(y0 - distance, minY);
-        const toY = Math.min(y0 + distance, endY - 1);
+        const toY = Math.min(y0 + distance, maxY);
         // keeps the last match, like the order of detectAll.
         // No closure here: this runs for every creature at every step, and a closure created per ring
         // is slow under tsx (headless runner), which wraps every function it creates to keep its name

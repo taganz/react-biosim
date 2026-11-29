@@ -128,6 +128,20 @@ describe('gridDetect', () => {
             {distance: 2, position: [2,3], genus: "plant"}
         ]);
     });
+    test('the last row and column of the world are searched', () => {
+        worldController.generations.newCreature([4, 2], true, genomePlant);
+        worldController.generations.newCreature([2, 4], true, genomePlant);
+        worldController.generations.newCreature([4, 4], true, genomePlant);
+        expect(detectAll(grid, [3, 3], 1)).toEqual([
+            {distance: 1, position: [2,4], genus: "plant"},
+            {distance: 1, position: [4,2], genus: "plant"},
+            {distance: 1, position: [4,4], genus: "plant"},
+        ]);
+        expect(detectClosest(grid, [3, 2], 1)).toEqual({distance: 1, position: [4,2], genus: "plant"});
+        expect(detectClosest(grid, [2, 3], 1)).toEqual({distance: 1, position: [2,4], genus: "plant"});
+        expect(detectClosest(grid, [4, 3], 3, "plant")).toEqual({distance: 1, position: [4,4], genus: "plant"});
+    });
+
     test('grid.detectAll(): big grid ', () => {
         const simulationData : SimulationData = TEST_SIMULATION_DATA;
         // no mutation
