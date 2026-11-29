@@ -1,11 +1,15 @@
 import Genome from "./brain/Genome";
-import { decodingFromData, GeneDecoding, sameDecoding, translateGenome } from "./brain/geneTranslation";
+import { decodingFromData, GeneDecoding, MissingDecoding, missingForGenomes, sameDecoding, translateGenome } from "./brain/geneTranslation";
 import { LoadedSpeciesSummary, summarizeGenomeCounts } from "./speciesSummary";
 import migrateSavedSimulationData from "../serialization/migrateSavedSimulationData";
 import WorldGenerationsData from "../generations/WorldGenerationsData";
 
+export type FileDefaultSpecies = { name: string; genome: Genome };
+
 export type SpeciesFile = {
   summary: LoadedSpeciesSummary;
+  /** the species of generation 1 of the file (constants.POPULATION_DEFAULT_SPECIES), what a setup saved by the brain editor has */
+  defaultSpecies: FileDefaultSpecies[];
   /** how the genes of the file are read: its enabled sensors and actions and its Max neurons */
   decoding: GeneDecoding;
 };
@@ -13,15 +17,24 @@ export type SpeciesFile = {
 /**
  * The species of a saved simulation, read from the text of the file without loading it.
  * A file saved during a generation has species, one saved at its start has genomes,
- * and a setup has neither (the summary has no creatures). Throws if it is not a simulation file.
+ * and a setup has neither (the summary has no creatures). Any of them can also have species of
+ * generation 1 for the Default Species strategy. Throws if it is not a simulation file.
  */
 export function readSpeciesFile(text: string, limit = 50, minPercentage = 0): SpeciesFile {
   const parsed = migrateSavedSimulationData(JSON.parse(text));
   const entries = parsed.startGenomes
     ? parsed.startGenomes.map(({ genes, count }) => ({ genome: new Genome([...genes]), creatures: count }))
     : (parsed.species ?? []).map(({ genes, creatures }) => ({ genome: new Genome([...genes]), creatures: creatures.length }));
+  const saved: unknown = parsed.constants?.POPULATION_DEFAULT_SPECIES;
+  const defaultSpecies = (Array.isArray(saved) ? saved : [])
+    .filter((entry) => entry && Array.isArray(entry.genome))
+    .map((entry, index) => ({
+      name: typeof entry.name === "string" && entry.name !== "" ? entry.name : `Species ${index + 1}`,
+      genome: new Genome([...entry.genome]),
+    }));
   return {
     summary: summarizeGenomeCounts(entries, limit, minPercentage),
+    defaultSpecies,
     decoding: decodingFromData(parsed.worldGenerationsData),
   };
 }
@@ -53,4 +66,49 @@ export function sameGeneMeaning(
   scenario: Pick<WorldGenerationsData, "enabledSensors" | "enabledActions" | "maxNumberNeurons">
 ): boolean {
   return sameDecoding(from, decodingFromData(scenario));
+}
+
+type ScenarioDecoding = Pick<WorldGenerationsData, "enabledSensors" | "enabledActions" | "maxNumberNeurons">;
+
+/**
+ * The sensors and actions the genomes of the file use that the scenario does not enable, and the
+ * Max neurons they need: what importing them would delete or connect to another neuron
+ */
+export function missingInScenario(genomes: Iterable<Genome>, from: GeneDecoding, scenario: ScenarioDecoding): MissingDecoding {
+  return missingForGenomes(Array.from(genomes, (genome) => genome.genes), from, decodingFromData(scenario));
+}
+
+/** the scenario with what is missing enabled, and Max neurons raised if needed, so the genomes import unchanged */
+export function enableMissing<T extends ScenarioDecoding>(scenario: T, missing: MissingDecoding): T {
+  return {
+    ...scenario,
+    enabledSensors: [...scenario.enabledSensors, ...missing.sensors.filter((name) => !scenario.enabledSensors.includes(name))],
+    enabledActions: [...scenario.enabledActions, ...missing.actions.filter((name) => !scenario.enabledActions.includes(name))],
+    maxNumberNeurons: Math.max(scenario.maxNumberNeurons, missing.maxNeurons ?? 0),
+  };
+}
+
+type DraftWithSpecies = {
+  constants?: { POPULATION_DEFAULT_SPECIES?: { name: string; genome: number[] }[] } & Record<string, unknown>;
+  worldGenerationsData: ScenarioDecoding;
+};
+
+/**
+ * The draft with what is missing enabled (see enableMissing). The species of generation 1 already in
+ * the draft are rewritten for the new sensors, actions and Max neurons, so they keep their brains
+ */
+export function draftWithMissingEnabled<T extends DraftWithSpecies>(draft: T, missing: MissingDecoding): T {
+  const worldGenerationsData = enableMissing(draft.worldGenerationsData, missing);
+  const species = draft.constants?.POPULATION_DEFAULT_SPECIES;
+  if (!species?.length) return { ...draft, worldGenerationsData };
+  const from = decodingFromData(draft.worldGenerationsData);
+  const to = decodingFromData(worldGenerationsData);
+  return {
+    ...draft,
+    worldGenerationsData,
+    constants: {
+      ...draft.constants,
+      POPULATION_DEFAULT_SPECIES: species.map(({ name, genome }) => ({ name, genome: translateGenome(genome, from, to).genes })),
+    },
+  };
 }

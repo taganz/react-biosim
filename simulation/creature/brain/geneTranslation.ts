@@ -121,6 +121,42 @@ export function translateGenome(genes: readonly Gene[], from: GeneDecoding, to: 
   return { genes: result, removed, folded };
 }
 
+export type MissingDecoding = {
+  /** sensors the genes use that the new decoding does not enable, in table order */
+  sensors: SensorName[];
+  /** actions the genes use that the new decoding does not enable, in table order */
+  actions: ActionName[];
+  /** the Max neurons the genes need to keep their neurons (that of the old decoding), or null if they fit */
+  maxNeurons: number | null;
+};
+
+/** what the new decoding lacks for these genes to build the same brains: no gene removed or folded */
+export function missingForGenomes(genomes: Iterable<readonly Gene[]>, from: GeneDecoding, to: GeneDecoding): MissingDecoding {
+  const sensors = new Set<SensorName>();
+  const actions = new Set<ActionName>();
+  let folded = false;
+  const neuronFolds = (id: number) => from.maxNeurons > 0 && to.maxNeurons > 0 && id % from.maxNeurons >= to.maxNeurons;
+  for (const genes of genomes) {
+    for (const gene of genes) {
+      const sourceId = (gene >> SOURCE_SHIFT) & ID_MASK;
+      const sinkId = (gene >> SINK_SHIFT) & ID_MASK;
+      if (((gene >> 31) & 1) === NeuronType.SENSOR) {
+        const name = from.sensors.length > 0 ? from.sensors[sourceId % from.sensors.length] : undefined;
+        if (name && !to.sensors.includes(name)) sensors.add(name);
+      } else if (neuronFolds(sourceId)) folded = true;
+      if (((gene >> 23) & 1) === NeuronType.ACTION) {
+        const name = from.actions.length > 0 ? from.actions[sinkId % from.actions.length] : undefined;
+        if (name && !to.actions.includes(name)) actions.add(name);
+      } else if (neuronFolds(sinkId)) folded = true;
+    }
+  }
+  return {
+    sensors: from.sensors.filter((name) => sensors.has(name)),
+    actions: from.actions.filter((name) => actions.has(name)),
+    maxNeurons: folded ? from.maxNeurons : null,
+  };
+}
+
 /** how many of these genomes would get a different brain: some gene removed or folded */
 export function countChangedBrains(genomes: Iterable<readonly Gene[]>, from: GeneDecoding, to: GeneDecoding): number {
   if (sameDecoding(from, to)) return 0;
