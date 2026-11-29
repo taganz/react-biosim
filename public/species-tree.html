@@ -319,8 +319,10 @@ function render() {
     y += height + LANE_GAP;
   }
   const height = y + MARGIN.bottom;
-  const allX = [...species.values()].flatMap((s) => [...s.points.keys()]);
-  const minX = Math.min(0, ...allX), maxX = Math.max(...allX);
+  // the axis covers the generations in the file, which may start after generation 1
+  let minX = Infinity, maxX = -Infinity;
+  for (const s of species.values()) for (const x of s.points.keys()) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+  if (minX === maxX) { minX -= 0.5; maxX += 0.5; }
   const width = Math.max(320, $("chartWrap").clientWidth - 2);
   const sx = (x) => MARGIN.left + ((x - minX) / Math.max(1e-9, maxX - minX)) * (width - MARGIN.left - MARGIN.right);
   svg.setAttribute("width", width);

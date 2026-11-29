@@ -143,7 +143,7 @@ A timeline where each species is a line, as thick as its creatures, branching fr
 - Every mutation makes a species, so most species have one or two creatures and live a generation. Filter them when drawing (for example `peakAlive` of at least 5), and hang the branches of the hidden ones on their nearest visible ancestor, going up `speciesParentId`.
 - In continuous runs, use the time windows as generations, or **Also every** steps with `step` for a finer x axis.
 
-The app draws it in the **species tree** page (`/species-tree.html`, linked from *Simulation → Log*; the code is [public/species-tree.html](../../public/species-tree.html)). Open a species file in it, or drop the file on it:
+The app draws it in the **species tree** page (`/species-tree.html`, linked from *Simulation → Log*; the code is [public/species-tree.html](../../public/species-tree.html)). Open a species file in it, or drop the file on it. The generation axis covers only the generations in the file, so a recording that starts later than generation 1 is not drawn with an empty stretch before it:
 
 - **Run** chooses the simulation code when the file has several runs (after extinctions).
 - **Thickness**: `alive` at each row, or `peakAlive`.
