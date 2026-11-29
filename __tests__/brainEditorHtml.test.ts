@@ -6,10 +6,11 @@ import path from "path";
 
 test("public/brain-editor.html is up to date (otherwise run npm run build:brain-editor)", () => {
   const root = path.resolve(__dirname, "..");
-  const tsx = path.join(root, "node_modules", ".bin", "tsx");
+  // run tsx's CLI with node: node_modules/.bin/tsx is a shell script, and on Windows only tsx.cmd can be run
+  const tsxCli = path.join(root, "node_modules", "tsx", "dist", "cli.mjs");
   let output = "";
   try {
-    output = execFileSync(tsx, ["scripts/build-brain-editor.ts", "--check"], { cwd: root, encoding: "utf-8", stdio: "pipe" });
+    output = execFileSync(process.execPath, [tsxCli, "scripts/build-brain-editor.ts", "--check"], { cwd: root, encoding: "utf-8", stdio: "pipe" });
   } catch (error) {
     const { stderr, stdout } = error as { stderr?: string; stdout?: string };
     throw new Error(`${stdout ?? ""}${stderr ?? ""}`.trim() || String(error));
