@@ -26,7 +26,7 @@ type Imported = { fileName: string; file: SpeciesFile };
 /** where the species of the file come from: its creatures or its species of generation 1 */
 type Source = "creatures" | "defaultSpecies";
 
-type Item = { name: string; genome: Genome; detail?: string };
+type Item = { name: string; genome: Genome; detail?: string; share?: number };
 
 function describeError(error: unknown): string {
   if (error instanceof SyntaxError) return "it is not a valid simulation file (invalid JSON).";
@@ -80,7 +80,7 @@ export default function ImportSpecies() {
           genome,
           detail: `${percentage.toFixed(2)}% · ${creatures} creatures`,
         }))
-      : defaultSpecies.map(({ name, genome }) => ({ name, genome }));
+      : defaultSpecies.map(({ name, genome, share }) => ({ name, genome, share }));
 
   const key = (index: number) => `${source}:${index}`;
 
@@ -89,6 +89,7 @@ export default function ImportSpecies() {
     const entries = indexes.map((index) => ({
       name: items[index].name,
       genome: importGenome(items[index].genome, imported.file.decoding, scenario).genes,
+      ...(items[index].share !== undefined ? { share: items[index].share } : {}),
     }));
     setSimulationData((prev) => ({
       ...prev,

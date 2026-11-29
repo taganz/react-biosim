@@ -98,7 +98,8 @@ const parseSpecies = (text: string): Constants["POPULATION_DEFAULT_SPECIES"] | u
     const parsed = JSON.parse(text);
     const isValid = Array.isArray(parsed) && parsed.every((item) =>
       item && typeof item.name === "string" && Array.isArray(item.genome) &&
-      item.genome.every((gene: unknown) => Number.isInteger(gene)));
+      item.genome.every((gene: unknown) => Number.isInteger(gene)) &&
+      (item.share === undefined || (typeof item.share === "number" && Number.isFinite(item.share) && item.share >= 0)));
     return isValid ? parsed : undefined;
   } catch {
     return undefined;
@@ -310,7 +311,7 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
               ))}
             </div>
           </ConstantRow>
-          <ConstantRow name="POPULATION_DEFAULT_SPECIES" description="List of {name, genome} as JSON: the genomes of generation 1 in the Default Species strategy.">
+          <ConstantRow name="POPULATION_DEFAULT_SPECIES" description="List of {name, genome, share} as JSON: the genomes of generation 1 in the Default Species strategy. share is optional (1 if missing) and weighs how many creatures each one gets.">
             <ParsedTextInput
               value={constants.POPULATION_DEFAULT_SPECIES}
               format={(value) => JSON.stringify(value)}

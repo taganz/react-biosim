@@ -4,7 +4,7 @@ import { LoadedSpeciesSummary, summarizeGenomeCounts } from "./speciesSummary";
 import migrateSavedSimulationData from "../serialization/migrateSavedSimulationData";
 import WorldGenerationsData from "../generations/WorldGenerationsData";
 
-export type FileDefaultSpecies = { name: string; genome: Genome };
+export type FileDefaultSpecies = { name: string; genome: Genome; share?: number };
 
 export type SpeciesFile = {
   summary: LoadedSpeciesSummary;
@@ -31,6 +31,7 @@ export function readSpeciesFile(text: string, limit = 50, minPercentage = 0): Sp
     .map((entry, index) => ({
       name: typeof entry.name === "string" && entry.name !== "" ? entry.name : `Species ${index + 1}`,
       genome: new Genome([...entry.genome]),
+      ...(typeof entry.share === "number" ? { share: entry.share } : {}),
     }));
   return {
     summary: summarizeGenomeCounts(entries, limit, minPercentage),
@@ -89,7 +90,7 @@ export function enableMissing<T extends ScenarioDecoding>(scenario: T, missing: 
 }
 
 type DraftWithSpecies = {
-  constants?: { POPULATION_DEFAULT_SPECIES?: { name: string; genome: number[] }[] } & Record<string, unknown>;
+  constants?: { POPULATION_DEFAULT_SPECIES?: { name: string; genome: number[]; share?: number }[] } & Record<string, unknown>;
   worldGenerationsData: ScenarioDecoding;
 };
 
@@ -108,7 +109,7 @@ export function draftWithMissingEnabled<T extends DraftWithSpecies>(draft: T, mi
     worldGenerationsData,
     constants: {
       ...draft.constants,
-      POPULATION_DEFAULT_SPECIES: species.map(({ name, genome }) => ({ name, genome: translateGenome(genome, from, to).genes })),
+      POPULATION_DEFAULT_SPECIES: species.map((entry) => ({ ...entry, genome: translateGenome(entry.genome, from, to).genes })),
     },
   };
 }

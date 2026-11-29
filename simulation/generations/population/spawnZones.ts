@@ -1,6 +1,7 @@
 import type Creature from "@/simulation/creature/Creature";
 import type { Grid, GridPosition } from "@/simulation/world/grid/Grid";
 import type WorldObject from "@/simulation/world/objects/WorldObject";
+import { countsByWeight } from "./shares";
 
 /** The spawn areas of the map (areaType 2), in drawing order. A creature's spawnZone is an index in this list */
 export function spawnAreas(grid: Grid): WorldObject[] {
@@ -12,23 +13,7 @@ export function spawnAreas(grid: Grid): WorldObject[] {
  * goes to the largest remainders, ties to the area furthest back. No random numbers are drawn.
  */
 export function countsByArea(areas: WorldObject[], total: number): number[] {
-  if (areas.length === 0) return [];
-  let weights = areas.map((area) => area.pixels.length);
-  let weightSum = weights.reduce((a, b) => a + b, 0);
-  if (weightSum === 0) {
-    weights = areas.map(() => 1);
-    weightSum = areas.length;
-  }
-  const exact = weights.map((w) => total * w / weightSum);
-  const counts = exact.map(Math.floor);
-  let remaining = total - counts.reduce((a, b) => a + b, 0);
-  const byRemainder = exact
-    .map((value, index) => ({ index, remainder: value - Math.floor(value) }))
-    .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
-  for (let i = 0; remaining > 0; i = (i + 1) % byRemainder.length, remaining--) {
-    counts[byRemainder[i].index]++;
-  }
-  return counts;
+  return countsByWeight(areas.map((area) => area.pixels.length), total);
 }
 
 /** A free cell around the centre of the area; count is how many creatures go there, and widens the search when they do not fit */

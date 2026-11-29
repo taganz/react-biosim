@@ -17,7 +17,7 @@ const SPECIES = [
   { name: "c", genome: [gene(3, 1, 2), gene(0, 1, 1), gene(1, 0, -2)] },
 ];
 
-function newWorld(species: typeof SPECIES, withAreas = false, initialPopulation = 10): WorldController {
+function newWorld(species: { name: string; genome: number[]; share?: number }[], withAreas = false, initialPopulation = 10): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
     constants: { ...TEST_SIMULATION_DATA.constants, POPULATION_DEFAULT_SPECIES: species },
@@ -66,6 +66,16 @@ describe('DefaultSpeciesPopulation', () => {
     if (withAreas) {
       expect(creatures.every((creature) => creature.spawnZone !== null)).toBe(true);
     }
+  });
+
+  test.each([false, true])('each species gets creatures in proportion to its share (spawn areas: %s)', (withAreas) => {
+    const species = [{ ...SPECIES[0], share: 3 }, { ...SPECIES[1], share: 0 }, SPECIES[2]];
+    const worldController = newWorld(species, withAreas, 12);
+    const generations = worldController.generations;
+    generations.populationStrategy.populate(generations);
+    const counts = [0, 0, 0];
+    for (const creature of generations.currentCreatures) counts[speciesOf(creature.brain.genome.genes)]++;
+    expect(counts).toEqual([9, 0, 3]);
   });
 
   test('the genomes are copies: changing one does not change the list', () => {
