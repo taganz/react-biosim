@@ -136,7 +136,7 @@ A **species** is a lineage: a genome and the species it came from ([speciesId.ts
 A creature dies when:
 
 - its mass reaches 0 (metabolism only);
-- its health reaches 0. Nothing lowers health at present, because health areas are disabled;
+- its health reaches 0. Nothing lowers health at present;
 - it is killed by an attack;
 - it is older than its own maximum age, **Maximum age** ± 10% (in generational runs, only when it is shorter than the generation).
 

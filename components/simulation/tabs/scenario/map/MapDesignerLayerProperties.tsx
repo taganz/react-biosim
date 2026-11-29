@@ -8,7 +8,7 @@ import {
 } from "../../../store/mapDesignerAtoms";
 import Button from "@/components/global/Button";
 import { useCallback, useEffect } from "react";
-import { HealthArea } from "@/simulation/world/areas/health/HealthArea";
+import { RainArea } from "@/simulation/world/areas/rain/RainArea";
 import WorldObject from "@/simulation/world/objects/WorldObject";
 import { FaArrowDown, FaArrowUp, FaClone, FaTrash } from "react-icons/fa";
 
@@ -23,10 +23,9 @@ export default function MapDesignerLayerProperties() {
       ? objects[selectedObjectIndex]
       : undefined;
 
-  const castedHealthArea = selectedObject as HealthArea;
-  const selectedHealthArea =
-    selectedObject && "health" in castedHealthArea
-      ? castedHealthArea
+  const selectedRainArea =
+    selectedObject && "rain" in selectedObject
+      ? (selectedObject as RainArea)
       : undefined;
 
   // the objects are atom state: change a clone of the selected one
@@ -64,9 +63,9 @@ export default function MapDesignerLayerProperties() {
     }
   };
 
-  const updateHealth = (value: number) => {
-    if (selectedHealthArea && !isNaN(value)) {
-      update((obj) => ((obj as HealthArea).health = value));
+  const updateRain = (value: number) => {
+    if (selectedRainArea && !isNaN(value)) {
+      update((obj) => ((obj as RainArea).rain = Math.max(0, value)));
     }
   };
 
@@ -149,13 +148,14 @@ export default function MapDesignerLayerProperties() {
             />
           </div>
 
-          {selectedHealthArea && (
+          {selectedRainArea && (
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberInput
-                label="Health"
-                value={selectedHealthArea.health}
-                onChange={updateHealth}
+                label="Rain weight"
+                value={selectedRainArea.rain}
+                onChange={updateRain}
                 step={0.25}
+                min={0}
               />
             </div>
           )}

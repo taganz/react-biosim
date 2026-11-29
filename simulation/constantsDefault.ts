@@ -31,8 +31,7 @@ export const CONSTANTS_DEFAULT = {
   colors : {
     reproduction: "rgba(0,0,255,0.1)",
     obstacle: "rgb(60, 60, 60)",
-    healing: "rgba(0,255,0, 0.1)",
-    danger: "rgba(255,0,0, 0.1)",
+    rain: "rgba(0, 200, 255, 0.15)",
     spawn: "rgba(255, 255, 0, 0.1)",
   },
 

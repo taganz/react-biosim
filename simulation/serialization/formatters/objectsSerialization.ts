@@ -3,8 +3,8 @@ import EllipseObject from "../../world/objects/EllipseObject";
 import RectangleObject from "../../world/objects/RectangleObject";
 import { DataFormatter } from "./DataFormatter";
 import EllipseReproductionArea from "@/simulation/world/areas/reproduction/EllipseReproductionArea";
-import RectangleHealthArea from "@/simulation/world/areas/health/RectangleHealthArea";
-import EllipseHealthArea from "@/simulation/world/areas/health/EllipseHealthArea";
+import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
+import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";
 import SavedWorldObject from "../data/SavedWorldObject"
 import WorldObject from "@/simulation/world/objects/WorldObject"
@@ -91,35 +91,40 @@ const objectFormatters: {
     },
   },
 
-  RectangleHealthArea: {
-    serialize({ x, y, width, height, relative, health }: RectangleHealthArea) {
-      return { x, y, width, height, relative, health };
+  RectangleRainArea: {
+    serialize({ x, y, width, height, relative, rain }: RectangleRainArea) {
+      return { x, y, width, height, relative, rain };
     },
-    deserialize(data): RectangleHealthArea {
-      return new RectangleHealthArea(
-        data.x,
-        data.y,
-        data.width,
-        data.height,
-        data.relative,
-        data.health
-      );
+    deserialize(data): RectangleRainArea {
+      return new RectangleRainArea(data.x, data.y, data.width, data.height, data.relative, data.rain);
+    },
+  },
+
+  EllipseRainArea: {
+    serialize({ x, y, width, height, relative, rain }: EllipseRainArea) {
+      return { x, y, width, height, relative, rain };
+    },
+    deserialize(data): EllipseRainArea {
+      return new EllipseRainArea(data.x, data.y, data.width, data.height, data.relative, data.rain);
+    },
+  },
+
+  // older files: the health areas became rain areas, and their health value the rain weight
+  RectangleHealthArea: {
+    serialize({ x, y, width, height, relative, rain }: RectangleRainArea) {
+      return { x, y, width, height, relative, rain };
+    },
+    deserialize(data): RectangleRainArea {
+      return new RectangleRainArea(data.x, data.y, data.width, data.height, data.relative, data.health);
     },
   },
 
   EllipseHealthArea: {
-    serialize({ x, y, width, height, relative, health }: EllipseHealthArea) {
-      return { x, y, width, height, relative, health };
+    serialize({ x, y, width, height, relative, rain }: EllipseRainArea) {
+      return { x, y, width, height, relative, rain };
     },
-    deserialize(data): EllipseHealthArea {
-      return new EllipseHealthArea(
-        data.x,
-        data.y,
-        data.width,
-        data.height,
-        data.relative,
-        data.health
-      );
+    deserialize(data): EllipseRainArea {
+      return new EllipseRainArea(data.x, data.y, data.width, data.height, data.relative, data.health);
     },
   },
 

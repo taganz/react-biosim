@@ -36,7 +36,7 @@ Sensor outputs are mostly between 0 and 1. Genus columns: P = plant, A = animal.
 | 11 | TouchEast | The same for the cell to the right. | ✓ | ✓ |
 | 12 | TouchSouth | The same for the cell below. | ✓ | ✓ |
 | 13 | TouchWest | The same for the cell to the left. | ✓ | ✓ |
-| 14 | Pain | `(100 − health) / 100`. Always 0 at present, because health areas are disabled. | ✓ | ✓ |
+| 14 | Pain | `(100 − health) / 100`. Always 0 at present, because nothing lowers health. | ✓ | ✓ |
 | 15 | PopulationDensity | Share of the 8 neighbouring cells that hold a creature. | ✓ | ✓ |
 | 16 | Mass | The creature's mass. Not scaled to 0–1. | ✓ | ✓ |
 | 17 | PreyDistance | Distance in cells to the closest prey within `DETECT_RADIUS` (10), with diagonal steps counting as 1. 999999 if there is none. Not scaled to 0–1. | | ✓ |

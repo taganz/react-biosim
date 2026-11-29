@@ -1,8 +1,8 @@
 import EllipseObject from "../../objects/EllipseObject";
-import HealthAreaMixin from "./HealthArea";
+import RainAreaMixin from "./RainArea";
 
-export default class EllipseHealthArea extends HealthAreaMixin(EllipseObject) {
-  name = "EllipseHealthArea";
+export default class EllipseRainArea extends RainAreaMixin(EllipseObject) {
+  name = "EllipseRainArea";
 
   constructor(
     x: number,
@@ -10,19 +10,19 @@ export default class EllipseHealthArea extends HealthAreaMixin(EllipseObject) {
     width: number,
     height: number,
     relative: boolean = true,
-    public health: number = 0
+    public rain: number = 1
   ) {
     super(x, y, width, height, relative);
   }
 
   clone() {
-    return new EllipseHealthArea(
+    return new EllipseRainArea(
       this.x,
       this.y,
       this.width,
       this.height,
       this.relative,
-      this.health
+      this.rain
     );
   }
 }

@@ -163,9 +163,15 @@ export default class WorldWater {
         // The amount of each cell is computed as before: (rainValue * sin x) * sin y
         const rainType = this.waterData.rainType;
         let sines: Float64Array | null = null;
+        let shares: Float64Array | null = null;
         switch(rainType) {
             case "rainTypeSinSin":
                 sines = this.rainSines(grid._size);
+                break;
+            case "rainTypeZones":
+                // without rain areas it does not rain (checkWaterSettings warns about it)
+                shares = this.rainShares(grid);
+                if (shares === null) return 0;
                 break;
             case "rainTypeUniform":
             case "rainTypeUniformNE":
@@ -179,6 +185,7 @@ export default class WorldWater {
             for (let x = 0; x < grid._size; x++) {
                 let waterToAdd: number;
                 if (sines !== null) waterToAdd = rainValue * sines[x] * sines[y];
+                else if (shares !== null) waterToAdd = rainValue * shares[y * grid._size + x];
                 else if (rainType === "rainTypeUniform") waterToAdd = rainValue;
                 else waterToAdd = (x > half && y < half) ? rainValue : (rainValue * 0.5);
                 waterToAdd = Math.min(waterToAdd, this.waterInCloud);
@@ -209,6 +216,38 @@ export default class WorldWater {
             }
         }
         return this._rainSines;
+    }
+
+    // rainTypeZones: what each cell (y * size + x) gets of the rain, as a multiple of a uniform rain.
+    // The weights of the rain areas covering a cell add up, and the shares add up to the number of
+    // cells, so the zones get the same water as a uniform rain. null when no cell has weight.
+    // Computed once per grid: a new map makes a new grid
+    private _rainSharesGrid: Grid | null = null;
+    private _rainShares: Float64Array | null = null;
+    private rainShares(grid: Grid): Float64Array | null {
+        if (this._rainSharesGrid === grid) return this._rainShares;
+        const size = grid._size;
+        const shares = new Float64Array(size * size);
+        let totalWeight = 0;
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                const objects = grid._grid[x][y].objects;
+                let weight = 0;
+                for (let i = 0; i < objects.length; i++) {
+                    const obj = objects[i] as { areaType?: number, rain?: number };
+                    if (obj.areaType === 1) weight += Math.max(0, obj.rain ?? 0);
+                }
+                shares[y * size + x] = weight;
+                totalWeight += weight;
+            }
+        }
+        if (totalWeight > 0) {
+            const scale = size * size / totalWeight;
+            for (let i = 0; i < shares.length; i++) shares[i] *= scale;
+        }
+        this._rainSharesGrid = grid;
+        this._rainShares = totalWeight > 0 ? shares : null;
+        return this._rainShares;
     }
 
     // attack_plant some water from cells to clouds to redistribute it

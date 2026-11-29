@@ -43,7 +43,7 @@ The World section also holds the water settings and the map editor.
 | Rain max per cell | `waterData.waterRainMaxPerCell` | 50 | Maximum rain one cell receives in one generation. Continuous runs spread it over the steps of the generation. |
 | Initial water per cell | `waterData.waterFirstRainPerCell` | 50 | Water in each cell when the simulation starts. The creatures take their mass from the total first, so if less is left the cells get an equal share of it. |
 | Evaporation | `waterData.waterEvaporationPerCellPerGeneration` | 10 | Water lost by each cell in each generation. |
-| Rain type | `waterData.rainType` | `rainTypeUniform` | How rain is spread over the map: `rainTypeUniform`, `rainTypeUniformNE` or `rainTypeSinSin`. |
+| Rain type | `waterData.rainType` | `rainTypeUniform` | How rain is spread over the map: `rainTypeUniform`, `rainTypeUniformNE`, `rainTypeSinSin` or `rainTypeZones` (only on the rain areas of the map, see [World](../model/world.md#water)). |
 
 Water only matters when metabolism is on and creatures use the **Photosynthesis** action.
 
@@ -186,5 +186,5 @@ The simulation writes these values itself so that a saved file can resume where 
 | `LOG_CREATURE_GENOME`, `LOG_SPECIES_CREATURE_LIST` | `false` | Extra columns: the genome of each creature, the living creatures of each species. |
 | `LOG_LOCALE_STRING` | `es-ES` | Locale of the numbers of the log (decimal separator). |
 | `LOG_MAX_ROWS` | 1,000,000 | A recording stops at this many rows. The constants of the old event logger (`LOG_ENABLED`, `LOG_CREATURE_ID`, `LOG_STEP_TOTALS`, `LOG_EVENTLOGGER_MAX_EVENTS`, `LOG_ALLOWED_EVENTS`, `LOG_LEVEL`) are dropped when a file is loaded. |
-| `colors` | — | Colours of the map: reproduction, obstacle, healing, danger and spawn areas. Any CSS color. They apply to every obstacle and area, so the `color` saved with each obstacle is no longer drawn. |
+| `colors` | — | Colours of the map: reproduction, obstacle, rain and spawn areas. Any CSS color. They apply to every obstacle and area, so the `color` saved with each obstacle is no longer drawn. |
 | `SIM_CODE_LENGTH` | 3 | Length of the generated simulation code. |

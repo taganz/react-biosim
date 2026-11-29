@@ -27,7 +27,7 @@ The map is a list of objects ([WorldObject.ts](../../simulation/world/objects/Wo
 |---|---|---|---|
 | Rectangle, Ellipse | — | yes | Obstacle. Blocks movement. The touch sensors detect it. |
 | Reproduction area (rectangle or ellipse) | 0 | no | Used by the *Inside Reproduction Area* selection method. |
-| Health area (rectangle or ellipse) | 1 | no | Meant to change creature health by its `health` value at every step. **This is currently disabled:** the call is commented out in `WorldGenerations.step()`, so health areas have no effect. |
+| Rain area (rectangle or ellipse) | 1 | no | Where it rains with the `rainTypeZones` rain type (see [Water](#water)), in proportion to its **Rain weight** (`rain`, 1 by default). It has no effect on creatures. Files saved before November 2026 have health areas instead, which load as rain areas with their health value as weight. |
 | Spawn area (rectangle) | 2 | no | Used by the *Asexual Zone* and *Default Species* population strategies. With several, generation 1 is split among them by size, and children are placed in their parent's area. |
 
 The world's edges block movement like an obstacle, and the touch sensors read them as solid.
@@ -61,6 +61,7 @@ The total amount of water is fixed and is split between three stores ([WorldWate
   - `rainTypeUniform`: the same amount everywhere.
   - `rainTypeUniformNE`: the full amount in the top-right quarter and half elsewhere.
   - `rainTypeSinSin`: most in the centre, falling to zero at the edges.
+  - `rainTypeZones`: only on the cells covered by rain areas. The water of a uniform rain (**Rain max per cell** × cells) is shared among those cells in proportion to the weight of the areas covering each one; the weights of overlapping areas add up, and a weight below 0 counts as 0. So a cell can get more than **Rain max per cell**; what does not fit under its capacity stays in the cloud. Without a rain area with a weight above 0 it never rains, and the Scenario tab and the headless runner warn about it.
 - **Evaporation**, at the end of every generation and before the rain, takes up to **Evaporation** units from each cell back to the cloud. (The call is hidden inside the end-of-generation logging function, `logEndGeneration`.)
 - In generational runs with the classic selection methods, all water is **reset** at the end of every generation, followed by a new first rain. Continuous runs, and the Reproduction selection method, carry water over between generations.
 

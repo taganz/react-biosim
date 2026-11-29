@@ -4,6 +4,9 @@ import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 import {Grid} from '../simulation/world/grid/Grid';
 import WorldWater from "@/simulation/water/WorldWater";
 import { WaterData } from "@/simulation/water/WaterData";
+import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
+import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
+import { deserializeObjects, serializeObjects } from "@/simulation/serialization/formatters/objectsSerialization";
 
 /* https://jestjs.io/docs/expect  */
 
@@ -133,3 +136,67 @@ describe('WorldWater', () => {
 })
 
 
+
+describe('WorldWater - rainTypeZones', () => {
+    // 10 x 10 world, 1 water per cell in the cloud and none in the cells
+    function setup(objects: ReturnType<typeof deserializeObjects>, capacity = 100) {
+        const waterData: WaterData = {
+            ...TEST_SIMULATION_DATA.waterData,
+            waterRainMaxPerCell: 0.5, waterFirstRainPerCell: 0, waterCellCapacity: capacity,
+            waterTotalPerCell: 1, waterEvaporationPerCellPerGeneration: 0, rainType: "rainTypeZones",
+        };
+        const worldWater = new WorldWater(10, waterData);
+        const grid = new Grid(10, objects, capacity);
+        worldWater.firstRain(grid);
+        return { worldWater, grid };
+    }
+
+    test('rains only in the zones, in proportion to their weights, the same total as a uniform rain', () => {
+        // left half weight 1 (50 cells), top right quarter weight 3 (25 cells)
+        const { worldWater, grid } = setup([
+            new RectangleRainArea(0, 0, 0.5, 1, true, 1),
+            new RectangleRainArea(0.5, 0, 0.5, 0.5, true, 3),
+        ]);
+        const rained = worldWater.rain(grid);
+        expect(rained).toBeCloseTo(0.5 * 100, 6);
+        // 50 water over 50 * 1 + 25 * 3 = 125 weight
+        expect(grid.cell(2, 5).water).toBeCloseTo(50 / 125, 6);
+        expect(grid.cell(7, 2).water).toBeCloseTo(3 * 50 / 125, 6);
+        expect(grid.cell(7, 7).water).toBe(0);
+        expect(worldWater.totalWater).toBeCloseTo(100, 6);
+    });
+
+    test('overlapping zones add their weights', () => {
+        const { worldWater, grid } = setup([
+            new RectangleRainArea(0, 0, 1, 1, true, 1),
+            new EllipseRainArea(0.3, 0.3, 0.4, 0.4, true, 1),
+        ]);
+        worldWater.rain(grid);
+        expect(grid.cell(5, 5).water).toBeCloseTo(2 * grid.cell(0, 0).water, 6);
+    });
+
+    test('without rain areas it does not rain', () => {
+        const { worldWater, grid } = setup([new RectangleRainArea(0, 0, 1, 1, true, 0)]);
+        expect(worldWater.rain(grid)).toBe(0);
+        expect(grid.debugGetGridWater()).toBe(0);
+        expect(worldWater.waterInCloud).toBeCloseTo(100, 6);
+    });
+
+    test('what does not fit in a cell stays in the cloud', () => {
+        // all the rain (50) on 4 cells that hold 2 each
+        const { worldWater, grid } = setup([new RectangleRainArea(0, 0, 0.2, 0.2, true, 1)], 2);
+        expect(worldWater.rain(grid)).toBeCloseTo(8, 6);
+        expect(worldWater.waterInCloud).toBeCloseTo(92, 6);
+    });
+
+    test('older files: health areas load as rain areas with their health as weight', () => {
+        const objects = deserializeObjects([
+            { type: "RectangleHealthArea", data: { x: 0, y: 0, width: 0.5, height: 0.5, relative: true, health: 2 } },
+            { type: "EllipseHealthArea", data: { x: 0, y: 0, width: 0.5, height: 0.5, relative: true, health: 1 } },
+        ]);
+        expect(objects[0]).toBeInstanceOf(RectangleRainArea);
+        expect(objects[1]).toBeInstanceOf(EllipseRainArea);
+        expect((objects[0] as RectangleRainArea).rain).toBe(2);
+        expect(serializeObjects(objects).map((obj) => obj.type)).toEqual(["RectangleRainArea", "EllipseRainArea"]);
+    });
+})

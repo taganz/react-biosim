@@ -9,6 +9,7 @@ import {
 } from "@/simulation/headless/runHeadless";
 import { serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
+import { checkWaterSettings } from "@/simulation/water/checkWaterSettings";
 
 type RunConfig = {
   name?: string;
@@ -204,6 +205,7 @@ async function main() {
   write("final.sim", JSON.stringify(serializeSimulationData(wc, true)));
   for (const file of logFiles) write(`log-${file.kind}.csv`, file.lines.join(""));
 
+  for (const warning of checkWaterSettings(wc.simData).warnings) print(`warning: ${warning}`);
   for (const key of result.unknownKeys) print(`warning: "${key}" is not a setting of the base; it was added but probably does nothing`);
   print(JSON.stringify({ ...summary, overrides: undefined }, null, 2));
   print(`sim: seed ${wc.seed}, results in ${outDir}`);

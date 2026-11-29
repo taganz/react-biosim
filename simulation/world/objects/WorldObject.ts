@@ -20,7 +20,7 @@ export default interface WorldObject {
   draw(context: CanvasRenderingContext2D, worldSize: number, colors?: Partial<ObjectColors>): void;
   clone(): WorldObject;
 
-  /** 0 reproduction, 1 health, 2 spawn; undefined means a solid obstacle */
+  /** 0 reproduction, 1 rain, 2 spawn; undefined means a solid obstacle */
   areaType?: number;
   /** Effect on a creature standing in the area (not called at present, see WorldGenerations.step) */
   areaEffectOnCreature?(creature: Creature): void;

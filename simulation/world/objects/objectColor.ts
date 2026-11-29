@@ -13,9 +13,7 @@ export default function objectColor(obj: WorldObject, colors?: Partial<ObjectCol
     case 0:
       return colors?.reproduction ?? CONSTANTS_DEFAULT.colors.reproduction;
     case 1:
-      return (obj as WorldObject & { health: number }).health >= 0
-        ? colors?.healing ?? CONSTANTS_DEFAULT.colors.healing
-        : colors?.danger ?? CONSTANTS_DEFAULT.colors.danger;
+      return colors?.rain ?? CONSTANTS_DEFAULT.colors.rain;
     case 2:
       return colors?.spawn ?? CONSTANTS_DEFAULT.colors.spawn;
     default:

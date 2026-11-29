@@ -10,8 +10,8 @@ import {
 import EllipseObject from "@/simulation/world/objects/EllipseObject";
 import RectangleReproductionArea from "@/simulation/world/areas/reproduction/RectangleReproductionArea";
 import EllipseReproductionArea from "@/simulation/world/areas/reproduction/EllipseReproductionArea";
-import RectangleHealthArea from "@/simulation/world/areas/health/RectangleHealthArea";
-import EllipseHealthArea from "@/simulation/world/areas/health/EllipseHealthArea";
+import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
+import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";  // RD
 
 // default position and size for objects when created
@@ -57,10 +57,10 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
         defaultHeight
       ),
   },
-  rectangleHealth: {
-    name: "Rectangle Health",
+  rectangleRain: {
+    name: "Rectangle Rain",
     create: () =>
-      new RectangleHealthArea(
+      new RectangleRainArea(
         defaultX,
         defaultY,
         defaultWidth,
@@ -69,10 +69,10 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
         1
       ),
   },
-  ellipseHealth: {
-    name: "Ellipse Health",
+  ellipseRain: {
+    name: "Ellipse Rain",
     create: () =>
-      new EllipseHealthArea(
+      new EllipseRainArea(
         defaultX,
         defaultY,
         defaultWidth,

@@ -154,8 +154,7 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
 const COLOR_ROWS: [keyof ObjectColors, string][] = [
   ["obstacle", "Color of the obstacles."],
   ["reproduction", "Color of the reproduction areas."],
-  ["healing", "Color of the health areas that heal."],
-  ["danger", "Color of the health areas that hurt."],
+  ["rain", "Color of the rain areas."],
   ["spawn", "Color of the spawn areas."],
 ];
 

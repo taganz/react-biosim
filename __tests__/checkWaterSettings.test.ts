@@ -2,6 +2,7 @@ import { SimulationData } from "@/simulation/SimulationData";
 import { checkWaterSettings } from "@/simulation/water/checkWaterSettings";
 import WorldController from "@/simulation/world/WorldController";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
 
 // size 10 (100 cells), 10 creatures of mass 1 to 6
 function sim(water: Partial<SimulationData["waterData"]>, simulationType: "generational" | "continuous" = "generational"): SimulationData {
@@ -21,6 +22,15 @@ function sim(water: Partial<SimulationData["waterData"]>, simulationType: "gener
 }
 
 describe("checkWaterSettings", () => {
+  test("rain zones without a rain area with weight: a warning", () => {
+    const data = sim({ rainType: "rainTypeZones" });
+    expect(checkWaterSettings(data).warnings).toEqual([expect.stringContaining("rainTypeZones")]);
+    data.worldObjects = [new RectangleRainArea(0, 0, 0.5, 0.5, true, 0)];
+    expect(checkWaterSettings(data).warnings).toHaveLength(1);
+    data.worldObjects = [new RectangleRainArea(0, 0, 0.5, 0.5, true, 2)];
+    expect(checkWaterSettings(data).warnings).toEqual([]);
+  });
+
   test("enough water: no errors and no warnings", () => {
     expect(checkWaterSettings(sim({}))).toEqual({ errors: [], warnings: [] });
   });
