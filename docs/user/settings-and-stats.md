@@ -6,7 +6,7 @@ Use **Scenario** to change the rules of a simulation, and **Simulation** for the
 
 ![Scenario tab](images/tab_settings.png)
 
-**Load scenario** at the top loads one of the demo scenarios (see [Scenarios](scenarios.md)), a `.sim` file or one of your saved scenarios (see [Export](export.md#load)). Below it, the settings are grouped in sections: World (world size, water and the map editor), Generations, Neuronal networks, Mutations, Sensors, Actions and Constants. Every field is described in the [parameters reference](../reference/parameters.md).
+**Load scenario** at the top loads one of the demo scenarios (see [Scenarios](scenarios.md)), a `.sim` file or one of your saved scenarios (see [Export](export.md#load)). Loading keeps the simulation as it was: if it was paused, the loaded world waits paused until you press **Play**; if it was running, it goes on running. Below it, the settings are grouped in sections: World (world size, water and the map editor), Generations, Neuronal networks, Mutations, Sensors, Actions and Constants. Every field is described in the [parameters reference](../reference/parameters.md).
 
 Every section starts closed: click its title to open or close it. The tab remembers which sections are open while the browser tab stays open, also when you switch to another tab or reload the page. A section whose fields differ from the running simulation shows **● not applied** next to its title, so you can see where the pending changes are without opening every section. The bar with **Update simulation**, **Restart** and **Discard changes** stays outside the sections, always visible.
 
@@ -20,8 +20,8 @@ Your edits are a **draft**. The simulation keeps running with its old settings u
 
 | Button | Effect |
 |---|---|
-| **Update simulation** | Applies the changes and keeps the current creatures, generation number and stats. Use it to adjust a run that is in progress. |
-| **Restart** | Applies the changes and starts again from generation 1. |
+| **Update simulation** | Applies the changes and keeps the current creatures, generation number and stats. Use it to adjust a run that is in progress. A paused simulation stays paused. |
+| **Restart** | Applies the changes and starts again from generation 1. If the simulation was paused, it stays paused with the new creatures on the map. |
 | **Discard changes** | Goes back to the settings of the running simulation. |
 
 Some changes behave differently depending on how you apply them:

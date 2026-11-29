@@ -24,8 +24,8 @@ export default function RestartButton({ compact = false }: Props) {
       return;
     }
     // keep the code if it was chosen in Settings or the restart repeats the run (fixed seed,
-    // no changes); otherwise this is a new run with a new code
-    worldController.startRun(simulationData, worldController.restartSimCode(simulationData));
+    // no changes); otherwise this is a new run with a new code. A paused simulation stays paused
+    worldController.startRun(simulationData, worldController.restartSimCode(simulationData), true, true);
   };
 
   return (

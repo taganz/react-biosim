@@ -139,6 +139,39 @@ describe("user scenarios", () => {
     expect(other.simData.worldControllerData.simCode).toBe(worldController.simCode);
   });
 
+  test("loading keeps the play / pause state", async () => {
+    await endGeneration(worldController);
+    const files = [
+      JSON.stringify(serializeSimulationData(worldController)),
+      JSON.stringify(serializeGenerationStart(worldController, true)),
+      JSON.stringify(serializeSetup(worldController)),
+    ];
+    for (const [index, json] of files.entries()) {
+      const load = index === 2 ? loadSavedSimulationAndStartRun : loadSavedWorldAndResumeRun;
+
+      const paused = newController();
+      load(paused, json);
+      await jest.advanceTimersByTimeAsync(100);
+      expect(paused.isPaused).toBe(true);
+      expect(paused.generations.currentCreatures).toHaveLength(10);
+      // every file is at step 1: a step run after loading would make it 2
+      expect(paused.currentStep).toBe(1);
+
+      const running = newController();
+      running.resume();
+      load(running, json);
+      expect(running.isPaused).toBe(false);
+      running.pause();
+    }
+  });
+
+  test("Update simulation keeps a paused simulation paused, without running a step", () => {
+    const step = worldController.currentStep;
+    worldControllerSimDataHotChange(worldController, worldController.simData);
+    expect(worldController.isPaused).toBe(true);
+    expect(worldController.currentStep).toBe(step);
+  });
+
   test("Save to file writes the current generation and step, not the ones from load time", async () => {
     await endGeneration(worldController);
     worldController.currentStep = 7;

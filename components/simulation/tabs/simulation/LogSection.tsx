@@ -117,7 +117,7 @@ export default function LogSection() {
     run(() => {
       // like the Restart button, with a recording that starts at its step 1
       worldController.simulationLog.startRecordingWithNextRun();
-      worldController.startRun(simulationData, worldController.restartSimCode(simulationData));
+      worldController.startRun(simulationData, worldController.restartSimCode(simulationData), true, true);
     });
   };
 

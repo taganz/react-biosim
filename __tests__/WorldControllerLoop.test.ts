@@ -149,6 +149,57 @@ describe("WorldController main loop", () => {
     expect(waited).toBe(false);
   });
 
+  test("a restart keeps the pause, with generation 1 in the world", async () => {
+    configure(10, 100000, 0);
+    worldController.startRun(simulationData);
+    await jest.advanceTimersByTimeAsync(100);
+    worldController.pause();
+
+    let redraws = 0;
+    worldController.events.addEventListener(WorldEvents.redraw, () => redraws++);
+    steps = 0;
+    worldController.startRun(simulationData, undefined, true, true);
+    await jest.advanceTimersByTimeAsync(200);
+
+    expect(worldController.isPaused).toBe(true);
+    expect(steps).toBe(0);
+    expect(redraws).toBe(1);
+    expect(worldController.currentGen).toBe(1);
+    expect(worldController.currentStep).toBe(1);
+    expect(worldController.generations.currentCreatures).toHaveLength(10);
+
+    worldController.resume();
+    await jest.advanceTimersByTimeAsync(100);
+    expect(steps).toBeGreaterThan(0);
+  });
+
+  test("a restart while running keeps running", async () => {
+    configure(10, 100000, 0);
+    worldController.startRun(simulationData);
+    await jest.advanceTimersByTimeAsync(50);
+
+    steps = 0;
+    worldController.startRun(simulationData, undefined, true, true);
+    await jest.advanceTimersByTimeAsync(100);
+
+    expect(worldController.isPaused).toBe(false);
+    expect(steps).toBeGreaterThan(0);
+  });
+
+  test("pausing while waiting to restart after an extinction keeps the pause", async () => {
+    configure(10, 100000, 0);
+    worldController.startRun(simulationData);
+    worldController.generations.currentCreatures.forEach((creature) => (creature.health = 0));
+    await jest.advanceTimersByTimeAsync(10);  // waiting to restart
+    worldController.pause();
+    steps = 0;
+    await jest.advanceTimersByTimeAsync(1500);
+
+    expect(worldController.isPaused).toBe(true);
+    expect(steps).toBe(0);
+    expect(worldController.generations.currentCreatures).toHaveLength(10);
+  });
+
   test("pause and resume while a tick is waiting keeps a single loop", async () => {
     // a generation takes 2 steps 10ms apart, then a 50ms pause: 70ms per generation
     configure(10, 2, 50);

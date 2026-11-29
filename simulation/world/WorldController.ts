@@ -121,8 +121,10 @@ export default class WorldController {
    * sim.worldControllerData and returned.
    * Seeds the random generator with worldControllerData.seed, or a new random seed;
    * with reseed false (restart after an extinction) it goes on with the same numbers.
+   * With keepPause true (a restart), a paused simulation stays paused with the creatures of
+   * generation 1 in the world; otherwise the run starts at once.
    */
-  public startRun(sim: SimulationData, simCode?: string, reseed: boolean = true): string {
+  public startRun(sim: SimulationData, simCode?: string, reseed: boolean = true, keepPause: boolean = false): string {
     // before changing anything, so the running world stays as it was
     const waterError = checkWaterSettings(sim).errors[0];
     if (waterError) throw new Error(waterError);
@@ -162,7 +164,7 @@ export default class WorldController {
     // after populating: the creatures take their mass from the cloud first, and the first rain
     // gets what is left, as between generations. Before, the rain could leave too little for them
     this.generationRegistry.recordRain(this.worldWater.firstRain(this.grid));
-    this.startLoop();
+    this.startLoop(keepPause);
 
     return this.simCode;
   
@@ -184,9 +186,9 @@ export default class WorldController {
   /**
    * Starts generation sim.worldControllerData.currentGen of a saved run, with
    * sim.startGenomes as its creatures (no mutation) and sim.stats as its history.
-   * Keeps the simulation code of the saved run.
+   * Keeps the simulation code of the saved run. keepPause as in startRun().
    */
-  public startGeneration(sim: SimulationData): void {
+  public startGeneration(sim: SimulationData, keepPause: boolean = false): void {
 
     this.simulationLog.beforeRunReplaced();
     this.restoreRandom(sim.worldControllerData);
@@ -219,15 +221,16 @@ export default class WorldController {
     this.generations.populateWithGenomes(sim.startGenomes ?? []);
     // the creatures take their mass from the cloud before the first rain, as in startRun()
     this.worldWater.firstRain(this.grid);
-    this.startLoop();
+    this.startLoop(keepPause);
   }
 
   /**
    * Loads a previous simulation and runs from its state: generation, step,
    * stats, and its creatures. The creatures come from `creatures` if given
    * (hot change of the running simulation), otherwise from sim.species.
+   * keepPause as in startRun().
    */
-  public resumeRun(sim: SimulationData, creatures?: Creature[]): void {
+  public resumeRun(sim: SimulationData, creatures?: Creature[], keepPause: boolean = false): void {
     // a loaded file replaces the run; a hot change goes on with it
     if (!creatures) this.simulationLog.beforeRunReplaced();
 
@@ -308,7 +311,8 @@ export default class WorldController {
       new CustomEvent(WorldEvents.initializeWorld, { detail: { worldController: this } })
     );
 
-    this.startLoop();
+    // a hot change goes on with the generation that is running
+    this.startLoop(keepPause, !creatures);
   }
 
   // a saved run goes on from its saved random state; older files get a new seed
@@ -410,13 +414,32 @@ export default class WorldController {
   }
 
   // stops any loop left from the previous run and starts a new one
-  private startLoop(): void {
+  // with keepPause, a paused simulation shows the new world and waits for Play.
+  // newGeneration false (hot change) keeps timing the generation that is running
+  private startLoop(keepPause: boolean = false, newGeneration: boolean = true): void {
     this.cancelTick();
     this._runId++;
     this._tickInFlight = false;
     // the new world is complete; the wait of the previous run no longer matters
     this.endWait(this._wait);
+    if (newGeneration) {
+      // the generation time counts from now, without the pauses of the old run
+      this._lastGenerationDate = new Date();
+      this._pauseTime = 0;
+      this._lastPauseDate = this._paused ? new Date() : undefined;
+    }
+    if (keepPause && this._paused) {
+      // no step runs, so nothing else redraws the canvas or updates the tabs
+      this.dispatchRedraw();
+      this.notifyStateChange();
+      return;
+    }
+    if (this._paused && this._lastPauseDate) {
+      this._pauseTime += new Date().getTime() - this._lastPauseDate.getTime();
+    }
     this._paused = false;
+    this._lastPauseDate = undefined;
+    this.notifyStateChange();
     this.mainLoop();
   }
 
@@ -480,8 +503,9 @@ export default class WorldController {
       await new Promise((resolve) => setTimeout(() => resolve(true), 1000));
       // the user may have restarted or loaded another simulation during the wait
       if (runId === this._runId) {
-        // not reseeded: with a fixed seed it would die out the same way again
-        this.startRun(this.simData, this.restartSimCode(this.simData), false);
+        // not reseeded: with a fixed seed it would die out the same way again.
+        // Paused during the wait, it stays paused
+        this.startRun(this.simData, this.restartSimCode(this.simData), false, true);
       }
       this.endWait(wait);
       return "restarted";

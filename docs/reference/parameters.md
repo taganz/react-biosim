@@ -17,7 +17,7 @@ The **Startup** column below shows the values loaded when the app opens ([simula
 The **Scenario** tab edits a draft. The running simulation keeps its own copy until you apply the draft with one of these buttons:
 
 - **Update simulation** applies the changes and keeps the current creatures, generation number and stats.
-- **Restart** applies the changes and starts again from generation 1. All evolution so far is lost.
+- **Restart** applies the changes and starts again from generation 1. All evolution so far is lost. A paused simulation stays paused, with the first generation on the map.
 - **Discard changes** puts the draft back to the values of the running simulation.
 
 The **Simulation** tab has no draft: its options apply at once to the running simulation, and the draft gets them too, so they never show as pending changes. The seed is stored at once too, but it only matters when a run starts, so it takes effect at the next **Restart**.

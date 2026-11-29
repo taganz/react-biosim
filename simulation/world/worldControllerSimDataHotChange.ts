@@ -8,7 +8,6 @@ import { SimulationData } from "../SimulationData";
 export default function worldControllerSimDataHotChange(worldController: WorldController, simulationData: SimulationData) : void {
 
       if (worldController ) {
-        const isPaused = worldController.isPaused;
 
         // worldGenerationsData state values 
         simulationData.worldGenerationsData.lastCreatureIdCreated = worldController.generations.lastCreatureIdCreated;
@@ -26,12 +25,9 @@ export default function worldControllerSimDataHotChange(worldController: WorldCo
         simulationData.worldControllerData.lastGenerationDuration = worldController.lastGenerationDuration;
         simulationData.worldControllerData.totalTime = worldController.totalTime;
         
-        // keep the creatures that are alive now, not the ones in simulationData.species
-        worldController.resumeRun(simulationData, worldController.generations.currentCreatures);
-        
-        if (isPaused) {
-          worldController.pause();
-        }
+        // keep the creatures that are alive now, not the ones in simulationData.species.
+        // A paused simulation stays paused without running a step
+        worldController.resumeRun(simulationData, worldController.generations.currentCreatures, true);
       } else {
         console.warn("worldControllerResumeRun worldController not found!")
       }

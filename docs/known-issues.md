@@ -50,6 +50,7 @@ None known.
 
 These items were on the old list, or found while writing these docs, and are now fixed:
 
+- **Restart** or loading a scenario or `.sim` file with the simulation paused set it running again at once, and so did the restart after an extinction when paused during its one-second wait. They now keep the pause, with the new world on the map. **Update simulation** while paused ran one step before pausing again; it now runs none. The time of the first generation after a restart or a load also counted the time since the previous generation started.
 - The thinking cost had two levels: a general `MASS_COST_PER_SENSOR` and `MASS_COST_PER_ACTION`, and a cost of each sensor and action that replaced it. Only the costs of each sensor and action remain; files with a general cost give it to every enabled sensor and action without one.
 - The attack cost, `ATTACK_COST_PER_MASS_TRY`, was an absolute mass while moving and reproducing cost multiples of birth mass. It is now `ATTACK_COST_PER_MASS`, a multiple of birth mass too, and files load with the same cost. `ATTACK_COST_PER_MASS_DO`, an extra cost of a successful attack that was always 0, is gone.
 - Moving could leave a creature with no mass: the threshold to move counted only `MOVE_COST_PER_MASS_DO`, but every attempt paid `MOVE_COST_PER_MASS_TRY` too. The two costs, always paid together, are now one `MOVE_COST_PER_MASS` (their sum), and the threshold counts all of it.
