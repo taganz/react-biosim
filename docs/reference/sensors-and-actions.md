@@ -8,11 +8,11 @@ Sensors and actions are switched on and off in **Scenario → Sensors / Actions*
 
 Every creature belongs to a **genus** (its trophic level), worked out from the actions its genes connect to ([CreatureGenus.ts](../../simulation/creature/CreatureGenus.ts)):
 
-| Genus | Common name | Rule | Colour in `trophicLevel` mode |
-|---|---|---|---|
-| `attack_plant` | animal | has a gene connected to **Attack** | blue |
-| `plant` | plant | otherwise, has a gene connected to **Photosynthesis** | green |
-| `unknown` | — | none of the above | black |
+| Genus | Common name | Rule | Colour in `trophicLevel` mode | Colour in `mobility` mode |
+|---|---|---|---|---|
+| `attack_plant` | animal | has a gene connected to **Attack** | blue | blue if its brain is connected to a movement action (MoveNorth, MoveSouth, MoveEast, MoveWest, RandomMove, MoveForward or MoveToPrey), orange if not |
+| `plant` | plant | otherwise, has a gene connected to **Photosynthesis** | green | green |
+| `unknown` | — | none of the above | black | grey |
 
 Each sensor and action also lists the genera it is **compatible** with. This only matters for strategies that build genomes for a given genus: Random Fixed Genera and Plants and Animals. Random genomes can connect any sensor to any action.
 

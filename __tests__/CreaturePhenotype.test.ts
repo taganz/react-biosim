@@ -1,4 +1,6 @@
-import CreaturePhenothype from "@/simulation/creature/CreaturePhenothype";
+import CreaturePhenothype, { MOBILITY_COLORS } from "@/simulation/creature/CreaturePhenothype";
+import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
+import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import Genome from "@/simulation/creature/brain/Genome";
 
 const hueOf = (color: string): number => {
@@ -56,3 +58,28 @@ describe('CreaturePhenotype', () => {
         expect(new Genome([1, 2, 3]).getHash()).not.toBe(new Genome([3, 2, 1]).getHash());
     });
 })
+
+// a brain with only what canMove() reads: the enabled actions and the final connections
+const fakeBrain = (enabledActions: string[], sinks: [NeuronType, number][]): CreatureBrain => ({
+    actions: { enabledActions },
+    brain: { connections: sinks.map(([sinkType, sinkId]) => ({ sourceType: NeuronType.SENSOR, sourceId: 0, sinkType, sinkId, weight: 1 })) },
+} as unknown as CreatureBrain);
+
+describe('mobility phenotype mode', () => {
+    const actions = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey"];
+
+    test('plants are green, animals orange when they cannot move and blue when they can', () => {
+        expect(CreaturePhenothype.mobilityColorAssign("plant", true)).toBe(MOBILITY_COLORS.plant);
+        expect(CreaturePhenothype.mobilityColorAssign("attack_plant", false)).toBe(MOBILITY_COLORS.staticAnimal);
+        expect(CreaturePhenothype.mobilityColorAssign("attack_plant", true)).toBe(MOBILITY_COLORS.mobileAnimal);
+        expect(CreaturePhenothype.mobilityColorAssign("unknown", true)).toBe(MOBILITY_COLORS.unknown);
+    });
+
+    test('a creature can move when a final connection leads to a movement action', () => {
+        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 2]]))).toBe(false);
+        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 2], [NeuronType.ACTION, 0]]))).toBe(true);
+        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 3]]))).toBe(true);
+        // a connection into neuron 0 is not MoveNorth
+        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.NEURON, 0]]))).toBe(false);
+    });
+});

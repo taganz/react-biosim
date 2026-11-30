@@ -109,7 +109,7 @@ Options of the running simulation. They apply at once (see [How changes are appl
 
 | UI label | Key | Allowed values | Startup | Notes |
 |---|---|---|---|---|
-| Phenotype mode | `worldGenerationsData.phenotypeColorMode` | `genome` (Genome), `trophicLevel` (Trophic level), `greenPlants` (Green plants) | `genome` | How creatures are coloured. `genome`: colour from the genome, so each species has its own colour. `trophicLevel`: green for plants and blue for animals, with the shade taken from the genome. `greenPlants`: a shade of green for each plant species and a non-green colour for each species of any other genus, both from a hash of the genome, so related species do not look alike. A change recolours the running creatures at once, also while paused. |
+| Phenotype mode | `worldGenerationsData.phenotypeColorMode` | `genome` (Genome), `trophicLevel` (Trophic level), `greenPlants` (Green plants), `mobility` (Mobility) | `genome` | How creatures are coloured. `genome`: colour from the genome, so each species has its own colour. `trophicLevel`: green for plants and blue for animals, with the shade taken from the genome. `greenPlants`: a shade of green for each plant species and a non-green colour for each species of any other genus, both from a hash of the genome, so related species do not look alike. `mobility`: green for plants, orange for animals whose brain has no connection to a movement action and blue for animals that have one ([list](sensors-and-actions.md#genus)). A change recolours the running creatures at once, also while paused. |
 
 ## Control bar: speed controls
 

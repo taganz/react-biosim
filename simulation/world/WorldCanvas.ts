@@ -87,11 +87,12 @@ export default class WorldCanvas {
     //this.selectionMethod?.onDrawAfterCreatures?.(this);
 
     // Draw objects. Reproduction areas (areaType 0) only matter to InsideReproductionAreaSelection,
-    // and continuous runs never call the selection method
+    // and continuous runs never call the selection method. The Run section can hide all of them
     const generations = this.worldController.generations;
     const showReproductionAreas = !generations.isContinuous
       && generations.selectionMethod.name === "InsideReproductionAreaSelection";
-    for (let i = 0; i < this.worldController.objects.length; i++) {
+    const objectCount = this.worldController.showObjects ? this.worldController.objects.length : 0;
+    for (let i = 0; i < objectCount; i++) {
       const obj = this.worldController.objects[i];
       if (obj.areaType === 0 && !showReproductionAreas) continue;
       obj.draw(this.ctx, this.size, this.worldController.simData.constants?.colors);
