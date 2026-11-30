@@ -28,6 +28,7 @@ export default function SimulationPanel() {
     (world) => world.generations.phenotypeColorMode,
     "genome"
   );
+  const showObjects = useWorldValue((world) => world.showObjects, true);
   const isSeedFixed = seed !== undefined;
 
   return (
@@ -108,12 +109,26 @@ export default function SimulationPanel() {
               <option value="genome">Genome</option>
               <option value="trophicLevel">Trophic level</option>
               <option value="greenPlants">Green plants</option>
+              <option value="mobility">Mobility</option>
             </SelectInput>
             <ul className="text-xs">
               <li><b>Genome:</b> the colour comes from the genome, so each species has its own colour.</li>
               <li><b>Trophic level:</b> green for plants and blue for animals. The shade comes from the genome.</li>
               <li><b>Green plants:</b> plants are shades of green, and every other species has its own colour that is not green.</li>
+              <li><b>Mobility:</b> green for plants, orange for animals that cannot move and blue for animals that can (their brain is connected to a movement action).</li>
             </ul>
+          </div>
+          <div className="flex flex-col gap-1">
+            <CheckboxInput
+              id="showObjects"
+              label="Show objects"
+              checked={showObjects}
+              onChange={(checked) => setRunOptions({ showObjects: checked })}
+            />
+            <p className="text-xs">
+              Draws the objects of the map on the world. Hidden objects still act on the creatures (obstacles
+              still block them), and saved images and GIFs leave them out too.
+            </p>
           </div>
         </div>
       </CollapsibleSection>

@@ -2,6 +2,8 @@
 import CreatureBrain from "./brain/CreatureBrain";
 import {Genus} from "./CreatureGenus";
 import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
+import { NeuronType } from "./brain/Neuron";
+import { ActionName } from "./brain/CreatureActions";
 
 // hues reserved for plants in the "greenPlants" mode. The rest of creatures avoid
 // a wider range, so that no yellow-green or blue-green can pass for a plant
@@ -9,6 +11,19 @@ const PLANT_HUE_MIN = 95;
 const PLANT_HUE_MAX = 140;
 const GREEN_HUE_MIN = 70;
 const GREEN_HUE_MAX = 170;
+
+// colours of the "mobility" mode
+export const MOBILITY_COLORS = {
+    plant: "#2e9e3a",       // green
+    staticAnimal: "#f08c1a", // orange: an animal with no movement action
+    mobileAnimal: "#2f6fdc", // blue: an animal connected to a movement action
+    unknown: "#808080",
+};
+
+// the actions that move a creature
+const MOVEMENT_ACTIONS: ActionName[] = [
+    "MoveNorth", "MoveSouth", "MoveEast", "MoveWest", "RandomMove", "MoveForward", "MoveToPrey",
+];
 
 export default class CreaturePhenothype {
     
@@ -34,6 +49,8 @@ export default class CreaturePhenothype {
                 break;
            case "greenPlants":
                 return CreaturePhenothype.greenPlantsColorAssign(genus, brain.genome.getHash());
+           case "mobility":
+                return CreaturePhenothype.mobilityColorAssign(genus, CreaturePhenothype.canMove(brain));
             default:
                 throw new Error("error PHENOTYPE_COLOR_MODE")
         }
@@ -77,5 +94,20 @@ export default class CreaturePhenothype {
         return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
     }
 
+
+    // plants green; animals orange when they cannot move and blue when they can
+    static mobilityColorAssign(genus: Genus, canMove: boolean): string {
+        if (genus == "plant") return MOBILITY_COLORS.plant;
+        if (genus == "attack_plant") return canMove ? MOBILITY_COLORS.mobileAnimal : MOBILITY_COLORS.staticAnimal;
+        return MOBILITY_COLORS.unknown;
+    }
+
+    // whether a final connection of the brain leads to a movement action
+    static canMove(brain: CreatureBrain): boolean {
+        const enabledActions = brain.actions.enabledActions;
+        return brain.brain.connections.some((connection) =>
+            connection.sinkType === NeuronType.ACTION
+            && MOVEMENT_ACTIONS.includes(enabledActions[connection.sinkId]));
+    }
 
 }

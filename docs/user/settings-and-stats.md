@@ -51,11 +51,12 @@ Some changes behave differently depending on how you apply them:
 
 The options of the running simulation. They have no draft: a change applies at once, also while paused, and never shows as a pending change in the Scenario tab. **Update simulation** and **Restart** keep them.
 
-There are three collapsible sections, closed at first (click a title to open it): **Run** has the simulation code, the seed and the phenotype mode, and the other two show how the run is going.
+There are three collapsible sections, closed at first (click a title to open it): **Run** has the simulation code, the seed, the phenotype mode and whether objects are shown, and the other two show how the run is going.
 
 - **Simulation code:** a name for the run, used in the names of saved files, images, GIFs and logs. Changing it renames the running simulation straight away. **Restart**, and the automatic restart after an extinction, keep a code you chose. They also keep the code when the seed is fixed and the scenario has not changed, because the restart repeats the same simulation. Otherwise they pick a new random one.
 - **Fixed seed:** off, every **Restart** picks a new random seed. On, every **Restart** repeats the same simulation (same settings and map); change the number to get another one. Turning it on fills in the seed of the running simulation, and **Fix this seed** does the same later, so you can repeat a run you liked. The seed only takes effect at the next **Restart**: the running simulation keeps its random sequence.
-- **Phenotype mode** only changes how creatures are coloured: by genome, so each species has its own colour; by trophic level (green plants, blue animals); or with green plants, where plants are shades of green and every other species has its own colour that is not green. The creatures are recoloured straight away.
+- **Phenotype mode** only changes how creatures are coloured: by genome, so each species has its own colour; by trophic level (green plants, blue animals); with green plants, where plants are shades of green and every other species has its own colour that is not green; or by mobility, where plants are green, animals that cannot move are orange and animals that can move are blue (an animal can move when its brain is connected to a movement action). The creatures are recoloured straight away.
+- **Show objects:** draws the objects of the map on the world. Turn it off to see the creatures under them. Hidden objects still act as usual (obstacles still block creatures), and saved images and GIFs leave them out too. It is a view option: it is not saved with the simulation, and it is on again when the page is reloaded.
 
 ### Fitness chart
 

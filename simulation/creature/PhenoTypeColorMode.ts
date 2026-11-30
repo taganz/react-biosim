@@ -1,1 +1,1 @@
-export type PhenoTypeColorMode = "genome" | "trophicLevel" | "greenPlants";
+export type PhenoTypeColorMode = "genome" | "trophicLevel" | "greenPlants" | "mobility";

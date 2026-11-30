@@ -31,6 +31,8 @@ export interface RunOptions {
   /** null: a new random seed for every run */
   seed?: number | null;
   phenotypeColorMode?: PhenoTypeColorMode;
+  /** whether the world canvas draws the objects; a view option, not saved */
+  showObjects?: boolean;
 }
 
 export default class WorldController {
@@ -56,6 +58,8 @@ export default class WorldController {
   stepsPerGen: number = 0;
   initialPopulation: number = 0;
   objects: WorldObject[] = [];   // to be set externally
+  // whether the world canvas draws the objects. They still act on the creatures when hidden
+  showObjects = true;
   //waterFirstRainPerCell: number = 0;
   //waterCellCapacity: number = 0;
   
@@ -667,11 +671,13 @@ export default class WorldController {
   /**
    * Changes the run options of the Simulation tab, which apply at once: the simulation
    * code (renames the running simulation, and later restarts keep it), the seed (used by
-   * the next restart; null makes it random) and the phenotype color mode.
+   * the next restart; null makes it random), the phenotype color mode and whether the
+   * objects are drawn (a view option, kept in the controller and not in simData).
    * simData is replaced, not mutated, like in setLogOptions(). Returns the new simData.
    */
   setRunOptions(options: RunOptions) : SimulationData {
-    const { simCode, seed, phenotypeColorMode } = options;
+    const { simCode, seed, phenotypeColorMode, showObjects } = options;
+    if (showObjects !== undefined) this.showObjects = showObjects;
     const worldControllerData = { ...this.simData.worldControllerData };
     const worldGenerationsData = { ...this.simData.worldGenerationsData };
     if (simCode !== undefined) {
@@ -692,8 +698,8 @@ export default class WorldController {
       && (worldControllerData.seed === undefined || worldControllerData.seed === this.seed);
     this.simData = { ...this.simData, worldControllerData, worldGenerationsData };
     if (isRunStart) this.runStartSimData = this.simData;
-    // the colors change also while paused
-    if (phenotypeColorMode !== undefined) this.dispatchRedraw();
+    // the colors and the objects change also while paused
+    if (phenotypeColorMode !== undefined || showObjects !== undefined) this.dispatchRedraw();
     this.notifyStateChange();
     return this.simData;
   }
