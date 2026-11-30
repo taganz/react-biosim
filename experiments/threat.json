@@ -1,0 +1,85 @@
+{
+  "name": "threat",
+  "base": "startup",
+  "overrides": {
+    "constants": {
+      "POPULATION_DEFAULT_SPECIES": [
+        {
+          "name": "Planta",
+          "share": 6,
+          "genome": [
+            -2088378368,
+            -2088312832
+          ]
+        },
+        {
+          "name": "Huidor",
+          "share": 1,
+          "genome": [
+            -2071396352,
+            -2071527424,
+            -2088460288,
+            -2105098240
+          ]
+        },
+        {
+          "name": "Paseante",
+          "share": 1,
+          "genome": [
+            -2088460288,
+            -2088304640,
+            -2105098240
+          ]
+        }
+      ]
+    },
+    "worldControllerData": {
+      "size": 100,
+      "stepsPerGen": 300,
+      "MASS_WATER_TO_MASS_PER_STEP": 0.25,
+      "MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE": 0.005,
+      "MOVE_COST_PER_MASS": 0.04,
+      "ATTACK_MIN_PREY_MASS_FACTOR": 1,
+      "ATTACK_SAME_GENUS": true,
+      "ASSIMILATION_EFFICIENCY": {
+        "plant": {
+          "photosynthesis": 1
+        },
+        "attack_plant": {
+          "photosynthesis": 0,
+          "prey": 1
+        }
+      }
+    },
+    "worldGenerationsData": {
+      "simulationType": "continuous",
+      "metabolismEnabled": true,
+      "maxAge": 1000,
+      "populationStrategy": "DefaultSpeciesPopulation",
+      "initialPopulation": 2400,
+      "initialGenomeSize": 4,
+      "maxGenomeSize": 8,
+      "maxNumberNeurons": 1,
+      "mutationProbability": 0,
+      "geneInsertionDeletionProbability": 0,
+      "enabledSensors": [
+        "HorizontalPosition",
+        "VerticalPosition",
+        "Oscillator",
+        "Random",
+        "Threat"
+      ],
+      "enabledActions": [
+        "MoveNorth",
+        "MoveSouth",
+        "MoveEast",
+        "MoveWest",
+        "RandomMove",
+        "Photosynthesis",
+        "Reproduction",
+        "Attack",
+        "FleeOrChase"
+      ]
+    }
+  }
+}

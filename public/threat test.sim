@@ -1,0 +1,172 @@
+{
+  "version": 4,
+  "constants": {
+    "PRETTIFY_OUTPUT_TO_COPY": true,
+    "PRETTIFY_OUTPUT_TO_FILE": true,
+    "LOG_SPECIES": true,
+    "LOG_CREATURES": false,
+    "LOG_INCLUDE_DEAD": true,
+    "LOG_EVERY_N_STEPS": 0,
+    "LOG_CREATURE_GENOME": false,
+    "LOG_SPECIES_CREATURE_LIST": false,
+    "LOG_LOCALE_STRING": "es-ES",
+    "LOG_MAX_ROWS": 1000000,
+    "GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
+    "GREATEST_MASS_SELECTION_TOP_SURVIVORS": 0.05,
+    "POPULATION_DEFAULT_SPECIES": [
+      {
+        "name": "Planta",
+        "share": 6,
+        "genome": [
+          -2088378368,
+          -2088312832
+        ]
+      },
+      {
+        "name": "Huidor",
+        "share": 1,
+        "genome": [
+          -2071396352,
+          -2071527424,
+          -2088460288,
+          -2105098240
+        ]
+      },
+      {
+        "name": "Paseante",
+        "share": 1,
+        "genome": [
+          -2088460288,
+          -2088304640,
+          -2105098240
+        ]
+      }
+    ],
+    "POPULATION_DEFAULT_GENUS": [],
+    "SIM_CODE_LENGTH": 3,
+    "colors": {
+      "reproduction": "rgba(0,0,255,0.1)",
+      "obstacle": "rgb(60, 60, 60)",
+      "rain": "rgba(0, 200, 255, 0.15)",
+      "spawn": "rgba(255, 255, 0, 0.1)"
+    },
+    "DETECT_RADIUS": 10
+  },
+  "worldGenerationsData": {
+    "simulationType": "continuous",
+    "maxAge": 1000,
+    "populationStrategy": "DefaultSpeciesPopulation",
+    "selectionMethod": "InsideReproductionAreaSelection",
+    "initialPopulation": 2400,
+    "initialGenomeSize": 4,
+    "maxGenomeSize": 8,
+    "maxNumberNeurons": 1,
+    "mutationMode": "wholeGene",
+    "mutationProbability": 0,
+    "deletionRatio": 0.5,
+    "geneInsertionDeletionProbability": 0,
+    "enabledSensors": [
+      "HorizontalPosition",
+      "VerticalPosition",
+      "Oscillator",
+      "Random",
+      "Threat"
+    ],
+    "enabledActions": [
+      "MoveNorth",
+      "MoveSouth",
+      "MoveEast",
+      "MoveWest",
+      "RandomMove",
+      "Photosynthesis",
+      "Reproduction",
+      "Attack",
+      "FleeOrChase"
+    ],
+    "metabolismEnabled": true,
+    "phenotypeColorMode": "genome",
+    "plantGenes": [
+      -2071543808,
+      -2071486464
+    ],
+    "lastCreatureIdCreated": 0,
+    "lastCreatureCount": 0,
+    "lastSurvivorsCount": 0,
+    "lastFitnessMaxValue": 0,
+    "lastSurvivalRate": 0
+  },
+  "worldControllerData": {
+    "size": 100,
+    "stepsPerGen": 300,
+    "MASS_WATER_TO_MASS_PER_STEP": 0.25,
+    "MASS_AT_BIRTH_PLANT": 1,
+    "MASS_AT_BIRTH_ATTACK_PLANT": 3,
+    "MASS_MAX_MULTIPLE_MASS_AT_BIRT": 5,
+    "MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE": 0.005,
+    "MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY": 0.01,
+    "SENSOR_COSTS": {},
+    "ACTION_COSTS": {},
+    "STAMINA_DEFAULT": 1,
+    "STAMINA_MIN": 0.05,
+    "STAMINA_MUTATION_STEP": 0.05,
+    "REPRODUCTION_COST_PER_MASS_TRY": 0.1,
+    "REPRODUCTION_COST_PER_MASS_DO": 0.25,
+    "REPRODUCTION_MULTIPLE_MASS_AT_BIRTH": 3,
+    "REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT": 4,
+    "ACTION_ATTACK_OFFSET": 0.6,
+    "MOVE_COST_PER_MASS": 0.04,
+    "MOVE_MULTIPLE_MASS_AT_BIRTH": 0,
+    "ATTACK_COST_PER_MASS": 0.007,
+    "ATTACK_MIN_PREY_MASS_FACTOR": 1,
+    "ATTACK_SAME_GENUS": true,
+    "ASSIMILATION_EFFICIENCY": {
+      "plant": {
+        "photosynthesis": 1
+      },
+      "attack_plant": {
+        "photosynthesis": 0,
+        "prey": 1
+      }
+    },
+    "pauseBetweenSteps": 0,
+    "immediateSteps": 1000,
+    "pauseBetweenGenerations": 0,
+    "simCode": "H4F",
+    "currentGen": 1,
+    "currentStep": 1,
+    "lastGenerationDuration": 0,
+    "totalTime": 0,
+    "seed": 2843233537
+  },
+  "waterData": {
+    "waterFirstRainPerCell": 50,
+    "waterCellCapacity": 400,
+    "waterRainMaxPerCell": 50,
+    "waterTotalPerCell": 130,
+    "waterEvaporationPerCellPerGeneration": 10,
+    "rainType": "rainTypeUniform"
+  },
+  "worldObjects": [
+    {
+      "data": {
+        "x": 0.47,
+        "y": 0.01,
+        "width": 0.53,
+        "height": 1,
+        "relative": true
+      },
+      "type": "RectangleReproductionArea"
+    },
+    {
+      "data": {
+        "x": 0,
+        "y": 0.9,
+        "width": 0.01,
+        "height": 0.01,
+        "relative": true,
+        "color": "rgb(60, 60, 60)"
+      },
+      "type": "RectangleObject"
+    }
+  ]
+}
