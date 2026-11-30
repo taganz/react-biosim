@@ -10,7 +10,7 @@ Every creature belongs to a **genus** (its trophic level), worked out from the a
 
 | Genus | Common name | Rule | Colour in `trophicLevel` mode | Colour in `mobility` mode |
 |---|---|---|---|---|
-| `attack_plant` | animal | has a gene connected to **Attack** | blue | blue if its brain is connected to a movement action (MoveNorth, MoveSouth, MoveEast, MoveWest, RandomMove, MoveForward or MoveToPrey), orange if not |
+| `attack_plant` | animal | has a gene connected to **Attack** | blue | blue if its brain is connected to a movement action (MoveNorth, MoveSouth, MoveEast, MoveWest, RandomMove, MoveForward, MoveToPrey or FleeOrChase), orange if not |
 | `plant` | plant | otherwise, has a gene connected to **Photosynthesis** | green | green |
 | `unknown` | — | none of the above | black | grey |
 

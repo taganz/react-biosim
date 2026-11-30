@@ -66,7 +66,7 @@ const fakeBrain = (enabledActions: string[], sinks: [NeuronType, number][]): Cre
 } as unknown as CreatureBrain);
 
 describe('mobility phenotype mode', () => {
-    const actions = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey"];
+    const actions = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey", "FleeOrChase"];
 
     test('plants are green, animals orange when they cannot move and blue when they can', () => {
         expect(CreaturePhenothype.mobilityColorAssign("plant", true)).toBe(MOBILITY_COLORS.plant);
@@ -79,6 +79,7 @@ describe('mobility phenotype mode', () => {
         expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 2]]))).toBe(false);
         expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 2], [NeuronType.ACTION, 0]]))).toBe(true);
         expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 3]]))).toBe(true);
+        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 4]]))).toBe(true);
         // a connection into neuron 0 is not MoveNorth
         expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.NEURON, 0]]))).toBe(false);
     });

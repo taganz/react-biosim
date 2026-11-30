@@ -23,6 +23,7 @@ export const MOBILITY_COLORS = {
 // the actions that move a creature
 const MOVEMENT_ACTIONS: ActionName[] = [
     "MoveNorth", "MoveSouth", "MoveEast", "MoveWest", "RandomMove", "MoveForward", "MoveToPrey",
+    "FleeOrChase",
 ];
 
 export default class CreaturePhenothype {
