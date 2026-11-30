@@ -3,6 +3,7 @@ import Genome from "./brain/Genome";
 import { probabilityToBool } from "../helpers/helpers";
 import { random } from "../helpers/random";
 import {GridPosition } from "../world/grid/Grid";
+import type { DetectedCreature } from "../world/grid/GridDetect";
 import CreatureMass from "./CreatureMass";
 import CreatureAttack from "./CreatureAttack";
 import CreatureReproduction from "./CreaturerReproduction";
@@ -262,19 +263,40 @@ export default class Creature {
   // strong as the output on each axis. Next to it (N, E, S or W) it can attack, so no urge; in a
   // diagonal neighbour cell it moves on one axis only, to a free cell, horizontally if it can
   moveToPrey(actionInputValue: number) {
-    const prey = this.brain.sensedPrey;
-    if (!prey) return;
-    const [x, y] = this.position;
-    const dx = Math.sign(prey.position[0] - x);
-    const dy = Math.sign(prey.position[1] - y);
-    if (prey.distance === 1) {
-      if (dx === 0 || dy === 0) return;
-      const grid = this.generations.grid;
-      if (grid.isTileEmpty(x + dx, y)) this.addUrgeToMove(dx * actionInputValue, 0);
-      else if (grid.isTileEmpty(x, y + dy)) this.addUrgeToMove(0, dy * actionInputValue);
+    this.moveTowards(this.brain.sensedPrey, actionInputValue);
+  }
+
+  // FleeOrChase: from the closest prey or predator found at the start of the thought (the one the
+  // Threat sensor sees). A positive output urges away from it on each axis that leads to it, as
+  // strong as the output; a negative one urges towards it like MoveToPrey, as strong as -output
+  fleeOrChase(actionInputValue: number) {
+    const target = this.brain.sensedThreat;
+    if (!target) return;
+    if (actionInputValue < 0) {
+      this.moveTowards(target, -actionInputValue);
       return;
     }
-    this.addUrgeToMove(dx * actionInputValue, dy * actionInputValue);
+    const dx = Math.sign(target.position[0] - this.position[0]);
+    const dy = Math.sign(target.position[1] - this.position[1]);
+    this.addUrgeToMove(-dx * actionInputValue, -dy * actionInputValue);
+  }
+
+  // an urge towards target, as strong as strength on each axis that leads to it. Next to it (N, E,
+  // S or W) it can attack, so no urge; in a diagonal neighbour cell it moves on one axis only, to
+  // a free cell, horizontally if it can
+  private moveTowards(target: DetectedCreature | null, strength: number) {
+    if (!target) return;
+    const [x, y] = this.position;
+    const dx = Math.sign(target.position[0] - x);
+    const dy = Math.sign(target.position[1] - y);
+    if (target.distance === 1) {
+      if (dx === 0 || dy === 0) return;
+      const grid = this.generations.grid;
+      if (grid.isTileEmpty(x + dx, y)) this.addUrgeToMove(dx * strength, 0);
+      else if (grid.isTileEmpty(x, y + dy)) this.addUrgeToMove(0, dy * strength);
+      return;
+    }
+    this.addUrgeToMove(dx * strength, dy * strength);
   }
 
   findPreyDirection(): Direction4 {

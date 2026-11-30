@@ -1,5 +1,5 @@
 import { random } from "@/simulation/helpers/random";
-import { DetectedCreature, detectClosest } from "@/simulation/world/grid/GridDetect";
+import { ClassifiedCreature, DetectedCreature, detectClosest, detectClosestClassified } from "@/simulation/world/grid/GridDetect";
 import Creature from "../Creature";
 import { Genus } from "../CreatureGenus";
 import Connection from "./Connection";
@@ -15,7 +15,7 @@ const enum SensorCode {
   HorizontalBorderDistance, VerticalBorderDistance, BorderDistance,
   TouchNorth, TouchEast, TouchSouth, TouchWest, Pain, PopulationDensity, Mass,
   PreyDistance, PreyNorth, PreyEast, PreySouth, PreyWest, PredatorDistance, PredatorDirection,
-  PreyProximity,
+  PreyProximity, Threat,
 }
 
 // the sensors that read the closest prey, found by one search shared by all of them
@@ -66,7 +66,8 @@ export type SensorName =
   | "PreyWest"              // 21
   | "PredatorDistance"      // 22
   | "PredatorDirection"     // 23
-  | "PreyProximity";        // 24
+  | "PreyProximity"         // 24
+  | "Threat";               // 25
 
 export type Sensor = {
   name: SensorName;
@@ -264,6 +265,14 @@ export default class CreatureSensors {
       compatibleGenus: ["attack_plant"],
       mainGenus: null,
     },
+    // the closest creature that can eat this one (positive) or that this one can eat (negative)
+    Threat: {
+      name: "Threat",
+      enabled: false,
+      neuronCount: 1,
+      compatibleGenus: ["plant", "attack_plant"],
+      mainGenus: null,
+    },
   };
 
 
@@ -375,6 +384,11 @@ export default class CreatureSensors {
     return this.readsSensors(connections, preySensorNames);
   }
 
+  // whether one of the connections reads the Threat sensor
+  readsThreatSensor(connections: Connection[]): boolean {
+    return this.readsSensors(connections, ["Threat"]);
+  }
+
   // whether one of the connections reads the Random sensor
   readsRandomSensor(connections: Connection[]): boolean {
     return this.readsSensors(connections, ["Random"]);
@@ -415,13 +429,30 @@ export default class CreatureSensors {
       creature.preyGenus);
   }
 
+  // 1 if candidate can eat creature, -1 if creature can eat candidate, 0 otherwise. Both can be
+  // true only with ATTACK_MIN_PREY_MASS_FACTOR below 2 (similar masses): the danger counts, so 1
+  static classifyThreat(creature: Creature, candidate: Creature): number {
+    if (candidate._attack.canEat(creature)) return 1;
+    if (creature._attack.canEat(candidate)) return -1;
+    return 0;
+  }
+
+  // the closest creature within DETECT_RADIUS that can eat this one or that this one can eat,
+  // or null; creatures that are neither are skipped. The search the Threat sensor and the
+  // FleeOrChase action share. Its value is 1 for a predator, -1 for a prey
+  static searchThreat(creature: Creature): ClassifiedCreature | null {
+    return detectClosestClassified(creature.generations.grid, creature.position,
+      creature.generations.worldController.simData.constants.DETECT_RADIUS,
+      creature, CreatureSensors.classifyThreat);
+  }
+
   // Writes the value of the sensors in ids (enabled ids, ascending) at their id in values and
   // leaves the other values as they are. Only Random draws a number and only the prey sensors
   // search the prey (once for all of them), so a brain computes only the sensors it reads.
   // sensedPrey is the result of a search already made in this step (null: no prey); undefined
-  // searches here if a prey sensor needs it
+  // searches here if a prey sensor needs it. sensedThreat is the same for the Threat sensor
   writeOutputs(creature: Creature, ids: number[], values: number[],
-      sensedPrey?: DetectedCreature | null): void {
+      sensedPrey?: DetectedCreature | null, sensedThreat?: ClassifiedCreature | null): void {
     const codes = this.enabledCodes;
     const position = creature.position;
     const worldSize = creature.generations.grid.size;
@@ -534,6 +565,14 @@ export default class CreatureSensors {
         case SensorCode.Mass:
           value = creature.mass;
           break;
+        case SensorCode.Threat: {
+          // the sign says who can eat whom (positive: it can eat me), the size how close it is:
+          // 1 for a neighbour, falling to 1 / DETECT_RADIUS at the edge of the radius; 0 for none
+          const threat = sensedThreat !== undefined ? sensedThreat : CreatureSensors.searchThreat(creature);
+          const radius = Math.abs(creature.generations.worldController.simData.constants.DETECT_RADIUS);
+          value = threat ? threat.value * (radius + 1 - threat.distance) / radius : 0;
+          break;
+        }
         default:
           // PredatorDistance and PredatorDirection are not implemented: a connection that reads
           // them gets no value and the brain computes NaN, as before (see docs/known-issues.md)

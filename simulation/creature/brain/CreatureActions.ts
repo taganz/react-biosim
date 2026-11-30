@@ -16,7 +16,8 @@ export type ActionName =
   | "Reproduction"
   | "Attack"
   | "Stamina"
-  | "MoveToPrey";
+  | "MoveToPrey"
+  | "FleeOrChase";
 
 export type Action = {
   name: ActionName;
@@ -98,6 +99,13 @@ export default class CreatureActions {
     // moves towards the closest prey, the one the prey sensors see
     MoveToPrey: {
       name: "MoveToPrey", // 10
+      enabled: false,
+      compatibleGenus: ["attack_plant"],
+      mainGenus: null,
+    },
+    // moves away from the creature the Threat sensor sees (positive output) or towards it (negative)
+    FleeOrChase: {
+      name: "FleeOrChase", // 11
       enabled: false,
       compatibleGenus: ["attack_plant"],
       mainGenus: null,
@@ -324,6 +332,16 @@ export default class CreatureActions {
   if (this.data.MoveToPrey.enabled) {
     if (input > 0) {
       creature.moveToPrey(input);
+    }
+
+    currentIndex++;
+    input = values[currentIndex];
+  }
+
+  // FleeOrChase: positive flees, negative chases
+  if (this.data.FleeOrChase.enabled) {
+    if (input !== 0) {
+      creature.fleeOrChase(input);
     }
 
     currentIndex++;

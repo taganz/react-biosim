@@ -5,7 +5,7 @@ import Genome from "./Genome";
 import { Network } from "./Network";
 import Connection from "./Connection";
 import { NeuronType } from "./Neuron";
-import { DetectedCreature } from "@/simulation/world/grid/GridDetect";
+import { ClassifiedCreature, DetectedCreature } from "@/simulation/world/grid/GridDetect";
 import { buildNetworkFromGenes, initialNeuronOutput } from "./buildNetwork";
 
 export { initialNeuronOutput };
@@ -28,6 +28,10 @@ export default class CreatureBrain {
     usesPreySearch: boolean = false;
     // the closest prey found at the start of the last thought (null: none, or no search)
     sensedPrey: DetectedCreature | null = null;
+    // whether the brain needs the closest prey or predator: it reads Threat or is connected to FleeOrChase
+    usesThreatSearch: boolean = false;
+    // the closest prey or predator found at the start of the last thought (null: none, or no search)
+    sensedThreat: ClassifiedCreature | null = null;
     // whether a final connection reads the Random sensor: without one it draws no number
     usesRandomSensor: boolean = false;
     // the enabled ids of the sensors that the final connections read: only these are computed
@@ -67,12 +71,12 @@ export default class CreatureBrain {
         // each network keeps its own sensor values: the UI shows those of the selected creature
         const inputs = this.brain.inputs;
         // one search for the prey sensors and MoveToPrey, before any action changes the grid
-        if (this.usesPreySearch) {
-            this.sensedPrey = CreatureSensors.searchPrey(this.creature);
-            this.sensors.writeOutputs(this.creature, this.sensorIds, inputs, this.sensedPrey);
-        } else {
-            this.sensors.writeOutputs(this.creature, this.sensorIds, inputs);
-        }
+        // and one for Threat and FleeOrChase
+        if (this.usesPreySearch) this.sensedPrey = CreatureSensors.searchPrey(this.creature);
+        if (this.usesThreatSearch) this.sensedThreat = CreatureSensors.searchThreat(this.creature);
+        this.sensors.writeOutputs(this.creature, this.sensorIds, inputs,
+            this.usesPreySearch ? this.sensedPrey : undefined,
+            this.usesThreatSearch ? this.sensedThreat : undefined);
         const outputs = this.brain.feedForward(inputs);
         this.actions.executeActions(this.creature, outputs);
 
@@ -94,6 +98,9 @@ export default class CreatureBrain {
         const moveToPreyId = this.actions.data.MoveToPrey.enabled ? this.actions.actionNameToId("MoveToPrey") : -1;
         this.usesPreySearch = this.usesPreySensors || finalConnections.some((connection) =>
             connection.sinkType === NeuronType.ACTION && connection.sinkId === moveToPreyId);
+        const fleeOrChaseId = this.actions.data.FleeOrChase.enabled ? this.actions.actionNameToId("FleeOrChase") : -1;
+        this.usesThreatSearch = this.sensors.readsThreatSensor(finalConnections) || finalConnections.some((connection) =>
+            connection.sinkType === NeuronType.ACTION && connection.sinkId === fleeOrChaseId);
         this.usesRandomSensor = this.sensors.readsRandomSensor(finalConnections);
         this.sensorIds = this.sensors.readSensorIds(finalConnections);
         this.thinkCost = this.computeThinkCost(finalConnections);

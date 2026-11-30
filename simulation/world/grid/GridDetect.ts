@@ -116,3 +116,49 @@ export function detectClosest(grid: Grid, origin: GridPosition, radius: number, 
     }
     return null;
 }
+
+export interface ClassifiedCreature extends DetectedCreature {
+    // what classify returned for it, never 0
+    value: number;
+}
+
+// returns the closest creature inside radius distance for which classify(searcher, creature) is
+// not 0, with that value. The same rings, bounds and order as detectClosest: among creatures at
+// the same distance, the last one by x, then by y. classify gets the searcher so that callers
+// need no closure per search
+export function detectClosestClassified(grid: Grid, origin: GridPosition, radius: number,
+        searcher: Creature, classify: (searcher: Creature, creature: Creature) => number): ClassifiedCreature | null {
+    const absRadius = Math.abs(radius);
+    const x0 = origin[0];
+    const y0 = origin[1];
+    const [minX, minY] = grid.clamp(x0 - absRadius, y0 - absRadius);
+    const [maxX, maxY] = grid.clamp(x0 + absRadius, y0 + absRadius);
+
+    for (let distance = 1; distance <= absRadius; distance++) {
+        const fromX = Math.max(x0 - distance, minX);
+        const toX = Math.min(x0 + distance, maxX);
+        const fromY = Math.max(y0 - distance, minY);
+        const toY = Math.min(y0 + distance, maxY);
+        let found: Creature | null = null;
+        let foundValue = 0;
+        let foundX = 0;
+        let foundY = 0;
+
+        for (let i = fromX; i <= toX; i++) {
+            // a side of the ring is the whole column; inside the ring, only its top and bottom cells
+            const side = i === x0 - distance || i === x0 + distance;
+            const step = side ? 1 : 2 * distance;
+            for (let j = side ? fromY : y0 - distance; j <= toY; j += step) {
+                if (j < fromY) continue;
+                const creature = grid.cell(i, j).creature;
+                if (creature == null) continue;
+                const value = classify(searcher, creature);
+                if (value !== 0) { found = creature; foundValue = value; foundX = i; foundY = j; }
+            }
+        }
+        if (found) {
+            return { position: [foundX, foundY], distance: distance, genus: found._genus, value: foundValue };
+        }
+    }
+    return null;
+}

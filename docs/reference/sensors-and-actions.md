@@ -47,6 +47,7 @@ Sensor outputs are mostly between 0 and 1. Genus columns: P = plant, A = animal.
 | 22 | PredatorDistance | Not implemented yet (see [known issues](#known-issues)). | | ✓ |
 | 23 | PredatorDirection | Not implemented yet (see [known issues](#known-issues)). | | ✓ |
 | 24 | PreyProximity | How close the closest prey is: `(DETECT_RADIUS + 1 − distance) / DETECT_RADIUS`, so 1 for a neighbour (diagonals included) and `1 / DETECT_RADIUS` at the edge of the radius. 0 if there is none. Unlike PreyDistance it is between 0 and 1 and grows as the prey gets closer. Disabled by default. | | ✓ |
+| 25 | Threat | The closest creature within `DETECT_RADIUS` that can eat this one (a predator) or that this one can eat (a prey), skipping those that are neither. Positive for a predator, negative for a prey; its size is the proximity, as in PreyProximity, so between −1 and 1. 0 if there is none. Disabled by default. See [Threat and FleeOrChase](#threat-and-fleeorchase). | ✓ | ✓ |
 
 The # column is the position in the full list. Genes do not use this number: they use the position among the **enabled** sensors (see [Gene encoding](#gene-encoding)).
 
@@ -67,6 +68,7 @@ Each action reads the output of its neuron once per step in which the brain runs
 | 8 | Attack | Only when the output is above `ACTION_ATTACK_OFFSET` (0.6). Attacks a creature it can eat in one of the 4 neighbouring cells. Files saved before format 3 had two attack actions, AttackPlant and AttackAnimal, which did the same; they load as Attack (see [Save format](../development/serialization.md#compatibility)). | | ✓ |
 | 9 | Stamina | Not executed: the weight of the first gene that drives it sets the creature's stamina, how often its brain runs. Disabled by default. See [Stamina](#stamina). | ✓ | ✓ |
 | 10 | MoveToPrey | Adds an urge to move towards the closest prey, the one the prey sensors see, as strong as the output on each axis that leads to it. Disabled by default. See [MoveToPrey](#movetoprey). | | ✓ |
+| 11 | FleeOrChase | Runs when the output is not 0. Positive: an urge to move away from the creature the Threat sensor sees; negative: an urge towards it, like MoveToPrey. Disabled by default. See [Threat and FleeOrChase](#threat-and-fleeorchase). | | ✓ |
 
 **Movement.** The urges from all movement actions are added up separately for x and for y. On each axis the creature moves one cell, in the direction of the urge, with probability `|tanh(urge)|`. So it moves at most one cell per axis per step, and only if the target cell is free.
 
@@ -79,7 +81,15 @@ Each action reads the output of its neuron once per step in which the brain runs
 - It looks only for the prey genus, like the sensors. It also heads for prey too heavy to eat (see [Attack](#actions)).
 - In the steps a creature does not think (Stamina), the urge stays, like the other movement actions.
 
-**Sensors a brain does not read.** A brain computes only the sensors that one of its connections reads; the others stay at 0, a value nothing reads. Which sensors a brain reads is decided once, when the brain is built. This matters for two sensors: the six prey sensors share one search, the most expensive sensor, which a brain with no connection from them and none to MoveToPrey skips (MoveToPrey uses the same search); and the Random sensor draws a number only for a brain that reads it, so brains that do not read it leave the random sequence alone.
+**Threat and FleeOrChase.** One search, made at the start of the thought by a brain that reads Threat or is connected to FleeOrChase, finds the closest creature within `DETECT_RADIUS` that is a predator or a prey of this one, with the rules of [Attack](#actions) seen from both sides: a prey is one this creature can eat now, a predator one that can eat it now. Creatures that are neither (its own species, another genus too heavy to eat, any animal for an animal while `ATTACK_SAME_GENUS` is off) are skipped, so they do not hide a predator further away. Among creatures at the same distance it takes the same one as the prey search.
+- **Threat** is `+proximity` for a predator and `−proximity` for a prey, with proximity `(DETECT_RADIUS + 1 − distance) / DETECT_RADIUS`.
+- **FleeOrChase** with a positive output urges away from that creature on each axis that leads to it, as strong as the output (one axis if it is in line). With a negative output it urges towards it as MoveToPrey does, as strong as −output, including the stop next to it and the diagonal case.
+- So one gene Threat → FleeOrChase with a positive weight makes a creature flee predators and chase prey, and the stronger the closer they are.
+- **Who is a predator.** Only animals eat. Without `ATTACK_SAME_GENUS` an animal never has a predator, so for animals Threat is never positive; plants see the animals that can eat them, but cannot move.
+- If each can eat the other, which happens only with `ATTACK_MIN_PREY_MASS_FACTOR` below 2 and similar masses, it counts as a predator.
+- Masses are compared at the moment of the search, so a creature that grows can turn from prey into predator.
+
+**Sensors a brain does not read.** A brain computes only the sensors that one of its connections reads; the others stay at 0, a value nothing reads. Which sensors a brain reads is decided once, when the brain is built. This matters for three cases: the six prey sensors share one search, the most expensive sensor, which a brain with no connection from them and none to MoveToPrey skips (MoveToPrey uses the same search); the Threat sensor and FleeOrChase share another search, skipped by a brain that uses neither; and the Random sensor draws a number only for a brain that reads it, so brains that do not read it leave the random sequence alone.
 
 **Attack.** The target is a neighbour the attacker can eat: one of a different genus (with `ATTACK_SAME_GENUS`, also another species of its genus), at most half as heavy as the attacker (`ATTACK_MIN_PREY_MASS_FACTOR`, 2). Neighbours that cannot be eaten are skipped, and with none the action does nothing. A successful attack kills the prey. See [Creatures → Attack](../model/creatures.md#attack).
 
