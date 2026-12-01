@@ -113,7 +113,7 @@ The **Reproduction** action creates a child during the generation, at most `REPR
 
 The genus of the target is otherwise not checked: an animal can also kill a creature of genus `unknown`.
 
-With `ATTACK_SAME_GENUS` on, the target can also be of the attacker's genus, as long as it is of another [species](#species), that is, its genome is not identical. The prey sensors and the MoveToPrey action do not change: they still look only for the prey genus, so a creature cannot sense or chase the relatives it can eat. The Threat sensor and the FleeOrChase action do see them, and the relatives that can eat it (see [Threat and FleeOrChase](../reference/sensors-and-actions.md#threat-and-fleeorchase)).
+With `ATTACK_SAME_GENUS` on, the target can also be of the attacker's genus, as long as it is of another [species](#species), that is, its genome is not identical. The prey sensors and the MoveToPrey action follow the same rules, so they also see the relatives it can eat. The Threat sensor and the FleeOrChase action see them too, and the relatives that can eat it (see [Threat and FleeOrChase](../reference/sensors-and-actions.md#threat-and-fleeorchase)).
 
 ## Genus
 

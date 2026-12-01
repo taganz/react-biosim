@@ -72,7 +72,7 @@ Each action reads the output of its neuron once per step in which the brain runs
 
 **Movement.** The urges from all movement actions are added up separately for x and for y. On each axis the creature moves one cell, in the direction of the urge, with probability `|tanh(urge)|`. So it moves at most one cell per axis per step, and only if the target cell is free.
 
-**Prey.** Animals hunt plants. Plants have no prey, so the prey sensors read "no prey" for them.
+**Prey.** A prey is a creature this one can eat now, with the rules of [Attack](#actions): only animals have prey; a prey is of another genus (with `ATTACK_SAME_GENUS`, also another species of its own genus) and at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` of its mass. These are the same rules as the prey side of the [Threat sensor](#threat-and-fleeorchase), so a creature senses and chases exactly what it can attack. Plants and `unknown` creatures have no prey, so the prey sensors read "no prey" for them. Masses are compared at the moment of the search.
 
 **MoveToPrey.** With one gene the creature heads for its closest prey, which with the direction sensors takes four (PreyNorth → MoveNorth and so on). The prey is the one found at the start of the thought, within `DETECT_RADIUS`, by the same search as the prey sensors.
 - Further than one cell, it urges towards the prey on both axes, or on one if the prey is in line.
@@ -148,5 +148,4 @@ The rewritten genes have other codes, so the species keep their members but may 
 
 - **PredatorDistance and PredatorDirection produce no value.** The engine never computes them, so they are disabled by default. They can still be enabled in the Scenario tab: genes that read them then get no value, and the brain computes `NaN`. Keep them disabled.
 - **Reproduction never succeeds without metabolism.** It needs more than 3 × birth mass, and without metabolism mass never changes (see [Creatures → Reproduction](../model/creatures.md#reproduction)).
-- **Plants with prey sensors or MoveToPrey detect any creature.** Plants have no prey genus (`preyGenus` is `undefined`), and `detectClosest` without a genus returns the closest creature of any genus.
 - **The genus of a creature is read from its actions only.** Sensors never set the genus, so the "compatible genus" lists of sensors only matter when genomes are built for a given genus.

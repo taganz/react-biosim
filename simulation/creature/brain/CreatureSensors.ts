@@ -1,5 +1,5 @@
 import { random } from "@/simulation/helpers/random";
-import { ClassifiedCreature, DetectedCreature, detectClosest, detectClosestClassified } from "@/simulation/world/grid/GridDetect";
+import { ClassifiedCreature, DetectedCreature, detectClosestClassified } from "@/simulation/world/grid/GridDetect";
 import Creature from "../Creature";
 import { Genus } from "../CreatureGenus";
 import Connection from "./Connection";
@@ -421,12 +421,18 @@ export default class CreatureSensors {
     return values;
   }
 
+  // 1 if creature can eat candidate now, 0 otherwise: the prey side of classifyThreat
+  static classifyPrey(creature: Creature, candidate: Creature): number {
+    return creature._attack.canEat(candidate) ? 1 : 0;
+  }
+
   // the closest prey within DETECT_RADIUS, or null: the search the prey sensors and the
-  // MoveToPrey action share
+  // MoveToPrey action share. A prey is a creature this one can eat now, with the Attack rules
+  // (genus, ATTACK_SAME_GENUS, ATTACK_MIN_PREY_MASS_FACTOR), as for the Threat sensor
   static searchPrey(creature: Creature): DetectedCreature | null {
-    return detectClosest(creature.generations.grid, creature.position,
+    return detectClosestClassified(creature.generations.grid, creature.position,
       creature.generations.worldController.simData.constants.DETECT_RADIUS,
-      creature.preyGenus);
+      creature, CreatureSensors.classifyPrey);
   }
 
   // 1 if candidate can eat creature, -1 if creature can eat candidate, 0 otherwise. Both can be

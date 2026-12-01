@@ -12,12 +12,12 @@ import { GridPosition } from "@/simulation/world/grid/Grid";
 const SENSORS: SensorName[] = ["HorizontalPosition", "PreyNorth", "PreyProximity"];
 const ACTIONS: ActionName[] = ["MoveEast", "Photosynthesis", "Attack", "MoveToPrey"];
 
-function makeWorld(radius = 5): WorldController {
+function makeWorld(radius = 5, sameGenus = false): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
     constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: radius },
     worldObjects: [],
-    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
+    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10, ATTACK_SAME_GENUS: sameGenus },
     worldGenerationsData: {
       ...TEST_SIMULATION_DATA.worldGenerationsData,
       enabledSensors: [...SENSORS],
@@ -35,6 +35,11 @@ function gene(world: WorldController, sensor: SensorName, action: ActionName, we
     sourceType: NeuronType.SENSOR, sourceId: world.generations.sensors.sensorNameToId(sensor),
     sinkType: NeuronType.ACTION, sinkId: world.generations.actions.actionNameToId(action), weight,
   });
+}
+
+function withMass(creature: Creature, mass: number): Creature {
+  creature._mass._mass = mass;
+  return creature;
 }
 
 function plant(world: WorldController, position: GridPosition): Creature {
@@ -86,6 +91,30 @@ describe("PreyProximity sensor", () => {
     ]))!;
     expect(herbivore.brain.usesPreySensors).toBe(true);
     expect(herbivore.brain.usesPreySearch).toBe(true);
+  });
+
+  test("sees as prey only what Attack can eat now, as the Threat sensor does", () => {
+    const world = makeWorld(5);
+    const herbivore = withMass(hunter(world, [1, 1]), 10);
+    withMass(plant(world, [2, 1]), 6);          // too heavy to eat
+    withMass(hunter(world, [1, 2]), 1);         // an animal, ATTACK_SAME_GENUS off
+    expect(proximity(world, herbivore)).toBe(0);
+    withMass(plant(world, [4, 1]), 5);          // distance 3, light enough
+    expect(proximity(world, herbivore)).toBeCloseTo(0.6);
+    // plants and creatures that do not eat have no prey
+    const lonePlant = plant(world, [8, 8]);
+    withMass(plant(world, [8, 7]), 0.1);
+    expect(proximity(world, lonePlant)).toBe(0);
+  });
+
+  test("with ATTACK_SAME_GENUS a lighter animal of another species is a prey, the own species never", () => {
+    const world = makeWorld(5, true);
+    const big = withMass(hunter(world, [1, 1]), 10);
+    const relative = withMass(hunter(world, [2, 1]), 1);
+    expect(proximity(world, big)).toBe(0);
+    withMass(hunter(world, [4, 1], [gene(world, "PreyNorth", "MoveEast", 1)]), 2);   // distance 3
+    expect(proximity(world, big)).toBeCloseTo(0.6);
+    expect(proximity(world, relative)).toBe(0);
   });
 });
 
