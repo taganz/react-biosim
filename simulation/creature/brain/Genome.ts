@@ -55,12 +55,12 @@ export const geneArrayToString = (generations: WorldGenerations, geneArray: Gene
 }
 
 
-// With the Stamina action enabled, the genome always keeps exactly one Stamina gene:
-// cloning never deletes it, mutates only its weight, and never makes another one
-export type StaminaGeneRules = {
-  isStaminaGene: (gene: Gene) => boolean;
+// With a trait action enabled (Stamina, BirthMass), the genome always keeps exactly one gene
+// of that trait: cloning never deletes it, mutates only its weight, and never makes another one
+export type TraitGeneRules = {
+  isTraitGene: (gene: Gene) => boolean;
   // the same gene with its weight moved a small random step
-  mutateStaminaGene: (gene: Gene) => Gene;
+  mutateTraitGene: (gene: Gene) => Gene;
 };
 
 export default class Genome {
@@ -77,7 +77,7 @@ export default class Genome {
     mutationProbability: number = 0,
     geneInsertionDeletionProbability: number = 0,
     deletionRate: number = 0,
-    staminaRules?: StaminaGeneRules
+    traitRules?: TraitGeneRules
   ): Genome {
     const newGenes = this.genes.slice();
 
@@ -87,9 +87,9 @@ export default class Genome {
         const geneIndex = this.getRandomGeneIndex();
         const originalGene = this.genes[geneIndex];
 
-        if (staminaRules?.isStaminaGene(originalGene)) {
-          // whatever the mode, the Stamina gene only changes its weight a little
-          newGenes[geneIndex] = staminaRules.mutateStaminaGene(originalGene);
+        if (traitRules?.isTraitGene(originalGene)) {
+          // whatever the mode, a trait gene only changes its weight a little
+          newGenes[geneIndex] = traitRules.mutateTraitGene(originalGene);
         } else if (mutationMode === MutationMode.singleBit) {
           // Select a mask for a random bit in the 32 bits of the gene
           const randomBitMask = 1 << Math.round(random() * geneBitSize);
@@ -161,27 +161,27 @@ export default class Genome {
           }
         }
 
-        // another gene does not become a Stamina gene: the mutation is dropped
-        if (staminaRules && !staminaRules.isStaminaGene(originalGene)
-            && staminaRules.isStaminaGene(newGenes[geneIndex])) {
+        // another gene does not become a trait gene: the mutation is dropped
+        if (traitRules && !traitRules.isTraitGene(originalGene)
+            && traitRules.isTraitGene(newGenes[geneIndex])) {
           newGenes[geneIndex] = originalGene;
         }
       }
 
       if (random() < geneInsertionDeletionProbability) {
         if (random() < deletionRate) {
-          // Deletion: never the Stamina genes, and at least one other gene stays
-          const isStamina = (gene: Gene) => staminaRules?.isStaminaGene(gene) ?? false;
-          const deletable = staminaRules ? newGenes.filter((gene) => !isStamina(gene)).length : newGenes.length;
+          // Deletion: never the trait genes, and at least one other gene stays
+          const isTrait = (gene: Gene) => traitRules?.isTraitGene(gene) ?? false;
+          const deletable = traitRules ? newGenes.filter((gene) => !isTrait(gene)).length : newGenes.length;
           if (deletable > 1) {
             let randomIndex = Math.floor(random() * newGenes.length);
-            while (isStamina(newGenes[randomIndex])) randomIndex = (randomIndex + 1) % newGenes.length;
+            while (isTrait(newGenes[randomIndex])) randomIndex = (randomIndex + 1) % newGenes.length;
             newGenes.splice(randomIndex, 1);
           }
         } else if (newGenes.length < genomeMaxLength) {
-          // Insertion: drawn again until it is not a Stamina gene
+          // Insertion: drawn again until it is not a trait gene
           let newGene = Genome.generateRandomGene();
-          while (staminaRules?.isStaminaGene(newGene)) newGene = Genome.generateRandomGene();
+          while (traitRules?.isTraitGene(newGene)) newGene = Genome.generateRandomGene();
           newGenes.push(newGene);
         }
       }

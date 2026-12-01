@@ -7,8 +7,9 @@ import { NeuronType } from "./brain/Neuron";
 import { ActionName } from "./brain/CreatureActions";
 import { Genus } from "./CreatureGenus";
 
-// primary: the first Reproduction gene and, in plants, the first Photosynthesis gene
-export interface GeneCounts { primary: number; stamina: number; other: number }
+// primary: the first Reproduction gene and, in plants, the first Photosynthesis gene.
+// stamina: the Stamina genes; birthMass: the BirthMass genes. Both cost nothing
+export interface GeneCounts { primary: number; stamina: number; birthMass: number; other: number }
 
 export default class CreatureMass {
     //_massAtBirth : number;
@@ -50,6 +51,8 @@ export default class CreatureMass {
             console.error("genus unknown ", creature._genus);
             this._massAtBirth = 1;
         }
+        // with the BirthMass action, the gene multiplies the massAtBirth of the genus
+        this._massAtBirth *= creature.brain.birthMassFactor;
 
         this._mass = this._massAtBirth;
         this.startMass = this._mass;
@@ -78,7 +81,7 @@ export default class CreatureMass {
 
     // the first gene that drives Reproduction and, in plants only, the first that drives Photosynthesis cost
     // MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY; every other gene costs MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE
-    // Paid every step. Stamina genes cost nothing: with the Stamina action every genome has one
+    // Paid every step. Stamina and BirthMass genes cost nothing: with those actions every genome has one
     static basalConsumption(generations: WorldGenerations, genes: Gene[], genus: Genus): number {
         return CreatureMass.basalFromCounts(generations, CreatureMass.geneCounts(generations, genes, genus));
     }
@@ -93,15 +96,18 @@ export default class CreatureMass {
         const primaryActions: ActionName[] = genus === "plant" ? ["Photosynthesis", "Reproduction"] : ["Reproduction"];
         const primaryFound = new Set<ActionName>();
         let staminaGenes = 0;
+        let birthMassGenes = 0;
         for (const gene of genes) {
             const connection = Genome.geneToConnection(gene, generations);
             if (connection.sinkType !== NeuronType.ACTION) continue;
             const action = generations.enabledActions[connection.sinkId];
             if (primaryActions.includes(action)) primaryFound.add(action);
             if (action === "Stamina") staminaGenes++;
+            if (action === "BirthMass") birthMassGenes++;
         }
         const primary = primaryFound.size;
-        return { primary, stamina: staminaGenes, other: genes.length - primary - staminaGenes };
+        return { primary, stamina: staminaGenes, birthMass: birthMassGenes,
+            other: genes.length - primary - staminaGenes - birthMassGenes };
     }
 
     get isAlive() {

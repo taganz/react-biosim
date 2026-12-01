@@ -3,7 +3,7 @@ import { ConnectionType } from "./Connection";
 import { NeuronType } from "./Neuron";
 import CreatureSensors, { SensorName } from "./CreatureSensors";
 import CreatureActions, { ActionName } from "./CreatureActions";
-import { BuiltNetwork, GeneCounts, buildNetworkFromGenes, decodeGene } from "./buildNetwork";
+import { BuiltNetwork, GeneCounts, TraitIds, TraitName, buildNetworkFromGenes, decodeGene } from "./buildNetwork";
 import { networkLabelsFromLists } from "./Helpers/networkLabels";
 import type { Genus } from "../CreatureGenus";
 
@@ -23,8 +23,8 @@ export type EditorContext = {
   sensors: CreatureSensors;
   actions: CreatureActions;
   counts: GeneCounts;
-  /** enabled id of the Stamina action, -1 when it is not enabled */
-  staminaId: number;
+  /** enabled ids of the trait actions (Stamina, BirthMass), -1 when not enabled */
+  traitIds: TraitIds;
   sensorLabels: string[];
   actionLabels: string[];
 };
@@ -44,7 +44,7 @@ export function editorContext(data: {
     sensors,
     actions,
     counts: { sensorCount: sensors.neuronsCount, actionCount: actions.neuronsCount, maxNeurons: data.maxNumberNeurons },
-    staminaId: actions.data.Stamina.enabled ? actions.actionNameToId("Stamina") : -1,
+    traitIds: actions.traitIds(),
     sensorLabels: labels.sensors,
     actionLabels: labels.actions,
   };
@@ -55,8 +55,9 @@ export function editorContext(data: {
  * - connection: it is a connection of the network;
  * - pruned: the engine deletes it when it builds the brain (its neuron has no way to an action);
  * - stamina: it drives the Stamina action, which is not a connection. Only the first one counts.
+ * - birthMass: it drives the BirthMass action, which is not a connection. Only the first one counts.
  */
-export type GeneRole = "connection" | "pruned" | "stamina";
+export type GeneRole = "connection" | "pruned" | "stamina" | "birthMass";
 
 export type GeneRow = {
   index: number;
@@ -74,14 +75,16 @@ export type GenomeView = {
 };
 
 export function describeGenome(genes: readonly Gene[], context: EditorContext): GenomeView {
-  const built = buildNetworkFromGenes(genes, context.counts, context.staminaId);
+  const built = buildNetworkFromGenes(genes, context.counts, context.traitIds);
   const kept = new Set(built.connectionGeneIndexes);
-  const stamina = new Set(built.staminaGeneIndexes);
+  const stamina = new Set(built.traits.Stamina.geneIndexes);
+  const birthMass = new Set(built.traits.BirthMass.geneIndexes);
   const rows = genes.map((gene, index) => ({
     index,
     gene,
     connection: decodeGene(gene, context.counts),
-    role: (stamina.has(index) ? "stamina" : kept.has(index) ? "connection" : "pruned") as GeneRole,
+    role: (stamina.has(index) ? "stamina" : birthMass.has(index) ? "birthMass"
+      : kept.has(index) ? "connection" : "pruned") as GeneRole,
   }));
   return {
     rows,
@@ -160,6 +163,19 @@ export function setGeneWeight(genes: readonly Gene[], index: number, weight: num
 
 export function addGene(genes: readonly Gene[], connection: ConnectionType): Gene[] {
   return [...genes, encodeGene(connection)];
+}
+
+/**
+ * The genome with a gene of a trait action (Stamina, BirthMass) at the end, as the simulation adds
+ * a missing one (from sensor 0, which is not used). Weight 0 by default: stamina 0.5, or the birth
+ * mass of the genus. null when the action is not enabled or a gene already drives it.
+ */
+export function addTraitGene(genes: readonly Gene[], context: EditorContext, trait: TraitName, weight = 0): Gene[] | null {
+  const id = context.traitIds[trait];
+  if (id < 0) return null;
+  const built = buildNetworkFromGenes(genes, context.counts, context.traitIds);
+  if (built.traits[trait].geneIndexes.length > 0) return null;
+  return addGene(genes, { sourceType: NeuronType.SENSOR, sourceId: 0, sinkType: NeuronType.ACTION, sinkId: id, weight });
 }
 
 /** the genes without the ones the test picks; null if that would leave no gene */

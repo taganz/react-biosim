@@ -33,6 +33,13 @@ export default interface WorldControllerData {
     /** with the Stamina action enabled: a mutation of the Stamina gene moves the stamina up to this much. Missing: 0.05 */
     STAMINA_MUTATION_STEP? : number,
 
+    /** with the BirthMass action enabled: the BirthMass gene multiplies the massAtBirth of the genus by
+     *  a factor from 1 / this to this (weight 0: 1). Missing: 4 */
+    MASS_AT_BIRTH_GENE_RANGE? : number,
+    /** with the BirthMass action enabled: a mutation of the BirthMass gene multiplies or divides the
+     *  massAtBirth by up to 1 + this. Missing: 0.1 */
+    MASS_AT_BIRTH_MUTATION_STEP? : number,
+
     REPRODUCTION_COST_PER_MASS_TRY : number, 
     REPRODUCTION_COST_PER_MASS_DO : number, 
     REPRODUCTION_MULTIPLE_MASS_AT_BIRTH : number,

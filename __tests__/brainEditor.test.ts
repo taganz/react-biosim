@@ -3,9 +3,9 @@ import path from "path";
 import WorldController from "@/simulation/world/WorldController";
 import Genome from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
-import { buildNetworkFromGenes, decodeGene } from "@/simulation/creature/brain/buildNetwork";
+import { NO_TRAITS, buildNetworkFromGenes, decodeGene } from "@/simulation/creature/brain/buildNetwork";
 import {
-  MAX_WEIGHT, addGene, addNeuron, describeGenome, editorContext, encodeGene, freeNeuronId, geneToHex,
+  MAX_WEIGHT, addGene, addNeuron, addTraitGene, describeGenome, editorContext, encodeGene, freeNeuronId, geneToHex,
   parseGenomeText, removeAction, removeGeneAt, removeNeuron, removeSensor, setGeneWeight,
 } from "@/simulation/creature/brain/genomeEditing";
 import {
@@ -33,10 +33,10 @@ describe("buildNetworkFromGenes", () => {
     worldController.pause();
     const context = editorContext(TEST_SIMULATION_DATA.worldGenerationsData);
     for (const creature of worldController.generations.currentCreatures.slice(0, 50)) {
-      const built = buildNetworkFromGenes(creature.brain.genome.genes, context.counts, context.staminaId);
+      const built = buildNetworkFromGenes(creature.brain.genome.genes, context.counts, context.traitIds);
       expect(built.network.connections).toEqual(creature.brain.brain.connections);
       expect(built.network.neurons).toEqual(creature.brain.brain.neurons);
-      expect(built.staminaGeneIndexes).toEqual(creature.brain.staminaGeneIndexes);
+      expect(built.traits.Stamina.geneIndexes).toEqual(creature.brain.staminaGeneIndexes);
     }
   });
 
@@ -47,7 +47,7 @@ describe("buildNetworkFromGenes", () => {
       encodeGene({ sourceType: SENSOR, sourceId: 0, sinkType: NEURON, sinkId: 2, weight: 1 }), // N2 has no output: pruned
       encodeGene({ sourceType: NEURON, sourceId: 4, sinkType: ACTION, sinkId: 1, weight: -2 }),
     ];
-    const built = buildNetworkFromGenes(genes, counts, -1);
+    const built = buildNetworkFromGenes(genes, counts, NO_TRAITS);
     expect(built.neuronGeneIds).toEqual([4]);
     expect(built.connectionGeneIndexes).toEqual([0, 2]);
     expect(built.network.connections[1]).toMatchObject({ sourceType: NEURON, sourceId: 0, sinkId: 1, weight: -2 });
@@ -98,6 +98,20 @@ describe("genome editing", () => {
   test("a new connection reaches the network", () => {
     const view = describeGenome(addGene([sensorToAction(0, 0)], { sourceType: SENSOR, sourceId: 1, sinkType: ACTION, sinkId: 1, weight: 3 }), context);
     expect(view.built.network.connections).toHaveLength(2);
+  });
+
+  test("adds a missing Stamina or BirthMass gene, only once and only when the action is enabled", () => {
+    expect(addTraitGene([sensorToAction(0, 0)], context, "Stamina")).toBeNull();
+    const data = TEST_SIMULATION_DATA.worldGenerationsData;
+    const withTraits = editorContext({ ...data, enabledActions: [...data.enabledActions, "Stamina", "BirthMass"] });
+    let genes = addTraitGene([sensorToAction(0, 0)], withTraits, "Stamina")!;
+    genes = addTraitGene(genes, withTraits, "BirthMass")!;
+    const view = describeGenome(genes, withTraits);
+    expect(view.rows.map((row) => row.role)).toEqual(["connection", "stamina", "birthMass"]);
+    expect(view.built.traits.Stamina.weight).toBe(0);
+    expect(view.built.traits.BirthMass.weight).toBe(0);
+    expect(addTraitGene(genes, withTraits, "Stamina")).toBeNull();
+    expect(addTraitGene(genes, withTraits, "BirthMass")).toBeNull();
   });
 
   test("reads genomes copied in hexadecimal or as JSON", () => {

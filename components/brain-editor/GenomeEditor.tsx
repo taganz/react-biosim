@@ -13,7 +13,7 @@ import { ConnectionType } from "@/simulation/creature/brain/Connection";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import {
-  EditorContext, Endpoint, GeneRow, MAX_WEIGHT, MIN_WEIGHT, addGene, addNeuron, checkConnection, describeGenome,
+  EditorContext, Endpoint, GeneRow, MAX_WEIGHT, MIN_WEIGHT, addGene, addNeuron, addTraitGene, checkConnection, describeGenome,
   freeNeuronId, geneToHex, parseGenomeText, removeAction, removeGeneAt, removeNeuron, removeSensor, replaceGene,
   setGeneWeight, thinkCost, usedNeuronIds,
 } from "@/simulation/creature/brain/genomeEditing";
@@ -47,22 +47,27 @@ const ROLE_LABELS: Record<GeneRow["role"], { text: string; title: string }> = {
   connection: { text: "used", title: "A connection of the brain" },
   pruned: { text: "pruned", title: "The engine deletes it when it builds the brain: its neuron has no way to an action" },
   stamina: { text: "stamina", title: "Drives the Stamina action: its weight gives the share of steps in which the brain runs" },
+  birthMass: { text: "birth mass", title: "Drives the BirthMass action: its weight multiplies the birth mass of the genus" },
 };
+
+// the genes of trait actions are not connections: they have no source and are only edited by their weight
+const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "birthMass";
 
 export default function GenomeEditor({
   entry, genes, context, data, edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson,
 }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const view = describeGenome(genes, context);
-  const { counts, sensorLabels, actionLabels, staminaId } = context;
+  const { counts, sensorLabels, actionLabels, traitIds } = context;
   const controller = data.worldControllerData;
   const maxGenomeSize = data.worldGenerationsData.maxGenomeSize;
 
   const neuronIds = [...Array(counts.maxNeurons).keys()];
   const sensorOptions = sensorLabels.map((label, id) => ({ key: `s${id}`, label }));
   const neuronOptions = neuronIds.map((id) => ({ key: `n${id}`, label: `N${id}` }));
-  // Stamina is not a connection: its gene is only edited by its weight
-  const actionOptions = actionLabels.map((label, id) => ({ key: `a${id}`, label })).filter((_, id) => id !== staminaId);
+  // Stamina and BirthMass are not connections: their genes are only edited by their weight
+  const actionOptions = actionLabels.map((label, id) => ({ key: `a${id}`, label }))
+    .filter((_, id) => id !== traitIds.Stamina && id !== traitIds.BirthMass);
   const canUseSensors = sensorOptions.length > 0;
   const canUseActions = actionOptions.length > 0;
 
@@ -86,16 +91,21 @@ export default function GenomeEditor({
   const usedSensors = new Set<number>();
   const usedActions = new Set<number>();
   for (const { connection, role } of view.rows) {
-    if (role === "stamina") continue;
+    if (isTraitRole(role)) continue;
     if (connection.sourceType === SENSOR) usedSensors.add(connection.sourceId);
     if (connection.sinkType === ACTION) usedActions.add(connection.sinkId);
   }
   const usedNeurons = usedNeuronIds(genes, context);
 
   const staminaRows = view.rows.filter((row) => row.role === "stamina");
-  const stamina = staminaId >= 0
-    ? CreatureBrain.staminaFromWeight(view.built.staminaWeight, controller)
+  const stamina = traitIds.Stamina >= 0
+    ? CreatureBrain.staminaFromWeight(view.built.traits.Stamina.weight, controller)
     : undefined;
+  const birthMassRows = view.rows.filter((row) => row.role === "birthMass");
+  const birthMassFactor = traitIds.BirthMass >= 0
+    ? CreatureBrain.birthMassFactorFromWeight(view.built.traits.BirthMass.weight, controller)
+    : undefined;
+  const genusBirthMass = view.genus === "attack_plant" ? controller.MASS_AT_BIRTH_ATTACK_PLANT : controller.MASS_AT_BIRTH_PLANT;
   const pruned = view.rows.filter((row) => row.role === "pruned").length;
   const cost = thinkCost(view.built, context, controller);
 
@@ -135,6 +145,7 @@ export default function GenomeEditor({
           {" "}· {view.built.network.connections.length} connections, {view.built.network.neurons.length} neurons
           {pruned > 0 && ` · ${pruned} pruned gene${pruned === 1 ? "" : "s"}`}
           {stamina !== undefined && ` · stamina ${stamina.toFixed(2)}`}
+          {birthMassFactor !== undefined && ` · birth mass ${(genusBirthMass * birthMassFactor).toPrecision(3)} (×${birthMassFactor.toFixed(2)})`}
           {cost > 0 && ` · think cost ${cost.toPrecision(3)} per step`}
           {entry.speciesId && <span className="ml-2 font-mono text-xs" title="Species id in the file">{entry.speciesId}</span>}
         </p>
@@ -153,7 +164,7 @@ export default function GenomeEditor({
         </div>
         <NetworkLegend />
         <p className="text-xs">
-          As the simulation builds it: pruned genes are left out and Stamina is not drawn. Neurons keep their
+          As the simulation builds it: pruned genes are left out and Stamina and BirthMass are not drawn. Neurons keep their
           number in the genes, so the diagram and the table below use the same names.
         </p>
       </section>
@@ -213,7 +224,7 @@ export default function GenomeEditor({
                 <tr key={row.index} className={row.role === "pruned" ? "opacity-60" : undefined}>
                   <td className="p-1 tabular-nums">{row.index + 1}</td>
                   <td className="p-1">
-                    {row.role === "stamina" ? "—" : (
+                    {isTraitRole(row.role) ? "—" : (
                       <EndpointSelect
                         label={`From, gene ${row.index + 1}`}
                         value={sourceKey(row.connection)}
@@ -226,7 +237,7 @@ export default function GenomeEditor({
                     )}
                   </td>
                   <td className="p-1">
-                    {row.role === "stamina" ? "Stamina" : (
+                    {row.role === "stamina" ? "Stamina" : row.role === "birthMass" ? "BirthMass" : (
                       <EndpointSelect
                         label={`To, gene ${row.index + 1}`}
                         value={sinkKey(row.connection)}
@@ -252,6 +263,7 @@ export default function GenomeEditor({
                     >
                       {ROLE_LABELS[row.role].text}
                       {row.role === "stamina" && staminaRows[0] !== row && " (ignored)"}
+                      {row.role === "birthMass" && birthMassRows[0] !== row && " (ignored)"}
                     </span>
                   </td>
                   <td className="p-1 font-mono text-xs">{geneToHex(row.gene)}</td>
@@ -269,6 +281,29 @@ export default function GenomeEditor({
             </tbody>
           </table>
         </div>
+        {((traitIds.Stamina >= 0 && staminaRows.length === 0) || (traitIds.BirthMass >= 0 && birthMassRows.length === 0)) && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            {traitIds.Stamina >= 0 && staminaRows.length === 0 && (
+              <Button
+                variant="primary"
+                title="Add the Stamina gene with weight 0 (stamina 0.5); then edit its weight in the table"
+                onClick={() => change(addTraitGene(genes, context, "Stamina"))}
+              >
+                Add Stamina gene
+              </Button>
+            )}
+            {traitIds.BirthMass >= 0 && birthMassRows.length === 0 && (
+              <Button
+                variant="primary"
+                title="Add the BirthMass gene with weight 0 (the birth mass of the genus); then edit its weight in the table"
+                onClick={() => change(addTraitGene(genes, context, "BirthMass"))}
+              >
+                Add BirthMass gene
+              </Button>
+            )}
+            <span className="text-xs">Without it, the simulation adds one when the creatures are born.</span>
+          </div>
+        )}
       </section>
 
       <div className="grid gap-4 xl:grid-cols-2">

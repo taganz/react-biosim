@@ -88,7 +88,7 @@ When a child is created from a parent, `Genome.clone()` copies the genes and may
 
 So each child has at most one point mutation and one insertion or deletion. Generation-1 creatures are not mutated.
 
-With the Stamina action enabled, the Stamina gene follows its own rules: a point mutation only moves its weight a small step, deletions never remove it, and no other gene can become one (see [Stamina](../reference/sensors-and-actions.md#stamina)).
+With the Stamina action enabled, the Stamina gene follows its own rules: a point mutation only moves its weight a small step, deletions never remove it, and no other gene can become one (see [Stamina](../reference/sensors-and-actions.md#stamina)). The BirthMass gene, with the BirthMass action, follows the same rules (see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
 
 What the mutation modes mean in practice:
 

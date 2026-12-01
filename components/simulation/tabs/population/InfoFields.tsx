@@ -77,6 +77,9 @@ export function GeneFields({ creature }: { creature: Creature }) {
         {metabolismEnabled && ` (${formatMass(massData.genes.primary * data.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY)} per step)`}
       </Field>
       <Field label="Genes stamina">{massData.genes.stamina}{metabolismEnabled && " (free)"}</Field>
+      {creature.brain.actions.data.BirthMass.enabled && (
+        <Field label="Genes birth mass">{massData.genes.birthMass}{metabolismEnabled && " (free)"}</Field>
+      )}
       <Field label="Genes other">
         {massData.genes.other}
         {metabolismEnabled && ` (${formatMass(massData.genes.other * data.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE)} per step)`}

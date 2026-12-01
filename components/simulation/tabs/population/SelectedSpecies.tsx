@@ -189,6 +189,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
               </p>
             )}
             {speciesBrain && <StaminaNote brain={speciesBrain} />}
+            {speciesBrain && <BirthMassNote brain={speciesBrain} />}
             {showLive ? (
               <LiveNetworkDiagram
                 creature={liveCreature}
@@ -223,6 +224,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
             <strong>Genome size:</strong> {selectedSpecies.genome.genes.length}
           </div>
           {speciesBrain && <StaminaNote brain={speciesBrain} />}
+          {speciesBrain && <BirthMassNote brain={speciesBrain} />}
 
           <div>
             <strong>Hexadecimal genome:</strong>
@@ -255,6 +257,23 @@ function StaminaNote({ brain }: { brain: CreatureBrain }) {
           ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive Stamina and are ignored`
           : ""})`}
       . The brain runs in this share of the steps. Stamina genes are not part of the network.
+    </p>
+  );
+}
+
+// The BirthMass gene is not a connection either. Nothing is shown when the BirthMass action is disabled
+function BirthMassNote({ brain }: { brain: CreatureBrain }) {
+  if (!brain.actions.data.BirthMass.enabled) return null;
+  const [first, ...ignored] = brain.birthMassGeneIndexes;
+  return (
+    <p className="text-xs">
+      <strong>Birth mass:</strong> {brain.creature.massAtBirth.toFixed(2)} (×{brain.birthMassFactor.toFixed(2)} the birth mass of its genus
+      {first === undefined
+        ? "; no BirthMass gene"
+        : `; gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
+          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive BirthMass and are ignored`
+          : ""}`}
+      ). BirthMass genes are not part of the network.
     </p>
   );
 }

@@ -95,12 +95,12 @@ describe("stamina", () => {
   test("newCreature gives every genome without one a Stamina gene with a random stamina", () => {
     const world = makeWorld(true);
     const generations = world.generations;
-    const rules = generations.staminaGeneRules()!;
+    const rules = generations.traitGeneRules()!;
     const given = generations.newCreature([1, 1], true, new Genome([geneTo(world, "MoveEast", 1)]));
     const random = generations.newCreature([2, 2], true);
     const child = generations.newCreature([3, 3], false, new Genome([geneTo(world, "MoveEast", 1)]));
     for (const creature of [given, random, child]) {
-      expect(creature.brain.genome.genes.filter(rules.isStaminaGene).length).toBe(1);
+      expect(creature.brain.genome.genes.filter(rules.isTraitGene).length).toBe(1);
     }
     expect(given.brain.genome.genes.length).toBe(2);
     expect(random.brain.genome.genes.length).toBe(generations.initialGenomeSize + 1);
@@ -108,9 +108,9 @@ describe("stamina", () => {
     expect(generations.actions.enabledActionsForGenus("plant")).not.toContain("Stamina");
     for (let i = 0; i < 50; i++) {
       const genes = CreatureGenus.geneArrayForGenus(generations, "plant", 6);
-      expect(genes.some(rules.isStaminaGene)).toBe(false);
+      expect(genes.some(rules.isTraitGene)).toBe(false);
       const random = generations.newCreature([i % 10, 5], true);
-      expect(random.brain.genome.genes.filter(rules.isStaminaGene).length).toBe(1);
+      expect(random.brain.genome.genes.filter(rules.isTraitGene).length).toBe(1);
     }
     // uniform between 0 and 1
     const values = Array.from({ length: 400 }, (_, i) =>
@@ -127,29 +127,29 @@ describe("stamina", () => {
 
   test("without the Stamina action there are no stamina rules and genomes are not changed", () => {
     const world = makeWorld(false);
-    expect(world.generations.staminaGeneRules()).toBeUndefined();
+    expect(world.generations.traitGeneRules()).toBeUndefined();
     const creature = world.generations.newCreature([1, 1], true, new Genome([geneTo(world, "MoveEast", 1)]));
     expect(creature.brain.genome.genes.length).toBe(1);
   });
 
   test("cloning never deletes the Stamina gene and keeps at least one other gene", () => {
     const world = makeWorld(true);
-    const rules = world.generations.staminaGeneRules()!;
+    const rules = world.generations.traitGeneRules()!;
     const genes = [geneTo(world, "Stamina", 0), geneTo(world, "MoveEast", 1), geneTo(world, "MoveWest", 1)];
     let genome = new Genome(genes);
     for (let i = 0; i < 20; i++) {
       genome = genome.clone(true, MutationMode.wholeGene, 20, 0, 1, 1, rules);   // always a deletion
     }
     expect(genome.genes.length).toBe(2);
-    expect(genome.genes.filter(rules.isStaminaGene)).toEqual([genes[0]]);
+    expect(genome.genes.filter(rules.isTraitGene)).toEqual([genes[0]]);
   });
 
   test.each([MutationMode.wholeGene, MutationMode.singleBit, MutationMode.singleHexDigit])(
     "with mutation mode %s the Stamina gene only moves its weight a small step and no other gene becomes one", (mode) => {
     const world = makeWorld(true);
-    const rules = world.generations.staminaGeneRules()!;
+    const rules = world.generations.traitGeneRules()!;
     const staminaOf = (genome: Genome) => {
-      const gene = genome.genes.find(rules.isStaminaGene)!;
+      const gene = genome.genes.find(rules.isTraitGene)!;
       return ((gene & 65535) / 8192) / 8;
     };
     let genome = new Genome([geneTo(world, "Stamina", 0), geneTo(world, "MoveEast", 1)]);
@@ -157,7 +157,7 @@ describe("stamina", () => {
       const before = staminaOf(genome);
       // a mutation every time, and insertions up to 6 genes
       genome = genome.clone(true, mode, 6, 1, 0.5, 0, rules);
-      expect(genome.genes.filter(rules.isStaminaGene).length).toBe(1);
+      expect(genome.genes.filter(rules.isTraitGene).length).toBe(1);
       expect(Math.abs(staminaOf(genome) - before)).toBeLessThanOrEqual(0.05 + 1e-4);
     }
     // the stamina did move

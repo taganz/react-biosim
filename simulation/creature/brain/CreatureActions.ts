@@ -2,6 +2,7 @@ import { random } from "@/simulation/helpers/random";
 import Creature from "../Creature";
 import {Direction4} from '@/simulation/world/direction';
 import { Genus } from "../CreatureGenus";
+import { TraitIds, isTraitAction } from "./buildNetwork";
 
 
 // --> revisar. per evitar tenir-ho repetit a worldAtoms
@@ -17,7 +18,8 @@ export type ActionName =
   | "Attack"
   | "Stamina"
   | "MoveToPrey"
-  | "FleeOrChase";
+  | "FleeOrChase"
+  | "BirthMass";
 
 export type Action = {
   name: ActionName;
@@ -108,6 +110,14 @@ export default class CreatureActions {
       name: "FleeOrChase", // 11
       enabled: false,
       compatibleGenus: ["attack_plant"],
+      mainGenus: null,
+    },
+    // not executed: the weight of the first gene that drives it gives the creature's
+    // massAtBirth, read once at birth (see CreatureBrain)
+    BirthMass: {
+      name: "BirthMass", // 12
+      enabled: false,
+      compatibleGenus: ["plant", "attack_plant"],
       mainGenus: null,
     },
 
@@ -207,11 +217,20 @@ export default class CreatureActions {
     return this.enabledActions.indexOf(actionName);
   }
 
+  // the enabled ids of the trait actions, whose genes are not connections; -1 when not enabled
+  traitIds(): TraitIds {
+    return {
+      Stamina: this.data.Stamina.enabled ? this.actionNameToId("Stamina") : -1,
+      BirthMass: this.data.BirthMass.enabled ? this.actionNameToId("BirthMass") : -1,
+    };
+  }
 
-  // the targets of the random genes of a new genome; not Stamina, whose gene is added on its own
+
+  // the targets of the random genes of a new genome; not the trait actions (Stamina, BirthMass),
+  // whose genes are added on their own
   enabledActionsForGenus(genus: Genus) : ActionName[] {
     return Object.values(this.data).filter(action =>
-        action.compatibleGenus.includes(genus) && action.enabled === true && action.name !== "Stamina"
+        action.compatibleGenus.includes(genus) && action.enabled === true && !isTraitAction(action.name)
     ).map(item => {return item.name});;
   }
   
@@ -344,6 +363,12 @@ export default class CreatureActions {
       creature.fleeOrChase(input);
     }
 
+    currentIndex++;
+    input = values[currentIndex];
+  }
+
+  // BirthMass: read at birth, nothing to execute
+  if (this.data.BirthMass.enabled) {
     currentIndex++;
     input = values[currentIndex];
   }

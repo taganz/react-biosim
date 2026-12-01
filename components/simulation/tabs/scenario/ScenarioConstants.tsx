@@ -115,7 +115,7 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["MASS_AT_BIRTH_PLANT", 0.1, "Birth mass of a plant."],
       ["MASS_AT_BIRTH_ATTACK_PLANT", 0.1, "Birth mass of an animal."],
       ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 0.1, "Maximum mass, as a multiple of birth mass."],
-      ["MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", 0.01, "Mass spent per step for each gene, except the primary genes and the Stamina gene."],
+      ["MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", 0.01, "Mass spent per step for each gene, except the primary genes and the Stamina and BirthMass genes."],
       ["MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY", 0.01, "Mass spent per step for each primary gene (Reproduction, and Photosynthesis in plants)."],
     ],
   },
@@ -125,6 +125,13 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["STAMINA_DEFAULT", 0.05, "With the Stamina action enabled, stamina of a genome without a Stamina gene, such as those of older files, until their children get one (1: thinks every step)."],
       ["STAMINA_MIN", 0.01, "With the Stamina action enabled, the lowest stamina a Stamina gene can give."],
       ["STAMINA_MUTATION_STEP", 0.01, "With the Stamina action enabled, the largest change of stamina in one mutation of the Stamina gene."],
+    ],
+  },
+  {
+    title: "Birth mass gene",
+    rows: [
+      ["MASS_AT_BIRTH_GENE_RANGE", 0.5, "With the BirthMass action enabled, the BirthMass gene multiplies the birth mass of the genus by a factor from 1 / this to this (weight 0: the birth mass of the genus). 1: the gene changes nothing."],
+      ["MASS_AT_BIRTH_MUTATION_STEP", 0.01, "With the BirthMass action enabled, one mutation of the BirthMass gene multiplies or divides the birth mass by up to 1 + this."],
     ],
   },
   {

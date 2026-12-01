@@ -12,6 +12,10 @@ export { initialNeuronOutput };
 
 // the stamina settings of files saved without them
 export const STAMINA_MISSING_VALUES = { STAMINA_DEFAULT: 1, STAMINA_MIN: 0.05, STAMINA_MUTATION_STEP: 0.05 };
+// the BirthMass settings of files saved without them
+export const BIRTH_MASS_MISSING_VALUES = { MASS_AT_BIRTH_GENE_RANGE: 4, MASS_AT_BIRTH_MUTATION_STEP: 0.1 };
+
+type BirthMassSettings = { MASS_AT_BIRTH_GENE_RANGE?: number, MASS_AT_BIRTH_MUTATION_STEP?: number };
 
 export default class CreatureBrain {
     creature : Creature;
@@ -41,6 +45,11 @@ export default class CreatureBrain {
     stamina: number = 1;
     // the genes that drive the Stamina action: their positions in the genome, the first one gives the stamina
     staminaGeneIndexes: number[] = [];
+    // what the massAtBirth of its genus is multiplied by. Always 1 without the BirthMass action;
+    // otherwise given by the weight of the first BirthMass gene, or 1 without one
+    birthMassFactor: number = 1;
+    // the genes that drive the BirthMass action: their positions in the genome, the first one counts
+    birthMassGeneIndexes: number[] = [];
     // mass spent in each step the brain runs: the costs of the sensors it reads and the actions it is connected to
     thinkCost: number = 0;
 
@@ -83,16 +92,16 @@ export default class CreatureBrain {
     }
     
     private createBrainFromGenome() {
-        // Stamina genes are not connections: the first one gives the stamina and all are left out
-        const staminaId = this.actions.data.Stamina.enabled ? this.actions.actionNameToId("Stamina") : -1;
+        // trait genes (Stamina, BirthMass) are not connections: the first one of each gives its value
+        const traitIds = this.actions.traitIds();
         const built = buildNetworkFromGenes(this.genome.genes, {
             sensorCount: this._networkInputCount,
             actionCount: this._networkOutputCount,
             maxNeurons: this._maxNumberNeurons,
-        }, staminaId);
+        }, traitIds);
         this.brain = built.network;
-        this.staminaGeneIndexes = built.staminaGeneIndexes;
-        const staminaWeight = built.staminaWeight;
+        this.staminaGeneIndexes = built.traits.Stamina.geneIndexes;
+        this.birthMassGeneIndexes = built.traits.BirthMass.geneIndexes;
         const finalConnections = built.network.connections;
         this.usesPreySensors = this.sensors.readsPreySensors(finalConnections);
         const moveToPreyId = this.actions.data.MoveToPrey.enabled ? this.actions.actionNameToId("MoveToPrey") : -1;
@@ -104,9 +113,12 @@ export default class CreatureBrain {
         this.usesRandomSensor = this.sensors.readsRandomSensor(finalConnections);
         this.sensorIds = this.sensors.readSensorIds(finalConnections);
         this.thinkCost = this.computeThinkCost(finalConnections);
-        if (staminaId >= 0) {
-            this.stamina = CreatureBrain.staminaFromWeight(
-                staminaWeight, this.creature.generations.worldController.simData.worldControllerData);
+        const data = this.creature.generations.worldController.simData.worldControllerData;
+        if (traitIds.Stamina >= 0) {
+            this.stamina = CreatureBrain.staminaFromWeight(built.traits.Stamina.weight, data);
+        }
+        if (traitIds.BirthMass >= 0) {
+            this.birthMassFactor = CreatureBrain.birthMassFactorFromWeight(built.traits.BirthMass.weight, data);
         }
     }
 
@@ -135,6 +147,28 @@ export default class CreatureBrain {
         const value = weight === null ? data.STAMINA_DEFAULT ?? STAMINA_MISSING_VALUES.STAMINA_DEFAULT : (weight + 4) / 8;
         const min = Math.min(1, Math.max(0.001, data.STAMINA_MIN ?? STAMINA_MISSING_VALUES.STAMINA_MIN));
         return Math.min(1, Math.max(min, value));
+    }
+
+    // MASS_AT_BIRTH_GENE_RANGE, at least 1 (1: the gene changes nothing)
+    static birthMassRange(data: BirthMassSettings): number {
+        const range = data.MASS_AT_BIRTH_GENE_RANGE ?? BIRTH_MASS_MISSING_VALUES.MASS_AT_BIRTH_GENE_RANGE;
+        return Number.isFinite(range) ? Math.max(1, range) : BIRTH_MASS_MISSING_VALUES.MASS_AT_BIRTH_GENE_RANGE;
+    }
+
+    // weight -4..4 to a factor from 1 / MASS_AT_BIRTH_GENE_RANGE to MASS_AT_BIRTH_GENE_RANGE, on a log
+    // scale: weight 0 is 1, the massAtBirth of the genus. No weight (no gene): 1
+    static birthMassFactorFromWeight(weight: number | null, data: BirthMassSettings): number {
+        if (weight === null) return 1;
+        return Math.pow(CreatureBrain.birthMassRange(data), weight / 4);
+    }
+
+    // the largest change of weight in a mutation of the BirthMass gene: the one that multiplies
+    // or divides the factor by 1 + MASS_AT_BIRTH_MUTATION_STEP
+    static birthMassWeightStep(data: BirthMassSettings): number {
+        const range = CreatureBrain.birthMassRange(data);
+        const step = Math.max(0, data.MASS_AT_BIRTH_MUTATION_STEP ?? BIRTH_MASS_MISSING_VALUES.MASS_AT_BIRTH_MUTATION_STEP);
+        if (range <= 1 || !Number.isFinite(step)) return 0;
+        return 4 * Math.log(1 + step) / Math.log(range);
     }
 
 }

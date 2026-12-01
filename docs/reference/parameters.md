@@ -69,7 +69,7 @@ The map editor, at the end of the World section: obstacles and areas. See [Map e
 
 | UI label | Key | Allowed values | Startup | Notes |
 |---|---|---|---|---|
-| Initial genome size | `worldGenerationsData.initialGenomeSize` | integer, 1 – max genome size | 4 | Number of genes in the random genomes of generation 1. Each gene is one connection in the brain. With the Stamina action enabled, they also get a Stamina gene. |
+| Initial genome size | `worldGenerationsData.initialGenomeSize` | integer, 1 – max genome size | 4 | Number of genes in the random genomes of generation 1. Each gene is one connection in the brain. With the Stamina or BirthMass action enabled, they also get a gene of each. |
 | Max genome size | `worldGenerationsData.maxGenomeSize` | integer ≥ initial genome size | 4 | Insertion mutations cannot grow a genome beyond this size. |
 | Max neurons | `worldGenerationsData.maxNumberNeurons` | integer ≥ 1 | 1 | Number of internal (hidden) neurons a gene can point to. |
 
@@ -88,7 +88,7 @@ Every time a child is created from a parent, its genome is copied and may mutate
 
 One checkbox for each [sensor](sensors-and-actions.md#sensors) (`worldGenerationsData.enabledSensors`) and each [action](sensors-and-actions.md#actions) (`worldGenerationsData.enabledActions`). At least one of each must stay enabled.
 
-Below each enabled sensor and action, **Cost** is the mass a brain that reads that sensor, or is connected to that action, spends in every step it runs. It is saved in `worldControllerData.SENSOR_COSTS` or `ACTION_COSTS`, by name; a sensor or action without one costs 0, and a cost set to 0 is not saved. The Stamina action has no cost, since its gene is not a connection.
+Below each enabled sensor and action, **Cost** is the mass a brain that reads that sensor, or is connected to that action, spends in every step it runs. It is saved in `worldControllerData.SENSOR_COSTS` or `ACTION_COSTS`, by name; a sensor or action without one costs 0, and a cost set to 0 is not saved. The Stamina and BirthMass actions have no cost, since their genes are not connections.
 
 The startup scenario enables the first 10 sensors (positions, age, oscillator, random, speeds and border distances) and the six movement actions.
 
@@ -132,16 +132,18 @@ Mass is only consumed when metabolism is enabled. The mass thresholds ("needs mo
 | Key | Startup | Meaning |
 |---|---|---|
 | `MASS_WATER_TO_MASS_PER_STEP` | 0.1 | Water a creature takes from its cell in one photosynthesis step, multiplied by the action's output. |
-| `MASS_AT_BIRTH_PLANT` | 1 | Birth mass of a plant. |
-| `MASS_AT_BIRTH_ATTACK_PLANT` | 3 | Birth mass of an animal. |
+| `MASS_AT_BIRTH_PLANT` | 1 | Birth mass of a plant. With the BirthMass action, the birth mass of a plant whose BirthMass gene has weight 0. |
+| `MASS_AT_BIRTH_ATTACK_PLANT` | 3 | Birth mass of an animal. With the BirthMass action, the birth mass of an animal whose BirthMass gene has weight 0. |
 | `MASS_MAX_MULTIPLE_MASS_AT_BIRT` | 5 | Maximum mass, as a multiple of birth mass. |
-| `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` | 0.04 | Mass spent per step for each gene in the genome, except the primary genes and the Stamina gene. |
+| `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` | 0.04 | Mass spent per step for each gene in the genome, except the primary genes and the Stamina and BirthMass genes. |
 | `SENSOR_COSTS` | `{}` | Mass spent in every step the brain runs for each sensor it reads, by sensor name, counted once however many genes read it. Set below each sensor in the Sensors section. A sensor without one costs 0. Without the Stamina action the brain runs every step. Files saved before format 4 also had a general `MASS_COST_PER_SENSOR` for the sensors without one: each enabled sensor without a cost gets it. |
-| `ACTION_COSTS` | `{}` | Mass spent in every step the brain runs for each action it is connected to, by action name, counted once and whether the action fires or not. Set below each action in the Actions section. An action without one costs 0, and the Stamina action has none. Files saved before format 4 also had a general `MASS_COST_PER_ACTION`: each enabled action without a cost gets it. |
+| `ACTION_COSTS` | `{}` | Mass spent in every step the brain runs for each action it is connected to, by action name, counted once and whether the action fires or not. Set below each action in the Actions section. An action without one costs 0, and the Stamina and BirthMass actions have none. Files saved before format 4 also had a general `MASS_COST_PER_ACTION`: each enabled action without a cost gets it. |
 | `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` | 0.01 | Mass spent per step for each primary gene: the first gene that drives Reproduction and, in plants only, the first that drives Photosynthesis. A plant has at most two, any other genus at most one. Files saved without it take the value of `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE`, which every gene cost before. |
 | `STAMINA_DEFAULT` | 1 | With the Stamina action enabled, the stamina of a genome without a Stamina gene: only creatures restored from a file saved without the action, or kept by *Update simulation*, since new genomes always get one. 1 thinks every step. Files saved without it take 1. |
 | `STAMINA_MIN` | 0.05 | With the Stamina action enabled, the lowest stamina a Stamina gene can give, so that no brain stops running. Files saved without it take 0.05. |
 | `STAMINA_MUTATION_STEP` | 0.05 | With the Stamina action enabled, the largest change of stamina, up or down, in one mutation of the Stamina gene. Files saved without it take 0.05. |
+| `MASS_AT_BIRTH_GENE_RANGE` | 4 | With the BirthMass action enabled, the BirthMass gene multiplies the birth mass of the genus by a factor from 1 / this to this, on a log scale (weight 0: ×1). 1 or less: the gene changes nothing. Files saved without it take 4. See [BirthMass](sensors-and-actions.md#birthmass). |
+| `MASS_AT_BIRTH_MUTATION_STEP` | 0.1 | With the BirthMass action enabled, one mutation of the BirthMass gene multiplies or divides the birth mass by at most 1 + this. Files saved without it take 0.1. |
 | `REPRODUCTION_MULTIPLE_MASS_AT_BIRTH` | 3 | A creature needs more than this multiple of its birth mass to reproduce (plus `REPRODUCTION_COST_PER_MASS_DO` with metabolism). |
 | `REPRODUCTION_COST_PER_MASS_TRY` | 0.1 | Mass lost by a reproduction attempt that finds no free cell, as a multiple of birth mass. A creature without enough mass to reproduce does not try and loses nothing. |
 | `REPRODUCTION_COST_PER_MASS_DO` | 0.25 | Mass lost by reproducing, as a multiple of birth mass. The parent also gives its birth mass to the child. |

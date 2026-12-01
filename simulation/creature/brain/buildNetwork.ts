@@ -31,12 +31,27 @@ export function decodeGene(gene: Gene, counts: GeneCounts): ConnectionType {
   return connection;
 }
 
+/**
+ * Actions whose genes are not connections but traits read once at birth: the weight of the
+ * first gene that drives one gives its value (see CreatureBrain). Always in this order
+ */
+export type TraitName = "Stamina" | "BirthMass";
+export const TRAIT_NAMES: readonly TraitName[] = ["Stamina", "BirthMass"];
+export const isTraitAction = (name: string): boolean => (TRAIT_NAMES as readonly string[]).includes(name);
+/** the enabled id of each trait action, -1 when it is not enabled */
+export type TraitIds = Record<TraitName, number>;
+export const NO_TRAITS: TraitIds = { Stamina: -1, BirthMass: -1 };
+export type TraitGenes = {
+  /** weight of the first gene that drives the trait, null if there is none */
+  weight: number | null;
+  /** positions in the genome of the genes that drive it */
+  geneIndexes: number[];
+};
+
 export type BuiltNetwork = {
   network: Network;
-  /** weight of the first Stamina gene, null if there is none */
-  staminaWeight: number | null;
-  /** positions in the genome of the genes that drive the Stamina action */
-  staminaGeneIndexes: number[];
+  /** the genes of each trait action; they are not connections */
+  traits: Record<TraitName, TraitGenes>;
   /** for each connection of the network, the position in the genome of its gene */
   connectionGeneIndexes: number[];
   /** for each neuron of the network, its number in the genes (before renumbering) */
@@ -45,23 +60,29 @@ export type BuiltNetwork = {
 
 /**
  * The network a genome builds, as a creature builds its brain at birth: genes become
- * connections, Stamina genes are left out, neurons without outputs (or that only feed
- * themselves) are deleted with their inputs, and the neurons left are renumbered from 0.
- * staminaId is the enabled id of the Stamina action, or -1 when it is not enabled.
+ * connections, the genes of trait actions (Stamina, BirthMass) are left out, neurons without
+ * outputs (or that only feed themselves) are deleted with their inputs, and the neurons left
+ * are renumbered from 0. traitIds are the enabled ids of the trait actions (-1: not enabled).
  */
-export function buildNetworkFromGenes(genes: readonly Gene[], counts: GeneCounts, staminaId: number): BuiltNetwork {
+export function buildNetworkFromGenes(genes: readonly Gene[], counts: GeneCounts, traitIds: TraitIds): BuiltNetwork {
   // Create connections from genes, with the position of each gene
   const connections: Connection[] = [];
   const geneIndexes: number[] = [];
-  // Stamina genes are not connections: the first one gives the stamina and all are left out
-  let staminaWeight: number | null = null;
-  const staminaGeneIndexes: number[] = [];
+  // trait genes are not connections: the first one of each trait gives its value and all are left out
+  const traits: Record<TraitName, TraitGenes> = {
+    Stamina: { weight: null, geneIndexes: [] },
+    BirthMass: { weight: null, geneIndexes: [] },
+  };
   for (let geneIdx = 0; geneIdx < genes.length; geneIdx++) {
     const connection = decodeGene(genes[geneIdx], counts);
-    if (connection.sinkType === NeuronType.ACTION && connection.sinkId === staminaId) {
-      if (staminaWeight === null) staminaWeight = connection.weight;
-      staminaGeneIndexes.push(geneIdx);
-      continue;
+    if (connection.sinkType === NeuronType.ACTION) {
+      const trait = connection.sinkId === traitIds.Stamina ? traits.Stamina
+        : connection.sinkId === traitIds.BirthMass ? traits.BirthMass : null;
+      if (trait) {
+        if (trait.weight === null) trait.weight = connection.weight;
+        trait.geneIndexes.push(geneIdx);
+        continue;
+      }
     }
     connections.push(new Connection(connection.sourceType, connection.sourceId,
       connection.sinkType, connection.sinkId, connection.weight));
@@ -161,8 +182,7 @@ export function buildNetworkFromGenes(genes: readonly Gene[], counts: GeneCounts
 
   return {
     network: new Network(counts.sensorCount, counts.actionCount, finalNeurons, finalConnections),
-    staminaWeight,
-    staminaGeneIndexes,
+    traits,
     connectionGeneIndexes,
     neuronGeneIds,
   };

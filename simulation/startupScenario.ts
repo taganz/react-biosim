@@ -81,6 +81,9 @@ const startupScenarioWorldControllerData : WorldControllerData = {
           STAMINA_MIN : 0.05,
           STAMINA_MUTATION_STEP : 0.05,
 
+          MASS_AT_BIRTH_GENE_RANGE : 4,   // the BirthMass gene gives from 1/4 to 4 times the massAtBirth of the genus
+          MASS_AT_BIRTH_MUTATION_STEP : 0.1,
+
           REPRODUCTION_COST_PER_MASS_TRY : 0.1,    
           REPRODUCTION_COST_PER_MASS_DO : 0.25, // 0.3
           REPRODUCTION_MULTIPLE_MASS_AT_BIRTH : 3,

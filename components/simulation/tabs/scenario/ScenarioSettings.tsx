@@ -17,6 +17,7 @@ import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import Button from "@/components/global/Button";
 import { Sensor, SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { Action, ActionName } from "@/simulation/creature/brain/CreatureActions";
+import { isTraitAction } from "@/simulation/creature/brain/buildNetwork";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import { SimulationType } from "@/simulation/generations/SimulationType";
 import { RainType, rainTypeOptions } from "@/simulation/water/RainType";
@@ -717,8 +718,8 @@ export default function ScenarioSettings() {
                 checked={enabledActions.includes(action.name)}
                 onChange={(checked) => handleActionChange(action.name, checked)}
               />
-              {/* the Stamina gene is not a connection: it has no cost */}
-              {enabledActions.includes(action.name) && action.name !== "Stamina" && (
+              {/* the Stamina and BirthMass genes are not connections: they have no cost */}
+              {enabledActions.includes(action.name) && !isTraitAction(action.name) && (
                 <CostInput
                   value={actionCost(action.name)}
                   onChange={(value) => setActionCost(action.name, value)}

@@ -7,9 +7,9 @@ import PopulationStrategy from "./population/PopulationStrategy";
 import SelectionMethod from "./selection/SelectionMethod";
 import CreatureSensors from "../creature/brain/CreatureSensors";
 import {Grid, GridPosition} from "../world/grid/Grid"
-import Genome, { Gene, StaminaGeneRules } from "@/simulation/creature/brain/Genome";
+import Genome, { Gene, TraitGeneRules } from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
-import { STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
+import CreatureBrain, { STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
 import { random } from "@/simulation/helpers/random";
 import worldGenerationsData from "./WorldGenerationsData";
 import WorldController from "../world/WorldController";
@@ -193,19 +193,25 @@ export default class WorldGenerations {
     this.recordStartGenomes();
   }
 
-  // Without the Stamina action: undefined, and genomes are cloned as before
-  public staminaGeneRules(): StaminaGeneRules | undefined {
-    if (!this.actions.data.Stamina.enabled) return undefined;
-    const staminaId = this.actions.actionNameToId("Stamina");
+  // The rules of the trait genes (Stamina, BirthMass). Without any trait action: undefined,
+  // and genomes are cloned as before
+  public traitGeneRules(): TraitGeneRules | undefined {
+    const ids = this.actions.traitIds();
+    if (ids.Stamina < 0 && ids.BirthMass < 0) return undefined;
     const data = this.worldController.simData.worldControllerData;
     // a stamina step is 8 times as big in weight (-4..4 is stamina 0..1)
-    const weightStep = 8 * (data.STAMINA_MUTATION_STEP ?? STAMINA_MISSING_VALUES.STAMINA_MUTATION_STEP);
+    const staminaStep = 8 * (data.STAMINA_MUTATION_STEP ?? STAMINA_MISSING_VALUES.STAMINA_MUTATION_STEP);
+    const birthMassStep = CreatureBrain.birthMassWeightStep(data);
+    // the enabled id of the trait action a gene drives, -1 if it is not a trait gene
+    const traitOf = (gene: Gene) => {
+      const connection = Genome.geneToConnection(gene, this);
+      if (connection.sinkType !== NeuronType.ACTION) return -1;
+      return connection.sinkId === ids.Stamina || connection.sinkId === ids.BirthMass ? connection.sinkId : -1;
+    };
     return {
-      isStaminaGene: (gene: Gene) => {
-        const connection = Genome.geneToConnection(gene, this);
-        return connection.sinkType === NeuronType.ACTION && connection.sinkId === staminaId;
-      },
-      mutateStaminaGene: (gene: Gene) => {
+      isTraitGene: (gene: Gene) => traitOf(gene) >= 0,
+      mutateTraitGene: (gene: Gene) => {
+        const weightStep = traitOf(gene) === ids.Stamina ? staminaStep : birthMassStep;
         const weight = (gene & 65535) / 8192 - 4;
         const newWeight = Math.min(4 - 1 / 8192, Math.max(-4, weight + (random() * 2 - 1) * weightStep));
         return (gene & ~65535) | Math.round((newWeight + 4) * 8192);
@@ -213,13 +219,31 @@ export default class WorldGenerations {
     };
   }
 
-  // a Stamina gene with a random stamina between 0 and 1; its source is not used
-  private newStaminaGene(): Gene {
+  // a gene of a trait action with this weight; its source is not used
+  private newTraitGene(action: "Stamina" | "BirthMass", weight: number): Gene {
     return Genome.connectionToGene({
       sourceType: NeuronType.SENSOR, sourceId: 0,
-      sinkType: NeuronType.ACTION, sinkId: this.actions.actionNameToId("Stamina"),
-      weight: -4 + 8 * random(),
+      sinkType: NeuronType.ACTION, sinkId: this.actions.actionNameToId(action),
+      weight,
     });
+  }
+
+  // with a trait action enabled, every new genome has a gene of it: genomes without one get it.
+  // Stamina: a random stamina between 0 and 1. BirthMass: random in a random genome; otherwise
+  // weight 0, the massAtBirth of its genus, the one it had without the gene
+  private addMissingTraitGenes(genome: Genome, randomGenome: boolean): Genome {
+    const ids = this.actions.traitIds();
+    const drives = (id: number) => genome.genes.some((gene) => {
+      const connection = Genome.geneToConnection(gene, this);
+      return connection.sinkType === NeuronType.ACTION && connection.sinkId === id;
+    });
+    if (ids.Stamina >= 0 && !drives(ids.Stamina)) {
+      genome = new Genome([...genome.genes, this.newTraitGene("Stamina", -4 + 8 * random())]);
+    }
+    if (ids.BirthMass >= 0 && !drives(ids.BirthMass)) {
+      genome = new Genome([...genome.genes, this.newTraitGene("BirthMass", randomGenome ? -4 + 8 * random() : 0)]);
+    }
+    return genome;
   }
 
   // genomes are not changed after birth, so keeping the references is enough
@@ -231,7 +255,8 @@ export default class WorldGenerations {
   // creates a new creature, add to currentCreatures, add to grid, mutate genome.
   // parent is the creature the genome comes from, recorded for the lineage
   public newCreature(position : GridPosition, firstGeneration: boolean, genome?: Genome, parent?: Creature) : Creature {
-    const staminaRules = this.staminaGeneRules();
+    const traitRules = this.traitGeneRules();
+    const randomGenome = !genome;
     if (genome && !firstGeneration) {
       genome = genome.clone(
         true,
@@ -240,22 +265,19 @@ export default class WorldGenerations {
         this.mutationProbability,
         this.geneInsertionDeletionProbability,
         this.deletionRatio,
-        staminaRules
+        traitRules
       )
     }
-    else if (!genome && staminaRules) {
-      // the random genome the creature would make, made here to add the Stamina gene;
-      // its genes are drawn again until they are not Stamina genes
+    else if (!genome && traitRules) {
+      // the random genome the creature would make, made here to add the trait genes;
+      // its genes are drawn again until they are not trait genes
       genome = new Genome([...new Array(this.initialGenomeSize)].map(() => {
         let gene = Genome.generateRandomGene();
-        while (staminaRules.isStaminaGene(gene)) gene = Genome.generateRandomGene();
+        while (traitRules.isTraitGene(gene)) gene = Genome.generateRandomGene();
         return gene;
       }));
     }
-    // with the Stamina action, every new genome has a Stamina gene: older genomes get one
-    if (genome && staminaRules && !genome.genes.some(staminaRules.isStaminaGene)) {
-      genome = new Genome([...genome.genes, this.newStaminaGene()]);
-    }
+    if (genome && traitRules) genome = this.addMissingTraitGenes(genome, randomGenome);
     const creature = new Creature(this, position, firstGeneration, genome);
     if (parent) {
       creature.parentId = parent.id;
