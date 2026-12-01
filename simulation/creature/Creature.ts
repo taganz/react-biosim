@@ -158,16 +158,19 @@ export default class Creature {
     return undefined;    
   }
 
-  // the genome and the genus do not change after birth, the colour mode can: the colour is
-  // computed again only when the mode changes (the canvas asks for it on every redraw)
+  // the genome and the genus do not change after birth, the colour mode can, and the species
+  // is set after the constructor: the colour is computed again only when the mode or the
+  // species changes (the canvas asks for it on every redraw)
   private _color: string | null = null;
   private _colorMode: PhenoTypeColorMode | null = null;
+  private _colorSpecies: string | null = null;
 
   getColor(): string {
     const mode = this.generations.phenotypeColorMode;
-    if (this._color === null || this._colorMode !== mode) {
-      this._color = CreaturePhenothype.getColor(mode, this._genus, this.brain);
+    if (this._color === null || this._colorMode !== mode || this._colorSpecies !== this.speciesId) {
+      this._color = CreaturePhenothype.getColor(mode, this._genus, this.brain, this.speciesId);
       this._colorMode = mode;
+      this._colorSpecies = this.speciesId;
     }
     return this._color;
   }

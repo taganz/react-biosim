@@ -115,7 +115,7 @@ export default function SimulationPanel() {
               <li><b>Genome:</b> the colour comes from the genome, so each species has its own colour.</li>
               <li><b>Trophic level:</b> green for plants and blue for animals. The shade comes from the genome.</li>
               <li><b>Green plants:</b> plants are shades of green, and every other species has its own colour that is not green.</li>
-              <li><b>Mobility:</b> green for plants, orange for animals that cannot move and blue for animals that can (their brain is connected to a movement action).</li>
+              <li><b>Mobility:</b> green for plants, orange for animals that cannot move and blue for animals that can (their brain is connected to a movement action). Each species has its own shade of that colour.</li>
             </ul>
           </div>
           <div className="flex flex-col gap-1">

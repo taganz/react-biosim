@@ -14,6 +14,8 @@ Every creature belongs to a **genus** (its trophic level), worked out from the a
 | `plant` | plant | otherwise, has a gene connected to **Photosynthesis** | green | green |
 | `unknown` | — | none of the above | black | grey |
 
+In `mobility` mode each species gets its own shade of green, orange or blue (hue, saturation and lightness taken from its species id), so species of the same kind can be told apart.
+
 Each sensor and action also lists the genera it is **compatible** with. This only matters for strategies that build genomes for a given genus: Random Fixed Genera and Plants and Animals. Random genomes can connect any sensor to any action.
 
 ## Sensors

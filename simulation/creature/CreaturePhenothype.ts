@@ -12,13 +12,17 @@ const PLANT_HUE_MAX = 140;
 const GREEN_HUE_MIN = 70;
 const GREEN_HUE_MAX = 170;
 
-// colours of the "mobility" mode
-export const MOBILITY_COLORS = {
-    plant: "#2e9e3a",       // green
-    staticAnimal: "#f08c1a", // orange: an animal with no movement action
-    mobileAnimal: "#2f6fdc", // blue: an animal connected to a movement action
-    unknown: "#808080",
+// colours of the "mobility" mode. Each species gets a shade of its colour: a hue in the
+// range, a saturation and a lightness, all taken from its species id
+export type MobilityCategory = "plant" | "staticAnimal" | "mobileAnimal";
+export const MOBILITY_SHADES: Record<MobilityCategory, { hueMin: number; hueMax: number }> = {
+    plant: { hueMin: 100, hueMax: 145 },        // green
+    staticAnimal: { hueMin: 18, hueMax: 42 },   // orange: an animal with no movement action
+    mobileAnimal: { hueMin: 200, hueMax: 240 }, // blue: an animal connected to a movement action
 };
+export const MOBILITY_SATURATION = { min: 55, max: 90 };
+export const MOBILITY_LIGHTNESS = { min: 30, max: 62 };
+export const MOBILITY_UNKNOWN_COLOR = "#808080";
 
 // the actions that move a creature
 const MOVEMENT_ACTIONS: ActionName[] = [
@@ -32,7 +36,7 @@ export default class CreaturePhenothype {
     }
 
 
-    static getColor(colorMode: PhenoTypeColorMode, genus: Genus, brain: CreatureBrain): string {
+    static getColor(colorMode: PhenoTypeColorMode, genus: Genus, brain: CreatureBrain, speciesId = ""): string {
         switch(colorMode) {
             case "genome":
                 return brain.genome.getColor();
@@ -51,7 +55,7 @@ export default class CreaturePhenothype {
            case "greenPlants":
                 return CreaturePhenothype.greenPlantsColorAssign(genus, brain.genome.getHash());
            case "mobility":
-                return CreaturePhenothype.mobilityColorAssign(genus, CreaturePhenothype.canMove(brain));
+                return CreaturePhenothype.mobilityColorAssign(genus, CreaturePhenothype.canMove(brain), speciesId);
             default:
                 throw new Error("error PHENOTYPE_COLOR_MODE")
         }
@@ -96,11 +100,31 @@ export default class CreaturePhenothype {
     }
 
 
-    // plants green; animals orange when they cannot move and blue when they can
-    static mobilityColorAssign(genus: Genus, canMove: boolean): string {
-        if (genus == "plant") return MOBILITY_COLORS.plant;
-        if (genus == "attack_plant") return canMove ? MOBILITY_COLORS.mobileAnimal : MOBILITY_COLORS.staticAnimal;
-        return MOBILITY_COLORS.unknown;
+    // plants green; animals orange when they cannot move and blue when they can,
+    // each species with its own shade of that colour
+    static mobilityColorAssign(genus: Genus, canMove: boolean, speciesId: string): string {
+        if (genus == "unknown") return MOBILITY_UNKNOWN_COLOR;
+        const category: MobilityCategory = genus == "plant" ? "plant" : canMove ? "mobileAnimal" : "staticAnimal";
+        const { hueMin, hueMax } = MOBILITY_SHADES[category];
+        const hash = CreaturePhenothype.speciesHash(speciesId);
+        const hue = hueMin + (hash & 0xFFFF) % (hueMax - hueMin + 1);
+        const saturation = MOBILITY_SATURATION.min + ((hash >>> 16) & 0xFF) % (MOBILITY_SATURATION.max - MOBILITY_SATURATION.min + 1);
+        const lightness = MOBILITY_LIGHTNESS.min + (hash >>> 24) % (MOBILITY_LIGHTNESS.max - MOBILITY_LIGHTNESS.min + 1);
+        return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+    }
+
+    // 32 bit hash of a species id (FNV-1a), so ids that differ in any digit spread apart
+    static speciesHash(speciesId: string): number {
+        let hash = 0x811C9DC5;
+        for (let i = 0; i < speciesId.length; i++) {
+            hash ^= speciesId.charCodeAt(i);
+            hash = Math.imul(hash, 0x01000193);
+        }
+        // mix the high bits down, as FNV leaves the top byte poorly spread for short strings
+        hash ^= hash >>> 15;
+        hash = Math.imul(hash, 0x2C1B3C6D);
+        hash ^= hash >>> 12;
+        return hash >>> 0;
     }
 
     // whether a final connection of the brain leads to a movement action

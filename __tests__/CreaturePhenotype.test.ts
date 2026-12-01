@@ -1,4 +1,4 @@
-import CreaturePhenothype, { MOBILITY_COLORS } from "@/simulation/creature/CreaturePhenothype";
+import CreaturePhenothype, { MOBILITY_SHADES, MOBILITY_UNKNOWN_COLOR } from "@/simulation/creature/CreaturePhenothype";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import Genome from "@/simulation/creature/brain/Genome";
@@ -68,11 +68,30 @@ const fakeBrain = (enabledActions: string[], sinks: [NeuronType, number][]): Cre
 describe('mobility phenotype mode', () => {
     const actions = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey", "FleeOrChase"];
 
-    test('plants are green, animals orange when they cannot move and blue when they can', () => {
-        expect(CreaturePhenothype.mobilityColorAssign("plant", true)).toBe(MOBILITY_COLORS.plant);
-        expect(CreaturePhenothype.mobilityColorAssign("attack_plant", false)).toBe(MOBILITY_COLORS.staticAnimal);
-        expect(CreaturePhenothype.mobilityColorAssign("attack_plant", true)).toBe(MOBILITY_COLORS.mobileAnimal);
-        expect(CreaturePhenothype.mobilityColorAssign("unknown", true)).toBe(MOBILITY_COLORS.unknown);
+    const speciesIds = Array.from({ length: 500 }, (_, i) => (0x9E3779B9 * (i + 1) >>> 0).toString(16).padStart(16, "0"));
+
+    test.each([
+        ["plant", true, "plant"],
+        ["attack_plant", false, "staticAnimal"],
+        ["attack_plant", true, "mobileAnimal"],
+    ] as const)('%s (can move: %s) gets a shade in the %s hue range', (genus, canMove, category) => {
+        const { hueMin, hueMax } = MOBILITY_SHADES[category];
+        for (const id of speciesIds) {
+            const hue = hueOf(CreaturePhenothype.mobilityColorAssign(genus, canMove, id));
+            expect(hue).toBeGreaterThanOrEqual(hueMin);
+            expect(hue).toBeLessThanOrEqual(hueMax);
+        }
+    });
+
+    test('unknown creatures are grey', () => {
+        expect(CreaturePhenothype.mobilityColorAssign("unknown", true, "0123456789abcdef")).toBe(MOBILITY_UNKNOWN_COLOR);
+    });
+
+    test('each species gets its own shade, always the same one', () => {
+        const colors = new Set(speciesIds.map((id) => CreaturePhenothype.mobilityColorAssign("attack_plant", true, id)));
+        expect(colors.size).toBeGreaterThan(450);
+        expect(CreaturePhenothype.mobilityColorAssign("plant", false, speciesIds[0]))
+            .toBe(CreaturePhenothype.mobilityColorAssign("plant", false, speciesIds[0]));
     });
 
     test('a creature can move when a final connection leads to a movement action', () => {
