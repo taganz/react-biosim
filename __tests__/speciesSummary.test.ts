@@ -2,7 +2,7 @@ import Creature from "@/simulation/creature/Creature";
 import Genome from "@/simulation/creature/brain/Genome";
 import { Species } from "@/simulation/creature/Species";
 import { SimulationData } from "@/simulation/SimulationData";
-import { summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
+import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
 
 // only the species and genomes are read, so the rest of the data is left out
 const withSpecies = (species?: Species[], startGenomes?: Genome[]) =>
@@ -56,3 +56,18 @@ describe('summarizeLoadedSpecies', () => {
         });
     });
 })
+
+describe('firstGenerationSpeciesNames', () => {
+    const setup = (strategy: string, species: { name: string; genome: number[] }[]) =>
+        ({ worldGenerationsData: { populationStrategy: { name: strategy } }, constants: { POPULATION_DEFAULT_SPECIES: species } }) as unknown as SimulationData;
+
+    test('names the species of generation 1 with the Default Species strategy', () => {
+        const species = [{ name: "Massa gran", genome: [1] }, { name: "", genome: [2] }];
+        expect(firstGenerationSpeciesNames(setup("DefaultSpeciesPopulation", species))).toEqual(["Massa gran", "Species 2"]);
+    });
+
+    test('is null when generation 1 has random genomes', () => {
+        expect(firstGenerationSpeciesNames(setup("DefaultSpeciesPopulation", []))).toBeNull();
+        expect(firstGenerationSpeciesNames(setup("AsexualZonePopulation", [{ name: "a", genome: [1] }]))).toBeNull();
+    });
+});

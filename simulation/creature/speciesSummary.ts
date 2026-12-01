@@ -28,6 +28,16 @@ export function summarizeLoadedSpecies(simulationData: SimulationData, limit = 1
   return summarizeGenomeCounts(entries, limit, minPercentage);
 }
 
+/**
+ * The names of the species generation 1 of a setup is made of: those of POPULATION_DEFAULT_SPECIES when
+ * the strategy is Default Species. null when generation 1 has random genomes (or genomes of a genus)
+ */
+export function firstGenerationSpeciesNames(simulationData: SimulationData): string[] | null {
+  if (simulationData.worldGenerationsData.populationStrategy?.name !== "DefaultSpeciesPopulation") return null;
+  const species: { name?: string }[] = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
+  return species.length > 0 ? species.map((entry, index) => entry.name || `Species ${index + 1}`) : null;
+}
+
 // Joins the entries with the same genome and keeps the most numerous ones
 export function summarizeGenomeCounts(
   entries: Iterable<{ genome: Genome; creatures: number }>,

@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { loadedSpeciesAtom, simulationDataAtom, worldControllerAtom } from "@/components/simulation/store";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
-import { summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
+import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
 
 export type LoadStatus =
   | { state: "idle" }
@@ -45,7 +45,11 @@ export default function useSimulationLoader() {
             ? loadSavedSimulationAndStartRun(worldController, text)
             : loadSavedWorldAndResumeRun(worldController, text);
         setSimulationData(simulationData);
-        setLoadedSpecies({ sourceName, summary: summarizeLoadedSpecies(simulationData) });
+        setLoadedSpecies({
+          sourceName,
+          summary: summarizeLoadedSpecies(simulationData),
+          firstGenerationSpecies: firstGenerationSpeciesNames(simulationData),
+        });
 
         setStatus({
           state: "success",

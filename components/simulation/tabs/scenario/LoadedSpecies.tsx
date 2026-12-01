@@ -28,7 +28,7 @@ export default function LoadedSpecies() {
   const [copied, setCopied] = useState<string | null>(null);
 
   if (!loaded) return null;
-  const { sourceName, summary } = loaded;
+  const { sourceName, summary, firstGenerationSpecies } = loaded;
 
   const copy = (text: string, key: string) => {
     navigator.clipboard.writeText(text).then(
@@ -64,7 +64,11 @@ export default function LoadedSpecies() {
         summary.totalCreatures > 0
           ? `${sourceName}: ${summary.totalCreatures} creatures of ${summary.totalSpecies} species. ` +
             `Up to 10 with most creatures and at least 1% of them, with their share of all the creatures.`
-          : `${sourceName} has no creatures: it is a setup, so the run starts with random genomes.`
+          : firstGenerationSpecies
+            ? `${sourceName} has no creatures: it is a setup. Generation 1 is made of its ` +
+              `${firstGenerationSpecies.length === 1 ? "species" : `${firstGenerationSpecies.length} species`} of the ` +
+              `Default Species strategy: ${firstGenerationSpecies.join(", ")}.`
+            : `${sourceName} has no creatures: it is a setup, so the run starts with random genomes.`
       }
     >
       {summary.top.length > 0 && (
