@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useMemo, useState } from "react";
 import { useAtom } from "jotai";
 import classNames from "classnames";
 import { FaCheck, FaExclamationTriangle, FaPlus } from "react-icons/fa";
@@ -19,6 +19,8 @@ import {
 } from "@/simulation/creature/importSpecies";
 import { MissingDecoding } from "@/simulation/creature/brain/geneTranslation";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
+import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
+import { GENUS_LABELS } from "../population/genusLabels";
 
 type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
 
@@ -61,6 +63,11 @@ export default function ImportSpecies() {
   const [added, setAdded] = useState<Set<string>>(() => new Set());
 
   const scenario = simulationData.worldGenerationsData;
+  // the genus of a species as it would be added: its genes rewritten for the scenario
+  const context = useMemo(
+    () => editorContext(scenario, simulationData.worldControllerData),
+    [scenario, simulationData.worldControllerData]
+  );
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target.files?.[0];
@@ -213,6 +220,7 @@ export default function ImportSpecies() {
                 {items.map(({ name, genome, detail }, index) => {
                   const { genes, removed, folded } = importGenome(genome, imported.file.decoding, scenario);
                   const isAdded = added.has(key(index));
+                  const genus = genusOfGenes(genes, context);
                   return (
                     <li key={key(index)} className="flex items-start gap-3 border border-grey-mid p-2">
                       {/* the colour of the genome as it would be added, as the list above shows it */}
@@ -224,6 +232,7 @@ export default function ImportSpecies() {
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="break-all">{name}</span>
                         <span className="text-xs tabular-nums">
+                          {genus !== "unknown" && `${GENUS_LABELS[genus]} · `}
                           {detail && `${detail} · `}
                           {genome.genes.length} genes
                           {removed > 0 && ` · ${removed} deleted`}

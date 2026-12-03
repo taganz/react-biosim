@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useAtom } from "jotai";
 import { FaTrash } from "react-icons/fa";
 import Button from "@/components/global/Button";
@@ -9,6 +10,8 @@ import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
 import ImportSpecies from "./ImportSpecies";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import { creaturesBySpecies, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
+import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
+import { GENUS_LABELS } from "../population/genusLabels";
 
 type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
 
@@ -17,6 +20,11 @@ export default function DefaultSpeciesList() {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const species: SpeciesList = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
   const population = simulationData.worldGenerationsData.initialPopulation;
+  // the genomes are read with the enabled lists of the draft, as generation 1 will build them
+  const context = useMemo(
+    () => editorContext(simulationData.worldGenerationsData, simulationData.worldControllerData),
+    [simulationData.worldGenerationsData, simulationData.worldControllerData]
+  );
 
   const update = (change: (list: SpeciesList) => SpeciesList) => {
     setSimulationData((prev) => ({
@@ -53,6 +61,7 @@ export default function DefaultSpeciesList() {
           {species.map((entry, index) => {
             const { name, genome } = entry;
             const g = new Genome(genome);
+            const genus = genusOfGenes(genome, context);
             return (
               <li key={index} className="flex items-start gap-3 border border-grey-mid p-2">
                 <span
@@ -63,6 +72,7 @@ export default function DefaultSpeciesList() {
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="break-all">{name || `Species ${index + 1}`}</span>
                   <span className="text-xs tabular-nums">
+                    {genus !== "unknown" && `${GENUS_LABELS[genus]} · `}
                     {genome.length} {genome.length === 1 ? "gene" : "genes"} · {counts[index]} creatures
                     {shareSum > 0 && ` (${(100 * speciesShare(entry) / shareSum).toFixed(1)}%)`}
                   </span>

@@ -17,12 +17,13 @@ export const TROPHIC_LEVEL_LABELS: Record<TrophicLevel, string> = {
   unknown: "Unknown",
 };
 
-// one letter for the species boxes, where there is no room for the name: the trophic level
+// a short code for the species boxes, where there is no room for the name: the trophic
+// level (P plant, A small animal, L large animal) and, for animals, s still or m mobile
 export const GENUS_INITIALS: Record<Genus, string> = {
   plant: "P",
-  animal_small_still: "A",
-  animal_small_mobile: "A",
-  animal_large_still: "L",
-  animal_large_mobile: "L",
+  animal_small_still: "As",
+  animal_small_mobile: "Am",
+  animal_large_still: "Ls",
+  animal_large_mobile: "Lm",
   unknown: "",
 };

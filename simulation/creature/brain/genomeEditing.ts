@@ -109,6 +109,11 @@ function genusOf(built: BuiltNetwork, context: EditorContext): Genus {
     (id) => context.actions.getGenusMain(id), birthMassFactor, context.sizeSettings);
 }
 
+/** the genus a creature with these genes would have in the context */
+export function genusOfGenes(genes: readonly Gene[], context: EditorContext): Genus {
+  return genusOf(buildNetworkFromGenes(genes, context.counts, context.traitIds), context);
+}
+
 /** mass spent each step the brain runs, as CreatureBrain computes it */
 export function thinkCost(built: BuiltNetwork, context: EditorContext,
     costs: { SENSOR_COSTS?: Record<string, number>; ACTION_COSTS?: Record<string, number> }): number {

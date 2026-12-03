@@ -5,7 +5,7 @@ import Genome from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { NO_TRAITS, buildNetworkFromGenes, decodeGene } from "@/simulation/creature/brain/buildNetwork";
 import {
-  MAX_WEIGHT, addGene, addNeuron, addTraitGene, describeGenome, editorContext, encodeGene, freeNeuronId, geneToHex,
+  MAX_WEIGHT, addGene, addNeuron, addTraitGene, describeGenome, editorContext, encodeGene, freeNeuronId, geneToHex, genusOfGenes,
   parseGenomeText, removeAction, removeGeneAt, removeNeuron, removeSensor, setGeneWeight,
 } from "@/simulation/creature/brain/genomeEditing";
 import {
@@ -112,6 +112,23 @@ describe("genome editing", () => {
     expect(view.built.traits.BirthMass.weight).toBe(0);
     expect(addTraitGene(genes, withTraits, "Stamina")).toBeNull();
     expect(addTraitGene(genes, withTraits, "BirthMass")).toBeNull();
+  });
+
+  test("gives the genus of a genome, with its size and mobility", () => {
+    const withAnimals = editorContext(
+      { enabledSensors: ["Random"], enabledActions: ["MoveNorth", "Attack", "BirthMass"], maxNumberNeurons: 1 },
+      { MASS_AT_BIRTH_GENE_RANGE: 4, ANIMAL_LARGE_BIRTH_FACTOR: 2 }
+    );
+    const id = (name: string) => withAnimals.actions.enabledActions.indexOf(name as never);
+    const attack = sensorToAction(0, id("Attack"));
+    const move = sensorToAction(0, id("MoveNorth"));
+    const large = sensorToAction(0, id("BirthMass"), MAX_WEIGHT);
+    expect(genusOfGenes([attack], withAnimals)).toBe("animal_small_still");
+    expect(genusOfGenes([attack, move], withAnimals)).toBe("animal_small_mobile");
+    expect(genusOfGenes([attack, large], withAnimals)).toBe("animal_large_still");
+    expect(genusOfGenes([attack, move, large], withAnimals)).toBe("animal_large_mobile");
+    expect(genusOfGenes([move], withAnimals)).toBe("unknown");
+    expect(genusOfGenes([attack, move, large], withAnimals)).toBe(describeGenome([attack, move, large], withAnimals).genus);
   });
 
   test("reads genomes copied in hexadecimal or as JSON", () => {
