@@ -1,4 +1,5 @@
 import WorldController from "../WorldController";
+import { GENERA, Genus } from "../../creature/genus";
 
 export type SingleGeneration = {
   generation: number;
@@ -29,7 +30,12 @@ export type PopulationSample = {
    *  in which it did not rain because the cloud had too little water */
   rain?: number;
   noRainSteps?: number;
+  /** creatures of each genus, in the order of GENERA (missing in older files) */
+  genera?: number[];
 };
+
+// the place of each genus in PopulationSample.genera
+const GENUS_INDEX = Object.fromEntries(GENERA.map((genus, i) => [genus, i])) as Record<Genus, number>;
 
 /**
  * A rain of a generational run: the first rain of the run, and the ones between generations. Continuous
@@ -95,7 +101,9 @@ export class GenerationRegistry {
     let plants = 0;
     let plantWater = 0;
     let animalWater = 0;
+    const genera = GENERA.map(() => 0);
     for (const creature of generations.currentCreatures) {
+      genera[GENUS_INDEX[creature.genus]]++;
       if (creature.genus === "plant") {
         plants++;
         plantWater += creature.mass;
@@ -106,7 +114,7 @@ export class GenerationRegistry {
     const water = worldController.worldWater;
     this.populationSamples.push({
       step, plants, animals: generations.currentCreatures.length - plants,
-      cloud: water.waterInCloud, cells: water.waterInCells, plantWater, animalWater,
+      cloud: water.waterInCloud, cells: water.waterInCells, plantWater, animalWater, genera,
       ...(generations.isContinuous ? { rain: this.stepRain, noRainSteps: this.stepsWithoutRain } : {}),
     });
     this.stepRain = 0;

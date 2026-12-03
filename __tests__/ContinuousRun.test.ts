@@ -7,6 +7,7 @@ import { serializeWorldGenerationData } from "@/simulation/serialization/formatt
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import generationRegistryFormatter from "@/simulation/serialization/formatters/generationRegistryFormatter";
 import { populationSampleInterval } from "@/simulation/world/stats/GenerationRegistry";
+import { GENERA } from "@/simulation/creature/genus";
 import serializeSpecies, { deserializeSpecies } from "@/simulation/serialization/formatters/speciesSerialization";
 
 /* continuous runs: a generation is only a time window and the creatures carry on */
@@ -217,6 +218,10 @@ describe("continuous simulation type", () => {
         expect(sample.step % 2).toBe(0);
         if (i > 0) expect(sample.step - samples[i - 1].step).toBe(2);
         expect(sample.plants + sample.animals).toBe(10);
+        // the genera add up to the population, and the plants are a genus of their own
+        expect(sample.genera!.length).toBe(GENERA.length);
+        expect(sample.genera!.reduce((a, b) => a + b, 0)).toBe(10);
+        expect(sample.genera![GENERA.indexOf("plant")]).toBe(sample.plants);
         // all the water is in the cloud, the cells or the creatures
         expect(sample.cloud! + sample.cells! + sample.plantWater! + sample.animalWater!).toBeCloseTo(worldController.worldWater.totalWater, 3);
       });

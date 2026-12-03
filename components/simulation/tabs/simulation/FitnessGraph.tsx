@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   PopulationSample,
   SingleGeneration,
@@ -10,6 +10,8 @@ import LinearGraph, { GraphSeries } from "@/components/global/graphs/LinearGraph
 import RunTimes from "./RunTimes";
 import useWorldValue from "@/hooks/useWorldValue";
 import CollapsibleSection from "../CollapsibleSection";
+import { GENERA, Genus } from "@/simulation/creature/genus";
+import { GENUS_LABELS } from "../population/genusLabels";
 
 const NO_GENERATIONS: SingleGeneration[] = [];
 const NO_SAMPLES: PopulationSample[] = [];
@@ -21,11 +23,52 @@ function getter(data: SingleGeneration): [number, number] {
 const PLANT_COLOR = "green";
 const ANIMAL_COLOR = "red";
 
-// continuous runs with metabolism: plants and animals every few steps
-const sampleSeries: GraphSeries[] = [
-  { getter: (sample: PopulationSample) => [sample.step, sample.plants], color: PLANT_COLOR },
-  { getter: (sample: PopulationSample) => [sample.step, sample.animals], color: ANIMAL_COLOR },
+/** how the population chart of runs with metabolism splits the creatures */
+type SampleView = "plantsAnimals" | "trophic" | "genus";
+
+const SAMPLE_VIEWS: { value: SampleView; label: string }[] = [
+  { value: "plantsAnimals", label: "Plants and animals" },
+  { value: "trophic", label: "Trophic levels" },
+  { value: "genus", label: "Genus" },
 ];
+
+/** a line of the chart, with its name for the counts above it */
+type NamedSeries = GraphSeries & { label: string; count: (sample: PopulationSample) => number };
+
+const genusCount = (sample: PopulationSample, genus: Genus) => sample.genera?.[GENERA.indexOf(genus)] ?? 0;
+const sumOf = (...genera: Genus[]) => (sample: PopulationSample) =>
+  genera.reduce((sum, genus) => sum + genusCount(sample, genus), 0);
+
+const countUnknown = sumOf("unknown");
+
+function namedSeries(label: string, color: string, count: (sample: PopulationSample) => number): NamedSeries {
+  return { label, color, count, getter: (sample: PopulationSample) => [sample.step, count(sample)] };
+}
+
+// the colours of the Genus phenotype mode (GENUS_SHADES), and grey for unknown
+const GENUS_COLORS: Record<Genus, string> = {
+  plant: "hsl(122, 70%, 35%)",
+  animal_small_still: "hsl(32, 90%, 50%)",
+  animal_small_mobile: "hsl(220, 80%, 50%)",
+  animal_large_still: "hsl(285, 65%, 50%)",
+  animal_large_mobile: "hsl(358, 80%, 48%)",
+  unknown: "hsl(0, 0%, 55%)",
+};
+
+const SERIES: Record<SampleView, NamedSeries[]> = {
+  // every creature that is not a plant is an animal here, unknown ones too
+  plantsAnimals: [
+    namedSeries("plants", PLANT_COLOR, (sample) => sample.plants),
+    namedSeries("animals", ANIMAL_COLOR, (sample) => sample.animals),
+  ],
+  trophic: [
+    namedSeries("plants", GENUS_COLORS.plant, sumOf("plant")),
+    namedSeries("small animals", GENUS_COLORS.animal_small_mobile, sumOf("animal_small_still", "animal_small_mobile")),
+    namedSeries("large animals", GENUS_COLORS.animal_large_mobile, sumOf("animal_large_still", "animal_large_mobile")),
+    namedSeries("unknown", GENUS_COLORS.unknown, sumOf("unknown")),
+  ],
+  genus: GENERA.map((genus) => namedSeries(genus === "unknown" ? "unknown" : `${GENUS_LABELS[genus].toLowerCase()}s`, GENUS_COLORS[genus], sumOf(genus))),
+};
 
 // Fitness per generation (the survival rate, for Inside Reproduction Area), in a collapsible section
 export default function FitnessGraph() {
@@ -82,6 +125,21 @@ export default function FitnessGraph() {
   );
 
   const lastSample = sampleCount > 0 ? samples[sampleCount - 1] : undefined;
+  // a viewer option, not saved: files saved before the genera were counted only have plants and animals
+  const [sampleView, setSampleView] = useState<SampleView>("plantsAnimals");
+  const hasGenera = lastSample?.genera !== undefined;
+  const view: SampleView = hasGenera ? sampleView : "plantsAnimals";
+  // the unknown line only when there have been unknown creatures, so it does not clutter the legend
+  const hasUnknown = useMemo(
+    () => view !== "plantsAnimals" && samples.some((sample) => countUnknown(sample) > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- samples grows in place: sampleCount tracks it
+    [view, samples, sampleCount]
+  );
+  // a stable list, so the chart only redraws when it changes or a sample arrives
+  const shownSeries = useMemo(
+    () => SERIES[view].filter((line) => line.label !== "unknown" || hasUnknown),
+    [view, hasUnknown]
+  );
 
   return (
     <CollapsibleSection title={fitnessValueName}>
@@ -91,13 +149,32 @@ export default function FitnessGraph() {
             {lastSample
               ? <>
                   {"At step " + lastSample.step + ": "}
-                  <span style={{ color: PLANT_COLOR }}>{lastSample.plants} plants</span>{", "}
-                  <span style={{ color: ANIMAL_COLOR }}>{lastSample.animals} animals</span>
+                  {shownSeries.map((line, i) => (
+                    <span key={line.label}>
+                      {i > 0 && ", "}
+                      <span style={{ color: line.color }}>{line.count(lastSample)} {line.label}</span>
+                    </span>
+                  ))}
                   {`. Counted every ${sampleInterval} steps.`}
                 </>
               : `Plants and animals are counted every ${sampleInterval} steps.`}
           </p>
           <p>{`Last generation: ${lastBirths} births and ${lastDeaths} deaths.`}</p>
+          {hasGenera && (
+            <div className="flex items-center gap-2">
+              <label htmlFor="population-chart-view" className="text-sm">Show</label>
+              <select
+                id="population-chart-view"
+                value={view}
+                onChange={(e) => setSampleView(e.target.value as SampleView)}
+                className="min-w-0 bg-grey-mid p-1 text-sm"
+              >
+                {SAMPLE_VIEWS.map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+          )}
         </>
       ) : isContinuous ? (
         <p>{`At the end of the last generation: ${lastFitnessMaxValue} creatures, ${lastBirths} births and ${lastDeaths} deaths during it.`}</p>
@@ -107,7 +184,7 @@ export default function FitnessGraph() {
       {showsSamples ? (
         <LinearGraph
           data={samples}
-          series={sampleSeries}
+          series={shownSeries}
           updateKey={sampleCount}
           preSmooth={false}
           xLabelFormatter={stepFormatter}
@@ -130,7 +207,6 @@ export default function FitnessGraph() {
       />
       )}
       <RunTimes />
-      {/* TODO genus graph.... */}
     </CollapsibleSection>
   );
 }

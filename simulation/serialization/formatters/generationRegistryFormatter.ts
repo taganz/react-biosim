@@ -31,9 +31,10 @@ const generationRegistryFormatter: DataFormatter<
       // only runs with metabolism have them. Water rounded to 2 decimals, which keeps the file small
       ...(populationSamples.length > 0
         ? {
-            populationSamples: populationSamples.map(({ step: s, plants: p, animals: a, cloud, cells, plantWater, animalWater, rain, noRainSteps }) => ({
+            populationSamples: populationSamples.map(({ step: s, plants: p, animals: a, cloud, cells, plantWater, animalWater, rain, noRainSteps, genera }) => ({
               s, p, a, wc: round2(cloud), we: round2(cells), wp: round2(plantWater), wa: round2(animalWater),
               ...(rain !== undefined ? { r: round2(rain), nr: noRainSteps } : {}),
+              ...(genera ? { g: genera } : {}),
             })),
           }
         : {}),
@@ -59,11 +60,13 @@ const generationRegistryFormatter: DataFormatter<
         deaths
       })
     );
-    result.populationSamples = (data.populationSamples ?? []).map(({ s: step, p: plants, a: animals, wc, we, wp, wa, r, nr }) => ({
+    result.populationSamples = (data.populationSamples ?? []).map(({ s: step, p: plants, a: animals, wc, we, wp, wa, r, nr, g }) => ({
       step, plants, animals,
       // older files have no water
       ...(wc !== undefined ? { cloud: wc, cells: we, plantWater: wp, animalWater: wa } : {}),
       ...(r !== undefined ? { rain: r, noRainSteps: nr } : {}),
+      // older files have no genera
+      ...(g ? { genera: g } : {}),
     }));
     result.rainEvents = (data.rainEvents ?? []).map(({ s: step, w: water, k }) => ({ step, water, ...(k ? { skipped: true } : {}) }));
     return result;

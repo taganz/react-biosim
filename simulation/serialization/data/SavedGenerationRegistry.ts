@@ -29,6 +29,8 @@ export type SavedPopulationSample = {
   /** Continuous runs: water rained since the previous sample, and steps without rain (missing in older files) */
   r?: number;
   nr?: number;
+  /** Creatures of each genus, in the order of GENERA (missing in older files) */
+  g?: number[];
 };
 
 /** a rain of a generational run with metabolism */
