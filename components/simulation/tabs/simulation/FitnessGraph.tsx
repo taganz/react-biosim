@@ -27,8 +27,8 @@ const ANIMAL_COLOR = "red";
 type SampleView = "plantsAnimals" | "trophic" | "genus";
 
 const SAMPLE_VIEWS: { value: SampleView; label: string }[] = [
-  { value: "plantsAnimals", label: "Plants and animals" },
   { value: "trophic", label: "Trophic levels" },
+  { value: "plantsAnimals", label: "Plants and animals" },
   { value: "genus", label: "Genus" },
 ];
 
@@ -126,7 +126,7 @@ export default function FitnessGraph() {
 
   const lastSample = sampleCount > 0 ? samples[sampleCount - 1] : undefined;
   // a viewer option, not saved: files saved before the genera were counted only have plants and animals
-  const [sampleView, setSampleView] = useState<SampleView>("plantsAnimals");
+  const [sampleView, setSampleView] = useState<SampleView>("trophic");
   const hasGenera = lastSample?.genera !== undefined;
   const view: SampleView = hasGenera ? sampleView : "plantsAnimals";
   // the unknown line only when there have been unknown creatures, so it does not clutter the legend
