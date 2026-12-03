@@ -45,7 +45,7 @@ export default function SpeciesStats({ species }: Props) {
   // every member shares the genome, so any of them has the values that come from the genes
   const member = species.creatures[0];
   const metabolismEnabled = member?._mass._metabolismEnabled ?? false;
-  const eatsPrey = member?.preyGenus !== undefined;
+  const eatsPrey = member?.eatsPrey ?? false;
   const network = member?.brain.brain;
 
   return (

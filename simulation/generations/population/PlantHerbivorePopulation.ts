@@ -3,14 +3,15 @@ import WorldGenerations from "../WorldGenerations";
 import Creature from "../../creature/Creature";
 import PopulationStrategy from "./PopulationStrategy";
 import { addCreaturesFromGenus, addCreaturesFromParent } from "./addCreatures";
+import { isAnimal } from "../../creature/genus";
 
 /* 
   WORK
 
   populate with a given distribution of plants and animals
 
-  plants are created by genus
-  attackPlants are created from parents
+  plants are created by trophic level
+  animals are created from parents (small animals in generation 1)
 
 */
 const ANIMALS_PROPORTION = 0.2;
@@ -22,7 +23,7 @@ export default class PlantHerbivorePopulation implements PopulationStrategy {
   populate(worldGenerations: WorldGenerations, attackPlantParents?: Creature[]): void {
 
     if (worldGenerations.currentGen === 1) {
-        addCreaturesFromGenus(worldGenerations, "attack_plant", worldGenerations.initialPopulation*ANIMALS_PROPORTION );
+        addCreaturesFromGenus(worldGenerations, "animal_small", worldGenerations.initialPopulation*ANIMALS_PROPORTION );
         addCreaturesFromGenus(worldGenerations, "plant", worldGenerations.initialPopulation*(1-ANIMALS_PROPORTION) );
     } 
     else {
@@ -30,7 +31,7 @@ export default class PlantHerbivorePopulation implements PopulationStrategy {
 
       // only animal parents will be taken into account; other selection methods
       // than Greatest Mass also let plants survive, and those are dropped
-      const parents = attackPlantParents.filter(item => item._genus == "attack_plant");
+      const parents = attackPlantParents.filter(item => isAnimal(item._genus));
       if (parents.length != attackPlantParents.length) {
         console.warn(`PlantHerbivorePopulation ignored ${attackPlantParents.length - parents.length} survivors that are not animals`);
       }

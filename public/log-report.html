@@ -10,7 +10,7 @@
 /* A report on a log: why some species do better than others, and which settings hold back more complex brains. */
 :root {
   --bg: #f3f6f4; --surface: #ffffff; --sunken: #eaefec; --fg: #15201b; --muted: #5b6a63; --line: #d6dfda; --accent: #2a68a8;
-  --plant: #2c8549; --herb: #2a68a8; --unknown: #8a948f;
+  --plant: #2c8549; --herb: #2a68a8; --large: #b4442f; --unknown: #8a948f;
   --d-1: #1baf7a; --d-2: #eda100; --d-3: #e34948; --d-4: #6250d6;
   --g-photo: #1baf7a; --c-1: #8a948f; --c-2: #6250d6; --c-3: #eb6834; --c-4: #e34948; --c-5: #e87ba4;
   --w-cloud: #6250d6; --w-cells: #1baf7a;
@@ -22,7 +22,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1412; --surface: #161f1b; --sunken: #111916; --fg: #e3ebe6; --muted: #93a39b; --line: #2a3631; --accent: #6ea6e4;
-    --plant: #5cc27c; --herb: #6ea6e4; --unknown: #8d9892; --d-1: #199e70; --d-2: #c98500; --d-3: #e66767; --d-4: #9085e9;
+    --plant: #5cc27c; --herb: #6ea6e4; --large: #e8806a; --unknown: #8d9892; --d-1: #199e70; --d-2: #c98500; --d-3: #e66767; --d-4: #9085e9;
     --g-photo: #199e70; --c-1: #8d9892; --c-2: #9085e9; --c-3: #d95926; --c-4: #e66767; --c-5: #d55181;
     --good: #4cc06e; --bad: #ef7a7a; --warn-bg: #3a2f18; --info-bg: #1d2a3a; --ok-bg: #1c3324; color-scheme: dark;
     --w-cloud: #9085e9; --w-cells: #199e70;
@@ -30,7 +30,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0e1412; --surface: #161f1b; --sunken: #111916; --fg: #e3ebe6; --muted: #93a39b; --line: #2a3631; --accent: #6ea6e4;
-  --plant: #5cc27c; --herb: #6ea6e4; --unknown: #8d9892; --d-1: #199e70; --d-2: #c98500; --d-3: #e66767; --d-4: #9085e9;
+  --plant: #5cc27c; --herb: #6ea6e4; --large: #e8806a; --unknown: #8d9892; --d-1: #199e70; --d-2: #c98500; --d-3: #e66767; --d-4: #9085e9;
   --g-photo: #199e70; --c-1: #8d9892; --c-2: #9085e9; --c-3: #d95926; --c-4: #e66767; --c-5: #d55181;
   --good: #4cc06e; --bad: #ef7a7a; --warn-bg: #3a2f18; --info-bg: #1d2a3a; --ok-bg: #1c3324; color-scheme: dark;
   --w-cloud: #9085e9; --w-cells: #199e70;
@@ -267,8 +267,13 @@ const COSTS = ["Basal", "Thinking", "Moving", "Attacking", "ReproductionCost"];
 const COST_LABEL = ["basal (genes)", "thinking (sensors and actions)", "moving", "attacking", "reproducing"];
 const DEATHS = ["Old", "BasalConsumption", "Attacked", "Health"];
 const DEATH_LABEL = { Old: "old age", BasalConsumption: "starvation (basal consumption)", Attacked: "attacked", Health: "health" };
-const GENUS_LABEL = { plant: "plants", attack_plant: "animals", unknown: "no genus" };
-const GENUS_COLOR = { plant: "var(--plant)", attack_plant: "var(--herb)", unknown: "var(--unknown)" };
+// the report groups species by trophic level: plants, small animals and large animals
+const GENUS_LABEL = { plant: "plants", animal_small: "small animals", animal_large: "large animals", unknown: "no genus" };
+const GENUS_COLOR = { plant: "var(--plant)", animal_small: "var(--herb)", animal_large: "var(--large)", unknown: "var(--unknown)" };
+const ANIMAL_LEVELS = ["animal_small", "animal_large"];
+// the trophic level of a row: logs written before animals had a size have no trophicLevel column,
+// and their animals (attack_plant) were all small
+const levelOf = (trophicLevel, genus) => trophicLevel || (genus === "attack_plant" ? "animal_small" : genus || "unknown");
 const genusLabel = (genus) => GENUS_LABEL[genus] ?? genus;
 const genusColor = (genus) => GENUS_COLOR[genus] ?? "var(--unknown)";
 
@@ -330,7 +335,7 @@ function buildSpecies(byGen, settings) {
       let s = species.get(row.speciesId);
       if (!s) {
         s = {
-          id: row.speciesId, parentId: row.speciesParentId, firstGen: n0(row.firstGen), lastGen: gen, genus: row.genus, genome: row.genome,
+          id: row.speciesId, parentId: row.speciesParentId, firstGen: n0(row.firstGen), lastGen: gen, genus: levelOf(row.trophicLevel, row.genus), genome: row.genome,
           genomeSize: n0(row.genomeSize), usedSensors: row.usedSensors, usedActions: row.usedActions, generations: 0, sumAlive: 0, peak: 0,
           born: 0, died: 0, clade: 0, descendants: 0, children: [], parent: null, circuit: null,
           living: Object.fromEntries(LIVING_COLS.map((c) => [c, new WMean()])),
@@ -440,7 +445,7 @@ async function readCreatures(openStream, code, runIndexOfCode, runsOfCode, onPro
     if (runsOfCode > 1 && run !== runIndexOfCode) continue;
     const get = (name) => cells[idx[name]];
     creatures.set(get("creatureKey"), {
-      genus: get("genus"), species: get("speciesId"), alive: get("alive") === "1", children: n0(get("children")),
+      genus: levelOf(idx.trophicLevel === undefined ? "" : get("trophicLevel"), get("genus")), species: get("speciesId"), alive: get("alive") === "1", children: n0(get("children")),
       plantKills: n0(get("plantKills")), animalKills: n0(get("animalKills")), age: n0(get("age")), stopped: n0(get("stepsStopped")),
       killedBy: get("killedBySpecies") ?? "",
     });
@@ -524,7 +529,7 @@ async function render() {
   const byGen = lastRowsPerGeneration(run.rows);
   const species = buildSpecies(byGen, settings);
   const all = [...species.values()];
-  const genera = ["attack_plant", "plant", "unknown"].filter((g) => all.some((s) => s.genus === g && s.sumAlive > 0));
+  const genera = ["animal_large", "animal_small", "plant", "unknown"].filter((g) => all.some((s) => s.genus === g && s.sumAlive > 0));
   const series = timeSeries(byGen, species, genera);
   const gens = series.map((p) => p.gen);
   const firstGen = gens[0], lastGen = gens[gens.length - 1];
@@ -533,7 +538,7 @@ async function render() {
   const meanFinal = (pick) => { const v = finalPoints.map(pick).filter((x) => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const relevant = all.filter((s) => s.peak >= MIN_PEAK);
   const ephemeral = all.filter((s) => s.peak < MIN_PEAK);
-  const mainGenus = genera.includes("attack_plant") ? "attack_plant" : genera[0];
+  const mainGenus = genera.includes("animal_small") ? "animal_small" : genera.includes("animal_large") ? "animal_large" : genera[0];
   const sameCode = runs.filter((r) => r.code === run.code);
 
   // creatures: read once per run
@@ -580,7 +585,7 @@ async function render() {
     ["Actions", esc(settings.actions.join(", ")) || "—"],
     ["Costs", `gene ${cText("MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE")}, primary gene ${cText("MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY")}, move ${cText("MOVE_COST_PER_MASS")}, attack ${cText("ATTACK_COST_PER_MASS")}, reproduce ${cText("REPRODUCTION_COST_PER_MASS_DO")}` +
       (costRows.length ? `; ${costRows.map((k) => `${esc(k)} ${fmt(settings.get(k), 4)}`).join(", ")}` : "")],
-    ["Eating", `the attacker weighs at least ${cText("ATTACK_MIN_PREY_MASS_FACTOR")} times the prey, same genus ${cText("ATTACK_SAME_GENUS")}, detect radius ${cText("DETECT_RADIUS")}` +
+    ["Eating", `the attacker weighs at least ${cText("ATTACK_MIN_PREY_MASS_FACTOR")} times the prey, large from a birth mass factor of ${cText("ANIMAL_LARGE_BIRTH_FACTOR")}, detect radius ${cText("DETECT_RADIUS")}` +
       (assimRows.length ? `; efficiency ${assimRows.map((k) => `${esc(k.replace("ASSIMILATION_EFFICIENCY.", ""))} ${fmt(settings.get(k), 2)}`).join(", ")}` : "")],
     ["Water", `${esc(st("rainType"))}, at most ${st("waterRainMaxPerCell")} per cell, evaporation ${st("waterEvaporationPerCellPerGeneration")}`],
   );
@@ -630,8 +635,8 @@ async function render() {
       deathOld: w((s) => s.deaths.pctDeathOld.value, (s) => s.died),
     };
   };
-  const animals = genera.includes("attack_plant");
-  const A = animals ? groupStats(relevant.filter((s) => s.genus === "attack_plant" && s.lastGen >= finalFrom)) : null;
+  const animals = genera.some((g) => ANIMAL_LEVELS.includes(g));
+  const A = animals ? groupStats(relevant.filter((s) => ANIMAL_LEVELS.includes(s.genus) && s.lastGen >= finalFrom)) : null;
   const maxGenome = settings.get("maxGenomeSize") ?? 0;
   const maxNeurons = settings.get("maxNumberNeurons") ?? 1;
   const genomeFinal = meanFinal((p) => p.genomeSize[mainGenus]);
@@ -660,24 +665,24 @@ async function render() {
   }
   if (animals) {
     const photo = new WMean();
-    for (const s of relevant.filter((x) => x.genus === "attack_plant")) {
+    for (const s of relevant.filter((x) => ANIMAL_LEVELS.includes(x.genus))) {
       const p = s.perCreature.avgMassPhotosynthesis.value ?? 0;
       const total = p + (s.perCreature.avgMassFromPlants.value ?? 0) + (s.perCreature.avgMassFromAnimals.value ?? 0);
       if (total > 0) photo.add((p / total) * 100, s.sumAlive);
     }
     if (photo.value !== null && photo.value > 20)
-      add("warn", "Animals photosynthesise", `${pct(photo.value)} of the mass the animals gain comes from photosynthesis.`, "Set <code>ASSIMILATION_EFFICIENCY.attack_plant.photosynthesis</code> to 0: they grow without eating, so they need not look for food.");
-    const pop = series.filter((p) => p.gen >= firstGen + 5).map((p) => p.alive.attack_plant);
+      add("warn", "Animals photosynthesise", `${pct(photo.value)} of the mass the animals gain comes from photosynthesis.`, "Set <code>ASSIMILATION_EFFICIENCY.animal_small.photosynthesis</code> (and <code>animal_large</code>) to 0: they grow without eating, so they need not look for food.");
+    const pop = series.filter((p) => p.gen >= firstGen + 5).map((p) => (p.alive.animal_small ?? 0) + (p.alive.animal_large ?? 0));
     const mean = pop.length ? pop.reduce((a, b) => a + b, 0) / pop.length : 0;
     const cv = mean > 0 ? Math.sqrt(pop.reduce((t, v) => t + (v - mean) ** 2, 0) / pop.length) / mean : null;
     if ((cv !== null && cv > 0.6) || runs.length > 1)
-      add("warn", "Booms and busts", `Animal population with a coefficient of variation of ${fmt(cv, 2)}${runs.length > 1 ? `; ${runs.length - 1} extinctions in the log` : ""}.`, "Eating pays too much: lower <code>ASSIMILATION_EFFICIENCY.attack_plant.prey</code> to 0.3–0.5 to slow down the booms that wipe out the plants.");
+      add("warn", "Booms and busts", `Animal population with a coefficient of variation of ${fmt(cv, 2)}${runs.length > 1 ? `; ${runs.length - 1} extinctions in the log` : ""}.`, "Eating pays too much: lower <code>ASSIMILATION_EFFICIENCY.animal_small.prey</code> to 0.3–0.5 to slow down the booms that wipe out the plants.");
     if (A && A.deathHunger !== null && A.deathHunger > 70)
       add("warn", "They starve", `Animals: ${pct(A.deathHunger)} of the deaths by basal consumption.`, "Food does not reach them or costs are high: check the gene cost, the move cost and the amount of plants.");
     if (!all.some((s) => (s.perCreature.avgAnimalKills.value ?? 0) > 0))
-      add("info", "No predators", "No species killed animals.", "Without predators nothing pushes them to flee or hide. Turn on <code>ATTACK_SAME_GENUS</code> or add carnivores. Note that <code>PredatorDistance</code> and <code>PredatorDirection</code> produce NaN (docs/known-issues.md) and need a fix first.");
-    if (settings.actions.includes("MoveToPrey") && (meanFinal((p) => p.moveToPrey.attack_plant) ?? 0) > 50)
-      add("info", "The MoveToPrey shortcut", `${pct(meanFinal((p) => p.moveToPrey.attack_plant))} of the animals use MoveToPrey.`, "It solves chasing with one gene. For richer brains, remove it and keep <code>PreyNorth/East/South/West</code> + <code>MoveNorth/South/East/West</code>.");
+      add("info", "No predators", "No species killed animals.", "Without predators nothing pushes them to flee or hide. Enable the <code>BirthMass</code> action so that large animals, which eat small ones, can evolve, or start with some (Random Fixed Genera). Note that <code>PredatorDistance</code> and <code>PredatorDirection</code> produce NaN (docs/known-issues.md) and need a fix first.");
+    if (settings.actions.includes("MoveToPrey") && (meanFinal((p) => p.moveToPrey[mainGenus]) ?? 0) > 50)
+      add("info", "The MoveToPrey shortcut", `${pct(meanFinal((p) => p.moveToPrey[mainGenus]))} of the ${genusLabel(mainGenus)} use MoveToPrey.`, "It solves chasing with one gene. For richer brains, remove it and keep <code>PreyNorth/East/South/West</code> + <code>MoveNorth/South/East/West</code>.");
   }
   if (settings.loaded) {
     if (!settings.sensors.some((s) => sensorKind(s) === "env"))
@@ -794,7 +799,7 @@ ${rainText}<div class="charts">${charts.join("")}</div>${waterTable}</section>`;
         `The water is in the cells and the creatures, so the total water is the limit, not the rain: raise <code>waterTotalPerCell</code> (now ${cText("waterTotalPerCell")}).`);
     if (hasAnimals && pyramid !== null && pyramid > 1)
       add("warn", "Inverted biomass pyramid", `The animals hold ${fmt(pyramid, 2)} times the water of the plants (${pct(animalsShare)} against ${pct(plantsShare)}).`,
-        "More animals than their food can sustain: expect them to wipe out the plants and crash. Lower <code>ASSIMILATION_EFFICIENCY.attack_plant.prey</code> so that each level keeps less of what it eats.");
+        "More animals than their food can sustain: expect them to wipe out the plants and crash. Lower <code>ASSIMILATION_EFFICIENCY.animal_small.prey</code> so that each level keeps less of what it eats.");
     summary.push(`Water at the end: ${pct(last.total > 0 ? (last.cloud / last.total) * 100 : null)} in the cloud, ${pct(last.total > 0 ? (last.cells / last.total) * 100 : null)} in the cells, ${pct(last.total > 0 ? (last.inPlants / last.total) * 100 : null)} in plants and ${pct(last.total > 0 ? (last.inAnimals / last.total) * 100 : null)} in animals. Mean mass per plant ${fmt(plantMass, 2)}${hasAnimals ? `, per animal ${fmt(animalMass, 2)}` : ""}.`);
   }
 

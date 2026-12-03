@@ -166,11 +166,13 @@ describe("save format migration", () => {
         },
       });
       expect(migrated.version).toBe(SAVE_FORMAT_VERSION);
+      // and then version 4 makes the animals small
       expect(migrated.constants.POPULATION_DEFAULT_GENUS).toEqual([
-        { genus: "plant", probability: 0.5 }, { genus: "attack_plant", probability: 0.5 },
+        { genus: "plant", probability: 0.5 }, { genus: "animal_small", probability: 0.5 },
       ]);
       expect("MASS_AT_BIRTH_ATTACK_ANIMAL" in migrated.worldControllerData).toBe(false);
-      expect(migrated.worldControllerData.ASSIMILATION_EFFICIENCY).toEqual({ plant: { photosynthesis: 1 }, attack_plant: { prey: 0.5 } });
+      expect(migrated.worldControllerData.ASSIMILATION_EFFICIENCY).toEqual(
+        { plant: { photosynthesis: 1 }, animal_small: { prey: 0.5 }, animal_large: { prey: 0.5 } });
       expect(migrated.worldControllerData.ACTION_COSTS).toEqual({ Reproduction: 0.1, Attack: 0.3 });
     });
   });
@@ -187,7 +189,31 @@ describe("save format migration", () => {
       });
       expect("MASS_AT_BIRTH_ATTACK" in data).toBe(false);
       expect("ACTION_REPRODUCTION_OFFSET" in data).toBe(false);
-      expect(data.ASSIMILATION_EFFICIENCY).toEqual({ plant: { photosynthesis: 0.4 }, attack_plant: { photosynthesis: 0, prey: 0.3 } });
+      expect(data.ASSIMILATION_EFFICIENCY).toEqual({ plant: { photosynthesis: 0.4 },
+        animal_small: { photosynthesis: 0, prey: 0.3 }, animal_large: { photosynthesis: 0, prey: 0.3 } });
+    });
+  });
+
+  describe("version 4: animals by size", () => {
+    test("ATTACK_SAME_GENUS goes and the animal settings become the small and large animal ones", () => {
+      const migrated = migrateSavedSimulationData({
+        ...current, version: 4,
+        constants: { ...current.constants, POPULATION_DEFAULT_GENUS: [
+          { genus: "plant", probability: 0.7 }, { genus: "attack_plant", probability: 0.3 },
+        ] },
+        worldControllerData: {
+          ...current.worldControllerData,
+          ATTACK_SAME_GENUS: true,
+          ASSIMILATION_EFFICIENCY: { plant: { photosynthesis: 0.5 }, attack_plant: { photosynthesis: 0, prey: 0.4 } },
+        },
+      });
+      expect(migrated.version).toBe(SAVE_FORMAT_VERSION);
+      expect("ATTACK_SAME_GENUS" in migrated.worldControllerData).toBe(false);
+      expect(migrated.worldControllerData.ASSIMILATION_EFFICIENCY).toEqual({ plant: { photosynthesis: 0.5 },
+        animal_small: { photosynthesis: 0, prey: 0.4 }, animal_large: { photosynthesis: 0, prey: 0.4 } });
+      expect(migrated.constants.POPULATION_DEFAULT_GENUS).toEqual([
+        { genus: "plant", probability: 0.7 }, { genus: "animal_small", probability: 0.3 },
+      ]);
     });
   });
 

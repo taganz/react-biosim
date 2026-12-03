@@ -55,7 +55,7 @@ describe('CreaturePhenotype', () => {
         // create creatures --> will take water from cloud to waterInCreatures
         let genomePlant = new Genome([CreatureGenus.mainGeneForGenus(generations, "plant")]);
         joePlant = worldController.generations.newCreature([1, 0], true, genomePlant);
-        let genomeAttacker = new Genome([CreatureGenus.mainGeneForGenus(generations, "attack_plant")]);
+        let genomeAttacker = new Genome([CreatureGenus.mainGeneForGenus(generations, "animal")]);
         joeAttacker = worldController.generations.newCreature([3, 0], true, genomeAttacker);
        
       });
@@ -113,8 +113,8 @@ describe('CreaturePhenotype', () => {
         expect(CreatureMass.basalConsumption(generations, [photosynthesis, photosynthesis], "plant")).toBeCloseTo(0.05);
         expect(CreatureMass.basalConsumption(generations, [other, other], "plant")).toBeCloseTo(0.08);
         // in the other genera only Reproduction is primary
-        expect(CreatureMass.basalConsumption(generations, [photosynthesis, other, reproduction], "attack_plant")).toBeCloseTo(0.09);
-        expect(CreatureMass.basalConsumption(generations, [other, reproduction], "attack_plant")).toBeCloseTo(0.05);
+        expect(CreatureMass.basalConsumption(generations, [photosynthesis, other, reproduction], "animal_small_still")).toBeCloseTo(0.09);
+        expect(CreatureMass.basalConsumption(generations, [other, reproduction], "animal_small_still")).toBeCloseTo(0.05);
     });
     test('eat - move the prey mass to the attacker, the water stays in creatures', ()=> {
         mass = joeAttacker._mass;

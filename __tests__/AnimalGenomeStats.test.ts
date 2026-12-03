@@ -20,7 +20,7 @@ describe('animal genome stats', () => {
         simulationData.worldGenerationsData.initialPopulation = 3;
         generations = new WorldController(simulationData).generations;
         plantGene = CreatureGenus.mainGeneForGenus(generations, "plant");
-        const animalGene = CreatureGenus.mainGeneForGenus(generations, "attack_plant");
+        const animalGene = CreatureGenus.mainGeneForGenus(generations, "animal");
         small = [animalGene];
         large = [animalGene, animalGene, animalGene];
         otherLarge = [animalGene, animalGene, plantGene];
@@ -48,7 +48,7 @@ describe('animal genome stats', () => {
         const single = add(0, otherLarge);
         const twice = add(1, large);
         add(2, large);
-        expect(single.genus).toBe("attack_plant");
+        expect(single.trophicLevel).toBe("animal_small");
 
         generations.closeAnimalGenomeStats();
 

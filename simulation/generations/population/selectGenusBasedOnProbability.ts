@@ -1,13 +1,14 @@
 import { random } from "@/simulation/helpers/random";
-import { Genus } from "@/simulation/creature/CreatureGenus";
+import { KnownTrophicLevel } from "@/simulation/creature/genus";
 
 
+// an entry of POPULATION_DEFAULT_GENUS: genus is a trophic level (plant, animal_small, animal_large)
 export type GenusProbability = {
-    genus: Genus;
+    genus: KnownTrophicLevel;
     probability: number;
   };
 
-export function selectGenusBasedOnProbability(genera: GenusProbability[]) : Genus {
+export function selectGenusBasedOnProbability(genera: GenusProbability[]) : KnownTrophicLevel {
     const value = random();
   
     let cumulativeProbability = 0;

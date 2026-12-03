@@ -15,7 +15,7 @@ Sensors live in [CreatureSensors.ts](../../simulation/creature/brain/CreatureSen
      name: "MySensor",
      enabled: false,
      neuronCount: 1,                        // always 1
-     compatibleGenus: ["plant", "attack_plant"],
+     compatibleGenus: ["plant", "animal"],
      mainGenus: null,                       // always null for sensors
    },
    ```
@@ -40,7 +40,7 @@ The Scenario tab checkboxes and the network diagram labels are generated from `d
 Actions live in [CreatureActions.ts](../../simulation/creature/brain/CreatureActions.ts), and follow the same pattern:
 
 1. Add the name to `ActionName`.
-2. Add an entry to `data` (at the end). `mainGenus` is the genus that the action gives to a creature (see [genus](../model/creatures.md#genus)). Leave it `null` unless the action defines a trophic level.
+2. Add an entry to `data` (at the end). `mainGenus` is the genus that the action gives to a creature (see [genus](../model/creatures.md#genus-and-trophic-level)): `"plant"`, `"animal"` or `null`. Leave it `null` unless the action defines a trophic level.
 3. In `executeActions()`, handle it **in the same order** and always advance the index, whether or not the action fired:
    ```ts
    if (this.data.MyAction.enabled) {

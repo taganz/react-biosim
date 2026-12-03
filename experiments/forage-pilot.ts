@@ -31,6 +31,7 @@ import CreatureClass from "@/simulation/creature/Creature";
 import WorldGenerations from "@/simulation/generations/WorldGenerations";
 type Creature = CreatureClass;
 import type WorldController from "@/simulation/world/WorldController";
+import { isAnimal } from "@/simulation/creature/genus";
 
 const [name, seedArg, moveTryArg, moveDoArg, gensArg] = process.argv.slice(2);
 if (!name || !seedArg || !moveTryArg || !moveDoArg) {
@@ -90,7 +91,7 @@ const originalNewCreature = WorldGenerations.prototype.newCreature;
 WorldGenerations.prototype.newCreature = function (this: WorldGenerations, ...args: Parameters<WorldGenerations["newCreature"]>) {
   const child = originalNewCreature.apply(this, args);
   const parent = args[3];
-  if (child.genus === "attack_plant") {
+  if (isAnimal(child.genus)) {
     herbivoreOrigin.set(child, !parent ? "seed" : parent.genus === "plant" ? "plant" : herbivoreOrigin.get(parent) ?? "seed");
   }
   return child;
@@ -171,7 +172,7 @@ EventTarget.prototype.dispatchEvent = function (event: Event) {
       currentGen = wc.currentGen;
     }
     for (const creature of wc.generations.currentCreatures) {
-      if (!creature.isAlive || creature.genus !== "attack_plant") continue;
+      if (!creature.isAlive || !isAnimal(creature.genus)) continue;
       const [x, y] = creature.position;
       const t = tracked.get(creature.id);
       if (!t) { tracked.set(creature.id, { creature, x, y, cells: 0 }); continue; }
@@ -216,7 +217,7 @@ function mergeDeep(a: any, b: any): any {
   fs.writeFileSync(path.join(outDir, "forage.csv"), rows.join("\n") + "\n");
   fs.writeFileSync(path.join(outDir, "generations.csv"),
     "generation;herbivoresNext;plantsNext;maxMass\n" +
-    result.rows.map((r) => [r.generation, r.nextAttackPlants, r.nextPlants, r.maxFitnessValue.toFixed(2)].join(";")).join("\n") + "\n");
+    result.rows.map((r) => [r.generation, r.nextAnimalsSmall + r.nextAnimalsLarge, r.nextPlants, r.maxFitnessValue.toFixed(2)].join(";")).join("\n") + "\n");
   fs.writeFileSync(path.join(outDir, "setup.sim"), JSON.stringify(result.setup, null, 2));
   fs.writeFileSync(path.join(outDir, "final.sim"), JSON.stringify(serializeSimulationData(result.worldController, true)));
   console.log(`${name}: ${result.status}, ${result.rows.length} generations, ${result.seconds.toFixed(0)} s, restarts ${result.restarts}, unknown keys ${result.unknownKeys.join(",") || "none"}`);

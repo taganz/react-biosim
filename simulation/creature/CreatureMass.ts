@@ -5,7 +5,7 @@ import WorldGenerations from "../generations/WorldGenerations";
 import Genome, { Gene } from "./brain/Genome";
 import { NeuronType } from "./brain/Neuron";
 import { ActionName } from "./brain/CreatureActions";
-import { Genus } from "./CreatureGenus";
+import { Genus, isAnimal } from "./genus";
 
 // primary: the first Reproduction gene and, in plants, the first Photosynthesis gene.
 // stamina: the Stamina genes; birthMass: the BirthMass genes. Both cost nothing
@@ -20,7 +20,7 @@ export default class CreatureMass {
     _metabolismEnabled : boolean;
     _massAtBirth : number; 
     _maxMass : number;
-    // share of what it takes that becomes mass (ASSIMILATION_EFFICIENCY of its genus); the rest goes to the cloud
+    // share of what it takes that becomes mass (ASSIMILATION_EFFICIENCY of its trophic level); the rest goes to the cloud
     _photosynthesisEfficiency : number;
     _preyEfficiency : number;
     _worldWater: WorldWater;
@@ -39,19 +39,11 @@ export default class CreatureMass {
 
         this._creature = creature;
         this._worldWater = creature.generations.worldController.worldWater;
-        switch(creature._genus)   {
-            case "plant":
-            case "unknown":
-            this._massAtBirth = creature.generations.worldController.simData.worldControllerData.MASS_AT_BIRTH_PLANT;
-            break;
-            case "attack_plant":
-            this._massAtBirth = creature.generations.worldController.simData.worldControllerData.MASS_AT_BIRTH_ATTACK_PLANT;
-            break;
-            default:
-            console.error("genus unknown ", creature._genus);
-            this._massAtBirth = 1;
-        }
-        // with the BirthMass action, the gene multiplies the massAtBirth of the genus
+        // one birth mass for plants (and unknown creatures), another for animals of any size
+        this._massAtBirth = isAnimal(creature._genus)
+            ? creature.generations.worldController.simData.worldControllerData.MASS_AT_BIRTH_ATTACK_PLANT
+            : creature.generations.worldController.simData.worldControllerData.MASS_AT_BIRTH_PLANT;
+        // with the BirthMass action, the gene multiplies the massAtBirth of plants or animals
         this._massAtBirth *= creature.brain.birthMassFactor;
 
         this._mass = this._massAtBirth;
@@ -68,8 +60,8 @@ export default class CreatureMass {
         this._metabolismEnabled = creature.generations.metabolismEnabled;
         this._maxMass = this._massAtBirth 
                 * creature.generations.worldController.simData.worldControllerData.MASS_MAX_MULTIPLE_MASS_AT_BIRT;
-        const efficiency = creature._genus === "unknown" ? undefined
-            : creature.generations.worldController.simData.worldControllerData.ASSIMILATION_EFFICIENCY?.[creature._genus];
+        const efficiency = creature._trophicLevel === "unknown" ? undefined
+            : creature.generations.worldController.simData.worldControllerData.ASSIMILATION_EFFICIENCY?.[creature._trophicLevel];
         this._photosynthesisEfficiency = CreatureMass.efficiency(efficiency?.photosynthesis);
         this._preyEfficiency = CreatureMass.efficiency(efficiency?.prey);
     }

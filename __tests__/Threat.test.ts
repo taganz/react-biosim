@@ -14,16 +14,17 @@ const SENSORS: SensorName[] = ["HorizontalPosition", "VerticalPosition", "Threat
 const ACTIONS: ActionName[] = ["MoveEast", "Photosynthesis", "Attack", "FleeOrChase"];
 const RADIUS = 5;
 
-function makeWorld(sameGenus = false): WorldController {
+// withBirthMass: the BirthMass action is enabled, so that animals can be large
+function makeWorld(withBirthMass = false): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
     constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: RADIUS },
     worldObjects: [],
-    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10, ATTACK_SAME_GENUS: sameGenus },
+    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
     worldGenerationsData: {
       ...TEST_SIMULATION_DATA.worldGenerationsData,
       enabledSensors: [...SENSORS],
-      enabledActions: [...ACTIONS],
+      enabledActions: withBirthMass ? [...ACTIONS, "BirthMass"] : [...ACTIONS],
       metabolismEnabled: false,
       initialPopulation: 0,
     },
@@ -90,22 +91,25 @@ describe("Threat sensor", () => {
     const world = makeWorld();
     const herbivore = animal(world, [1, 1], 10);
     plant(world, [2, 1], 6);                          // too heavy to eat
-    animal(world, [1, 2], 10);                        // same genus, ATTACK_SAME_GENUS off
+    animal(world, [1, 2], 10);                        // same trophic level
     expect(threat(world, herbivore)).toBe(0);
     plant(world, [4, 1], 1);                          // distance 3
     expect(threat(world, herbivore)).toBeCloseTo(-3 / RADIUS);
   });
 
-  test("with ATTACK_SAME_GENUS a heavier animal of another species is a predator", () => {
+  test("a large animal is a predator of small animals, which are its prey", () => {
     const world = makeWorld(true);
     const small = animal(world, [1, 1], 2);
-    const big = animal(world, [3, 1], 10, [gene(world, "VerticalPosition", "MoveEast", 1)]);
+    const big = animal(world, [3, 1], 10, [gene(world, "VerticalPosition", "BirthMass", 3.9)]);
+    expect(small.trophicLevel).toBe("animal_small");
+    expect(big.trophicLevel).toBe("animal_large");
     expect(threat(world, small)).toBeCloseTo((RADIUS - 1) / RADIUS);
     expect(threat(world, big)).toBeCloseTo(-(RADIUS - 1) / RADIUS);
-    // the own species is never prey
-    const relative = animal(world, [8, 8], 2);
-    animal(world, [8, 6], 10);
-    expect(threat(world, relative)).toBe(0);
+    // a large animal is neither prey nor predator of a plant or of another large animal
+    const lone = animal(world, [8, 8], 10, [gene(world, "VerticalPosition", "BirthMass", 3.9)]);
+    plant(world, [8, 6], 1);
+    animal(world, [6, 8], 2, [gene(world, "VerticalPosition", "BirthMass", 3)]);
+    expect(threat(world, lone)).toBe(0);
   });
 });
 

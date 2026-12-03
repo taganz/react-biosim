@@ -1,13 +1,13 @@
 import WorldGenerations from "../WorldGenerations";
-import { Genus } from "@/simulation/creature/CreatureGenus";
+import { KnownTrophicLevel } from "@/simulation/creature/genus";
 import Genome from "@/simulation/creature/brain/Genome";
 import { GridPosition } from "@/simulation/world/grid/Grid";
 import CreatureGenus from "@/simulation/creature/CreatureGenus";
 import Creature from "@/simulation/creature/Creature";
 
-// creates a number of creatures for a given genus
+// creates a number of creatures of a given trophic level
 
-export function addCreaturesFromGenus(worldGenerations: WorldGenerations, genus: Genus, total: number) {
+export function addCreaturesFromGenus(worldGenerations: WorldGenerations, genus: KnownTrophicLevel, total: number) {
     for (let i = 0; i < total; i++) {
       let position : GridPosition | null = worldGenerations.grid.getRandomAvailablePosition();
       if (position != null) {

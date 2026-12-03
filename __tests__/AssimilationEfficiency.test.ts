@@ -30,7 +30,7 @@ describe("ASSIMILATION_EFFICIENCY", () => {
     worldController = new WorldController(simulationData);
   };
 
-  const create = (genus: "plant" | "attack_plant", x: number): Creature => {
+  const create = (genus: "plant" | "animal", x: number): Creature => {
     const generations = worldController.generations;
     return generations.newCreature([x, 0], true, new Genome([CreatureGenus.mainGeneForGenus(generations, genus)]));
   };
@@ -42,7 +42,7 @@ describe("ASSIMILATION_EFFICIENCY", () => {
   test("missing: everything taken becomes mass, as before", () => {
     setup(undefined);
     const plant = create("plant", 1);
-    const animal = create("attack_plant", 2);
+    const animal = create("animal", 2);
     const cell = worldController.grid.cell(1, 0);
     const cloud = water().waterInCloud;
 
@@ -83,9 +83,9 @@ describe("ASSIMILATION_EFFICIENCY", () => {
     expectWaterKept();
   });
 
-  test("photosynthesis 0: the genus takes no water", () => {
-    setup({ attack_plant: { photosynthesis: 0 } });
-    const animal = create("attack_plant", 2);
+  test("photosynthesis 0: the trophic level takes no water", () => {
+    setup({ animal_small: { photosynthesis: 0 } });
+    const animal = create("animal", 2);
     const cell = worldController.grid.cell(2, 0);
 
     expect(animal._mass.addFromGrid(cell, 1)).toBe(0);
@@ -94,9 +94,9 @@ describe("ASSIMILATION_EFFICIENCY", () => {
   });
 
   test("eating: the efficiency of the prey becomes mass, the rest goes to the cloud", () => {
-    setup({ attack_plant: { prey: 0.4 } });
+    setup({ animal_small: { prey: 0.4 } });
     const plant = create("plant", 1);
-    const animal = create("attack_plant", 2);
+    const animal = create("animal", 2);
     const cloud = water().waterInCloud;
 
     expect(animal._mass.eat(plant._mass)).toBeCloseTo(0.4);
@@ -107,12 +107,12 @@ describe("ASSIMILATION_EFFICIENCY", () => {
   });
 
   test("eating near the maximum mass takes only what fits once assimilated; the rest of the prey stays", () => {
-    setup({ attack_plant: { prey: 0.5 } });
+    setup({ animal_small: { prey: 0.5 } });
     const plant = create("plant", 1);
     plant._mass._mass = 3;
     worldController.worldWater.waterInCreatures += 2;
     worldController.worldWater.waterInCloud -= 2;
-    const animal = create("attack_plant", 2);
+    const animal = create("animal", 2);
     animal._mass._mass = 9;   // maximum 10: room for 1
     worldController.worldWater.waterInCreatures += 7;
     worldController.worldWater.waterInCloud -= 7;
@@ -125,19 +125,19 @@ describe("ASSIMILATION_EFFICIENCY", () => {
   });
 
   test("prey 0: the attacker gains nothing and the prey keeps its mass", () => {
-    setup({ attack_plant: { prey: 0 } });
+    setup({ animal_small: { prey: 0 } });
     const plant = create("plant", 1);
-    const animal = create("attack_plant", 2);
+    const animal = create("animal", 2);
 
     expect(animal._mass.eat(plant._mass)).toBe(0);
     expect(animal.mass).toBe(2);
     expect(plant.mass).toBe(1);
   });
 
-  test("each genus reads its own row; values out of range are kept between 0 and 1", () => {
-    setup({ plant: { photosynthesis: 0.3 }, attack_plant: { photosynthesis: 0, prey: 2 } });
+  test("each trophic level reads its own row; values out of range are kept between 0 and 1", () => {
+    setup({ plant: { photosynthesis: 0.3 }, animal_small: { photosynthesis: 0, prey: 2 } });
     const plant = create("plant", 1);
-    const animal = create("attack_plant", 2);
+    const animal = create("animal", 2);
 
     expect(plant._mass._photosynthesisEfficiency).toBe(0.3);
     expect(plant._mass._preyEfficiency).toBe(1);

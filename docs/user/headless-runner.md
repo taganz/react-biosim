@@ -95,7 +95,7 @@ npm run sim -- experiments/example.json --generations 50
 | `startingPopulation`, `survivorCount`, `births`, `deaths`, `maxFitnessValue` | The generation's stats, as in the fitness chart of the Simulation tab |
 | `durationMs` | Time the generation took |
 | `nextPopulation` | Population at the start of the next generation |
-| `nextPlants`, `nextAttackPlants`, `nextUnknown` | The same population by [genus](../model/creatures.md) |
+| `nextPlants`, `nextAnimalsSmall`, `nextAnimalsLarge`, `nextUnknown` | The same population by [trophic level](../model/creatures.md#genus-and-trophic-level) |
 
 With `--log`, the recording starts with the run (generation 1, or the saved generation with `--resume`) and goes on after extinctions; their rows start again at generation 1, and `simCode` changes unless the seed is fixed. The `LOG_*` constants of the base choose the files and columns (for example `--set constants.LOG_EVERY_N_STEPS=10`). The recording stops at `LOG_MAX_ROWS` rows; logging creatures in large populations makes big files.
 

@@ -15,7 +15,7 @@ import {
 } from "@/simulation/serialization/genomeFile";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
-import type { Genus } from "@/simulation/creature/CreatureGenus";
+import type { Genus } from "@/simulation/creature/genus";
 import { GENUS_LABELS } from "@/components/simulation/tabs/population/genusLabels";
 import GenomeEditor from "./GenomeEditor";
 import GeneListsEditor from "./GeneListsEditor";
@@ -93,7 +93,7 @@ export default function BrainEditor({ backLink }: { backLink?: ReactNode }) {
     try {
       const data = parseSimFile(await file.text());
       const entries = listGenomes(data);
-      setLoaded({ name: file.name, data, fileLists: listsOf(data), entries, clones: [], context: editorContext(data.worldGenerationsData) });
+      setLoaded({ name: file.name, data, fileLists: listsOf(data), entries, clones: [], context: editorContext(data.worldGenerationsData, data.worldControllerData) });
       setCurrent({});
       setUndo({});
       setListsHistory([]);
@@ -145,7 +145,7 @@ export default function BrainEditor({ backLink }: { backLink?: ReactNode }) {
         data: change.data,
         entries: listGenomes(change.data),
         clones: loaded.clones.map((clone) => ({ ...clone, genes: translate(clone.genes) })),
-        context: editorContext(change.data.worldGenerationsData),
+        context: editorContext(change.data.worldGenerationsData, change.data.worldControllerData),
       });
       setCurrent(mapValues(current, translate));
       setUndo(mapValues(undo, (steps) => steps.map(translate)));

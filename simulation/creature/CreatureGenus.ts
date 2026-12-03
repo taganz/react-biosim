@@ -1,106 +1,90 @@
 import { random } from "@/simulation/helpers/random";
-import CreatureBrain from "./brain/CreatureBrain";
+import type CreatureBrain from "./brain/CreatureBrain";
 import { NeuronType } from "./brain/Neuron";
 import Genome from "./brain/Genome";
 import { Gene } from "./brain/Genome";
-import WorldGenerations from "../generations/WorldGenerations";
+import type WorldGenerations from "../generations/WorldGenerations";
 import { ConnectionType } from "./brain/Connection";
 import { getRandomItem } from "../helpers/helpers";
-export type Genus = "unknown" | "plant" | "attack_plant";
+import { Genus, GenusKind, KnownTrophicLevel, genusOfBrain, kindOfLevel, largeBirthFactor } from "./genus";
 
+export type { Genus, GenusKind, TrophicLevel, KnownTrophicLevel } from "./genus";
+
+// the largest weight a gene can hold (16 bits from -4)
+const MAX_WEIGHT = 4 - 1 / 8192;
+
+// builds the genomes of the strategies that create creatures of a given trophic level, and
+// works out the genus of a brain
 export default class CreatureGenus {
-    
-    constructor() {
+
+    // a gene from a sensor compatible with the kind to an action compatible with it
+    static randomGeneForGenus(generations: WorldGenerations, kind: GenusKind): Gene {
+        const source = getRandomItem(generations.sensors.enabledSensorsForGenus(kind));
+        const sink = getRandomItem(generations.actions.enabledActionsForGenus(kind));
+        return CreatureGenus.gene(generations, source, sink);
     }
 
-    
-    
-     // returns gene UP TO genus
-    static randomGeneForGenus (generations: WorldGenerations, genus: Genus, ) : Gene {
-        let compatibleGenus : string[];
-        const source = getRandomItem(generations.sensors.enabledSensorsForGenus(genus));
-        const sink = getRandomItem(generations.actions.enabledActionsForGenus(genus));
-        
-        const connection : ConnectionType = {
+    // a gene from a sensor compatible with the kind to the action that defines it
+    static mainGeneForGenus(generations: WorldGenerations, kind: GenusKind): Gene {
+        const source = getRandomItem(generations.sensors.enabledSensorsForGenus(kind));
+        const sink = getRandomItem(generations.actions.actionsByMainGenus(kind));
+        return CreatureGenus.gene(generations, source, sink);
+    }
+
+    private static gene(generations: WorldGenerations, source: string | undefined, sink: string | undefined): Gene {
+        const connection: ConnectionType = {
             sourceType: NeuronType.SENSOR,
-            sourceId: generations.enabledSensors.indexOf(source),
+            sourceId: generations.enabledSensors.indexOf(source as never),
             sinkType: NeuronType.ACTION,
-            sinkId: generations.enabledActions.indexOf(sink),
-            weight: -4 + 8 * random()
-        }
-        return (Genome.connectionToGene(connection));
+            sinkId: generations.enabledActions.indexOf(sink as never),
+            weight: -4 + 8 * random(),
+        };
+        return Genome.connectionToGene(connection);
     }
 
-    // returns a mainGene for genus
-    static mainGeneForGenus (generations: WorldGenerations, genus: Genus, ) : Gene {
-        let compatibleGenus : string[];
-        const source = getRandomItem(generations.sensors.enabledSensorsForGenus(genus));
-        const sink = getRandomItem(generations.actions.actionsByMainGenus(genus)); //TODO <---
-        
-        const connection : ConnectionType = {
-            sourceType: NeuronType.SENSOR,
-            sourceId: generations.enabledSensors.indexOf(source),
-            sinkType: NeuronType.ACTION,
-            sinkId: generations.enabledActions.indexOf(sink),
-            weight: -4 + 8 * random()
-        }
-        return (Genome.connectionToGene(connection));
-}
-    
-    static getGenusFromGene(generations: WorldGenerations, gene: Gene): Genus {
-        const connection = Genome.geneToConnection(gene, generations);
-        return CreatureGenus.genusFromMainGenera([
-            connection.sourceType == NeuronType.SENSOR ? generations.sensors.getGenusMain(connection.sourceId) : null,
-            connection.sinkType == NeuronType.ACTION ? generations.actions.getGenusMain(connection.sinkId) : null,
-        ]);
-    }
-
-    //TODO should this be a getter in brain?
     static getGenus(brain: CreatureBrain): Genus {
-        const mainGenera: (Genus | null)[] = [];
-        for (const connection of brain.brain.connections) {
-            if (connection.sourceType == NeuronType.SENSOR) mainGenera.push(brain.sensors.getGenusMain(connection.sourceId));
-            if (connection.sinkType == NeuronType.ACTION) mainGenera.push(brain.actions.getGenusMain(connection.sinkId));
+        return genusOfBrain(brain.brain.connections, brain.actions.enabledActions,
+            (id) => brain.actions.getGenusMain(id), brain.birthMassFactor,
+            brain.creature.generations.worldController.simData.worldControllerData);
+    }
+
+    /**
+     * A genome of the given length for a creature of this trophic level: one gene to the action
+     * that defines its kind and random genes compatible with it. A large animal also gets a BirthMass
+     * gene with a weight that makes it large; without the BirthMass action, or with a range that
+     * cannot reach ANIMAL_LARGE_BIRTH_FACTOR, it is built as a small animal (see largeAnimalWeight).
+     */
+    static geneArrayForGenus(generations: WorldGenerations, level: KnownTrophicLevel, length: number): Gene[] {
+        const kind = kindOfLevel(level);
+        const geneArray: Gene[] = [CreatureGenus.mainGeneForGenus(generations, kind)];
+        for (let i = 1; i < length; i++) {
+            geneArray.push(CreatureGenus.randomGeneForGenus(generations, kind));
         }
-        return CreatureGenus.genusFromMainGenera(mainGenera);
-    }
-
-    // an Attack gene makes an animal, otherwise a Photosynthesis gene makes a plant
-    private static genusFromMainGenera(mainGenera: (Genus | null)[]): Genus {
-        if (mainGenera.includes("attack_plant")) return "attack_plant";
-        if (mainGenera.includes("plant")) return "plant";
-        return "unknown";
-    }
-
-/*
-    // return an array of a given lenght with all genes of genus type or lower
-    static geneArrayForGenus (generations: WorldGenerations, genus: Genus, length: number): Gene[] {
-        let geneArray : Gene[] = [];
-        geneArray.push(this.randomGeneForGenus(generations, genus));
-        geneArray = Genome.addGenesToLength(geneArray, length);
-        for (let i = 0; i< geneArray.length; i++) {
-            let preventLoop = 1000;
-            while (this.getGenusFromGene(generations, geneArray[i]) != genus) {
-                geneArray[i] = this.randomGeneForGenus(generations, genus);
-                console.log("----", i, geneArray[i], geneToString(generations, geneArray[i]), this.getGenusFromGene(generations, geneArray[i]));
-                if (preventLoop-- <= 0) {
-                    throw Error(`infite loop in geneArray ${geneArray} ${i} ${genus}`)
-                }
-
+        if (level === "animal_large") {
+            const birthMassId = generations.actions.traitIds().BirthMass;
+            const minWeight = CreatureGenus.largeAnimalWeight(generations.worldController.simData.worldControllerData);
+            if (birthMassId >= 0 && minWeight !== null) {
+                geneArray.push(Genome.connectionToGene({
+                    sourceType: NeuronType.SENSOR, sourceId: 0,
+                    sinkType: NeuronType.ACTION, sinkId: birthMassId,
+                    weight: minWeight + (MAX_WEIGHT - minWeight) * random(),
+                }));
             }
         }
         return geneArray;
     }
-*/
-    // return an array of a given lenght with one main gene and other of genus type or lower
-    static geneArrayForGenus (generations: WorldGenerations, genus: Genus, length: number): Gene[] {
-        let geneArray : Gene[] = [];
-        geneArray.push(this.mainGeneForGenus(generations, genus));
-        //console.log("-1-", genus, geneArrayToString(generations, geneArray));
-        for (let i = 1; i< length; i++) {
-            geneArray.push(this.randomGeneForGenus(generations, genus));
-        }
-        //console.log("-2-", genus, geneArrayToString(generations, geneArray));
-        return geneArray;
+
+    /**
+     * The lowest BirthMass weight that makes an animal large, or null if no weight can: the factor
+     * of weight w is MASS_AT_BIRTH_GENE_RANGE ^ (w / 4), at most the range
+     */
+    static largeAnimalWeight(data: { MASS_AT_BIRTH_GENE_RANGE?: number, ANIMAL_LARGE_BIRTH_FACTOR?: number }): number | null {
+        const threshold = largeBirthFactor(data);
+        if (threshold <= 1) return 0;
+        const range = data.MASS_AT_BIRTH_GENE_RANGE ?? 4;
+        if (!(range > 1)) return null;
+        const weight = 4 * Math.log(threshold) / Math.log(range);
+        // a little above, so that the weight saved in 16 bits stays above the threshold
+        return weight < MAX_WEIGHT ? Math.min(MAX_WEIGHT, weight + 1 / 8192) : null;
     }
 }

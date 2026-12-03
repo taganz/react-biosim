@@ -69,7 +69,7 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
       grid = worldController.generations.grid;
       
       genomePlant = new Genome([CreatureGenus.randomGeneForGenus(generations, "plant")]);
-      genomeAttackPlant  = new Genome([CreatureGenus.randomGeneForGenus(generations, "attack_plant")]);
+      genomeAttackPlant  = new Genome([CreatureGenus.randomGeneForGenus(generations, "animal")]);
   
 
       joeAt11 = worldController.generations.newCreature([1, 1], true, genomePlant);
@@ -127,12 +127,12 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
         , "PreyDistance"          // 17
            ];
       cs.loadFromList(enabledSensors);
-      expect(cs.sensorsByCompatibleGenus(0)).toStrictEqual(["plant", "attack_plant"]);
-      expect(cs.sensorsByCompatibleGenus(1)).toStrictEqual( ["attack_plant"]);
+      expect(cs.sensorsByCompatibleGenus(0)).toStrictEqual(["plant", "animal"]);
+      expect(cs.sensorsByCompatibleGenus(1)).toStrictEqual( ["animal"]);
     });
     test('sensorsByMainGenus(): DEPRECATED  //TODO', () => {
       expect(cs.sensorsByMainGenus("plant")).toStrictEqual([]);
-      expect(cs.sensorsByMainGenus("attack_plant")).toStrictEqual([]);
+      expect(cs.sensorsByMainGenus("animal")).toStrictEqual([]);
     });
     
     test('calculateOutputs(): return a list of values with lenght = neuronCount if creature not at borders', () => {
@@ -277,7 +277,7 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
 
         ]
       );
-        expect(cs.enabledSensorsForGenus("attack_plant")).toEqual( 
+        expect(cs.enabledSensorsForGenus("animal")).toEqual( 
           [
             "HorizontalPosition"    // 0
             , "VerticalPosition"      // 1
@@ -322,7 +322,7 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
                "Reproduction",     
              ];
         ca.loadFromList(enabledActions);
-        expect(ca.sensorsByCompatibleGenus(0)).toBe("attack_plant");
+        expect(ca.sensorsByCompatibleGenus(0)).toBe("animal");
         expect(ca.sensorsByCompatibleGenus(1)).toBe("basic");
     });
     test('getFamilies throw error if invalid index ', () => {

@@ -114,10 +114,15 @@ Version 3 files are changed like this (older files go through every earlier step
 - `ATTACK_COST_PER_MASS_TRY`, an absolute mass, becomes `ATTACK_COST_PER_MASS`, divided by `MASS_AT_BIRTH_ATTACK_PLANT` so that attacks cost the same. `ATTACK_COST_PER_MASS_DO` is dropped.
 - The general `MASS_COST_PER_SENSOR` and `MASS_COST_PER_ACTION` are dropped. When they are not 0, every enabled sensor or action (except Stamina) without a cost in `SENSOR_COSTS` or `ACTION_COSTS` gets it there, so brains cost the same.
 
+Version 4 files are changed like this (older files go through every earlier step first):
+
+- The genus `attack_plant` is split into small and large animals (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)). Its entry in `ASSIMILATION_EFFICIENCY` becomes the entry of both `animal_small` and `animal_large`, and in `POPULATION_DEFAULT_GENUS` it becomes `animal_small`.
+- `ATTACK_SAME_GENUS` is dropped: animals of the same trophic level never eat each other now.
+
 Fields are read by name, so:
 
 - **Adding** a field to `SimulationData`: older files leave it `undefined`. Give it a default in the migration, or make it optional.
-- **Changing the format** of a saved field: increase `SAVE_FORMAT_VERSION` and add a step to the migration (`fromVersion4`, and so on) that converts the files of the previous version. Add a test to [migrateSavedSimulationData.test.ts](../../__tests__/migrateSavedSimulationData.test.ts).
+- **Changing the format** of a saved field: increase `SAVE_FORMAT_VERSION` and add a step to the migration (`fromVersion5`, and so on) that converts the files of the previous version. Add a test to [migrateSavedSimulationData.test.ts](../../__tests__/migrateSavedSimulationData.test.ts).
 - **Renaming** a sensor, action, strategy, method or object class breaks every file that uses the old name.
 - **Reordering** sensors or actions does not change what saved genes mean, because a gene points to a position in the *enabled* list (see [gene encoding](../reference/sensors-and-actions.md#gene-encoding)). The enabled list follows the order of the `data` table in `CreatureSensors` and `CreatureActions`. So reordering that table *does* change what every saved genome means.
 

@@ -3,7 +3,7 @@ import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 import Genome from "@/simulation/creature/brain/Genome";
-import CreatureGenus, { Genus } from "@/simulation/creature/CreatureGenus";
+import CreatureGenus, { GenusKind as Genus } from "@/simulation/creature/CreatureGenus";
 import { Grid, GridPosition } from "@/simulation/world/grid/Grid";
 import { setSeed } from "@/simulation/helpers/random";
 import { offspringMaxDistance } from "@/simulation/creature/CreaturerReproduction";
@@ -146,13 +146,13 @@ describe('CreatureAttack prey choice', () => {
     function spawn(genus: Genus, position: GridPosition) : Creature {
         const genome = new Genome([CreatureGenus.mainGeneForGenus(worldController.generations, genus)]);
         const creature = worldController.generations.newCreature(position, true, genome);
-        expect(creature.genus).toBe(genus);
+        expect(creature.trophicLevel).toBe(genus === "plant" ? "plant" : "animal_small");
         return creature;
     }
 
     test('without prey there is no target', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
-        spawn("attack_plant", [3, 2]);
+        const attacker = spawn("animal", [2, 2]);
+        spawn("animal", [3, 2]);
         const heavyPlant = spawn("plant", [1, 2]);
         heavyPlant._mass._mass = attacker.mass;     // too heavy to eat
         expect(attacker.findPreyDirection()).toBeNull();
@@ -161,17 +161,17 @@ describe('CreatureAttack prey choice', () => {
     test('a genus that does not attack never finds prey', () => {
         const plant = spawn("plant", [2, 2]);
         spawn("plant", [3, 2]);
-        spawn("attack_plant", [2, 3]);
+        spawn("animal", [2, 3]);
         expect(plant.findPreyDirection()).toBeNull();
     });
 
     test('findPreyDirection returns only directions of prey, each with the same probability', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
+        const attacker = spawn("animal", [2, 2]);
         spawn("plant", [2, 1]);              // N
         spawn("plant", [3, 2]);              // E
         spawn("plant", [1, 2]);              // W
         spawn("plant", [3, 3]);              // diagonal: not one of the 4 directions
-        spawn("attack_plant", [2, 3]);       // S, same genus
+        spawn("animal", [2, 3]);       // S, same trophic level
         const counts = countChoices(() => attacker.findPreyDirection(), (direction) => String(direction));
         expect([...counts.keys()].sort()).toEqual(["E", "N", "W"]);
         expect(chiSquare(counts, 3)).toBeLessThan(CHI2_CRITICAL[2]);

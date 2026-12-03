@@ -3,7 +3,8 @@ import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 import Genome from "@/simulation/creature/brain/Genome";
-import CreatureGenus, { Genus } from "@/simulation/creature/CreatureGenus";
+import CreatureGenus, { GenusKind as Genus } from "@/simulation/creature/CreatureGenus";
+import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { GridPosition } from "@/simulation/world/grid/Grid";
 
 // which neighbour an attack genus eats, and where a child is born
@@ -30,7 +31,7 @@ describe('attack and reproduction', () => {
     function spawn(genus: Genus, position: GridPosition) : Creature {
         const genome = new Genome([CreatureGenus.mainGeneForGenus(worldController.generations, genus)]);
         const creature = worldController.generations.newCreature(position, true, genome);
-        expect(creature.genus).toBe(genus);
+        expect(creature.trophicLevel).toBe(genus === "plant" ? "plant" : "animal_small");
         return creature;
     }
 
@@ -45,8 +46,8 @@ describe('attack and reproduction', () => {
         }
     }
 
-    test('a newborn attack_plant has enough mass to attack with the default settings', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
+    test('a newborn animal has enough mass to attack with the default settings', () => {
+        const attacker = spawn("animal", [2, 2]);
         expect(attacker.mass).toBe(attacker.massAtBirth);
         spawn("plant", [3, 2]);
 
@@ -62,7 +63,7 @@ describe('attack and reproduction', () => {
     });
 
     test('there is no minimum mass to attack', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
+        const attacker = spawn("animal", [2, 2]);
         attacker._mass._mass = attacker.massAtBirth / 2;
         const prey = spawn("plant", [3, 2]);
         prey._mass._mass = attacker.mass / 4;
@@ -75,7 +76,7 @@ describe('attack and reproduction', () => {
 
     test('the attack checks the prey before paying its cost', () => {
         worldController.simData.worldControllerData.ATTACK_COST_PER_MASS = 0.2;
-        const attacker = spawn("attack_plant", [2, 2]);
+        const attacker = spawn("animal", [2, 2]);
         expect(attacker.massAtBirth).toBe(2);   // so the attack costs 0.4
         attacker._mass._mass = 2;
         const prey = spawn("plant", [3, 2]);
@@ -92,7 +93,7 @@ describe('attack and reproduction', () => {
         const data = worldController.simData.worldControllerData;
         data.MOVE_COST_PER_MASS = 0.8;
         data.MOVE_MULTIPLE_MASS_AT_BIRTH = 2;
-        const creature = spawn("attack_plant", [2, 2]);
+        const creature = spawn("animal", [2, 2]);
         expect(creature.hasEnoughMassToMove()).toBe(false);
         const before = creature.mass;
 
@@ -106,7 +107,7 @@ describe('attack and reproduction', () => {
         const data = worldController.simData.worldControllerData;
         data.MOVE_COST_PER_MASS = 0.8;
         data.MOVE_MULTIPLE_MASS_AT_BIRTH = 0;
-        const creature = spawn("attack_plant", [2, 2]);
+        const creature = spawn("animal", [2, 2]);
         const before = creature.mass;
 
         expect((creature as any).move(1, 0)).toBe(true);
@@ -119,7 +120,7 @@ describe('attack and reproduction', () => {
         const data = worldController.simData.worldControllerData;
         data.MOVE_COST_PER_MASS = 0.8;
         data.MOVE_MULTIPLE_MASS_AT_BIRTH = 0;
-        const creature = spawn("attack_plant", [2, 2]);
+        const creature = spawn("animal", [2, 2]);
         spawn("plant", [3, 2]);
         const before = creature.mass;
 
@@ -133,7 +134,7 @@ describe('attack and reproduction', () => {
         const data = worldController.simData.worldControllerData;
         data.MOVE_COST_PER_MASS = 0.8;
         data.MOVE_MULTIPLE_MASS_AT_BIRTH = 0;
-        const creature = spawn("attack_plant", [2, 2]);
+        const creature = spawn("animal", [2, 2]);
         // above the cost alone would let it move, but the move would take all its mass
         creature._mass._mass = creature.massAtBirth * 0.7;
 
@@ -143,10 +144,10 @@ describe('attack and reproduction', () => {
     });
 
     test('the attack picks a neighbour that can be eaten, not the first one found', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
-        spawn("attack_plant", [2, 1]);
-        spawn("attack_plant", [2, 3]);
-        spawn("attack_plant", [1, 2]);
+        const attacker = spawn("animal", [2, 2]);
+        spawn("animal", [2, 1]);
+        spawn("animal", [2, 3]);
+        spawn("animal", [1, 2]);
         spawn("plant", [3, 2]);
 
         for (let i = 0; i < 10; i++) {
@@ -155,8 +156,8 @@ describe('attack and reproduction', () => {
     });
 
     test('there is no target when no neighbour can be eaten', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
-        spawn("attack_plant", [2, 1]);
+        const attacker = spawn("animal", [2, 2]);
+        spawn("animal", [2, 1]);
         const heavyPlant = spawn("plant", [3, 2]);
         heavyPlant._mass._mass = attacker.mass;      // more than mass / ATTACK_MIN_PREY_MASS_FACTOR
 
@@ -167,54 +168,86 @@ describe('attack and reproduction', () => {
     function spawnOtherSpecies(genus: Genus, position: GridPosition) : Creature {
         const gene = CreatureGenus.mainGeneForGenus(worldController.generations, genus);
         const creature = worldController.generations.newCreature(position, true, new Genome([gene, gene]));
-        expect(creature.genus).toBe(genus);
+        expect(creature.trophicLevel).toBe(genus === "plant" ? "plant" : "animal_small");
         return creature;
     }
 
-    test('by default another species of the same genus cannot be eaten', () => {
-        const attacker = spawn("attack_plant", [2, 2]);
-        const other = spawnOtherSpecies("attack_plant", [3, 2]);
+    test('another species of the same trophic level cannot be eaten', () => {
+        const attacker = spawn("animal", [2, 2]);
+        const other = spawnOtherSpecies("animal", [3, 2]);
         other._mass._mass = attacker.mass / 4;
 
         expect(attacker.findPreyDirection()).toBeNull();
     });
 
-    test('with ATTACK_SAME_GENUS another species of the same genus can be eaten', () => {
-        worldController.simData.worldControllerData.ATTACK_SAME_GENUS = true;
-        const attacker = spawn("attack_plant", [2, 2]);
-        const other = spawnOtherSpecies("attack_plant", [3, 2]);
-        other._mass._mass = attacker.mass / 4;
+    describe('with large animals (BirthMass enabled)', () => {
+        beforeEach(() => {
+            const data = worldController.simData;
+            worldController = new WorldController({
+                ...data,
+                worldGenerationsData: { ...data.worldGenerationsData, enabledActions: [...data.worldGenerationsData.enabledActions, "BirthMass"] },
+            });
+        });
 
-        attacker.attack(1, attacker.findPreyDirection());
+        // an animal with a BirthMass gene of this weight: 4 is ×4 the birth mass with the default range
+        function spawnAnimal(birthMassWeight: number, position: GridPosition): Creature {
+            const genes = [CreatureGenus.mainGeneForGenus(worldController.generations, "animal"), Genome.connectionToGene({
+                sourceType: NeuronType.SENSOR, sourceId: 0, sinkType: NeuronType.ACTION,
+                sinkId: worldController.generations.actions.actionNameToId("BirthMass"), weight: birthMassWeight,
+            })];
+            return worldController.generations.newCreature(position, true, new Genome(genes));
+        }
 
-        expect(other.deathCause).toBe("attacked");
-        expect(attacker.killCount).toBe(1);
-        // another animal is counted as food from animals
-        expect(attacker.waterFromAnimals).toBeGreaterThan(0);
-        expect(attacker.waterFromPlants).toBe(0);
-        expect(attacker.animalKillCount).toBe(1);
-        expect(attacker.plantKillCount).toBe(0);
-    });
+        test('a large animal eats a small one, and counts it as an animal', () => {
+            const large = spawnAnimal(3.9, [2, 2]);
+            const small = spawnAnimal(0, [3, 2]);
+            expect(large.trophicLevel).toBe("animal_large");
+            expect(small.trophicLevel).toBe("animal_small");
 
-    test('with ATTACK_SAME_GENUS the own species cannot be eaten', () => {
-        worldController.simData.worldControllerData.ATTACK_SAME_GENUS = true;
-        const attacker = spawn("attack_plant", [2, 2]);
-        const sameSpecies = worldController.generations.newCreature([3, 2], true, attacker.brain.genome.clone());
-        sameSpecies._mass._mass = attacker.mass / 4;
+            large.attack(1, large.findPreyDirection());
 
-        expect(attacker.findPreyDirection()).toBeNull();
+            expect(small.deathCause).toBe("attacked");
+            expect(large.animalKillCount).toBe(1);
+            expect(large.waterFromAnimals).toBeGreaterThan(0);
+            expect(large.plantKillCount).toBe(0);
+        });
+
+        test('a large animal does not eat plants', () => {
+            const large = spawnAnimal(3.9, [2, 2]);
+            const plant = spawn("plant", [3, 2]);
+            plant._mass._mass = large.mass / 10;
+
+            expect(large.findPreyDirection()).toBeNull();
+        });
+
+        test('a small animal does not eat a large one, however light', () => {
+            const small = spawnAnimal(0, [2, 2]);
+            const large = spawnAnimal(3.9, [3, 2]);
+            large._mass._mass = small.mass / 10;
+
+            expect(small.findPreyDirection()).toBeNull();
+        });
+
+        test('a large animal does not eat another large one', () => {
+            const large = spawnAnimal(3.9, [2, 2]);
+            const other = spawnAnimal(3, [3, 2]);
+            other._mass._mass = large.mass / 10;
+
+            expect(other.trophicLevel).toBe("animal_large");
+            expect(large.findPreyDirection()).toBeNull();
+        });
     });
 
     test('a plant never eats', () => {
         const plant = spawn("plant", [2, 2]);
-        const attacker = spawn("attack_plant", [3, 2]);
+        const attacker = spawn("animal", [3, 2]);
         attacker._mass._mass = 0.1;
 
         expect(plant.findPreyDirection()).toBeNull();
     });
 
     test('without enough mass reproduction is not a try: no mass is lost', () => {
-        const parent = spawn("attack_plant", [2, 2]);
+        const parent = spawn("animal", [2, 2]);
         const before = parent.mass;
 
         parent.reproduce(1);
@@ -224,7 +257,7 @@ describe('attack and reproduction', () => {
 
     test('with a larger distance the child is born in the farthest free ring', () => {
         worldController.simData.worldControllerData.REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT = 40;   // 2 cells
-        const parent = spawn("attack_plant", [2, 2]);
+        const parent = spawn("animal", [2, 2]);
         surround(() => "plant");             // the ring at distance 1 is full of prey
         parent._mass._mass = parent._mass._maxMass;
 
@@ -238,8 +271,8 @@ describe('attack and reproduction', () => {
     });
 
     test('with no free cell no child is born, no neighbour is eaten and the try costs mass', () => {
-        const parent = spawn("attack_plant", [2, 2]);
-        surround(([x, y]) => (x == 3 && y == 3) ? "plant" : "attack_plant");
+        const parent = spawn("animal", [2, 2]);
+        surround(([x, y]) => (x == 3 && y == 3) ? "plant" : "animal");
         const prey = worldController.generations.grid.cell(3, 3).creature!;
         parent._mass._mass = parent._mass._maxMass;
         const before = parent.mass;

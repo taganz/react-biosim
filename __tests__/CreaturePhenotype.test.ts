@@ -1,6 +1,7 @@
 import CreaturePhenothype, { MOBILITY_SHADES, MOBILITY_UNKNOWN_COLOR } from "@/simulation/creature/CreaturePhenothype";
-import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
+import { genusOfBrain } from "@/simulation/creature/genus";
+import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import Genome from "@/simulation/creature/brain/Genome";
 
 const hueOf = (color: string): number => {
@@ -25,7 +26,7 @@ describe('CreaturePhenotype', () => {
         }
     });
 
-    test.each(["attack_plant", "unknown"] as const)(
+    test.each(["animal_small_mobile", "animal_large_still", "unknown"] as const)(
         'green plants mode never gives green hues to %s',
         (genus) => {
             for (const hash of sampleHashes()) {
@@ -38,7 +39,7 @@ describe('CreaturePhenotype', () => {
     );
 
     test('green plants mode uses both sides of the excluded hues', () => {
-        const hues = sampleHashes().map((hash) => hueOf(CreaturePhenothype.greenPlantsColorAssign("attack_plant", hash)));
+        const hues = sampleHashes().map((hash) => hueOf(CreaturePhenothype.greenPlantsColorAssign("animal_small_still", hash)));
         expect(hues.some((hue) => hue < 70)).toBe(true);
         expect(hues.some((hue) => hue > 170)).toBe(true);
     });
@@ -48,7 +49,7 @@ describe('CreaturePhenotype', () => {
         const colors = new Set<string>();
         for (let i = 0; i < 100; i++) {
             const genome = new Genome([...base, base[0] + i]);
-            colors.add(CreaturePhenothype.greenPlantsColorAssign("attack_plant", genome.getHash()));
+            colors.add(CreaturePhenothype.greenPlantsColorAssign("animal_small_still", genome.getHash()));
         }
         expect(colors.size).toBeGreaterThan(90);
     });
@@ -59,47 +60,54 @@ describe('CreaturePhenotype', () => {
     });
 })
 
-// a brain with only what canMove() reads: the enabled actions and the final connections
-const fakeBrain = (enabledActions: string[], sinks: [NeuronType, number][]): CreatureBrain => ({
-    actions: { enabledActions },
-    brain: { connections: sinks.map(([sinkType, sinkId]) => ({ sourceType: NeuronType.SENSOR, sourceId: 0, sinkType, sinkId, weight: 1 })) },
-} as unknown as CreatureBrain);
+// the genus of an animal (it has Attack, id 2) whose final connections end in these sinks
+const animalGenus = (enabledActions: ActionName[], sinks: [NeuronType, number][]) => genusOfBrain(
+    [[NeuronType.ACTION, 2] as [NeuronType, number], ...sinks].map(([sinkType, sinkId]) => ({ sourceType: NeuronType.SENSOR, sourceId: 0, sinkType, sinkId, weight: 1 })),
+    enabledActions, (id) => enabledActions[id] === "Attack" ? "animal" : enabledActions[id] === "Photosynthesis" ? "plant" : null, 1, {});
 
 describe('mobility phenotype mode', () => {
-    const actions = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey", "FleeOrChase"];
+    const actions: ActionName[] = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey", "FleeOrChase"];
 
     const speciesIds = Array.from({ length: 500 }, (_, i) => (0x9E3779B9 * (i + 1) >>> 0).toString(16).padStart(16, "0"));
 
     test.each([
-        ["plant", true, "plant"],
-        ["attack_plant", false, "staticAnimal"],
-        ["attack_plant", true, "mobileAnimal"],
-    ] as const)('%s (can move: %s) gets a shade in the %s hue range', (genus, canMove, category) => {
+        ["plant", "plant"],
+        ["animal_small_still", "staticAnimal"],
+        ["animal_large_still", "staticAnimal"],
+        ["animal_small_mobile", "mobileAnimal"],
+        ["animal_large_mobile", "mobileAnimal"],
+    ] as const)('%s gets a shade in the %s hue range', (genus, category) => {
         const { hueMin, hueMax } = MOBILITY_SHADES[category];
         for (const id of speciesIds) {
-            const hue = hueOf(CreaturePhenothype.mobilityColorAssign(genus, canMove, id));
+            const hue = hueOf(CreaturePhenothype.mobilityColorAssign(genus, id));
             expect(hue).toBeGreaterThanOrEqual(hueMin);
             expect(hue).toBeLessThanOrEqual(hueMax);
         }
     });
 
     test('unknown creatures are grey', () => {
-        expect(CreaturePhenothype.mobilityColorAssign("unknown", true, "0123456789abcdef")).toBe(MOBILITY_UNKNOWN_COLOR);
+        expect(CreaturePhenothype.mobilityColorAssign("unknown", "0123456789abcdef")).toBe(MOBILITY_UNKNOWN_COLOR);
     });
 
     test('each species gets its own shade, always the same one', () => {
-        const colors = new Set(speciesIds.map((id) => CreaturePhenothype.mobilityColorAssign("attack_plant", true, id)));
+        const colors = new Set(speciesIds.map((id) => CreaturePhenothype.mobilityColorAssign("animal_small_mobile", id)));
         expect(colors.size).toBeGreaterThan(450);
-        expect(CreaturePhenothype.mobilityColorAssign("plant", false, speciesIds[0]))
-            .toBe(CreaturePhenothype.mobilityColorAssign("plant", false, speciesIds[0]));
+        expect(CreaturePhenothype.mobilityColorAssign("plant", speciesIds[0]))
+            .toBe(CreaturePhenothype.mobilityColorAssign("plant", speciesIds[0]));
     });
 
-    test('a creature can move when a final connection leads to a movement action', () => {
-        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 2]]))).toBe(false);
-        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 2], [NeuronType.ACTION, 0]]))).toBe(true);
-        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 3]]))).toBe(true);
-        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.ACTION, 4]]))).toBe(true);
+    test('an animal is mobile when a final connection leads to a movement action', () => {
+        expect(animalGenus(actions, [])).toBe("animal_small_still");
+        expect(animalGenus(actions, [[NeuronType.ACTION, 0]])).toBe("animal_small_mobile");
+        expect(animalGenus(actions, [[NeuronType.ACTION, 3]])).toBe("animal_small_mobile");
+        expect(animalGenus(actions, [[NeuronType.ACTION, 4]])).toBe("animal_small_mobile");
         // a connection into neuron 0 is not MoveNorth
-        expect(CreaturePhenothype.canMove(fakeBrain(actions, [[NeuronType.NEURON, 0]]))).toBe(false);
+        expect(animalGenus(actions, [[NeuronType.NEURON, 0]])).toBe("animal_small_still");
+    });
+
+    test('trophicLevel mode: plants green, small animals blue, large animals red', () => {
+        expect(CreaturePhenothype.trophicLevelColorAssign("plant", 0)).toBe("rgb(0, 255, 0)");
+        expect(CreaturePhenothype.trophicLevelColorAssign("animal_small_mobile", 0)).toBe("rgb(0, 0, 255)");
+        expect(CreaturePhenothype.trophicLevelColorAssign("animal_large_still", 0)).toBe("rgb(255, 0, 0)");
     });
 });

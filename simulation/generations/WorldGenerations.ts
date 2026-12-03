@@ -1,4 +1,5 @@
 import CreatureActions from "../creature/brain/CreatureActions";
+import { isAnimal } from "../creature/genus";
 import Creature from "../creature/Creature";
 import { MutationMode } from "../creature/brain/MutationMode";
 //import AsexualZonePopulation from "../creature/population/AsexualZonePopulation";
@@ -380,7 +381,7 @@ public step(): number {
         firstRemoved = i;
         this.deathsThisGeneration++;
         this.speciesRegistry.removeDeadCreature(creature);
-        if (creature.deathCause === "old" && creature.genus === "attack_plant") {
+        if (creature.deathCause === "old" && isAnimal(creature.genus)) {
           addAnimalOldAgeDeath(this.animalOldAgeDeaths, creature);
         }
       }

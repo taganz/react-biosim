@@ -46,7 +46,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
 
   const actionLabels = useMemo(() => getNetworkLabels(creature).actions, [creature]);
 
-  const { genus, preyGenus, generations } = creature;
+  const { genus, eatsPrey, generations } = creature;
   const massData = creature._mass;
   const metabolismEnabled = massData._metabolismEnabled;
   const network = creature.brain.brain;
@@ -139,7 +139,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
 
         <Group title="Activity">
           <Field label="Children">{creature.childrenCount}</Field>
-          {preyGenus && (
+          {eatsPrey && (
             <>
               <Field label="Attacks">{creature.attackCount}</Field>
               <Field label="Kills of plants">{creature.plantKillCount}</Field>
@@ -152,7 +152,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           <Group title="Mass balance">
             <MassBalanceFields
               balance={creatureMassBalance(creature)}
-              eatsPrey={preyGenus !== undefined}
+              eatsPrey={eatsPrey}
               endLabel={isInWorld ? "= Mass now" : "= Mass at death"}
               realMass={isInWorld ? creature.mass : undefined}
             />

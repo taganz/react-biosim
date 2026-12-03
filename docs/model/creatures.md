@@ -6,7 +6,7 @@ A creature has:
 
 - a **position** (one cell);
 - a **genome** and the **brain** built from it (see [Brain and genome](brain.md));
-- a **genus** derived from the genome;
+- a **genus** derived from the genome, and the **trophic level** it belongs to;
 - **mass** (only changes with metabolism) and **health**;
 - an **id**, its birth step and its age, plus counters used by the selection methods (`distanceCovered`);
 - a **life history**, used only to show it in the Population tab (see [Life history](#life-history)).
@@ -15,10 +15,10 @@ A creature has:
 
 A creature is created by the population strategy, or by another creature through the **Reproduction** action.
 
-- **Generation 1:** usually a random genome of **Initial genome size** genes. Some strategies build genomes for a given genus instead.
+- **Generation 1:** usually a random genome of **Initial genome size** genes. Some strategies build genomes for a given trophic level instead.
 - **Later generations:** a copy of the parent's genome, which may mutate (see [Mutation](brain.md#mutation)).
-- The **genus** is worked out from the new genome, so a mutation can turn an animal into a plant or the other way round.
-- **Birth mass** depends on the genus: `MASS_AT_BIRTH_PLANT` for plants and for `unknown`, `MASS_AT_BIRTH_ATTACK_PLANT` for animals. With the BirthMass action enabled, the creature's BirthMass gene multiplies it (see [BirthMass](../reference/sensors-and-actions.md#birthmass)). With metabolism on, generation-1 creatures take that mass from the cloud's water.
+- The **genus** is worked out from the new genome, so a mutation can turn an animal into a plant or the other way round, a still animal into a mobile one, or a small animal into a large one.
+- **Birth mass** depends on the kind of creature: `MASS_AT_BIRTH_PLANT` for plants and for `unknown`, `MASS_AT_BIRTH_ATTACK_PLANT` for animals of any size. With the BirthMass action enabled, the creature's BirthMass gene multiplies it (see [BirthMass](../reference/sensors-and-actions.md#birthmass)). With metabolism on, generation-1 creatures take that mass from the cloud's water.
 - **Health** starts at 100.
 
 ## One step
@@ -78,19 +78,20 @@ When it is on, mass is the creature's energy:
 
 ### Assimilation efficiency
 
-Not everything a creature takes becomes its own mass. `ASSIMILATION_EFFICIENCY` gives, for each genus (plant, animal), the share that does, separately for the two ways of gaining mass:
+Not everything a creature takes becomes its own mass. `ASSIMILATION_EFFICIENCY` gives, for each trophic level (plant, small animal, large animal), the share that does, separately for the two ways of gaining mass:
 
 - **`photosynthesis`**: of the water taken from the cell;
 - **`prey`**: of the prey's mass, in an attack. Only animals have it, since plants never eat.
 
 The rest goes to the cloud, like the mass spent on metabolism: it is the energy lost between trophic levels. It does not go to the cell, which would water the plants right next to the creature that ate.
 
-- With 1 (the startup value, and the value of any genus or source missing from a file) everything becomes mass, as before the setting existed.
+- With 1 (the startup value, and the value of any trophic level or source missing from a file) everything becomes mass, as before the setting existed.
 - With 0 the creature takes nothing: an animal with photosynthesis 0 cannot photosynthesise, and an attacker with prey 0 kills its prey without gaining anything, so all the prey's mass returns to its cell.
 - Values are kept between 0 and 1.
 - **Uptake and efficiency are separate.** The uptake stays as it was (`MASS_WATER_TO_MASS_PER_STEP` per step, or the whole prey), and the efficiency is applied to what is taken. So a plant with efficiency 0.5 takes the same water from its cell but grows half as fast.
 - **The maximum mass applies after the efficiency.** A creature takes only as much as fits below its maximum mass once assimilated. Near the maximum, an animal with prey efficiency 0.5 and room for 1 takes 2 of the prey: it gains 1, 1 goes to the cloud, and the rest of the prey returns to the prey's cell.
 - Creatures of genus `unknown` have neither photosynthesis nor attack genes, so they have no row.
+- Files saved before animals had a size (format 5) had one row for animals (`attack_plant`): it loads as the row of both small and large animals.
 
 ### Reproduction
 
@@ -106,26 +107,48 @@ The **Reproduction** action creates a child during the generation, at most `REPR
 
 ### Attack
 
-**Attack** fires when its output is above `ACTION_ATTACK_OFFSET` (0.6) and one of the 4 neighbouring cells (N, E, S, W) holds a creature the attacker can eat: alive, of a **different genus** (see `ATTACK_SAME_GENUS` below), and with at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` (half) of the attacker's mass. If several can be eaten, one is chosen at random; neighbours that cannot be eaten are skipped, and with none the action does nothing. Plants never eat. The attack:
+**Attack** fires when its output is above `ACTION_ATTACK_OFFSET` (0.6) and one of the 4 neighbouring cells (N, E, S, W) holds a creature the attacker can eat: alive, of a trophic level in the attacker's **diet** (see below), and with at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` (half) of the attacker's mass. If several can be eaten, one is chosen at random; neighbours that cannot be eaten are skipped, and with none the action does nothing. Plants never eat. The attack:
 
 1. costs `ATTACK_COST_PER_MASS × birth mass`, whether it succeeds or not. Whether the prey can be eaten is decided before paying it. There is no minimum mass to attack: a creature lighter than that cost dies trying;
 2. kills the target, and the attacker gains the target's mass, up to its maximum mass, times its [assimilation efficiency](#assimilation-efficiency) for prey.
 
-The genus of the target is otherwise not checked: an animal can also kill a creature of genus `unknown`.
+The diet depends only on the [trophic level](#genus-and-trophic-level) ([DIET in genus.ts](../../simulation/creature/genus.ts)):
 
-With `ATTACK_SAME_GENUS` on, the target can also be of the attacker's genus, as long as it is of another [species](#species), that is, its genome is not identical. The prey sensors and the MoveToPrey action follow the same rules, so they also see the relatives it can eat. The Threat sensor and the FleeOrChase action see them too, and the relatives that can eat it (see [Threat and FleeOrChase](../reference/sensors-and-actions.md#threat-and-fleeorchase)).
+| Trophic level | Eats |
+|---|---|
+| plant | nothing |
+| small animal | plants and `unknown` creatures |
+| large animal | small animals |
+| `unknown` | nothing |
 
-## Genus
+So no creature eats another of its own trophic level, and large animals never eat plants. Mobility plays no part. The prey sensors and the MoveToPrey action follow the same rules, so they see exactly what the creature can eat. The Threat sensor and the FleeOrChase action see those, and the creatures that can eat it (see [Threat and FleeOrChase](../reference/sensors-and-actions.md#threat-and-fleeorchase)).
 
-| Genus | Common name | Has a gene connected to | Hunts |
-|---|---|---|---|
-| `attack_plant` | animal | Attack | plants |
-| `plant` | plant | Photosynthesis (and no attack) | — |
-| `unknown` | — | none of these | — |
+Files saved before format 5 could have `ATTACK_SAME_GENUS`, which let animals eat other species of animals. It no longer exists: animals eat other animals only when they are large.
 
-Only actions decide the genus. A creature whose genome connects to Photosynthesis *and* Attack is an animal. When the scenario uses `trophicLevel` colouring, plants are drawn green and animals blue, with shades that depend on the genome.
+## Genus and trophic level
 
-There used to be a third genus, the carnivore (`attack_animal`), with its own action, AttackAnimal, which did the same as the animal's. Both actions are now one, Attack, and files saved with carnivores load them as animals (see [Save format](../development/serialization.md#compatibility)). With `ATTACK_SAME_GENUS` on, animals can eat other species of animals, a kind of carnivory that can evolve on its own.
+The genus is worked out once, at birth, from the genome ([genus.ts](../../simulation/creature/genus.ts)). Three things decide it:
+
+- **Kind.** A creature whose brain is connected to **Attack** is an animal; otherwise, one connected to **Photosynthesis** is a plant; otherwise it is `unknown`. A creature connected to both is an animal.
+- **Size** (animals only). An animal is **large** when its BirthMass gene multiplies its birth mass by at least `ANIMAL_LARGE_BIRTH_FACTOR` (2), and **small** otherwise. Without the BirthMass action every animal is small (see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
+- **Mobility** (animals only). An animal is **mobile** when its brain is connected to a movement action (MoveNorth, MoveSouth, MoveEast, MoveWest, RandomMove, MoveForward, MoveToPrey or FleeOrChase), and **still** otherwise.
+
+Only the final connections count: a gene that the brain prunes does not make a creature an animal or mobile.
+
+| Genus | Trophic level | Common name |
+|---|---|---|
+| `plant` | `plant` | plant |
+| `animal_small_still` | `animal_small` | small still animal |
+| `animal_small_mobile` | `animal_small` | small mobile animal |
+| `animal_large_still` | `animal_large` | large still animal |
+| `animal_large_mobile` | `animal_large` | large mobile animal |
+| `unknown` | `unknown` | — |
+
+The **trophic level** decides what a creature eats (see the diet under [Attack](#attack)), and the settings that have a value for each level use it (`ASSIMILATION_EFFICIENCY`, `POPULATION_DEFAULT_GENUS`). Mobility only shows in the colours, the labels and the logs.
+
+The size is genetic, so every member of a species has the same genus. A mutation of the BirthMass gene can move a child to the other size, and so to the other trophic level, just as a mutation can turn an animal into a plant.
+
+There used to be other genera: the carnivore (`attack_animal`), with its own action, AttackAnimal, and before format 5 one genus for all animals (`attack_plant`). Files saved with them load: carnivores as animals, and the animal settings as those of small animals (see [Save format](../development/serialization.md#compatibility)).
 
 ## Species
 
@@ -152,9 +175,9 @@ Each creature keeps these values. Nothing in the simulation reads them; they are
 | `birthGen` | The generation it was born in. `stepBirth` is the step within that generation. |
 | `childrenCount` | How many creatures got their genome from it. |
 | `attackCount` | Attack actions executed. |
-| `plantKillCount`, `animalKillCount` | Prey killed, split by the prey's genus like the mass eaten: plants, and the other genera. `killCount` is their sum. |
+| `plantKillCount`, `animalKillCount` | Prey killed, split by the prey's genus like the mass eaten: plants, and the other genera (small animals for a large animal, `unknown` for a small one). `killCount` is their sum. |
 | `waterFromPhotosynthesis` | Total mass gained by Photosynthesis: the water taken from its cell times the [assimilation efficiency](#assimilation-efficiency). |
-| `waterFromPlants`, `waterFromAnimals` | Total mass gained from the prey it killed, split by the prey's genus: plants, and the other genera (other animals, or `unknown`). Each is what fitted below its maximum mass, times the assimilation efficiency. The rest of the prey returns to the prey's cell. |
+| `waterFromPlants`, `waterFromAnimals` | Total mass gained from the prey it killed, split by the prey's genus: plants, and the other genera (small animals, or `unknown`). Each is what fitted below its maximum mass, times the assimilation efficiency. The rest of the prey returns to the prey's cell. |
 | `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass), `attacked`, `health`. Creatures replaced at the end of a generation never die, so these stay `null`. |
 | `killedBySpecies` | For `attacked`, the species of the attacker. |
 

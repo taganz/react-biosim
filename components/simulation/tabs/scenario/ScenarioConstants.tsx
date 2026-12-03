@@ -9,16 +9,18 @@ import SelectInput from "@/components/global/inputs/SelectInput";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import WorldControllerData, { AssimilationEfficiency } from "@/simulation/world/WorldControllerData";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
-import { STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
+import { BIRTH_MASS_MISSING_VALUES, STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
 import { OFFSPRING_MAX_DISTANCE_PERCENT_MISSING, offspringMaxDistance } from "@/simulation/creature/CreaturerReproduction";
 import { ObjectColors } from "@/simulation/world/objects/objectColor";
-import { Genus } from "@/simulation/creature/CreatureGenus";
+import { ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT, KnownTrophicLevel } from "@/simulation/creature/genus";
 import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
 import useSetLogOptions from "../simulation/useSetLogOptions";
 import ScenarioSection from "./ScenarioSection";
 import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
 
 type Constants = typeof CONSTANTS_DEFAULT;
+// what the settings missing from older files are worth
+const MISSING_VALUES = { ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT };
 type MassConstant = {
   [K in keyof WorldControllerData]-?: K extends Uppercase<K> ? (NonNullable<WorldControllerData[K]> extends number ? K : never) : never;
 }[keyof WorldControllerData];
@@ -130,8 +132,9 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
   {
     title: "Birth mass gene",
     rows: [
-      ["MASS_AT_BIRTH_GENE_RANGE", 0.5, "With the BirthMass action enabled, the BirthMass gene multiplies the birth mass of the genus by a factor from 1 / this to this (weight 0: the birth mass of the genus). 1: the gene changes nothing."],
+      ["MASS_AT_BIRTH_GENE_RANGE", 0.5, "With the BirthMass action enabled, the BirthMass gene multiplies the birth mass of plants or animals by a factor from 1 / this to this (weight 0: the birth mass above). 1: the gene changes nothing."],
       ["MASS_AT_BIRTH_MUTATION_STEP", 0.01, "With the BirthMass action enabled, one mutation of the BirthMass gene multiplies or divides the birth mass by up to 1 + this."],
+      ["ANIMAL_LARGE_BIRTH_FACTOR", 0.1, "An animal whose BirthMass gene multiplies its birth mass by at least this much is large, otherwise small. Large animals eat only small animals; small ones eat plants. Without the BirthMass action every animal is small."],
     ],
   },
   {
@@ -166,17 +169,16 @@ const COLOR_ROWS: [keyof ObjectColors, string][] = [
   ["spawn", "Color of the spawn areas."],
 ];
 
-const GENERA: { genus: Genus; label: string }[] = [
-  { genus: "plant", label: "Plant" },
-  { genus: "attack_plant", label: "Herb." },
+const LEVELS: { level: KnownTrophicLevel; label: string }[] = [
+  { level: "plant", label: "Plant" },
+  { level: "animal_small", label: "Small" },
+  { level: "animal_large", label: "Large" },
 ];
 
-type AssimilationGenus = keyof NonNullable<WorldControllerData["ASSIMILATION_EFFICIENCY"]>;
-
-// ASSIMILATION_EFFICIENCY, one row per source with one value per genus
+// ASSIMILATION_EFFICIENCY, one row per source with one value per trophic level
 const ASSIMILATION_ROWS: [keyof AssimilationEfficiency, string][] = [
-  ["photosynthesis", "Share of the water taken by photosynthesis that becomes mass, by genus (plant, animal). The rest goes to the cloud. 0: the genus cannot photosynthesise."],
-  ["prey", "Share of the prey eaten that becomes mass, by genus. The rest goes to the cloud. Plants never eat."],
+  ["photosynthesis", "Share of the water taken by photosynthesis that becomes mass, by trophic level (plant, small animal, large animal). The rest goes to the cloud. 0: that level cannot photosynthesise."],
+  ["prey", "Share of the prey eaten that becomes mass, by trophic level. The rest goes to the cloud. Plants never eat."],
 ];
 
 const LOCALES = ["es-ES", "en-US"];
@@ -186,7 +188,7 @@ const LOCALES = ["es-ES", "en-US"];
 // except the LOG_* ones, which apply at once like in Simulation → Log.
 export default function ScenarioConstants({ changed, onGenusProbabilityChange }: {
   changed: Set<ScenarioSectionId>;
-  onGenusProbabilityChange: (genus: Genus, probability: number) => void;
+  onGenusProbabilityChange: (level: KnownTrophicLevel, probability: number) => void;
 }) {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const setLogOptions = useSetLogOptions();
@@ -212,14 +214,14 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
       },
     }));
 
-  const setAssimilation = (genus: AssimilationGenus, source: keyof AssimilationEfficiency, value: number) =>
+  const setAssimilation = (level: KnownTrophicLevel, source: keyof AssimilationEfficiency, value: number) =>
     setSimulationData((prev) => {
       const table = prev.worldControllerData.ASSIMILATION_EFFICIENCY ?? {};
       return {
         ...prev,
         worldControllerData: {
           ...prev.worldControllerData,
-          ASSIMILATION_EFFICIENCY: { ...table, [genus]: { ...table[genus], [source]: value } },
+          ASSIMILATION_EFFICIENCY: { ...table, [level]: { ...table[level], [source]: value } },
         },
       };
     });
@@ -243,8 +245,8 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
             {group.rows.map(([key, step, description]) => (
               <ConstantRow key={key} name={key} description={description}>
                 <NumberInput
-                  value={worldControllerData[key] ?? (key in STAMINA_MISSING_VALUES
-                    ? STAMINA_MISSING_VALUES[key as keyof typeof STAMINA_MISSING_VALUES] : 0)}
+                  value={worldControllerData[key] ?? (key in MISSING_VALUES
+                    ? MISSING_VALUES[key as keyof typeof MISSING_VALUES] : 0)}
                   onChange={(value) => setWorldValue(key, value)}
                   step={step}
                   min={0}
@@ -253,16 +255,16 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
             ))}
             {group.title === "Mass and metabolism" && ASSIMILATION_ROWS.map(([source, description]) => (
               <ConstantRow key={source} name={`ASSIMILATION_EFFICIENCY ${source}`} description={description}>
-                <div className="grid grid-cols-2 gap-1">
-                  {GENERA.map(({ genus, label }) => source === "prey" && genus === "plant" ? (
-                    // plants never eat: an empty cell keeps the animal value in its column
-                    <div key={genus} />
+                <div className="grid grid-cols-3 gap-1">
+                  {LEVELS.map(({ level, label }) => source === "prey" && level === "plant" ? (
+                    // plants never eat: an empty cell keeps the animal values in their columns
+                    <div key={level} />
                   ) : (
                     <NumberInput
-                      key={genus}
+                      key={level}
                       label={<span className="text-xs">{label}</span>}
-                      value={worldControllerData.ASSIMILATION_EFFICIENCY?.[genus as AssimilationGenus]?.[source] ?? 1}
-                      onChange={(value) => setAssimilation(genus as AssimilationGenus, source, value)}
+                      value={worldControllerData.ASSIMILATION_EFFICIENCY?.[level]?.[source] ?? 1}
+                      onChange={(value) => setAssimilation(level, source, value)}
                       step={0.05}
                       min={0}
                       max={1}
@@ -285,32 +287,18 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
                 />
               </ConstantRow>
             )}
-            {group.title === "Attack" && (
-              <ConstantRow name="ATTACK_SAME_GENUS" description="Attackers can eat other species of their genus, never their own species.">
-                <CheckboxInput
-                  id="const-attack-same-genus"
-                  checked={Boolean(worldControllerData.ATTACK_SAME_GENUS)}
-                  onChange={(checked) =>
-                    setSimulationData((prev) => ({
-                      ...prev,
-                      worldControllerData: { ...prev.worldControllerData, ATTACK_SAME_GENUS: checked },
-                    }))
-                  }
-                />
-              </ConstantRow>
-            )}
           </ConstantGroup>
         ))}
 
         <ConstantGroup title="Population, selection and sensors">
-          <ConstantRow name="POPULATION_DEFAULT_GENUS" description="Genus probabilities of generation 1 in Random Fixed Genera (plant, animal).">
-            <div className="grid grid-cols-2 gap-1">
-              {GENERA.map(({ genus, label }) => (
+          <ConstantRow name="POPULATION_DEFAULT_GENUS" description="Probabilities of each trophic level in generation 1 of Random Fixed Genera (plant, small animal, large animal).">
+            <div className="grid grid-cols-3 gap-1">
+              {LEVELS.map(({ level, label }) => (
                 <NumberInput
-                  key={genus}
+                  key={level}
                   label={<span className="text-xs">{label}</span>}
-                  value={genusList.find((item) => item.genus === genus)?.probability ?? 0}
-                  onChange={(value) => onGenusProbabilityChange(genus, value)}
+                  value={genusList.find((item) => item.genus === level)?.probability ?? 0}
+                  onChange={(value) => onGenusProbabilityChange(level, value)}
                   step={0.05}
                   min={0}
                   max={1}

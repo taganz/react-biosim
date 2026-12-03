@@ -23,7 +23,7 @@ Each snapshot or recording is downloaded as four or five files with the same nam
 | `sim <code> log <gens> settings.csv` | The options of the log and the settings and constants of the simulation when it started |
 | `sim <code> log <gens> species.csv` | One row per species, with **Species** on (`LOG_SPECIES`, default on) |
 | `sim <code> log <gens> creatures.csv` | One row per creature, with **Creatures** on (`LOG_CREATURES`, default off) |
-| `sim <code> log <gens> world.csv` | One row per recording: the population by genus and where the water is. Always written |
+| `sim <code> log <gens> world.csv` | One row per recording: the population by trophic level and where the water is. Always written |
 | `sim <code> log <gens>.sim` | The simulation when the files were saved, as the Save tab saves it (without stats). For a recording stopped by a restart, a loaded file or an extinction, the running simulation is another run: the `.sim` is then the recorded one as it was just before (after an extinction, with no creatures left). It is missing only when the restart or load came during the pause between generations, when the world is half way. It can be loaded in the app or opened in the energy lab page (`/energy-lab.html`) |
 
 The settings file has the configuration when the recording started and the `.sim` the one when it was saved: they differ if the constants were changed in between. The headless runner does not write this `.sim`: with `--log` it already writes `final.sim`.
@@ -57,7 +57,8 @@ A species gets a row in every recording of every generation in which it lived, *
 | `speciesId` | Id of the species (16 hexadecimal digits) |
 | `speciesParentId` | Species it came from; empty for a root |
 | `firstGen` | Generation in which it appeared. Only approximate for species loaded from files saved before species ids existed. |
-| `genus` | `plant`, `attack_plant` or `unknown` |
+| `genus` | `plant`, `animal_small_still`, `animal_small_mobile`, `animal_large_still`, `animal_large_mobile` or `unknown` (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)). Logs written before format 5 have `attack_plant` for every animal |
+| `trophicLevel` | `plant`, `animal_small`, `animal_large` or `unknown` |
 | `genomeColor` | Colour code of the genome, as shown in the Population tab. Not unique. |
 | `genomeSize` | Number of genes |
 | `usedSensors`, `usedActions` | Sensors and actions its network uses, separated by `\|` |
@@ -86,7 +87,7 @@ Rows are ordered by `alive`, the largest first.
 | `creatureKey` | `<birthGen>-<id>`: unique in a run, since most selection methods give the ids again every generation |
 | `id`, `birthGen`, `stepBirth` | Id, generation and step of birth |
 | `speciesId`, `speciesParentId` | Its species and the species that species came from |
-| `genus`, `genomeColor` | As in the species file |
+| `genus`, `trophicLevel`, `genomeColor` | As in the species file |
 | `parentKey` | `creatureKey` of its parent; empty without a parent |
 | `spawnZone` | Spawn area of its lineage; empty without one |
 | `alive` | `1` alive, `0` dead |
@@ -112,11 +113,11 @@ One row each time the rows of species and creatures are written, with the whole 
 | Column | Content |
 |---|---|
 | `simCode`, `generation`, `step` | Simulation code, generation and step of the row |
-| `creatures`, `plants`, `animals`, `unknown` | Living creatures, in all and by genus (`animals` is `attack_plant`) |
+| `creatures`, `plants`, `animals`, `animalsSmall`, `animalsLarge`, `unknown` | Living creatures, in all and by trophic level; `animals` is `animalsSmall + animalsLarge` |
 | `waterTotal` | All the water of the world: the sum of the cloud, the cells and the creatures. It does not change during a run |
 | `waterCloud`, `waterCells` | Water in the cloud and in the cells |
 | `waterCreatures` | Water in the living creatures: their mass |
-| `waterPlants`, `waterAnimals`, `waterUnknown` | The same by genus |
+| `waterPlants`, `waterAnimals`, `waterAnimalsSmall`, `waterAnimalsLarge`, `waterUnknown` | The same by trophic level |
 | `cellCapacity` | The most water all the cells can hold together |
 | `rainTotal` | Water that has fallen from the cloud to the cells since the world was made: the rains and the first rains. It adds up, so the rain between two rows is the difference. It starts again at 0 in a new world: a restart, a loaded file or **Update simulation** |
 | `rainMissed` | Rains that did not fall since the world was made, because the cloud had less water than the rain. In continuous runs each step is a rain |
@@ -175,7 +176,7 @@ The report has these sections:
 
 - **Settings** of the run.
 - **Diagnosis**: rules on the last third of the generations that point to the settings to change.
-- **Population** of each genus.
+- **Population** of each trophic level: plants, small animals and large animals. The report groups species by trophic level; logs without the `trophicLevel` column count their animals (`attack_plant`) as small.
 - With the world file, **Water and carrying capacity**: the rain of each generation against the rain setting on every cell and the rains that did not fall, where the water is over time, the share held by the creatures, how full the cells are and the mean mass per plant and animal, with rules in the diagnosis for water stuck in the cloud, water left in the cells, water that limits the population, a cloud that runs dry, and an inverted biomass pyramid.
 - **Most successful species**, measured four ways: duration, creatures × generations, peak, and clade (the species and all its descendants).
 - **Successful, relevant and ephemeral species compared**: brain, mass gained and spent, children, causes of death.

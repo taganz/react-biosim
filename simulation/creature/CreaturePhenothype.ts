@@ -1,9 +1,7 @@
 //import {PHENOTYPE_COLOR_MODE} from "../simulationConstants"
 import CreatureBrain from "./brain/CreatureBrain";
-import {Genus} from "./CreatureGenus";
+import { Genus, isAnimal, isLarge, isMobile } from "./genus";
 import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
-import { NeuronType } from "./brain/Neuron";
-import { ActionName } from "./brain/CreatureActions";
 
 // hues reserved for plants in the "greenPlants" mode. The rest of creatures avoid
 // a wider range, so that no yellow-green or blue-green can pass for a plant
@@ -23,12 +21,6 @@ export const MOBILITY_SHADES: Record<MobilityCategory, { hueMin: number; hueMax:
 export const MOBILITY_SATURATION = { min: 55, max: 90 };
 export const MOBILITY_LIGHTNESS = { min: 30, max: 62 };
 export const MOBILITY_UNKNOWN_COLOR = "#808080";
-
-// the actions that move a creature
-const MOVEMENT_ACTIONS: ActionName[] = [
-    "MoveNorth", "MoveSouth", "MoveEast", "MoveWest", "RandomMove", "MoveForward", "MoveToPrey",
-    "FleeOrChase",
-];
 
 export default class CreaturePhenothype {
     
@@ -55,7 +47,7 @@ export default class CreaturePhenothype {
            case "greenPlants":
                 return CreaturePhenothype.greenPlantsColorAssign(genus, brain.genome.getHash());
            case "mobility":
-                return CreaturePhenothype.mobilityColorAssign(genus, CreaturePhenothype.canMove(brain), speciesId);
+                return CreaturePhenothype.mobilityColorAssign(genus, speciesId);
             default:
                 throw new Error("error PHENOTYPE_COLOR_MODE")
         }
@@ -70,7 +62,9 @@ export default class CreaturePhenothype {
     
         if (genus == "plant") {
             color = `rgb(0, ${colorMain}, 0)`; // green
-        } else if (genus == "attack_plant") {
+        } else if (isLarge(genus)) {
+            color = `rgb(${colorMain}, 0, 0)`;  // red
+        } else if (isAnimal(genus)) {
             color = `rgb(0, 0, ${colorMain})`;  // blue
         } else {
             color = 'black'; 
@@ -102,9 +96,9 @@ export default class CreaturePhenothype {
 
     // plants green; animals orange when they cannot move and blue when they can,
     // each species with its own shade of that colour
-    static mobilityColorAssign(genus: Genus, canMove: boolean, speciesId: string): string {
+    static mobilityColorAssign(genus: Genus, speciesId: string): string {
         if (genus == "unknown") return MOBILITY_UNKNOWN_COLOR;
-        const category: MobilityCategory = genus == "plant" ? "plant" : canMove ? "mobileAnimal" : "staticAnimal";
+        const category: MobilityCategory = genus == "plant" ? "plant" : isMobile(genus) ? "mobileAnimal" : "staticAnimal";
         const { hueMin, hueMax } = MOBILITY_SHADES[category];
         const hash = CreaturePhenothype.speciesHash(speciesId);
         const hue = hueMin + (hash & 0xFFFF) % (hueMax - hueMin + 1);
@@ -125,14 +119,6 @@ export default class CreaturePhenothype {
         hash = Math.imul(hash, 0x2C1B3C6D);
         hash ^= hash >>> 12;
         return hash >>> 0;
-    }
-
-    // whether a final connection of the brain leads to a movement action
-    static canMove(brain: CreatureBrain): boolean {
-        const enabledActions = brain.actions.enabledActions;
-        return brain.brain.connections.some((connection) =>
-            connection.sinkType === NeuronType.ACTION
-            && MOVEMENT_ACTIONS.includes(enabledActions[connection.sinkId]));
     }
 
 }

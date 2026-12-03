@@ -1,6 +1,6 @@
 import type { SensorName } from "../creature/brain/CreatureSensors";
 import type { ActionName } from "../creature/brain/CreatureActions";
-import type { Genus } from "../creature/CreatureGenus";
+import type { KnownTrophicLevel } from "../creature/genus";
 
 /** share of what a creature takes that becomes its own mass: from its cell by photosynthesis, or from its prey */
 export type AssimilationEfficiency = { photosynthesis?: number, prey?: number };
@@ -33,7 +33,7 @@ export default interface WorldControllerData {
     /** with the Stamina action enabled: a mutation of the Stamina gene moves the stamina up to this much. Missing: 0.05 */
     STAMINA_MUTATION_STEP? : number,
 
-    /** with the BirthMass action enabled: the BirthMass gene multiplies the massAtBirth of the genus by
+    /** with the BirthMass action enabled: the BirthMass gene multiplies the massAtBirth of plants or animals by
      *  a factor from 1 / this to this (weight 0: 1). Missing: 4 */
     MASS_AT_BIRTH_GENE_RANGE? : number,
     /** with the BirthMass action enabled: a mutation of the BirthMass gene multiplies or divides the
@@ -56,11 +56,11 @@ export default interface WorldControllerData {
     /** mass lost by every attack, successful or not, as a multiple of birth mass */
     ATTACK_COST_PER_MASS : number,
     ATTACK_MIN_PREY_MASS_FACTOR : number
-    /** attackers can eat other species of their genus, never their own species. Missing: off */
-    ATTACK_SAME_GENUS? : boolean
-    /** by genus, the share of the water taken by photosynthesis and of the prey eaten that becomes mass;
-     *  the rest goes to the cloud. Missing: 1 */
-    ASSIMILATION_EFFICIENCY? : Partial<Record<Exclude<Genus, "unknown">, AssimilationEfficiency>>
+    /** by trophic level, the share of the water taken by photosynthesis and of the prey eaten that
+     *  becomes mass; the rest goes to the cloud. Missing: 1 */
+    ASSIMILATION_EFFICIENCY? : Partial<Record<KnownTrophicLevel, AssimilationEfficiency>>
+    /** an animal whose BirthMass gene gives at least this factor is large, otherwise small. Missing: 2 */
+    ANIMAL_LARGE_BIRTH_FACTOR? : number
 
     // user values
     pauseBetweenSteps: number;

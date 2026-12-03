@@ -6,7 +6,7 @@ The **Population** tab shows what is alive and how it thinks.
 
 ## Summary line
 
-The line at the top shows how many creatures are alive and how many species there are. In scenarios with plants and animals it also counts the creatures of each genus. Everything is live except the number of species, which is counted at the start of each generation.
+The line at the top shows how many creatures are alive and how many species there are. In scenarios with plants and animals it also counts the creatures of each trophic level: plants, small animals and large animals. Everything is live except the number of species, which is counted at the start of each generation.
 
 ## Animals
 
@@ -25,7 +25,7 @@ A **species** is a lineage: creatures with the same genome that come from the sa
 - **Filter species by** shows only the species whose network uses a given **Sensor** and/or **Action**: the ones with at least one connection from that sensor or to that action, as drawn in the network diagram. The lists contain the enabled sensors and actions. With both set, a species must use both. A line below says how many species match; the boxes show the first 42 of them in the chosen order. **Clear filter** sets both back to **Any**. The filter only hides boxes: it does not change the selection.
 - **Order species by**, below the filter, sorts the boxes by **Number of creatures** (the default) or **Genome size**, largest first. Species with the same genome size are sorted by number of creatures.
 
-Many species in the list have the same colour (in `trophicLevel` mode, species of the same genus have similar shades) and the same count. Usually these are close relatives that differ by one mutation.
+Many species in the list have the same colour (in `trophicLevel` mode, species of the same trophic level have similar shades) and the same count. Usually these are close relatives that differ by one mutation.
 
 ## Selecting a creature
 
@@ -154,4 +154,4 @@ The table is a linear estimate: it ignores neuron saturation and self-connection
 
 ## Genus
 
-In scenarios with plants and animals, each creature also has a **genus** (plant or animal). The genus depends on the actions in its genome, and the world can colour creatures by genus instead of by species. In most scenarios the genus is `unknown`, because none of those actions are enabled. See [Genus](../reference/sensors-and-actions.md#genus).
+In scenarios with plants and animals, each creature also has a **genus**: plant, or an animal that is small or large and still or mobile. The genus depends on the actions its brain is connected to and on its BirthMass gene, and its **trophic level** (plant, small animal or large animal) decides what it eats. The world can colour creatures by trophic level or by mobility instead of by species. In most scenarios the genus is `unknown`, because none of those actions are enabled. See [Genus](../reference/sensors-and-actions.md#genus).

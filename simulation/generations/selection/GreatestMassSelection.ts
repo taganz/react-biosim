@@ -1,4 +1,5 @@
 import WorldGenerations from "../WorldGenerations";
+import { isAnimal } from "../../creature/genus";
 import Creature from "../../creature/Creature";
 import SelectionMethod from "./SelectionMethod";
 
@@ -23,7 +24,7 @@ export default class GreatestMassSelection
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
     const topPercentSelected = generations.worldController.simData.constants.GREATEST_MASS_SELECTION_TOP_SURVIVORS;  
    
-    const creaturesPreSelection = generations.currentCreatures.filter(item => item._genus === "attack_plant");
+    const creaturesPreSelection = generations.currentCreatures.filter(item => isAnimal(item._genus));
     console.warn("greatest mass selction only selecting animals");
 
     const massSorted : Creature [] = creaturesPreSelection.sort((a, b) =>{ return b.mass - a.mass});

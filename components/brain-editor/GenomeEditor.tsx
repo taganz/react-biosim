@@ -19,6 +19,7 @@ import {
 } from "@/simulation/creature/brain/genomeEditing";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import { GenomeEntry } from "@/simulation/serialization/genomeFile";
+import { isAnimal } from "@/simulation/creature/genus";
 
 const { SENSOR, ACTION, NEURON } = NeuronType;
 
@@ -47,7 +48,7 @@ const ROLE_LABELS: Record<GeneRow["role"], { text: string; title: string }> = {
   connection: { text: "used", title: "A connection of the brain" },
   pruned: { text: "pruned", title: "The engine deletes it when it builds the brain: its neuron has no way to an action" },
   stamina: { text: "stamina", title: "Drives the Stamina action: its weight gives the share of steps in which the brain runs" },
-  birthMass: { text: "birth mass", title: "Drives the BirthMass action: its weight multiplies the birth mass of the genus" },
+  birthMass: { text: "birth mass", title: "Drives the BirthMass action: its weight multiplies the birth mass of plants or animals, and makes an animal large from ANIMAL_LARGE_BIRTH_FACTOR" },
 };
 
 // the genes of trait actions are not connections: they have no source and are only edited by their weight
@@ -105,7 +106,7 @@ export default function GenomeEditor({
   const birthMassFactor = traitIds.BirthMass >= 0
     ? CreatureBrain.birthMassFactorFromWeight(view.built.traits.BirthMass.weight, controller)
     : undefined;
-  const genusBirthMass = view.genus === "attack_plant" ? controller.MASS_AT_BIRTH_ATTACK_PLANT : controller.MASS_AT_BIRTH_PLANT;
+  const genusBirthMass = isAnimal(view.genus) ? controller.MASS_AT_BIRTH_ATTACK_PLANT : controller.MASS_AT_BIRTH_PLANT;
   const pruned = view.rows.filter((row) => row.role === "pruned").length;
   const cost = thinkCost(view.built, context, controller);
 
@@ -295,7 +296,7 @@ export default function GenomeEditor({
             {traitIds.BirthMass >= 0 && birthMassRows.length === 0 && (
               <Button
                 variant="primary"
-                title="Add the BirthMass gene with weight 0 (the birth mass of the genus); then edit its weight in the table"
+                title="Add the BirthMass gene with weight 0 (the birth mass of plants or animals); then edit its weight in the table"
                 onClick={() => change(addTraitGene(genes, context, "BirthMass"))}
               >
                 Add BirthMass gene

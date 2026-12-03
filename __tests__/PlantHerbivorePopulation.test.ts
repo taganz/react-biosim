@@ -43,7 +43,7 @@ describe("PlantHerbivorePopulation", () => {
   function populateNextGeneration(parentCount: number) {
     const generations = worldController.generations;
     generations.populate();
-    const herbivores = generations.currentCreatures.filter((creature) => creature._genus === "attack_plant");
+    const herbivores = generations.currentCreatures.filter((creature) => creature.trophicLevel === "animal_small");
     expect(herbivores.length).toBe(initialPopulation * 0.2);
 
     // reuse the herbivores of generation 1 as parents, repeating them to get parentCount
@@ -60,7 +60,7 @@ describe("PlantHerbivorePopulation", () => {
     ["more parents than herbivores needed", 30],
   ])("adds herbivores and plants with %s", (_, parentCount) => {
     const creatures = populateNextGeneration(parentCount);
-    expect(creatures.filter((creature) => creature._genus === "attack_plant").length).toBe(initialPopulation * 0.2);
+    expect(creatures.filter((creature) => creature.trophicLevel === "animal_small").length).toBe(initialPopulation * 0.2);
     expect(creatures.filter((creature) => creature._genus === "plant").length).toBe(initialPopulation * 0.8);
   });
 });

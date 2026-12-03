@@ -423,10 +423,13 @@ function currentKeys(wcd) {
     const birth = typeof w.MASS_AT_BIRTH_ATTACK_PLANT === "number" && w.MASS_AT_BIRTH_ATTACK_PLANT > 0 ? w.MASS_AT_BIRTH_ATTACK_PLANT : 3;
     w.ATTACK_COST_PER_MASS = w.ATTACK_COST_PER_MASS_TRY / birth;
   }
-  // ASSIMILATION_EFFICIENCY is nested by genus: one flat key per value, as in PARAMS
+  // ASSIMILATION_EFFICIENCY is nested by genus: one flat key per value, as in PARAMS. Files saved
+  // since animals have a size (format 5) have it by trophic level: the lab models a small animal
   const eff = w.ASSIMILATION_EFFICIENCY;
   if (eff && typeof eff === "object") {
-    for (const [genus, values] of Object.entries(eff)) {
+    for (const [level, values] of Object.entries(eff)) {
+      if (level === "animal_large") continue;
+      const genus = level === "animal_small" ? "attack_plant" : level;
       for (const [kind, v] of Object.entries(values || {})) w[`ASSIMILATION_EFFICIENCY.${genus}.${kind}`] = v;
     }
   }

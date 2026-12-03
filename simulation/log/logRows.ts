@@ -1,4 +1,5 @@
 import type Creature from "../creature/Creature";
+import { trophicLevel } from "@/simulation/creature/genus";
 import type WorldGenerations from "../generations/WorldGenerations";
 import { creatureMassBalance, MassBalance, SpeciesStats, speciesStatsOf } from "../generations/creatureQueries";
 import type { SpeciesRecord } from "../generations/SpeciesRegistry";
@@ -70,6 +71,7 @@ export function creatureColumns(options: CreatureColumnOptions): Column<Creature
     { name: "speciesId", value: (c) => c.speciesId },
     { name: "speciesParentId", value: (c) => c.speciesParentId },
     { name: "genus", value: (c) => c.genus },
+    { name: "trophicLevel", value: (c) => c.trophicLevel },
     { name: "genomeColor", value: (c) => c.genomeColorCode },
     { name: "parentKey", value: (c) => c.parentId === null ? null : creatureKey(c.parentBirthGen ?? 0, c.parentId) },
     { name: "spawnZone", value: (c) => c.spawnZone },
@@ -144,6 +146,7 @@ export function speciesColumns(options: SpeciesColumnOptions): Column<SpeciesSna
     { name: "speciesParentId", value: (s) => s.record.parentId },
     { name: "firstGen", value: (s) => s.record.firstGen },
     { name: "genus", value: (s) => s.record.genus },
+    { name: "trophicLevel", value: (s) => trophicLevel(s.record.genus) },
     { name: "genomeColor", value: (s) => s.record.genome.getHexColor() },
     { name: "genomeSize", value: (s) => s.record.genome.genes.length },
     { name: "usedSensors", value: (s) => used(s).sensors },
@@ -225,11 +228,14 @@ export function speciesSnapshots(generations: WorldGenerations, onlyIds?: Readon
   return snapshots.sort((a, b) => b.stats.alive - a.stats.alive || (a.record.id < b.record.id ? -1 : 1));
 }
 
-/** the state of the world at a row of the log: population by genus and where the water is */
+/** the state of the world at a row of the log: population by trophic level and where the water is */
 export interface WorldSnapshot {
   creatures: number;
   plants: number;
+  /** animals of any size: animalsSmall + animalsLarge */
   animals: number;
+  animalsSmall: number;
+  animalsLarge: number;
   unknown: number;
   waterTotal: number;
   waterCloud: number;
@@ -237,6 +243,8 @@ export interface WorldSnapshot {
   waterCreatures: number;
   waterPlants: number;
   waterAnimals: number;
+  waterAnimalsSmall: number;
+  waterAnimalsLarge: number;
   waterUnknown: number;
   /** the most water all the cells can hold together */
   cellCapacity: number;
@@ -262,25 +270,31 @@ function cellCapacity(grid: Grid): number {
 
 export function worldSnapshot(world: WorldController): WorldSnapshot {
   const snapshot: WorldSnapshot = {
-    creatures: 0, plants: 0, animals: 0, unknown: 0,
+    creatures: 0, plants: 0, animals: 0, animalsSmall: 0, animalsLarge: 0, unknown: 0,
     waterTotal: world.worldWater.totalWater, waterCloud: world.worldWater.waterInCloud,
     waterCells: world.worldWater.waterInCells, waterCreatures: world.worldWater.waterInCreatures,
-    waterPlants: 0, waterAnimals: 0, waterUnknown: 0, cellCapacity: cellCapacity(world.grid),
+    waterPlants: 0, waterAnimals: 0, waterAnimalsSmall: 0, waterAnimalsLarge: 0, waterUnknown: 0, cellCapacity: cellCapacity(world.grid),
     rainTotal: world.worldWater.rainedTotal, rainMissed: world.worldWater.rainsMissed,
   };
   for (const creature of world.generations.currentCreatures) {
     if (!creature.isAlive) continue;
     snapshot.creatures++;
-    if (creature.genus === "plant") { snapshot.plants++; snapshot.waterPlants += creature.mass; }
-    else if (creature.genus === "attack_plant") { snapshot.animals++; snapshot.waterAnimals += creature.mass; }
-    else { snapshot.unknown++; snapshot.waterUnknown += creature.mass; }
+    switch (creature.trophicLevel) {
+      case "plant": snapshot.plants++; snapshot.waterPlants += creature.mass; break;
+      case "animal_small": snapshot.animalsSmall++; snapshot.waterAnimalsSmall += creature.mass; break;
+      case "animal_large": snapshot.animalsLarge++; snapshot.waterAnimalsLarge += creature.mass; break;
+      default: snapshot.unknown++; snapshot.waterUnknown += creature.mass;
+    }
   }
+  snapshot.animals = snapshot.animalsSmall + snapshot.animalsLarge;
+  snapshot.waterAnimals = snapshot.waterAnimalsSmall + snapshot.waterAnimalsLarge;
   return snapshot;
 }
 
 /** The columns of the log of the world: one row per recording */
 export function worldColumns(): Column<WorldSnapshot>[] {
-  const keys: (keyof WorldSnapshot)[] = ["creatures", "plants", "animals", "unknown", "waterTotal", "waterCloud", "waterCells",
-    "waterCreatures", "waterPlants", "waterAnimals", "waterUnknown", "cellCapacity", "rainTotal", "rainMissed"];
+  const keys: (keyof WorldSnapshot)[] = ["creatures", "plants", "animals", "animalsSmall", "animalsLarge", "unknown",
+    "waterTotal", "waterCloud", "waterCells", "waterCreatures", "waterPlants", "waterAnimals", "waterAnimalsSmall",
+    "waterAnimalsLarge", "waterUnknown", "cellCapacity", "rainTotal", "rainMissed"];
   return [...contextColumns<WorldSnapshot>(), ...keys.map((key) => ({ name: key, value: (snapshot: WorldSnapshot) => snapshot[key] }))];
 }

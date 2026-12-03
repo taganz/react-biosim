@@ -22,6 +22,7 @@ import Genome from "@/simulation/creature/brain/Genome";
 import CreatureClass from "@/simulation/creature/Creature";
 type Creature = CreatureClass;
 import type WorldController from "@/simulation/world/WorldController";
+import { isAnimal } from "@/simulation/creature/genus";
 
 const [name, seedArg, overridesArg, gensArg] = process.argv.slice(2);
 if (!name || !seedArg || !overridesArg) {
@@ -52,7 +53,7 @@ const f = (x: number, d = 3) => (Number.isNaN(x) ? "" : x.toFixed(d));
 function finishGeneration() {
   const all = [...tracked.values()];
   if (all.length === 0) return;
-  const herb = all.filter((t) => t.creature.genus === "attack_plant");
+  const herb = all.filter((t) => isAnimal(t.creature.genus));
   const plants = all.filter((t) => t.creature.genus === "plant");
   const group = (photo: boolean) => herb.filter((t) => t.photo === photo);
   const massAlive = (g: Tracked[]) => mean(g.filter((t) => t.creature.isAlive).map((t) => t.creature.mass));
@@ -82,7 +83,7 @@ EventTarget.prototype.dispatchEvent = function (event: Event) {
     for (const creature of wc.generations.currentCreatures) {
       const t = tracked.get(creature.id);
       if (!t) {
-        tracked.set(creature.id, { creature, steps: 1, photo: creature.genus === "attack_plant" && hasPhotoGene(wc, creature) });
+        tracked.set(creature.id, { creature, steps: 1, photo: isAnimal(creature.genus) && hasPhotoGene(wc, creature) });
       } else if (creature.isAlive) {
         t.steps++;
       }

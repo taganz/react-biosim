@@ -124,7 +124,7 @@ node --cpu-prof --cpu-prof-dir=<dir> --no-turbo-inlining --no-maglev-inlining --
 - **With inlining:** the profile shows the real split, but inlined callees are counted in their caller.
 - **Without inlining:** it shows what is inside a hot function. `get helpers.ts`, `get random.ts` and similar entries are `tsx` export getters, which do not exist in the Next.js build.
 - **Line numbers:** under `tsx` every function reports line 2, so read the function names, not the lines.
-- **Choose a scenario that exercises the code you change.** For the prey search, the animals must survive and read prey sensors or use MoveToPrey: check `nextAttackPlants` in `generations.csv`.
+- **Choose a scenario that exercises the code you change.** For the prey search, the animals must survive and read prey sensors or use MoveToPrey: check `nextAnimalsSmall` and `nextAnimalsLarge` in `generations.csv`.
 
 **Checking that results do not change.** Compare `generations.csv` without the `durationMs` column. In `final.sim`, ignore `simCode`, `lastGenerationDuration` and `totalTime`: `simCode` is not drawn from the seeded generator, so it differs even between two runs of the same code.
 

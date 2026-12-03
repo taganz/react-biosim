@@ -35,7 +35,7 @@ describe('gridDetect', () => {
         grid = worldController.generations.grid;
         //joe = worldController.generations.newCreature([1, 1]);
         //console.log(grid.debugPrintGridCreatures());
-        genomeAttackPlant = new Genome(CreatureGenus.geneArrayForGenus(generations, "attack_plant", 1));
+        genomeAttackPlant = new Genome(CreatureGenus.geneArrayForGenus(generations, "animal_small", 1));
         genomePlant = new Genome(CreatureGenus.geneArrayForGenus(generations, "plant", 1));
           });
 
@@ -91,7 +91,7 @@ describe('gridDetect', () => {
         //console.log("xxxxx\n\n", detectAll(grid, [1, 1], 2));
         expect(detectAll(grid, [1,1], 2)).toEqual([
             {distance: 1, position: [2,2], genus: 'plant'},
-            {distance: 2, position: [2,3], genus: 'attack_plant'}
+            {distance: 2, position: [2,3], genus: 'animal_small_still'}
         ]);
     });
 
@@ -100,8 +100,8 @@ describe('gridDetect', () => {
         const bob = worldController.generations.newCreature([2, 3], true, genomeAttackPlant);
         //console.log(grid.debugPrintGridCreatures());
         expect(detectAll(grid, [1,1], 1000)).toEqual([
-            {distance: 1, position: [2,2], genus: "attack_plant"},
-            {distance: 2, position: [2,3], genus: "attack_plant"}
+            {distance: 1, position: [2,2], genus: "animal_small_still"},
+            {distance: 2, position: [2,3], genus: "animal_small_still"}
         ]);
     });
 
@@ -110,8 +110,8 @@ describe('gridDetect', () => {
         const bob = worldController.generations.newCreature([2, 3], true, genomeAttackPlant);
         //console.log(grid.debugPrintGridCreatures());
         expect(detectAll(grid, [1,1], -1000)).toEqual([
-            {distance: 1, position: [2,2], genus: "attack_plant"},
-            {distance: 2, position: [2,3], genus: "attack_plant"}
+            {distance: 1, position: [2,2], genus: "animal_small_still"},
+            {distance: 2, position: [2,3], genus: "animal_small_still"}
         ]);
     });
 
@@ -198,12 +198,12 @@ describe('gridDetect', () => {
         //console.log("eeeeeee\n\n", joePlant.position, joeMove.position, joeAttack.position);
         //console.log("yyyyyy\n\n", detectAll(grid, [2,0], 3));
         //console.log("yyyyyy\n\n", detectClosest(grid, [2,0], 3));
-        //console.log("xxxxxxx\n\n", detectClosest(grid, [2,0], 3, "attack_plant"));
+        //console.log("xxxxxxx\n\n", detectClosest(grid, [2,0], 3, "animal_small_still"));
         expect(detectClosest(grid, [2, 0], 3, "plant")).toEqual(
             {distance: 1, position: [1,0], genus: "plant"},
         );
-        expect(detectClosest(grid, [2, 0], 3, "attack_plant")).toEqual(
-            {distance: 1, position: [3,0], genus: "attack_plant"},
+        expect(detectClosest(grid, [2, 0], 3, "animal_small_still")).toEqual(
+            {distance: 1, position: [3,0], genus: "animal_small_still"},
         );
     });
 
@@ -214,8 +214,8 @@ describe('gridDetect', () => {
         //console.log("eeeeeee\n\n", joePlant.position, joeMove.position, joeAttack.position);
         //console.log("yyyyyy\n\n", detectAll(grid, [2,0], 3));
         //console.log("yyyyyy\n\n", detectClosest(grid, [2,0], 3));
-        //console.log("xxxxxxx\n\n", detectClosest(grid, [2,0], 3, "attack_plant"));
-        expect(detectClosest(grid, [2, 0], 3, "attack_plant")).toBeNull();
+        //console.log("xxxxxxx\n\n", detectClosest(grid, [2,0], 3, "animal_small_still"));
+        expect(detectClosest(grid, [2, 0], 3, "animal_small_still")).toBeNull();
     });
 
     // the previous detectClosest: every creature around, then the last one with the minimum distance
@@ -231,7 +231,7 @@ describe('gridDetect', () => {
         simulationData.worldControllerData.size = 30;
         simulationData.worldGenerationsData.initialPopulation = 0;
         const genomes = [genomePlant, genomeAttackPlant];
-        const genera: (Genus | undefined)[] = [undefined, "plant", "attack_plant"];
+        const genera: (Genus | undefined)[] = [undefined, "plant", "animal_small_still"];
 
         for (const density of [0.01, 0.05, 0.3, 0.8]) {
             worldController = new WorldController(simulationData);

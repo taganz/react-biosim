@@ -60,9 +60,10 @@ const config = {
       MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0.005,
       MOVE_COST_PER_MASS: 0.04,
       ATTACK_MIN_PREY_MASS_FACTOR: 1,
-      ATTACK_SAME_GENUS: true,
+      // ATTACK_SAME_GENUS, which let these animals eat each other, no longer exists: animals eat
+      // other animals only when they are large (BirthMass), so this setup needs rebuilding with those
       // animals live only from what they eat: without this, mutants with Photosynthesis win
-      ASSIMILATION_EFFICIENCY: { plant: { photosynthesis: 1 }, attack_plant: { photosynthesis: 0, prey: 1 } },
+      ASSIMILATION_EFFICIENCY: { plant: { photosynthesis: 1 }, animal_small: { photosynthesis: 0, prey: 1 }, animal_large: { photosynthesis: 0, prey: 1 } },
     },
     worldGenerationsData: {
       simulationType: "continuous",

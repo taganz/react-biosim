@@ -1,4 +1,5 @@
 import Creature, { DeathCause } from "../creature/Creature";
+import { isAnimal } from "../creature/genus";
 import WorldGenerations from "./WorldGenerations";
 
 /** where the mass of a creature came from and went since it was born (see CreatureMass) */
@@ -104,7 +105,7 @@ export function addAnimalOldAgeDeath(deaths: AnimalOldAgeDeaths, creature: Creat
 
 // Genome sizes of the living animals and the species with most deaths of old age
 export function computeAnimalGenomeStats(generation: number, creatures: readonly Creature[], oldAgeDeaths: AnimalOldAgeDeaths): AnimalGenomeStats {
-  const animals = creatures.filter((creature) => creature.isAlive && creature.genus === "attack_plant");
+  const animals = creatures.filter((creature) => creature.isAlive && isAnimal(creature.genus));
 
   let maxSize = 0;
   let totalSize = 0;

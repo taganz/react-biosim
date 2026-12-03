@@ -12,16 +12,17 @@ import { GridPosition } from "@/simulation/world/grid/Grid";
 const SENSORS: SensorName[] = ["HorizontalPosition", "PreyNorth", "PreyProximity"];
 const ACTIONS: ActionName[] = ["MoveEast", "Photosynthesis", "Attack", "MoveToPrey"];
 
-function makeWorld(radius = 5, sameGenus = false): WorldController {
+// withBirthMass: the BirthMass action is enabled, so that animals can be large
+function makeWorld(radius = 5, withBirthMass = false): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
     constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: radius },
     worldObjects: [],
-    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10, ATTACK_SAME_GENUS: sameGenus },
+    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
     worldGenerationsData: {
       ...TEST_SIMULATION_DATA.worldGenerationsData,
       enabledSensors: [...SENSORS],
-      enabledActions: [...ACTIONS],
+      enabledActions: withBirthMass ? [...ACTIONS, "BirthMass"] : [...ACTIONS],
       metabolismEnabled: false,
       initialPopulation: 0,
     },
@@ -54,6 +55,13 @@ function hunter(world: WorldController, position: GridPosition, extraGenes: numb
     gene(world, "HorizontalPosition", "MoveToPrey", 3),
     ...extraGenes,
   ]))!;
+}
+
+// a hunter with a BirthMass gene that makes it large (×3.9 with the default range)
+function largeHunter(world: WorldController, position: GridPosition): Creature {
+  const creature = hunter(world, position, [gene(world, "HorizontalPosition", "BirthMass", 3.9)]);
+  expect(creature.trophicLevel).toBe("animal_large");
+  return creature;
 }
 
 // the urge MoveToPrey adds with output 1, from the prey found now
@@ -97,7 +105,7 @@ describe("PreyProximity sensor", () => {
     const world = makeWorld(5);
     const herbivore = withMass(hunter(world, [1, 1]), 10);
     withMass(plant(world, [2, 1]), 6);          // too heavy to eat
-    withMass(hunter(world, [1, 2]), 1);         // an animal, ATTACK_SAME_GENUS off
+    withMass(hunter(world, [1, 2]), 1);         // an animal of its own trophic level
     expect(proximity(world, herbivore)).toBe(0);
     withMass(plant(world, [4, 1]), 5);          // distance 3, light enough
     expect(proximity(world, herbivore)).toBeCloseTo(0.6);
@@ -107,14 +115,17 @@ describe("PreyProximity sensor", () => {
     expect(proximity(world, lonePlant)).toBe(0);
   });
 
-  test("with ATTACK_SAME_GENUS a lighter animal of another species is a prey, the own species never", () => {
+  test("a large animal sees lighter small animals as prey, never plants or other large animals", () => {
     const world = makeWorld(5, true);
-    const big = withMass(hunter(world, [1, 1]), 10);
-    const relative = withMass(hunter(world, [2, 1]), 1);
+    const big = withMass(largeHunter(world, [1, 1]), 10);
+    withMass(plant(world, [2, 1]), 1);
+    withMass(largeHunter(world, [1, 2]), 1);
     expect(proximity(world, big)).toBe(0);
-    withMass(hunter(world, [4, 1], [gene(world, "PreyNorth", "MoveEast", 1)]), 2);   // distance 3
+    const small = withMass(hunter(world, [4, 1]), 2);   // distance 3
+    expect(small.trophicLevel).toBe("animal_small");
     expect(proximity(world, big)).toBeCloseTo(0.6);
-    expect(proximity(world, relative)).toBe(0);
+    // the small animal sees the plant (distance 2), not the large animals
+    expect(proximity(world, small)).toBeCloseTo(0.8);
   });
 });
 

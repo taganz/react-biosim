@@ -81,7 +81,7 @@ const startupScenarioWorldControllerData : WorldControllerData = {
           STAMINA_MIN : 0.05,
           STAMINA_MUTATION_STEP : 0.05,
 
-          MASS_AT_BIRTH_GENE_RANGE : 4,   // the BirthMass gene gives from 1/4 to 4 times the massAtBirth of the genus
+          MASS_AT_BIRTH_GENE_RANGE : 4,   // the BirthMass gene gives from 1/4 to 4 times the massAtBirth of plants or animals
           MASS_AT_BIRTH_MUTATION_STEP : 0.1,
 
           REPRODUCTION_COST_PER_MASS_TRY : 0.1,    
@@ -96,12 +96,13 @@ const startupScenarioWorldControllerData : WorldControllerData = {
 
           ATTACK_COST_PER_MASS : 0.007,   // every attack, × birth mass (0.021 for an animal born with 3)
           ATTACK_MIN_PREY_MASS_FACTOR : 2,      // 0
-          ATTACK_SAME_GENUS : false,
-          // share of what is taken that becomes mass, by genus; the rest goes to the cloud
+          // share of what is taken that becomes mass, by trophic level; the rest goes to the cloud
           ASSIMILATION_EFFICIENCY : {
             plant: { photosynthesis: 1 },   // plants never eat
-            attack_plant: { photosynthesis: 1, prey: 1 },
+            animal_small: { photosynthesis: 1, prey: 1 },
+            animal_large: { photosynthesis: 1, prey: 1 },
           },
+          ANIMAL_LARGE_BIRTH_FACTOR : 2,   // animals whose BirthMass gene gives at least ×2 are large
 
         // user values
         pauseBetweenSteps: 10,

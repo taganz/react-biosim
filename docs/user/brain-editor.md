@@ -37,7 +37,7 @@ The list on the left has every genome of the file, in groups:
 | Plant genes | The plant genes of the *Plants and Animals* strategy |
 | New species | Species you cloned in the editor (see below); they are not in the file |
 
-Each genome shows its color (the same as in the app), its genes and its genus (plant or animal, from its brain), and an **edited** mark once it is changed. Its checkbox picks it for [Save as setup](#saving-as-a-setup); **Tick all** and **Untick all**, next to the title of each group, do it for the whole group. Two buttons copy it:
+Each genome shows its color (the same as in the app), its genes and its genus (plant, or a small or large, still or mobile animal, from its brain and its BirthMass gene), and an **edited** mark once it is changed. Its checkbox picks it for [Save as setup](#saving-as-a-setup); **Tick all** and **Untick all**, next to the title of each group, do it for the whole group. Two buttons copy it:
 
 - **Copy genome** (clipboard icon) copies the genes in hexadecimal, as the Population and Scenario tabs copy them.
 - **Copy JSON** (code icon) copies it as an entry of `POPULATION_DEFAULT_SPECIES`, for example `{"name":"vertical boxes #3","genome":[…]}`, to paste inside that list in *Scenario → Constants*.

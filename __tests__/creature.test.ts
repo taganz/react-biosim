@@ -40,7 +40,7 @@ describe('creature test', () => {
     grid = worldController.generations.grid;
     worldWater = worldController.worldWater;
     let genomePlant = new Genome([CreatureGenus.mainGeneForGenus(generations, "plant")]);
-    let genomeAttackPlant = new Genome([CreatureGenus.mainGeneForGenus(generations, "attack_plant")]);
+    let genomeAttackPlant = new Genome([CreatureGenus.mainGeneForGenus(generations, "animal")]);
     let joeRandom = worldController.generations.newCreature([1, 0], true);
     let joePlant = worldController.generations.newCreature([1, 0], true, genomePlant);
     let joeAttackPlant = worldController.generations.newCreature([2, 0], true, genomeAttackPlant);
@@ -62,7 +62,7 @@ describe('creature test', () => {
       if (genus === "plant") {
         expect(joeRandom.massAtBirth).toBe(worldController.simData.worldControllerData.MASS_AT_BIRTH_PLANT);
       }
-      if (genus === "attack_plant") {
+      if (genus.startsWith("animal_")) {
         expect(joeRandom.massAtBirth).toBe(worldController.simData.worldControllerData.MASS_AT_BIRTH_ATTACK_PLANT);
       }
     });
@@ -78,15 +78,18 @@ describe('creature test', () => {
       const joe2 = worldController.generations.newCreature([2,2], true, genomePlant);
       console.log(`cloud: ${worldWater.waterInCloud} creatures: ${worldWater.waterInCreatures} grid: ${worldWater.waterInCells}`);
     });
-    test('genus, preyGenus, predatorGenus', () => {
+    test('genus, trophic level, eatsPrey, hasPredators', () => {
       const joe2 = worldController.generations.newCreature([2,2], true, genomePlant);
       expect(joe2.genus).toBe("plant");
-      expect(joe2.preyGenus).toBeUndefined();
-      expect(joe2.predatorGenus).toBe("attack_plant");
+      expect(joe2.trophicLevel).toBe("plant");
+      expect(joe2.eatsPrey).toBe(false);
+      expect(joe2.hasPredators).toBe(true);
       const joeAttackPlant = worldController.generations.newCreature([3,3], true, genomeAttackPlant);
-      expect(joeAttackPlant.genus).toBe("attack_plant");
-      expect(joeAttackPlant.preyGenus).toBe("plant");
-      expect(joeAttackPlant.predatorGenus).toBeUndefined();
+      // Attack is not a movement action, and without BirthMass every animal is small
+      expect(joeAttackPlant.genus).toBe("animal_small_still");
+      expect(joeAttackPlant.trophicLevel).toBe("animal_small");
+      expect(joeAttackPlant.eatsPrey).toBe(true);
+      expect(joeAttackPlant.hasPredators).toBe(true);
 
     });
 

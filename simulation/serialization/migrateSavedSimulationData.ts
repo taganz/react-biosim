@@ -4,7 +4,7 @@ import { startUpScenarioSimulationData as startup } from "@/simulation/startupSc
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 
 /** Version written by the serializers. Files without a version are version 1 */
-export const SAVE_FORMAT_VERSION = 4;
+export const SAVE_FORMAT_VERSION = 5;
 
 // Older files had a Continuous population strategy and a Continuous selection method
 // instead of a simulation type. They load as a continuous run; Random Fixed Genera builds
@@ -27,7 +27,8 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   }
   const version2 = version < 2 ? fromVersion1(parsed) : parsed;
   const version3 = version < 3 ? fromVersion2(version2) : version2;
-  const current = version < 4 ? fromVersion3(version3) : version3;
+  const version4 = version < 4 ? fromVersion3(version3) : version3;
+  const current = version < 5 ? fromVersion4(version4) : version4;
   // the constants of the event logger can be in files of any version
   const constants = migrateLogConstants(current.constants);
   return constants === current.constants ? current : { ...current, constants };
@@ -180,7 +181,31 @@ function fromVersion3(parsed: any): SavedSimulationData {
   }
   return {
     ...parsed,
+    version: 4,
+    worldControllerData: controller,
+  };
+}
+
+// version 4: animals are small or large, by the factor of their BirthMass gene, and large animals
+// eat only small ones. ATTACK_SAME_GENUS, which let animals eat other species of animals, is gone.
+// The settings by genus become settings by trophic level: what applied to animals (attack_plant)
+// applies to small animals, and in ASSIMILATION_EFFICIENCY to large ones too
+function fromVersion4(parsed: any): SavedSimulationData {
+  const { ATTACK_SAME_GENUS, ...controller } = parsed.worldControllerData;
+  const efficiency = controller.ASSIMILATION_EFFICIENCY;
+  if (efficiency?.attack_plant !== undefined) {
+    const { attack_plant, ...rest } = efficiency;
+    controller.ASSIMILATION_EFFICIENCY = { animal_small: attack_plant, animal_large: attack_plant, ...rest };
+  }
+  const genera = parsed.constants?.POPULATION_DEFAULT_GENUS;
+  return {
+    ...parsed,
     version: SAVE_FORMAT_VERSION,
+    constants: !Array.isArray(genera) ? parsed.constants : {
+      ...parsed.constants,
+      POPULATION_DEFAULT_GENUS: genera.map((item: { genus: string, probability: number }) =>
+        item.genus === "attack_plant" ? { ...item, genus: "animal_small" } : item),
+    },
     worldControllerData: controller,
   };
 }

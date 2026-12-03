@@ -1,4 +1,5 @@
 import { CONSTANTS_DEFAULT, DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
+import type { TrophicLevel } from "@/simulation/creature/genus";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
 import WorldController from "@/simulation/world/WorldController";
 import { WorldEvents } from "@/simulation/events/WorldEvents";
@@ -44,10 +45,11 @@ export type GenerationRow = {
   deaths: number;
   maxFitnessValue: number;
   durationMs: number;
-  /** population at the start of the next generation, and by genus */
+  /** population at the start of the next generation, and by trophic level */
   nextPopulation: number;
   nextPlants: number;
-  nextAttackPlants: number;
+  nextAnimalsSmall: number;
+  nextAnimalsLarge: number;
   /** genus "unknown": brains without the genus-defining actions */
   nextUnknown: number;
 };
@@ -151,7 +153,7 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
       const registry = worldController.generationRegistry.generations;
       const last = registry[registry.length - 1];
       const creatures = worldController.generations.currentCreatures;
-      const countGenus = (genus: string) => creatures.filter((creature) => creature.genus === genus).length;
+      const countLevel = (level: TrophicLevel) => creatures.filter((creature) => creature.trophicLevel === level).length;
       const row: GenerationRow = {
         run,
         generation: last.generation,
@@ -162,9 +164,10 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
         maxFitnessValue: last.maxFitnessValue,
         durationMs: worldController.lastGenerationDuration,
         nextPopulation: creatures.length,
-        nextPlants: countGenus("plant"),
-        nextAttackPlants: countGenus("attack_plant"),
-        nextUnknown: countGenus("unknown"),
+        nextPlants: countLevel("plant"),
+        nextAnimalsSmall: countLevel("animal_small"),
+        nextAnimalsLarge: countLevel("animal_large"),
+        nextUnknown: countLevel("unknown"),
       };
       rows.push(row);
       options.onGeneration?.(row);

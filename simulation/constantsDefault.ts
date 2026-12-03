@@ -42,5 +42,5 @@ export const CONSTANTS_DEFAULT = {
 // and to older files that lack it in the headless runner
 export const DEFAULT_GENUS_PROBABILITIES : GenusProbability[] = [
   {genus: "plant", probability: 0.7},
-  {genus: "attack_plant", probability: 0.3},
+  {genus: "animal_small", probability: 0.3},
 ];

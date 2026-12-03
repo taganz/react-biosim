@@ -6,17 +6,20 @@ Sensors and actions are switched on and off in **Scenario → Sensors / Actions*
 
 ## Genus
 
-Every creature belongs to a **genus** (its trophic level), worked out from the actions its genes connect to ([CreatureGenus.ts](../../simulation/creature/CreatureGenus.ts)):
+Every creature belongs to a **genus**, worked out at birth from the actions its brain is connected to and from its BirthMass gene ([genus.ts](../../simulation/creature/genus.ts)). The genus belongs to a **trophic level**, which decides what the creature eats (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)):
 
-| Genus | Common name | Rule | Colour in `trophicLevel` mode | Colour in `mobility` mode |
+| Genus | Trophic level | Rule | Colour in `trophicLevel` mode | Colour in `mobility` mode |
 |---|---|---|---|---|
-| `attack_plant` | animal | has a gene connected to **Attack** | blue | blue if its brain is connected to a movement action (MoveNorth, MoveSouth, MoveEast, MoveWest, RandomMove, MoveForward, MoveToPrey or FleeOrChase), orange if not |
-| `plant` | plant | otherwise, has a gene connected to **Photosynthesis** | green | green |
-| `unknown` | — | none of the above | black | grey |
+| `animal_small_still`, `animal_small_mobile` | `animal_small` | connected to **Attack**, with a BirthMass factor below `ANIMAL_LARGE_BIRTH_FACTOR` (always without BirthMass) | blue | orange (still) or blue (mobile) |
+| `animal_large_still`, `animal_large_mobile` | `animal_large` | connected to **Attack**, with a BirthMass factor of at least `ANIMAL_LARGE_BIRTH_FACTOR` | red | orange (still) or blue (mobile) |
+| `plant` | `plant` | otherwise, connected to **Photosynthesis** | green | green |
+| `unknown` | `unknown` | none of the above | black | grey |
+
+An animal is **mobile** when its brain is connected to a movement action (MoveNorth, MoveSouth, MoveEast, MoveWest, RandomMove, MoveForward, MoveToPrey or FleeOrChase), and **still** otherwise.
 
 In `mobility` mode each species gets its own shade of green, orange or blue (hue, saturation and lightness taken from its species id), so species of the same kind can be told apart.
 
-Each sensor and action also lists the genera it is **compatible** with. This only matters for strategies that build genomes for a given genus: Random Fixed Genera and Plants and Animals. Random genomes can connect any sensor to any action.
+Each sensor and action also lists whether it is **compatible** with plants, animals or both (`compatibleGenus`), and the action that makes a plant or an animal says so (`mainGenus`). These lists use the kind (`plant`, `animal`), not the size or the mobility. They only matter for strategies that build genomes for a given trophic level: Random Fixed Genera and Plants and Animals. Random genomes can connect any sensor to any action.
 
 ## Sensors
 
@@ -75,26 +78,25 @@ Each action reads the output of its neuron once per step in which the brain runs
 
 **Movement.** The urges from all movement actions are added up separately for x and for y. On each axis the creature moves one cell, in the direction of the urge, with probability `|tanh(urge)|`. So it moves at most one cell per axis per step, and only if the target cell is free.
 
-**Prey.** A prey is a creature this one can eat now, with the rules of [Attack](#actions): only animals have prey; a prey is of another genus (with `ATTACK_SAME_GENUS`, also another species of its own genus) and at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` of its mass. These are the same rules as the prey side of the [Threat sensor](#threat-and-fleeorchase), so a creature senses and chases exactly what it can attack. Plants and `unknown` creatures have no prey, so the prey sensors read "no prey" for them. Masses are compared at the moment of the search.
+**Prey.** A prey is a creature this one can eat now, with the rules of [Attack](#actions): only animals have prey; a prey is of a trophic level in its diet (plants and `unknown` creatures for small animals, small animals for large ones) and at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` of its mass. These are the same rules as the prey side of the [Threat sensor](#threat-and-fleeorchase), so a creature senses and chases exactly what it can attack. Plants and `unknown` creatures have no prey, so the prey sensors read "no prey" for them. Masses are compared at the moment of the search.
 
 **MoveToPrey.** With one gene the creature heads for its closest prey, which with the direction sensors takes four (PreyNorth → MoveNorth and so on). The prey is the one found at the start of the thought, within `DETECT_RADIUS`, by the same search as the prey sensors.
 - Further than one cell, it urges towards the prey on both axes, or on one if the prey is in line.
 - Next to the prey (N, E, S or W), where Attack reaches it, it adds no urge.
 - With the prey in a diagonal neighbour cell, which an attack cannot reach, it urges on one axis only, to a free cell beside the prey: horizontally if that cell is free, otherwise vertically, otherwise not at all.
-- It looks only for the prey genus, like the sensors. It also heads for prey too heavy to eat (see [Attack](#actions)).
 - In the steps a creature does not think (Stamina), the urge stays, like the other movement actions.
 
-**Threat and FleeOrChase.** One search, made at the start of the thought by a brain that reads Threat or is connected to FleeOrChase, finds the closest creature within `DETECT_RADIUS` that is a predator or a prey of this one, with the rules of [Attack](#actions) seen from both sides: a prey is one this creature can eat now, a predator one that can eat it now. Creatures that are neither (its own species, another genus too heavy to eat, any animal for an animal while `ATTACK_SAME_GENUS` is off) are skipped, so they do not hide a predator further away. Among creatures at the same distance it takes the same one as the prey search.
+**Threat and FleeOrChase.** One search, made at the start of the thought by a brain that reads Threat or is connected to FleeOrChase, finds the closest creature within `DETECT_RADIUS` that is a predator or a prey of this one, with the rules of [Attack](#actions) seen from both sides: a prey is one this creature can eat now, a predator one that can eat it now. Creatures that are neither (its own trophic level, a plant for a large animal, a prey too heavy to eat) are skipped, so they do not hide a predator further away. Among creatures at the same distance it takes the same one as the prey search.
 - **Threat** is `+proximity` for a predator and `−proximity` for a prey, with proximity `(DETECT_RADIUS + 1 − distance) / DETECT_RADIUS`.
 - **FleeOrChase** with a positive output urges away from that creature on each axis that leads to it, as strong as the output (one axis if it is in line). With a negative output it urges towards it as MoveToPrey does, as strong as −output, including the stop next to it and the diagonal case.
 - So one gene Threat → FleeOrChase with a positive weight makes a creature flee predators and chase prey, and the stronger the closer they are.
-- **Who is a predator.** Only animals eat. Without `ATTACK_SAME_GENUS` an animal never has a predator, so for animals Threat is never positive; plants see the animals that can eat them, but cannot move.
+- **Who is a predator.** Only animals eat. Small animals are the predators of plants and the prey of large animals; large animals have no predator, so for them Threat is never positive. Without the BirthMass action every animal is small, so animals have no predator either. Plants see the animals that can eat them, but cannot move.
 - If each can eat the other, which happens only with `ATTACK_MIN_PREY_MASS_FACTOR` below 2 and similar masses, it counts as a predator.
 - Masses are compared at the moment of the search, so a creature that grows can turn from prey into predator.
 
 **Sensors a brain does not read.** A brain computes only the sensors that one of its connections reads; the others stay at 0, a value nothing reads. Which sensors a brain reads is decided once, when the brain is built. This matters for three cases: the six prey sensors share one search, the most expensive sensor, which a brain with no connection from them and none to MoveToPrey skips (MoveToPrey uses the same search); the Threat sensor and FleeOrChase share another search, skipped by a brain that uses neither; and the Random sensor draws a number only for a brain that reads it, so brains that do not read it leave the random sequence alone.
 
-**Attack.** The target is a neighbour the attacker can eat: one of a different genus (with `ATTACK_SAME_GENUS`, also another species of its genus), at most half as heavy as the attacker (`ATTACK_MIN_PREY_MASS_FACTOR`, 2). Neighbours that cannot be eaten are skipped, and with none the action does nothing. A successful attack kills the prey. See [Creatures → Attack](../model/creatures.md#attack).
+**Attack.** The target is a neighbour the attacker can eat: one of a trophic level in its diet (plants and `unknown` creatures for small animals, small animals for large ones), at most half as heavy as the attacker (`ATTACK_MIN_PREY_MASS_FACTOR`, 2). Neighbours that cannot be eaten are skipped, and with none the action does nothing. A successful attack kills the prey. See [Creatures → Attack](../model/creatures.md#attack).
 
 ## Stamina
 
@@ -112,9 +114,10 @@ With the **Stamina** action enabled, each creature has a *stamina* between `STAM
 
 ## BirthMass
 
-With the **BirthMass** action enabled, each creature's birth mass is in its genome instead of being the same for its whole genus. Without the action every creature has the birth mass of its genus (`MASS_AT_BIRTH_PLANT` or `MASS_AT_BIRTH_ATTACK_PLANT`), as before. It is a gene like the [Stamina](#stamina) one and follows the same rules.
+With the **BirthMass** action enabled, each creature's birth mass is in its genome instead of being the same for all plants or all animals. Without the action every creature has the birth mass of its kind (`MASS_AT_BIRTH_PLANT` or `MASS_AT_BIRTH_ATTACK_PLANT`), as before, and every animal is small. It is a gene like the [Stamina](#stamina) one and follows the same rules.
 
-- **Where it comes from.** The gene whose sink is the BirthMass action multiplies the birth mass of the genus by a factor read from its weight on a log scale: `MASS_AT_BIRTH_GENE_RANGE ^ (weight / 4)`. With the default range of 4, weight −4 gives ×0.25, weight 0 gives ×1 (the birth mass of the genus), weight 2 gives ×2 and weight 4 almost ×4. The source of the gene does not matter. It is read once, at birth; a genome without a BirthMass gene has the birth mass of its genus.
+- **Where it comes from.** The gene whose sink is the BirthMass action multiplies the birth mass of its kind (plant or animal) by a factor read from its weight on a log scale: `MASS_AT_BIRTH_GENE_RANGE ^ (weight / 4)`. With the default range of 4, weight −4 gives ×0.25, weight 0 gives ×1 (the birth mass of its kind), weight 2 gives ×2 and weight 4 almost ×4. The source of the gene does not matter. It is read once, at birth; a genome without a BirthMass gene has the birth mass of its kind.
+- **Size.** An animal whose factor is at least `ANIMAL_LARGE_BIRTH_FACTOR` (2, weight 2 with the default range) is a **large animal**, another trophic level: it eats small animals and never plants (see [Creatures → Attack](../model/creatures.md#attack)). Below it, the animal is small. A mutation of the gene that crosses the threshold moves the child to the other level. Random genomes, which get a random weight, start about a quarter of their animals large with the default settings.
 - **Always one BirthMass gene.** With the action enabled, every genome has exactly one. The random genes of new genomes never target BirthMass; `WorldGenerations.newCreature()` adds the gene to any new genome without it. A random genome (generation 1 without `POPULATION_DEFAULT_SPECIES`) gets a random weight, so the first generation starts with a spread of birth masses. Any other genome (default species, genomes of older files, children of creatures without one) gets weight 0, so it keeps the birth mass it had. Creatures restored as they were, by resuming a file or by *Update simulation*, keep their genome and their saved birth mass.
 - **Mutation.** As with Stamina: a point mutation of the BirthMass gene only moves its weight, so that the birth mass is multiplied or divided by at most `1 + MASS_AT_BIRTH_MUTATION_STEP` (×1.1). Deletions never remove it, no other gene becomes one, and inserted genes are never one.
 - **Not part of the network.** BirthMass genes read no sensor, feed no neuron, are not drawn and cost no basal consumption. They count towards *Max genome size*. The Population tab shows the birth mass, the factor and the gene above the diagram and in the Genome section.
@@ -163,4 +166,4 @@ The rewritten genes have other codes, so the species keep their members but may 
 
 - **PredatorDistance and PredatorDirection produce no value.** The engine never computes them, so they are disabled by default. They can still be enabled in the Scenario tab: genes that read them then get no value, and the brain computes `NaN`. Keep them disabled.
 - **Reproduction never succeeds without metabolism.** It needs more than 3 × birth mass, and without metabolism mass never changes (see [Creatures → Reproduction](../model/creatures.md#reproduction)).
-- **The genus of a creature is read from its actions only.** Sensors never set the genus, so the "compatible genus" lists of sensors only matter when genomes are built for a given genus.
+- **The genus of a creature is read from its actions and its BirthMass gene only.** Sensors never set the genus, so the "compatible genus" lists of sensors only matter when genomes are built for a given trophic level.

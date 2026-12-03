@@ -49,8 +49,8 @@ describe('CreatureActions', () => {
                "Reproduction",     
              ];
         ca.loadFromList(enabledActions);
-        expect(ca.actionsByCompatibleGenus(0)).toStrictEqual(["attack_plant"]);
-        expect(ca.actionsByCompatibleGenus(1)).toStrictEqual(["plant", "attack_plant"]);
+        expect(ca.actionsByCompatibleGenus(0)).toStrictEqual(["animal"]);
+        expect(ca.actionsByCompatibleGenus(1)).toStrictEqual(["plant", "animal"]);
     });
     test('actionsByCompatibleGenus throw error if invalid index ', () => {
         expect(() => {
@@ -96,7 +96,7 @@ describe('CreatureActions', () => {
         "Reproduction",     // 7
       //  "Attack",           // 8
       ]);
-      expect(ca.enabledActionsForGenus("attack_plant")).toEqual([
+      expect(ca.enabledActionsForGenus("animal")).toEqual([
         "MoveNorth",        // 0
         "MoveSouth",        // 1
         "MoveEast",         // 2

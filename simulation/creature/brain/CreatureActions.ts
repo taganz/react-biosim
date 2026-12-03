@@ -1,7 +1,7 @@
 import { random } from "@/simulation/helpers/random";
 import Creature from "../Creature";
 import {Direction4} from '@/simulation/world/direction';
-import { Genus } from "../CreatureGenus";
+import { GenusKind } from "../genus";
 import { TraitIds, isTraitAction } from "./buildNetwork";
 
 
@@ -24,8 +24,8 @@ export type ActionName =
 export type Action = {
   name: ActionName;
   enabled: boolean;
-  compatibleGenus: Genus[];
-  mainGenus: Genus | null;
+  compatibleGenus: GenusKind[];
+  mainGenus: GenusKind | null;
 };
 
 
@@ -38,37 +38,37 @@ export default class CreatureActions {
     MoveNorth: {
       name: "MoveNorth",    // 0
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     MoveSouth: {
       name: "MoveSouth",  // 1
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     MoveEast: {
       name: "MoveEast", // 2
       enabled: true,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null
     },
     MoveWest: {
       name: "MoveWest", // 3
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     RandomMove: {
       name: "RandomMove", // 4
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     MoveForward: {
       name: "MoveForward",  // 5
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     Photosynthesis: {
@@ -80,36 +80,36 @@ export default class CreatureActions {
     Reproduction: {
       name: "Reproduction", // 7
       enabled: true,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     // replaces AttackPlant and AttackAnimal, which did the same (see migrateSavedSimulationData)
     Attack: {
       name: "Attack", // 8
       enabled: true,
-      compatibleGenus: ["attack_plant"],
-      mainGenus: "attack_plant",
+      compatibleGenus: ["animal"],
+      mainGenus: "animal",
     },
     // not executed: the weight of the first gene that drives it is the creature's stamina,
     // read once at birth (see CreatureBrain)
     Stamina: {
       name: "Stamina", // 9
       enabled: false,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     // moves towards the closest prey, the one the prey sensors see
     MoveToPrey: {
       name: "MoveToPrey", // 10
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     // moves away from the creature the Threat sensor sees (positive output) or towards it (negative)
     FleeOrChase: {
       name: "FleeOrChase", // 11
       enabled: false,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     // not executed: the weight of the first gene that drives it gives the creature's
@@ -117,7 +117,7 @@ export default class CreatureActions {
     BirthMass: {
       name: "BirthMass", // 12
       enabled: false,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
 
@@ -156,7 +156,7 @@ export default class CreatureActions {
   */
 
   
-  getGenusMain( index: number) : Genus | null {
+  getGenusMain( index: number) : GenusKind | null {
     let i = 0;
     for (const key of Object.keys(this.data) as ActionName[]) {
       const item = this.data[key];
@@ -168,7 +168,7 @@ export default class CreatureActions {
     }
     throw new Error (`getGenusMain invalid index: ${index}  neuronsCount: ${this.neuronsCount}`);
   }
-  actionsByCompatibleGenus( index: number) : Genus[] {
+  actionsByCompatibleGenus( index: number) : GenusKind[] {
     let i = 0;
     for (const key of Object.keys(this.data) as ActionName[]) {
       const item = this.data[key];
@@ -182,7 +182,7 @@ export default class CreatureActions {
   }
 
  // returns all genus compatibles with a sensor
- actionsByMainGenus( genus: Genus) : ActionName[] {
+ actionsByMainGenus( genus: GenusKind) : ActionName[] {
   let i = 0;
   let actionList : ActionName[] = [];
   for (const key of Object.keys(this.data) as ActionName[]) {
@@ -228,7 +228,7 @@ export default class CreatureActions {
 
   // the targets of the random genes of a new genome; not the trait actions (Stamina, BirthMass),
   // whose genes are added on their own
-  enabledActionsForGenus(genus: Genus) : ActionName[] {
+  enabledActionsForGenus(genus: GenusKind) : ActionName[] {
     return Object.values(this.data).filter(action =>
         action.compatibleGenus.includes(genus) && action.enabled === true && !isTraitAction(action.name)
     ).map(item => {return item.name});;

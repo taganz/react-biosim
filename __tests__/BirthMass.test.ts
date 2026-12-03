@@ -79,7 +79,7 @@ describe("BirthMass", () => {
 
     const animal = world.generations.newCreature([2, 2], true, new Genome([
       geneTo(world, "Attack", 1), geneTo(world, "BirthMass", -2)]));
-    expect(animal.genus).toBe("attack_plant");
+    expect(animal.genus).toBe("animal_small_still");
     expect(animal.massAtBirth).toBeCloseTo(1.5);
   });
 
@@ -115,7 +115,7 @@ describe("BirthMass", () => {
     expect(given.brain.genome.genes.length).toBe(2);
     expect(given.brain.birthMassGeneIndexes).toEqual([1]);
     expect(given.massAtBirth).toBe(3);
-    expect(generations.actions.enabledActionsForGenus("attack_plant")).not.toContain("BirthMass");
+    expect(generations.actions.enabledActionsForGenus("animal")).not.toContain("BirthMass");
     const factors: number[] = [];
     for (let i = 0; i < 100; i++) {
       expect(CreatureGenus.geneArrayForGenus(generations, "plant", 6).some(rules.isTraitGene)).toBe(false);

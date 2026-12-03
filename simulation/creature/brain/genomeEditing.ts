@@ -5,7 +5,8 @@ import CreatureSensors, { SensorName } from "./CreatureSensors";
 import CreatureActions, { ActionName } from "./CreatureActions";
 import { BuiltNetwork, GeneCounts, TraitIds, TraitName, buildNetworkFromGenes, decodeGene } from "./buildNetwork";
 import { networkLabelsFromLists } from "./Helpers/networkLabels";
-import type { Genus } from "../CreatureGenus";
+import { Genus, genusOfBrain } from "../genus";
+import CreatureBrain from "./CreatureBrain";
 
 /*
 Helpers of the brain editor (app/brain-editor): they read and change genomes gene by gene.
@@ -27,13 +28,17 @@ export type EditorContext = {
   traitIds: TraitIds;
   sensorLabels: string[];
   actionLabels: string[];
+  /** the settings that the size of an animal depends on */
+  sizeSettings: SizeSettings;
 };
+
+type SizeSettings = { MASS_AT_BIRTH_GENE_RANGE?: number; ANIMAL_LARGE_BIRTH_FACTOR?: number };
 
 export function editorContext(data: {
   enabledSensors: SensorName[];
   enabledActions: ActionName[];
   maxNumberNeurons: number;
-}): EditorContext {
+}, sizeSettings: SizeSettings = {}): EditorContext {
   // the lists in table order, as WorldGenerations builds them
   const sensors = new CreatureSensors();
   sensors.loadFromList(data.enabledSensors);
@@ -47,6 +52,7 @@ export function editorContext(data: {
     traitIds: actions.traitIds(),
     sensorLabels: labels.sensors,
     actionLabels: labels.actions,
+    sizeSettings,
   };
 }
 
@@ -94,16 +100,13 @@ export function describeGenome(genes: readonly Gene[], context: EditorContext): 
   };
 }
 
-// as CreatureGenus.getGenus: an Attack connection makes an animal, otherwise a Photosynthesis one a plant
+// as CreatureGenus.getGenus: the kind from the actions, the size from the BirthMass gene and
+// the mobility from the movement actions
 function genusOf(built: BuiltNetwork, context: EditorContext): Genus {
-  const mainGenera: (Genus | null)[] = [];
-  for (const connection of built.network.connections) {
-    if (connection.sourceType === NeuronType.SENSOR) mainGenera.push(context.sensors.getGenusMain(connection.sourceId));
-    if (connection.sinkType === NeuronType.ACTION) mainGenera.push(context.actions.getGenusMain(connection.sinkId));
-  }
-  if (mainGenera.includes("attack_plant")) return "attack_plant";
-  if (mainGenera.includes("plant")) return "plant";
-  return "unknown";
+  const birthMassFactor = context.traitIds.BirthMass >= 0
+    ? CreatureBrain.birthMassFactorFromWeight(built.traits.BirthMass.weight, context.sizeSettings) : 1;
+  return genusOfBrain(built.network.connections, context.actions.enabledActions,
+    (id) => context.actions.getGenusMain(id), birthMassFactor, context.sizeSettings);
 }
 
 /** mass spent each step the brain runs, as CreatureBrain computes it */

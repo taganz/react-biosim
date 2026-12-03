@@ -11,7 +11,8 @@ import CreatureBrain from "./brain/CreatureBrain";
 import { speciesOfChild } from "./speciesId";
 import {Direction, Direction4} from '@/simulation/world/direction';
 import CreaturePhenothype from "./CreaturePhenothype";
-import CreatureGenus, {Genus} from "./CreatureGenus";
+import CreatureGenus from "./CreatureGenus";
+import { Genus, TrophicLevel, eatsAnything, hasPredators, trophicLevel } from "./genus";
 import WorldControllerData from "../world/WorldControllerData";
 import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
 
@@ -56,6 +57,8 @@ export default class Creature {
   reproduction : CreatureReproduction;
   brain : CreatureBrain;
   _genus : Genus;
+  // the trophic level of its genus, kept for the attack rules
+  _trophicLevel : TrophicLevel;
   _age : number = 0;
   // its own Maximum age is the parameter times this, drawn at birth between 1 - maxAgeVariation and 1 + maxAgeVariation
   maxAgeFactor : number;
@@ -129,7 +132,8 @@ export default class Creature {
       // genome from parent
       this.brain = new CreatureBrain(this, genome);
     }
-    this._genus = CreatureGenus.getGenus(this.brain); 
+    this._genus = CreatureGenus.getGenus(this.brain);
+    this._trophicLevel = trophicLevel(this._genus);
     // a random phase, so that creatures with the same stamina do not think in the same steps.
     // Drawn only with stamina below 1
     if (this.brain.stamina < 1) this.thinkCharge = random();
@@ -148,14 +152,16 @@ export default class Creature {
   get genus(): Genus {
     return this._genus;
   }
-  get preyGenus(): Genus | undefined {
-    if (this._genus === "attack_plant") return "plant";
-    return undefined;    
+  get trophicLevel(): TrophicLevel {
+    return this._trophicLevel;
   }
-
-  get predatorGenus(): Genus | undefined {
-    if (this._genus === "plant") return "attack_plant";
-    return undefined;    
+  // whether its trophic level eats other creatures (see DIET in genus.ts)
+  get eatsPrey(): boolean {
+    return eatsAnything(this._trophicLevel);
+  }
+  // whether some trophic level eats its own
+  get hasPredators(): boolean {
+    return hasPredators(this._trophicLevel);
   }
 
   // the genome and the genus do not change after birth, the colour mode can, and the species

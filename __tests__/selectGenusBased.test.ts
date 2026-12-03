@@ -8,7 +8,7 @@ describe('selectGenusBasedOnProbability', () => {
     test('should do', () => {
             
         const genera : GenusProbability[] = [{genus: "plant", probability: 0.8},
-            {genus: "attack_plant", probability: 0.2}];
+            {genus: "animal_small", probability: 0.2}];
 
         let str = "";
         for(let i=0;i<100;i++) {

@@ -1,7 +1,7 @@
 import { random } from "@/simulation/helpers/random";
 import { ClassifiedCreature, DetectedCreature, detectClosestClassified } from "@/simulation/world/grid/GridDetect";
 import Creature from "../Creature";
-import { Genus } from "../CreatureGenus";
+import { GenusKind } from "../genus";
 import Connection from "./Connection";
 import { NeuronType } from "./Neuron";
 
@@ -73,8 +73,8 @@ export type Sensor = {
   name: SensorName;
   enabled: boolean;
   neuronCount: number;   //TODO to be removed. should be always 1
-  compatibleGenus: Genus[];     
-  mainGenus: Genus | null,    //TODO to be removed. always null in sensors 
+  compatibleGenus: GenusKind[];     
+  mainGenus: GenusKind | null,    //TODO to be removed. always null in sensors 
 };
 
 //export type Sensors = Record<SensorName, Sensor>;
@@ -89,126 +89,126 @@ export default class CreatureSensors {
       name: "HorizontalPosition",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     VerticalPosition: {
       name: "VerticalPosition",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     Age: {
       name: "Age",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     Oscillator: {
       name: "Oscillator",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     Random: {
       name: "Random",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     HorizontalSpeed: {
       name: "HorizontalSpeed",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     VerticalSpeed: {
       name: "VerticalSpeed",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     HorizontalBorderDistance: {
       name: "HorizontalBorderDistance",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     VerticalBorderDistance: {
       name: "VerticalBorderDistance",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     BorderDistance: {
       name: "BorderDistance",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     TouchNorth: {
       name: "TouchNorth",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     TouchEast: {
       name: "TouchEast",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     TouchSouth: {
       name: "TouchSouth",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     TouchWest: {
       name: "TouchWest",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     Pain: {
       name: "Pain",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     PopulationDensity: {
       name: "PopulationDensity",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     Mass: {
       name: "Mass",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
     PreyDistance: {
       name: "PreyDistance",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
 
@@ -216,7 +216,7 @@ export default class CreatureSensors {
       name: "PreyNorth",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
 
@@ -224,7 +224,7 @@ export default class CreatureSensors {
       name: "PreyEast",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
 
@@ -232,7 +232,7 @@ export default class CreatureSensors {
       name: "PreySouth",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
 
@@ -240,7 +240,7 @@ export default class CreatureSensors {
       name: "PreyWest",
       enabled: true,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
 
@@ -248,21 +248,21 @@ export default class CreatureSensors {
       name: "PredatorDistance",
       enabled: false,   // not implemented yet: calculateOutputs pushes no value
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     PredatorDirection: {
       name: "PredatorDirection",
       enabled: false,   // not implemented yet: calculateOutputs pushes no value
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     PreyProximity: {
       name: "PreyProximity",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["attack_plant"],
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
     // the closest creature that can eat this one (positive) or that this one can eat (negative)
@@ -270,7 +270,7 @@ export default class CreatureSensors {
       name: "Threat",
       enabled: false,
       neuronCount: 1,
-      compatibleGenus: ["plant", "attack_plant"],
+      compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
   };
@@ -321,7 +321,7 @@ export default class CreatureSensors {
     }
   }
 
-  getGenusMain( index: number) : Genus | null {
+  getGenusMain( index: number) : GenusKind | null {
     let i = 0;
     for (const key of Object.keys(this.data) as SensorName[]) {
       const item = this.data[key];
@@ -335,7 +335,7 @@ export default class CreatureSensors {
   }
 
   // returns all genus compatibles with a sensor
-  sensorsByCompatibleGenus( index: number) : Genus[] {
+  sensorsByCompatibleGenus( index: number) : GenusKind[] {
     let i = 0;
     for (const key of Object.keys(this.data) as SensorName[]) {
       const item = this.data[key];
@@ -349,7 +349,7 @@ export default class CreatureSensors {
   }
 
   //TODO to be removed. always null in sensors 
-  sensorsByMainGenus(genus: Genus) : SensorName []{
+  sensorsByMainGenus(genus: GenusKind) : SensorName []{
     let i = 0;
     let sensorList : SensorName[] = [];
     for (const key of Object.keys(this.data) as SensorName[]) {
@@ -366,7 +366,7 @@ export default class CreatureSensors {
     return this.enabledSensors.indexOf(sensorName);
   }
 
-  enabledSensorsForGenus(genus: Genus) : SensorName[] {
+  enabledSensorsForGenus(genus: GenusKind) : SensorName[] {
     return Object.values(this.data).filter(sensor =>
         sensor.compatibleGenus.includes(genus) && sensor.enabled === true
     ).map(item => {return item.name});;
@@ -428,7 +428,7 @@ export default class CreatureSensors {
 
   // the closest prey within DETECT_RADIUS, or null: the search the prey sensors and the
   // MoveToPrey action share. A prey is a creature this one can eat now, with the Attack rules
-  // (genus, ATTACK_SAME_GENUS, ATTACK_MIN_PREY_MASS_FACTOR), as for the Threat sensor
+  // (the diet of its trophic level and ATTACK_MIN_PREY_MASS_FACTOR), as for the Threat sensor
   static searchPrey(creature: Creature): DetectedCreature | null {
     return detectClosestClassified(creature.generations.grid, creature.position,
       creature.generations.worldController.simData.constants.DETECT_RADIUS,

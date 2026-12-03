@@ -154,8 +154,13 @@ td.current { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 "use strict";
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
-const GENUS_VAR = { plant: "--plant", attack_plant: "--herb", attack_animal: "--carn", unknown: "--unknown" };
-const GENUS_LABEL = { plant: "plant", attack_plant: "animal", attack_animal: "carnivore", unknown: "unknown" };
+// small animals blue, large animals with the carnivore colour; attack_plant and attack_animal are the
+// genera of logs written before animals had a size
+const GENUS_VAR = { plant: "--plant", animal_small_still: "--herb", animal_small_mobile: "--herb",
+  animal_large_still: "--carn", animal_large_mobile: "--carn", attack_plant: "--herb", attack_animal: "--carn", unknown: "--unknown" };
+const GENUS_LABEL = { plant: "plant", animal_small_still: "small still animal", animal_small_mobile: "small mobile animal",
+  animal_large_still: "large still animal", animal_large_mobile: "large mobile animal",
+  attack_plant: "animal", attack_animal: "carnivore", unknown: "unknown" };
 const LANE_GAP = 3;
 const MIN_LANE = 2;
 const MARGIN = { left: 12, right: 16, top: 8, bottom: 28 };

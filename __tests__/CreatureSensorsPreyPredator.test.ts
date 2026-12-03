@@ -70,7 +70,7 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
       grid = worldController.generations.grid;
       
       genomePlant = new Genome(CreatureGenus.geneArrayForGenus(generations, "plant", 1));
-      genomeAttackPlant  = new Genome(CreatureGenus.geneArrayForGenus(generations, "attack_plant", 1));
+      genomeAttackPlant  = new Genome(CreatureGenus.geneArrayForGenus(generations, "animal_small", 1));
   
 
       //joeAt11 = worldController.generations.newCreature([1, 1], true, genomePlant);
