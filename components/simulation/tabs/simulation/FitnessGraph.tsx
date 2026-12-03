@@ -84,10 +84,10 @@ export default function FitnessGraph() {
       : world.generations.selectionMethod.fitnessValueName,
     ""
   );
-  const showsSamples = useWorldValue(
-    (world) => world.generations.isContinuous && world.generations.metabolismEnabled,
-    false
-  );
+  // runs with metabolism count the creatures every few steps: continuous runs show only those counts,
+  // generational runs show them below the fitness chart
+  const metabolismEnabled = useWorldValue((world) => world.generations.metabolismEnabled, false);
+  const showsOnlySamples = isContinuous && metabolismEnabled;
   // samples are pushed into the same array, so use their number to trigger graph redraws
   const samples = useWorldValue((world) => world.generationRegistry.populationSamples, NO_SAMPLES);
   const sampleCount = useWorldValue((world) => world.generationRegistry.populationSamples.length, 0);
@@ -141,70 +141,88 @@ export default function FitnessGraph() {
     [view, hasUnknown]
   );
 
+  const samplesSummary = (
+    <>
+      <p>
+        {lastSample
+          ? <>
+              {"At step " + lastSample.step + ": "}
+              {shownSeries.map((line, i) => (
+                <span key={line.label}>
+                  {i > 0 && ", "}
+                  <span style={{ color: line.color }}>{line.count(lastSample)} {line.label}</span>
+                </span>
+              ))}
+              {`. Counted every ${sampleInterval} steps.`}
+            </>
+          : `Plants and animals are counted every ${sampleInterval} steps.`}
+      </p>
+      {isContinuous && <p>{`Last generation: ${lastBirths} births and ${lastDeaths} deaths.`}</p>}
+      {hasGenera && (
+        <div className="flex items-center gap-2">
+          <label htmlFor="population-chart-view" className="text-sm">Show</label>
+          <select
+            id="population-chart-view"
+            value={view}
+            onChange={(e) => setSampleView(e.target.value as SampleView)}
+            className="min-w-0 bg-grey-mid p-1 text-sm"
+          >
+            {SAMPLE_VIEWS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+      )}
+    </>
+  );
+
+  const samplesChart = (
+    <LinearGraph
+      data={samples}
+      series={shownSeries}
+      updateKey={sampleCount}
+      preSmooth={false}
+      xLabelFormatter={stepFormatter}
+      yLabelFormatter={countFormatter}
+      className="aspect-[2/1] w-full bg-white"
+    />
+  );
+
   return (
     <CollapsibleSection title={fitnessValueName}>
-      {showsSamples ? (
+      {showsOnlySamples ? (
         <>
-          <p>
-            {lastSample
-              ? <>
-                  {"At step " + lastSample.step + ": "}
-                  {shownSeries.map((line, i) => (
-                    <span key={line.label}>
-                      {i > 0 && ", "}
-                      <span style={{ color: line.color }}>{line.count(lastSample)} {line.label}</span>
-                    </span>
-                  ))}
-                  {`. Counted every ${sampleInterval} steps.`}
-                </>
-              : `Plants and animals are counted every ${sampleInterval} steps.`}
-          </p>
-          <p>{`Last generation: ${lastBirths} births and ${lastDeaths} deaths.`}</p>
-          {hasGenera && (
-            <div className="flex items-center gap-2">
-              <label htmlFor="population-chart-view" className="text-sm">Show</label>
-              <select
-                id="population-chart-view"
-                value={view}
-                onChange={(e) => setSampleView(e.target.value as SampleView)}
-                className="min-w-0 bg-grey-mid p-1 text-sm"
-              >
-                {SAMPLE_VIEWS.map(({ value, label }) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </div>
+          {samplesSummary}
+          {samplesChart}
+        </>
+      ) : (
+        <>
+          {isContinuous ? (
+            <p>{`At the end of the last generation: ${lastFitnessMaxValue} creatures, ${lastBirths} births and ${lastDeaths} deaths during it.`}</p>
+          ) : (
+            <p>{`maxFitnessValue: ${maxFitnessFormatter(lastFitnessMaxValue)}`}</p>
+          )}
+          <LinearGraph
+            data={data}
+            getter={getter}
+            updateKey={currentGen}
+            preSmooth={true}
+            preSmoothSamples={10}
+            preSmoothRadius={1}
+            postSmooth={true}
+            postSmoothness={2}
+            xLabelFormatter={generationFormatter}
+            yLabelFormatter={maxFitnessFormatter}
+            className="aspect-[2/1] w-full bg-white"
+          />
+          {metabolismEnabled && (
+            <>
+              <h4 className="mt-2 font-bold">Population</h4>
+              {samplesSummary}
+              {samplesChart}
+            </>
           )}
         </>
-      ) : isContinuous ? (
-        <p>{`At the end of the last generation: ${lastFitnessMaxValue} creatures, ${lastBirths} births and ${lastDeaths} deaths during it.`}</p>
-      ) : (
-        <p>{`maxFitnessValue: ${maxFitnessFormatter(lastFitnessMaxValue)}`}</p>
-      )}
-      {showsSamples ? (
-        <LinearGraph
-          data={samples}
-          series={shownSeries}
-          updateKey={sampleCount}
-          preSmooth={false}
-          xLabelFormatter={stepFormatter}
-          yLabelFormatter={countFormatter}
-          className="aspect-[2/1] w-full bg-white"
-        />
-      ) : (
-      <LinearGraph
-        data={data}
-        getter={getter}
-        updateKey={currentGen}
-        preSmooth={true}
-        preSmoothSamples={10}
-        preSmoothRadius={1}
-        postSmooth={true}
-        postSmoothness={2}
-        xLabelFormatter={generationFormatter}
-        yLabelFormatter={maxFitnessFormatter}
-        className="aspect-[2/1] w-full bg-white"
-      />
       )}
       <RunTimes />
     </CollapsibleSection>
