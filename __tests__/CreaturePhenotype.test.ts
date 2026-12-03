@@ -1,4 +1,4 @@
-import CreaturePhenothype, { MOBILITY_SHADES, MOBILITY_UNKNOWN_COLOR } from "@/simulation/creature/CreaturePhenothype";
+import CreaturePhenothype, { GENUS_SHADES, MOBILITY_SHADES, MOBILITY_UNKNOWN_COLOR } from "@/simulation/creature/CreaturePhenothype";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { genusOfBrain } from "@/simulation/creature/genus";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
@@ -64,6 +64,44 @@ describe('CreaturePhenotype', () => {
 const animalGenus = (enabledActions: ActionName[], sinks: [NeuronType, number][]) => genusOfBrain(
     [[NeuronType.ACTION, 2] as [NeuronType, number], ...sinks].map(([sinkType, sinkId]) => ({ sourceType: NeuronType.SENSOR, sourceId: 0, sinkType, sinkId, weight: 1 })),
     enabledActions, (id) => enabledActions[id] === "Attack" ? "animal" : enabledActions[id] === "Photosynthesis" ? "plant" : null, 1, {});
+
+describe('genus phenotype mode', () => {
+    const speciesIds = Array.from({ length: 500 }, (_, i) => (0x9E3779B9 * (i + 1) >>> 0).toString(16).padStart(16, "0"));
+    const genera = Object.keys(GENUS_SHADES) as (keyof typeof GENUS_SHADES)[];
+
+    test.each(genera)('%s gets a shade in its own hue range', (genus) => {
+        const { hueMin, hueMax } = GENUS_SHADES[genus];
+        for (const id of speciesIds) {
+            const hue = hueOf(CreaturePhenothype.genusColorAssign(genus, id));
+            expect(hue).toBeLessThan(360);
+            // distance from the start of the range, going round 360
+            expect((hue - hueMin + 360) % 360).toBeLessThanOrEqual(hueMax - hueMin);
+        }
+    });
+
+    test('the hue ranges of the genera do not overlap', () => {
+        const owners = new Map<number, string>();
+        for (const genus of genera) {
+            const { hueMin, hueMax } = GENUS_SHADES[genus];
+            for (let h = hueMin; h <= hueMax; h++) {
+                expect(owners.get(h % 360)).toBeUndefined();
+                owners.set(h % 360, genus);
+            }
+        }
+    });
+
+    test('unknown creatures are grey, and getColor uses the mode', () => {
+        expect(CreaturePhenothype.genusColorAssign("unknown", speciesIds[0])).toBe(MOBILITY_UNKNOWN_COLOR);
+        const brain = { genome: new Genome([0]) } as never;
+        expect(CreaturePhenothype.getColor("genus", "animal_large_mobile", brain, speciesIds[0]))
+            .toBe(CreaturePhenothype.genusColorAssign("animal_large_mobile", speciesIds[0]));
+    });
+
+    test('each species gets its own shade', () => {
+        const colors = new Set(speciesIds.map((id) => CreaturePhenothype.genusColorAssign("animal_large_still", id)));
+        expect(colors.size).toBeGreaterThan(450);
+    });
+});
 
 describe('mobility phenotype mode', () => {
     const actions: ActionName[] = ["MoveNorth", "Photosynthesis", "Attack", "MoveToPrey", "FleeOrChase"];

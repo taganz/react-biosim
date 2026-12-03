@@ -22,6 +22,16 @@ export const MOBILITY_SATURATION = { min: 55, max: 90 };
 export const MOBILITY_LIGHTNESS = { min: 30, max: 62 };
 export const MOBILITY_UNKNOWN_COLOR = "#808080";
 
+// colours of the "genus" mode, one hue range for each genus. A range may pass 360 (red),
+// and the hue wraps around. Small animals keep the colours of the "mobility" mode
+export const GENUS_SHADES: Record<Exclude<Genus, "unknown">, { hueMin: number; hueMax: number }> = {
+    plant: { hueMin: 100, hueMax: 145 },               // green
+    animal_small_still: { hueMin: 22, hueMax: 42 },    // orange
+    animal_small_mobile: { hueMin: 200, hueMax: 240 }, // blue
+    animal_large_still: { hueMin: 270, hueMax: 300 },  // purple
+    animal_large_mobile: { hueMin: 348, hueMax: 368 }, // red
+};
+
 export default class CreaturePhenothype {
     
     constructor() {
@@ -48,6 +58,8 @@ export default class CreaturePhenothype {
                 return CreaturePhenothype.greenPlantsColorAssign(genus, brain.genome.getHash());
            case "mobility":
                 return CreaturePhenothype.mobilityColorAssign(genus, speciesId);
+           case "genus":
+                return CreaturePhenothype.genusColorAssign(genus, speciesId);
             default:
                 throw new Error("error PHENOTYPE_COLOR_MODE")
         }
@@ -99,9 +111,19 @@ export default class CreaturePhenothype {
     static mobilityColorAssign(genus: Genus, speciesId: string): string {
         if (genus == "unknown") return MOBILITY_UNKNOWN_COLOR;
         const category: MobilityCategory = genus == "plant" ? "plant" : isMobile(genus) ? "mobileAnimal" : "staticAnimal";
-        const { hueMin, hueMax } = MOBILITY_SHADES[category];
+        return CreaturePhenothype.speciesShade(MOBILITY_SHADES[category], speciesId);
+    }
+
+    // each genus its own colour (see GENUS_SHADES), each species its own shade of it
+    static genusColorAssign(genus: Genus, speciesId: string): string {
+        if (genus == "unknown") return MOBILITY_UNKNOWN_COLOR;
+        return CreaturePhenothype.speciesShade(GENUS_SHADES[genus], speciesId);
+    }
+
+    // a shade in the hue range, with a saturation and a lightness, all from the species id
+    static speciesShade({ hueMin, hueMax }: { hueMin: number; hueMax: number }, speciesId: string): string {
         const hash = CreaturePhenothype.speciesHash(speciesId);
-        const hue = hueMin + (hash & 0xFFFF) % (hueMax - hueMin + 1);
+        const hue = (hueMin + (hash & 0xFFFF) % (hueMax - hueMin + 1)) % 360;
         const saturation = MOBILITY_SATURATION.min + ((hash >>> 16) & 0xFF) % (MOBILITY_SATURATION.max - MOBILITY_SATURATION.min + 1);
         const lightness = MOBILITY_LIGHTNESS.min + (hash >>> 24) % (MOBILITY_LIGHTNESS.max - MOBILITY_LIGHTNESS.min + 1);
         return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
