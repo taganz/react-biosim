@@ -1,5 +1,6 @@
 //import {PHENOTYPE_COLOR_MODE} from "../simulationConstants"
 import CreatureBrain from "./brain/CreatureBrain";
+import Genome from "./brain/Genome";
 import { Genus, isAnimal, isLarge, isMobile } from "./genus";
 import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
 
@@ -39,9 +40,15 @@ export default class CreaturePhenothype {
 
 
     static getColor(colorMode: PhenoTypeColorMode, genus: Genus, brain: CreatureBrain, speciesId = ""): string {
+        return CreaturePhenothype.genomeColor(colorMode, genus, brain.genome, speciesId);
+    }
+
+    // the colour of a creature with this genome, genus and species, without the creature
+    // (the species lists of the Scenario tab)
+    static genomeColor(colorMode: PhenoTypeColorMode, genus: Genus, genome: Genome, speciesId = ""): string {
         switch(colorMode) {
             case "genome":
-                return brain.genome.getColor();
+                return genome.getColor();
             /*
             case "trophicLevel":
                 if (genus == "plant") return "#008000";
@@ -52,10 +59,10 @@ export default class CreaturePhenothype {
                 break;
             */
            case "trophicLevel":
-                return CreaturePhenothype.trophicLevelColorAssign(genus, brain.genome.getColorNumber());
+                return CreaturePhenothype.trophicLevelColorAssign(genus, genome.getColorNumber());
                 break;
            case "greenPlants":
-                return CreaturePhenothype.greenPlantsColorAssign(genus, brain.genome.getHash());
+                return CreaturePhenothype.greenPlantsColorAssign(genus, genome.getHash());
            case "mobility":
                 return CreaturePhenothype.mobilityColorAssign(genus, speciesId);
            case "genus":

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useMemo, useState } from "react";
+import { useAtom, useAtomValue } from "jotai";
 import { FaCheck, FaClipboard, FaCode, FaPlus } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import { loadedSpeciesAtom, simulationDataAtom } from "@/components/simulation/store";
 import Genome from "@/simulation/creature/brain/Genome";
 import ScenarioSection from "./ScenarioSection";
+import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
+import { speciesColor } from "./speciesColor";
 
 // a number for each loaded file, so its section is mounted again, and open, after every load
 const loadIds = new WeakMap<object, number>();
@@ -21,7 +23,13 @@ let nextLoadId = 0;
 // (POPULATION_DEFAULT_SPECIES, used by the Default Species strategy)
 export default function LoadedSpecies() {
   const loaded = useAtomValue(loadedSpeciesAtom);
-  const setSimulationData = useSetAtom(simulationDataAtom);
+  const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
+  // the colours of the species as they would be added to generation 1, read with the draft
+  const context = useMemo(
+    () => editorContext(simulationData.worldGenerationsData, simulationData.worldControllerData),
+    [simulationData.worldGenerationsData, simulationData.worldControllerData]
+  );
+  const colorMode = simulationData.worldGenerationsData.phenotypeColorMode;
   // the genomes added in this session, to show they were added
   const [added, setAdded] = useState<Set<string>>(() => new Set());
   // what was copied last ("hex:" or "json:" and the genome), to show it was copied
@@ -80,7 +88,7 @@ export default function LoadedSpecies() {
                 <span className="w-6 shrink-0 text-right tabular-nums">{index + 1}.</span>
                 <span
                   className="mt-1 h-4 w-4 shrink-0 rounded-sm"
-                  style={{ backgroundColor: genome.getColor() }}
+                  style={{ backgroundColor: speciesColor(genome.genes, genusOfGenes(genome.genes, context), colorMode) }}
                   aria-hidden
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">

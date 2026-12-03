@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { useAtom } from "jotai";
 import { FaTrash } from "react-icons/fa";
 import Button from "@/components/global/Button";
-import Genome from "@/simulation/creature/brain/Genome";
 import { simulationDataAtom } from "../../store";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
 import ImportSpecies from "./ImportSpecies";
@@ -12,6 +11,7 @@ import NumberInput from "@/components/global/inputs/NumberInput";
 import { creaturesBySpecies, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { GENUS_LABELS } from "../population/genusLabels";
+import { speciesColor } from "./speciesColor";
 
 type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
 
@@ -20,6 +20,7 @@ export default function DefaultSpeciesList() {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const species: SpeciesList = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
   const population = simulationData.worldGenerationsData.initialPopulation;
+  const colorMode = simulationData.worldGenerationsData.phenotypeColorMode;
   // the genomes are read with the enabled lists of the draft, as generation 1 will build them
   const context = useMemo(
     () => editorContext(simulationData.worldGenerationsData, simulationData.worldControllerData),
@@ -60,13 +61,12 @@ export default function DefaultSpeciesList() {
         <ol className="flex flex-col gap-2">
           {species.map((entry, index) => {
             const { name, genome } = entry;
-            const g = new Genome(genome);
             const genus = genusOfGenes(genome, context);
             return (
               <li key={index} className="flex items-start gap-3 border border-grey-mid p-2">
                 <span
                   className="mt-1 h-4 w-4 shrink-0 rounded-sm"
-                  style={{ backgroundColor: g.getColor() }}
+                  style={{ backgroundColor: speciesColor(genome, genus, colorMode) }}
                   aria-hidden
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -9,6 +9,7 @@ import { ToggleGroup } from "@/components/global/ToggleGroup";
 import Toggle from "@/components/global/Toggle";
 import Genome from "@/simulation/creature/brain/Genome";
 import { simulationDataAtom } from "../../store";
+import { speciesColor } from "./speciesColor";
 import {
   draftWithMissingEnabled,
   importGenome,
@@ -226,7 +227,7 @@ export default function ImportSpecies() {
                       {/* the colour of the genome as it would be added, as the list above shows it */}
                       <span
                         className="mt-1 h-4 w-4 shrink-0 rounded-sm"
-                        style={{ backgroundColor: new Genome(genes).getColor() }}
+                        style={{ backgroundColor: speciesColor(genes, genus, scenario.phenotypeColorMode) }}
                         aria-hidden
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
