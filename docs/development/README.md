@@ -59,13 +59,14 @@ simulation/              The engine: plain TypeScript, no React
     brain/                 Genome, CreatureBrain, buildNetwork, Network, sensors, actions, genomeEditing (brain editor)
   water/                   WorldWater, rain types
   serialization/           Saved* types and the formatters that read and write them; genomeFile (brain editor)
-  log/                     SimulationLog: CSV tables of species and creatures
+  log/                     SimulationLog: CSV tables of species and creatures; zip.ts: the zip they are saved in
   headless/                runHeadless: runs a simulation in Node without drawing
   helpers/                 random.ts (the seeded random generator), helpers.ts
   constantsDefault.ts      Default constants and genus list
   startupScenario.ts       The default SimulationData: the app opens with it
 public/                  Scenario .sim files served to the Scenario tab, and standalone pages (energy lab, log
-                         report, species tree, brain-editor.html, which is generated)
+                         report, species tree, brain-editor.html, which is generated); log-zip.js reads the
+                         log's zip for the log report and the species tree
 scripts/                 sim.ts: command line of the headless runner (npm run sim, with tsx);
                          build-brain-editor.ts: builds public/brain-editor.html (npm run build:brain-editor)
 __tests__/               Jest tests for the engine; support/ holds TEST_SIMULATION_DATA

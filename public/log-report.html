@@ -93,13 +93,13 @@ rect.hit { fill: transparent; } rect.hit:hover { fill: var(--fg); fill-opacity: 
 <main>
   <header>
     <h1>Log report</h1>
-    <p class="sub">Why some species do better than others, and which settings hold back more complex brains. Load the files of one log (Simulation → Log, or the headless runner with <span class="mono">--log</span>): <span class="mono">species.csv</span> and <span class="mono">settings.csv</span>, and <span class="mono">world.csv</span> (population and water) and <span class="mono">creatures.csv</span> if you have them. The files are read in the browser and not sent anywhere. The species tree of the same file is in the <a href="species-tree.html">species tree</a> page.</p>
+    <p class="sub">Why some species do better than others, and which settings hold back more complex brains. Load the <span class="mono">.zip</span> that saving the log downloads (Simulation → Log), or the files of one log (older logs, or the headless runner with <span class="mono">--log</span>): <span class="mono">species.csv</span> and <span class="mono">settings.csv</span>, and <span class="mono">world.csv</span> (population and water) and <span class="mono">creatures.csv</span> if you have them. The files are read in the browser and not sent anywhere. The species tree of the same file is in the <a href="species-tree.html">species tree</a> page.</p>
   </header>
 
   <section class="panel drop" id="drop">
-    <input type="file" id="file" accept=".csv,text/csv,.sim" multiple>
-    <span class="status" id="fileStatus">Choose all the files of the log at once (Ctrl+click or Shift+click in the dialog), or drop them here together.</span>
-    <p class="note"><b>Select the 4 files</b> that saving the log downloads, all together: <span class="mono">… settings.csv</span>, <span class="mono">… species.csv</span>, <span class="mono">… world.csv</span> and <span class="mono">….sim</span> (plus <span class="mono">… creatures.csv</span> if you recorded the creatures). The page can only read the files you give it: one left out is missing from the report. The <span class="mono">.sim</span> is not needed, but selecting it does no harm.</p>
+    <input type="file" id="file" accept=".zip,application/zip,.csv,text/csv,.sim" multiple>
+    <span class="status" id="fileStatus">Choose the .zip of the log, or drop it here.</span>
+    <p class="note">The <span class="mono">….zip</span> that saving the log downloads has every file the report needs. For a log saved as separate files (older versions of the app, or the headless runner), <b>select all its files together</b> (Ctrl+click or Shift+click in the dialog): <span class="mono">… settings.csv</span>, <span class="mono">… species.csv</span>, <span class="mono">… world.csv</span> and <span class="mono">… creatures.csv</span> if you recorded the creatures. The page can only read the files you give it: one left out is missing from the report.</p>
   </section>
 
   <section class="panel controls" id="controls" hidden>
@@ -113,6 +113,7 @@ rect.hit { fill: transparent; } rect.hit:hover { fill: var(--fg); fill-opacity: 
 </main>
 <div id="tip"></div>
 
+<script src="log-zip.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -1129,7 +1130,7 @@ async function load(sources, label) {
     const missing = [["settings", "the circuits and the complexity"], ["world", "the water and the rain"], ["creatures", "who eats whom"]]
       .filter(([kind]) => !sources[kind]);
     $("fileStatus").textContent = `${label}: ${state.rows.length.toLocaleString("en-US")} species rows.` + (missing.length
-      ? ` Without ${missing.map(([kind, what]) => `${kind}.csv (${what})`).join(", ")}: to add them, choose or drop all the files of the log together.`
+      ? ` Without ${missing.map(([kind, what]) => `${kind}.csv (${what})`).join(", ")}: to add them, choose or drop the .zip of the log, or all its files together.`
       : "");
     await render();
   } catch (error) {
@@ -1138,16 +1139,32 @@ async function load(sources, label) {
   }
 }
 
-function loadFiles(fileList) {
+/** the files of the log among the ones given: CSV files, or zip files with them inside (read without unpacking) */
+async function loadFiles(fileList) {
   const sources = { species: null, settings: null, creatures: null, world: null };
   const names = [];
   for (const file of fileList) {
+    if (LogZip.isZipName(file.name)) {
+      let entries;
+      try {
+        entries = await LogZip.readZip(file);
+      } catch (error) {
+        $("fileStatus").textContent = `Cannot read ${file.name}: ${error.message}.`;
+        return;
+      }
+      for (const entry of entries) {
+        const kind = kindOf(entry.name);
+        if (kind) sources[kind] = entry.open;
+      }
+      names.push(file.name);
+      continue;
+    }
     const kind = kindOf(file.name);
     if (!kind) continue;
     sources[kind] = () => file.stream();
     names.push(file.name);
   }
-  if (!sources.species) { $("fileStatus").textContent = "None of the files ends in species.csv."; return; }
+  if (!sources.species) { $("fileStatus").textContent = "There is no file ending in species.csv, nor a .zip with one."; return; }
   load(sources, names.join(", "));
 }
 
@@ -1182,7 +1199,15 @@ document.addEventListener("mousemove", (event) => {
 });
 
 // ?species=/path loads a file served by the same site (for example one copied to public/); the settings and creatures
-// files with the same name are looked for next to it
+// files with the same name are looked for next to it. ?zip=/path loads the .zip of a log
+const zipSource = new URLSearchParams(location.search).get("zip");
+if (zipSource && zipSource.startsWith("/") && !zipSource.startsWith("//")) {
+  fetch(zipSource).then((response) => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.blob();
+  }).then((blob) => loadFiles([new File([blob], zipSource.split("/").pop() || "log.zip")]))
+    .catch((error) => { $("fileStatus").textContent = `Cannot load ${zipSource}: ${error.message}.`; });
+}
 const source = new URLSearchParams(location.search).get("species");
 if (source && source.startsWith("/") && !source.startsWith("//")) {
   const open = (url) => async () => { const response = await fetch(url); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.body; };

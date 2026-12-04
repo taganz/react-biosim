@@ -16,7 +16,7 @@ The id draws no random numbers, so a seeded run gives the same ids every time. C
 
 ## The files
 
-Each snapshot or recording is downloaded as four or five files with the same name and a different ending:
+Each snapshot or recording is downloaded as one zip, `sim <code> log <gens>.zip`, with four or five files with the same name and a different ending. The log report and the species tree pages read the zip as it is; any zip tool unpacks it. Logs saved before the zip, and the headless runner, have the same files loose. The zip is made in the browser without a library ([zip.ts](../../simulation/log/zip.ts)) and read by [public/log-zip.js](../../public/log-zip.js); neither supports zip64, so the zip cannot go over 4 GB, far more than **Maximum rows** allows.
 
 | File | Content |
 |---|---|
@@ -24,7 +24,7 @@ Each snapshot or recording is downloaded as four or five files with the same nam
 | `sim <code> log <gens> species.csv` | One row per species, with **Species** on (`LOG_SPECIES`, default on) |
 | `sim <code> log <gens> creatures.csv` | One row per creature, with **Creatures** on (`LOG_CREATURES`, default off) |
 | `sim <code> log <gens> world.csv` | One row per recording: the population by trophic level and where the water is. Always written |
-| `sim <code> log <gens>.sim` | The simulation when the files were saved, as the Save tab saves it (without stats). For a recording stopped by a restart, a loaded file or an extinction, the running simulation is another run: the `.sim` is then the recorded one as it was just before (after an extinction, with no creatures left). It is missing only when the restart or load came during the pause between generations, when the world is half way. It can be loaded in the app or opened in the energy lab page (`/energy-lab.html`) |
+| `sim <code> log <gens>.sim` | The simulation when the files were saved, as the Save tab saves it (without stats). For a recording stopped by a restart, a loaded file or an extinction, the running simulation is another run: the `.sim` is then the recorded one as it was just before (after an extinction, with no creatures left). It is missing only when the restart or load came during the pause between generations, when the world is half way. Once taken out of the zip, it can be loaded in the app or opened in the energy lab page (`/energy-lab.html`) |
 
 The settings file has the configuration when the recording started and the `.sim` the one when it was saved: they differ if the constants were changed in between. The headless runner does not write this `.sim`: with `--log` it already writes `final.sim`.
 
@@ -145,7 +145,7 @@ A timeline where each species is a line, as thick as its creatures, branching fr
 - Every mutation makes a species, so most species have one or two creatures and live a generation. Filter them when drawing (for example `peakAlive` of at least 5), and hang the branches of the hidden ones on their nearest visible ancestor, going up `speciesParentId`.
 - In continuous runs, use the time windows as generations, or **Also every** steps with `step` for a finer x axis.
 
-The app draws it in the **species tree** page (`/species-tree.html`, linked from *Simulation → Log*; the code is [public/species-tree.html](../../public/species-tree.html)). Open a species file in it, or drop the file on it. The generation axis covers only the generations in the file, so a recording that starts later than generation 1 is not drawn with an empty stretch before it:
+The app draws it in the **species tree** page (`/species-tree.html`, linked from *Simulation → Log*; the code is [public/species-tree.html](../../public/species-tree.html)). Open the zip of a log or a species file in it, or drop it on the page. The generation axis covers only the generations in the file, so a recording that starts later than generation 1 is not drawn with an empty stretch before it:
 
 - **Run** chooses the simulation code when the file has several runs (after extinctions).
 - **Thickness**: `alive` at each row, or `peakAlive`.
@@ -161,17 +161,17 @@ The app draws it in the **species tree** page (`/species-tree.html`, linked from
   - **Over time**: a chart of one column. **Every row**: a table of the other columns, one row per row of the file. Clicking a column header draws it; clicking it again sorts the table by it.
   - **Download its rows** saves the rows of the species, with every column, as a CSV.
 
-The page loads a file served by the app with `?csv=/<path>`, for example a file copied to `public/`.
+The page loads a file served by the app with `?csv=/<path>`, a species file or the zip of a log, for example one copied to `public/`.
 
 ## Analysis report
 
 The **log report** page (`/log-report.html`, linked from *Simulation → Log*; the code is [public/log-report.html](../../public/log-report.html)) shows why some species do better than others and which settings hold back more complex brains.
 
-- Choose all the files of one log at once, or drop them on the page together: the browser does not let the page read the other files of the folder, so a file left out is missing from the report, and the page says which ones are missing. It tells them apart by the end of their names: `species.csv` (needed), `settings.csv` (needed to decode the genomes), `world.csv` (the water and the rain) and `creatures.csv` (optional). They work with the names of the app and of the headless runner (`log-species.csv`…), and with the ` (1)` the browser adds to a repeated download. The files are read in the browser. The creatures file is read a piece at a time, so files of hundreds of MB work.
+- Choose the `.zip` of a log, or drop it on the page: the page reads the files inside without unpacking it. For a log with loose files (an older one or one of the headless runner), choose all its files at once, or drop them together: the browser does not let the page read the other files of the folder, so a file left out is missing from the report, and the page says which ones are missing. It tells them apart by the end of their names: `species.csv` (needed), `settings.csv` (needed to decode the genomes), `world.csv` (the water and the rain) and `creatures.csv` (optional). They work with the names of the app and of the headless runner (`log-species.csv`…), and with the ` (1)` the browser adds to a repeated download. The files are read in the browser. The creatures file is read a piece at a time, also from inside the zip, so files of hundreds of MB work.
 - **Run** chooses the run when the log has several (after extinctions). It starts with the longest.
 - A species counts as **relevant** from a peak of 5 creatures; the page can change that.
 - **Download species summary** saves one row per species with its totals and its decoded circuit.
-- `?species=/<path>` loads a species file served by the app, and the settings and creatures files with the same name next to it.
+- `?species=/<path>` loads a species file served by the app, and the settings and creatures files with the same name next to it. `?zip=/<path>` loads the zip of a log served by the app.
 
 The report has these sections:
 

@@ -89,23 +89,23 @@ Shows how the world's water is split between the cloud, the cells and the creatu
 
 ### Log
 
-The **Log** section saves tables of species and creatures as CSV files, one row per species or creature, to analyse a run outside the app (a spreadsheet, Power BI, Python). Every save also downloads a file with the settings of the simulation, a file of the world (the population by genus and where the water is: cloud, cells, plants and animals) and a `.sim` with the simulation as it is then (for a recording stopped by a restart, a load or an extinction, the recorded simulation just before), to load it later or open it in the energy lab page. What each file contains, column by column, is in [The log files](../reference/log-file.md).
+The **Log** section saves tables of species and creatures as CSV files, one row per species or creature, to analyse a run outside the app (a spreadsheet, Power BI, Python). Every save downloads one `.zip` with the CSV files: besides the species and creatures, a file with the settings of the simulation, a file of the world (the population by genus and where the water is: cloud, cells, plants and animals) and a `.sim` with the simulation as it is then (for a recording stopped by a restart, a load or an extinction, the recorded simulation just before), to load it later or open it in the energy lab page once taken out of the zip. What each file contains, column by column, is in [The log files](../reference/log-file.md).
 
 A species here is a lineage: creatures with the same genome **and** the same origin. The same genome reached from two different species is two species. See [Species](population-and-brains.md#species).
 
 - **Files**: **Species** and/or **Creatures**.
 - **Which ones**: **All**, or **Marked in Population**: the species and creatures marked with **Mark for log** in the Population tab. The marked ones are listed below, with **×** to unmark one and **Clear marks**. With marked species, the file of creatures has their creatures too. The marks are not saved with the simulation.
-- **Save snapshot** downloads the files of this moment: the species of the current generation and the living creatures (and, with **Creatures: also the dead**, the ones that died in this generation).
+- **Save snapshot** downloads the zip of this moment: the species of the current generation and the living creatures (and, with **Creatures: also the dead**, the ones that died in this generation).
 
 A **recording** adds rows at the end of every generation until it is stopped. Choose **From** (*Now*, or *Generation 1*, which restarts the simulation like **Restart** and records from its first step) and press **Start recording**. While it records, the button is **Stop recording**.
 
 - **Recording** says what it is doing: *Recording*, *Stopped*, *Stopped: the recording reached Maximum rows*, or *Stopped: the simulation was restarted, loaded or died out*. After a restart (also the automatic one after an extinction), **Continue recording** goes on with the same recording; its generations start again at 1.
 - **Rows**, out of **Maximum rows**, with *(not saved)* when there are rows that have not been saved, and the **Generations** in it.
-- **Save recording** downloads its files; **Delete recording** deletes it. **Start recording** and **Delete recording** ask first when there are rows that have not been saved.
+- **Save recording** downloads its zip; **Delete recording** deletes it. **Start recording** and **Delete recording** ask first when there are rows that have not been saved.
 
-To draw the tree of species over time, record the species from *Generation 1* with **All**: every species seen in a generation gets a row at its end, also the ones that died out, with the species it came from. Then open the file in the **species tree** page, linked from the section. Click a species (or find it by its id) to see everything the file has about it: its lineage, totals, genome, a chart of any column and all its rows ([details](../reference/log-file.md#drawing-the-tree-of-species)).
+To draw the tree of species over time, record the species from *Generation 1* with **All**: every species seen in a generation gets a row at its end, also the ones that died out, with the species it came from. Then open the zip (or its species file) in the **species tree** page, linked from the section. Click a species (or find it by its id) to see everything the file has about it: its lineage, totals, genome, a chart of any column and all its rows ([details](../reference/log-file.md#drawing-the-tree-of-species)).
 
-The **log report** page, also linked from the section, reads the species, settings and creatures files of a log. It shows which species did best and why, which mutations helped, how complex the brains got over time, and a diagnosis of the settings to change ([details](../reference/log-file.md#analysis-report)).
+The **log report** page, also linked from the section, reads the zip of a log, without unpacking it (or the species, settings and creatures files of an older log or of the headless runner). It shows which species did best and why, which mutations helped, how complex the brains got over time, and a diagnosis of the settings to change ([details](../reference/log-file.md#analysis-report)).
 
 **Options** (the `LOG_*` constants) apply at once, also while paused, and are saved with the simulation; the Scenario tab does not show them as pending changes. A recording keeps the options it started with.
 
@@ -116,4 +116,4 @@ The **log report** page, also linked from the section, reads the species, settin
 - **Number format** sets the decimal separator: `es-ES` (1,5) or `en-US` (1.5).
 - **Maximum rows**: a recording stops at this many rows.
 
-Each file is a separate download, so the browser may ask once whether the page can download several files.
+The zip is compressed while the simulation goes on: the section says *Compressing…* and then the name of the file. The rows are copied when **Save** is pressed, so a recording can keep running meanwhile. To use the CSV files in a spreadsheet, unpack the zip with any zip tool.

@@ -8,7 +8,8 @@ import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import SelectInput from "@/components/global/inputs/SelectInput";
 import useWorldValue from "@/hooks/useWorldValue";
-import { LogFile, LogScope, LogState, LOG_OPTIONS_DEFAULT, simFileName } from "@/simulation/log/SimulationLog";
+import { LogFile, LogScope, LogState, LOG_OPTIONS_DEFAULT, simFileName, zipFileName } from "@/simulation/log/SimulationLog";
+import { createZip, ZipEntry } from "@/simulation/log/zip";
 import { serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import type WorldController from "@/simulation/world/WorldController";
 import type { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
@@ -23,22 +24,23 @@ const LOCALES: [string, string][] = [
   ["en-US", "en-US (1234.5)"],
 ];
 
-// each file is a separate download
-function saveFiles(files: LogFile[]) {
-  for (const file of files) {
-    saveAs(new Blob(file.lines, { type: "text/csv;charset=utf-8" }), file.name);
+// the files of the log in one .zip, with a simulation (as the Save tab saves it, without stats) named as them.
+// The content is copied before the first await, so the recording can go on while it compresses.
+// Returns the name of the zip and of the files in it
+async function saveZip(
+  worldController: WorldController,
+  files: LogFile[],
+  saved: SavedSimulationData | null,
+): Promise<{ zip: string; names: string[] }> {
+  const entries: ZipEntry[] = files.map((file) => ({ name: file.name, parts: file.lines }));
+  const simName = simFileName(files);
+  if (simName && saved) {
+    const prettify = worldController.simData.constants.PRETTIFY_OUTPUT_TO_FILE;
+    entries.push({ name: simName, parts: [prettify ? JSON.stringify(saved, null, 2) : JSON.stringify(saved)] });
   }
-}
-
-// a simulation (as the Save tab saves it, without stats), saved next to the log files with their name.
-// Returns the name of the file, or null when there is none
-function saveSim(worldController: WorldController, files: LogFile[], saved: SavedSimulationData | null): string | null {
-  const name = simFileName(files);
-  if (!name || !saved) return null;
-  const prettify = worldController.simData.constants.PRETTIFY_OUTPUT_TO_FILE;
-  const json = prettify ? JSON.stringify(saved, null, 2) : JSON.stringify(saved);
-  saveAs(new Blob([json], { type: "application/json;charset=utf-8" }), name);
-  return name;
+  const zip = zipFileName(files) ?? "log.zip";
+  saveAs(await createZip(entries), zip);
+  return { zip, names: entries.map((entry) => entry.name) };
 }
 
 // The log of species and creatures: tables with one row per species or creature, saved as CSV
@@ -87,14 +89,15 @@ export default function LogSection() {
     if (worldController!.isWaiting) await worldController!.untilBetweenSteps();
   };
 
-  // saves the files and a .sim: the simulation now, or for a recording stopped by a restart or a load,
-  // the one it recorded as it was then
+  // saves the files and a .sim in a zip: the simulation now, or for a recording stopped by a restart or a load,
+  // the one it recorded as it was then. The zip is made in the background: the message says when it is saved
   const saveWithSim = (files: LogFile[], saved: SavedSimulationData | null) => {
-    saveFiles(files);
-    const sim = saveSim(worldController!, files, saved);
-    const names = files.map((file) => file.name);
-    if (sim) names.push(sim);
-    setMessage(`Saved ${names.join(", ")}.`);
+    const zipping = saveZip(worldController!, files, saved);
+    setMessage("Compressing…");
+    zipping.then(
+      ({ zip, names }) => setMessage(`Saved ${zip}, with ${names.join(", ")}.`),
+      (error: unknown) => setMessage(`Cannot save the log: ${error instanceof Error ? error.message : String(error)}`),
+    );
   };
 
   const handleSnapshot = async () => {
@@ -148,7 +151,7 @@ export default function LogSection() {
     <CollapsibleSection
       title="Log"
       storageKey="simulation.log"
-      description="Tables of species and creatures, one row each, saved as CSV files with a file of settings, a file of the world (population and water) and a .sim of the simulation."
+      description="Tables of species and creatures, one row each, saved as CSV files in a .zip with a file of settings, a file of the world (population and water) and a .sim of the simulation."
     >
       <div className="flex flex-col gap-4">
         <div className={FIELDS_GRID}>
@@ -269,22 +272,22 @@ export default function LogSection() {
         <p className="text-xs">
           To draw the tree of species, record the species from generation 1 with <b>All</b>: every species
           seen in a generation gets a row at its end, also the ones that died out, with the species it came from.
-          Then open its species file in the{" "}
+          Then open its .zip or its species file in the{" "}
           <a className="underline" href="/species-tree.html" target="_blank" rel="noopener">species tree</a> page.
           A recording keeps the options it started with.
         </p>
         <p className="text-xs">
           The{" "}
           <a className="underline" href="/log-report.html" target="_blank" rel="noopener">log report</a> page
-          reads the species, settings and creatures files and shows why some species do better than others,
+          reads the .zip (or the species, settings and creatures files) and shows why some species do better than others,
           how complex their brains get, and which settings to change.
         </p>
         <p className="text-xs">
-          Saving a snapshot or a recording also saves the simulation as it is then, as a <b>.sim</b> file with
-          the same name. For a recording stopped by a restart, a load or an extinction, it is the recorded
+          Saving a snapshot or a recording downloads one <b>.zip</b> with the CSV files and the simulation as it
+          is then, as a <b>.sim</b> file with the same name. For a recording stopped by a restart, a load or an extinction, it is the recorded
           simulation as it was just before. Open it in the{" "}
           <a className="underline" href="/energy-lab.html" target="_blank" rel="noopener">energy lab</a> page,
-          or load it in the Save tab.
+          or load it in the Save tab, once taken out of the zip.
         </p>
         {message && <p role="status" className="text-sm">{message}</p>}
 

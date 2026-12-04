@@ -108,11 +108,11 @@ td.current { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 <main>
   <header>
     <h1>Species tree</h1>
-    <p class="sub">Each species is a band as thick as its living creatures, branching from the species it came from. Load the <span class="mono">species.csv</span> of a log recorded from generation 1 with <b>All</b> (Simulation → Log).</p>
+    <p class="sub">Each species is a band as thick as its living creatures, branching from the species it came from. Load the <span class="mono">.zip</span> of a log, or its <span class="mono">species.csv</span>, recorded from generation 1 with <b>All</b> (Simulation → Log).</p>
   </header>
 
   <section class="panel drop" id="drop">
-    <input type="file" id="file" accept=".csv,text/csv">
+    <input type="file" id="file" accept=".zip,application/zip,.csv,text/csv">
     <span class="status" id="fileStatus">Or drop the file here.</span>
   </section>
 
@@ -150,6 +150,7 @@ td.current { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 </main>
 <div id="tip"></div>
 
+<script src="log-zip.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -637,9 +638,20 @@ function niceTicks(min, max, count) {
 }
 
 // -- input
-$("file").addEventListener("change", async (event) => {
+/** a CSV file, or a .zip of a log: then its species file, read without unpacking the zip */
+async function loadFile(file) {
+  if (!LogZip.isZipName(file.name)) { load(await file.text(), file.name); return; }
+  try {
+    const entry = (await LogZip.readZip(file)).find((e) => /species(?: ?\(\d+\))?\.csv$/i.test(e.name));
+    if (!entry) { $("fileStatus").textContent = `${file.name} has no species.csv file.`; return; }
+    load(await new Response(await entry.open()).text(), `${file.name} › ${entry.name}`);
+  } catch (error) {
+    $("fileStatus").textContent = `Cannot read ${file.name}: ${error.message}.`;
+  }
+}
+$("file").addEventListener("change", (event) => {
   const file = event.target.files[0];
-  if (file) load(await file.text(), file.name);
+  if (file) loadFile(file);
 });
 const drop = $("drop");
 drop.addEventListener("dragover", (event) => { event.preventDefault(); drop.classList.add("over"); });
@@ -648,7 +660,7 @@ drop.addEventListener("drop", async (event) => {
   event.preventDefault();
   drop.classList.remove("over");
   const file = event.dataTransfer.files[0];
-  if (file) load(await file.text(), file.name);
+  if (file) loadFile(file);
 });
 document.addEventListener("dragover", (event) => event.preventDefault());
 document.addEventListener("drop", (event) => event.preventDefault());
@@ -719,13 +731,13 @@ splitter.addEventListener("keydown", (event) => {
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => rows.length && render(), 150); });
 
-// ?csv=/path loads a file served by the same site (for example one copied to public/)
+// ?csv=/path loads a file served by the same site (for example one copied to public/): a species file or the .zip of a log
 const source = new URLSearchParams(location.search).get("csv");
 if (source && source.startsWith("/") && !source.startsWith("//")) {
   fetch(source).then((response) => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.text();
-  }).then((text) => load(text, source)).catch((error) => { $("fileStatus").textContent = `Cannot load ${source}: ${error.message}.`; });
+    return response.blob();
+  }).then((blob) => loadFile(new File([blob], source.split("/").pop() || source))).catch((error) => { $("fileStatus").textContent = `Cannot load ${source}: ${error.message}.`; });
 }
 </script>
 </body>
