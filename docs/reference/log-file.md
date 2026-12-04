@@ -71,7 +71,7 @@ A species gets a row in every recording of every generation in which it lived, *
 | `avgAge`, `avgMass`, `avgHealth`, `avgDistance`, `avgStepsStopped` | Averages of the living; empty when none is alive |
 | `pctCanMove`, `pctCanReproduce` | Share of the living with enough mass to move or reproduce (0 to 100) |
 | `avgChildren`, `avgPlantKills`, `avgAnimalKills`, `avgAttacks`, `avgPhotosynthesis`, `avgFromPlants`, `avgFromAnimals` | Averages per creature, of the living and the ones that died in the generation. Kills and food are split by the genus of the prey: `avgPlantKills` and `avgFromPlants` for plants, `avgAnimalKills` and `avgFromAnimals` for other animals |
-| `avgMassStart` … `avgMassEnd` | Average of each line of the mass balance, as in *Species stats*: start, photosynthesis, from plants, from animals, basal, thinking, moving, attacking, reproduction cost, given to children, end |
+| `avgMassStart` … `avgMassEnd` | Average of each line of the mass balance, as in *Species stats*: start, photosynthesis, from plants, from animals, basal, thinking, moving, attacking, reproduction cost, given to children, end; then `avgMassNotAssimilated` and `avgMassTakenByPredator`, outside the sum (see `massNotAssimilated` in the log of creatures) |
 | `avgAgeAtDeath` | Average age of the ones that died in the generation |
 | `pctDeathOld`, `pctDeathBasalConsumption`, `pctDeathAttacked`, `pctDeathHealth` | Share of the deaths of each cause; empty without deaths |
 | `aliveCreatures` | Keys of its living creatures, separated by `\|`; only with **Species: list of living creatures** (`LOG_SPECIES_CREATURE_LIST`) |
@@ -99,7 +99,8 @@ Rows are ordered by `alive`, the largest first.
 | `stamina` | Share of the steps in which its brain runs |
 | `children`, `plantKills`, `animalKills`, `attacks`, `thinkCount` | Counters since birth; kills are split by the genus of the prey |
 | `waterFromPhotosynthesis`, `waterFromPlants`, `waterFromAnimals` | Mass gained by each way since birth: photosynthesis, eating plants and eating other animals |
-| `massStart` … `massEnd` | Its mass balance (see [Creatures](../model/creatures.md)) |
+| `massStart` … `massEnd` | Its mass balance (see [Creatures](../model/creatures.md#mass-and-metabolism)) |
+| `massNotAssimilated`, `massTakenByPredator` | Outside the balance: what it took from its cell or its prey but sent to the cloud, and, for a creature that was eaten, how much of the mass it had when it died its predator took |
 | `deathCause`, `deathGen`, `deathStep`, `killedBySpecies` | Empty while alive. `killedBySpecies` is the `speciesId` of the killer. |
 | `genomeSize`, `usedSensors`, `usedActions` | As in the species file |
 | `genome` | Only with **Creatures: genome** (`LOG_CREATURE_GENOME`) |
@@ -183,6 +184,7 @@ The report has these sections:
 - **Mutations that work**: each daughter species compared with its parent.
 - **Changes of the dominant species**.
 - **Complexity over time**: genes, connections left after pruning, internal neurons, share of environment and clock sensors, and number of distinct behaviours.
+- **Mass flows**: a Sankey for each trophic level, with the mean creature of every species weighted by its creatures. Left, what came in (mass at start, photosynthesis, eaten from plants and from animals); right, what went out (each cost, given to children, taken by predators, and the rest, still in the living or returned to the cell by the dead). Over the creature, what it took but did not assimilate, which goes straight to the cloud. Logs without `avgMassNotAssimilated` and `avgMassTakenByPredator` (before December 2026) show no such band, and what predators took stays in the last flow.
 - **Mass balance** of the main species.
 - With the creatures file, **who eats whom** and the **variation within species**.
 

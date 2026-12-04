@@ -32,7 +32,14 @@ export default class CreatureMass {
     totalAttacking : number = 0;        // attacking (the mass eaten is Creature.waterFromPlants and waterFromAnimals)
     totalReproductionCost : number = 0; // reproduction attempts and births
     totalGivenToChildren : number = 0;  // birth mass of the children
-    startMass : number;                 // the mass it got at birth, or had when it was loaded from a file
+    // taken from its cell or its prey but not assimilated: it went straight to the cloud, never
+    // through its mass (what it took is this plus the mass gained)
+    totalNotAssimilated : number = 0;
+    // the mass it had when it died, before a predator took any: null while it lives
+    massAtDeath : number | null = null;
+    // of massAtDeath, what its predator took; the rest returned to its cell
+    takenByPredator : number = 0;
+    startMass : number;                // the mass it got at birth, or had when it was loaded from a file
     genes : GeneCounts;                 // the genes by how much they cost
     
     constructor(creature: Creature, firstGeneration: boolean) {
@@ -157,10 +164,16 @@ export default class CreatureMass {
         const room = Math.max(0, this._maxMass - this._mass);
         const taken = Math.max(0, Math.min(prey._mass, room / efficiency));
         const gained = taken * efficiency;
+        // the prey dies right after: its balance ends with the mass it had before being eaten
+        if (prey.massAtDeath === null) prey.massAtDeath = prey._mass;
+        prey.takenByPredator += taken;
         prey._mass -= taken;
         this._mass += gained;
         // the prey's water is already inside creatures
-        if (taken > gained) this._worldWater.dissipateWater(taken - gained);
+        if (taken > gained) {
+            this._worldWater.dissipateWater(taken - gained);
+            this.totalNotAssimilated += taken - gained;
+        }
         return gained;
     }
 
@@ -179,7 +192,10 @@ export default class CreatureMass {
         this._mass = this._mass < this._maxMass
                     ? this._mass
                     : this._maxMass;
-        if (waterGotFromCell > gained) this._worldWater.dissipateWater(waterGotFromCell - gained);
+        if (waterGotFromCell > gained) {
+            this._worldWater.dissipateWater(waterGotFromCell - gained);
+            this.totalNotAssimilated += waterGotFromCell - gained;
+        }
         return gained;
     }
 
@@ -212,6 +228,7 @@ export default class CreatureMass {
         this.totalAttacking = source.totalAttacking;
         this.totalReproductionCost = source.totalReproductionCost;
         this.totalGivenToChildren = source.totalGivenToChildren;
+        this.totalNotAssimilated = source.totalNotAssimilated;
     }
 
     // gives mass to a newborn child: the water stays inside creatures. Returns the mass given
@@ -224,6 +241,7 @@ export default class CreatureMass {
     }
     
     die() {
+        if (this.massAtDeath === null) this.massAtDeath = this._mass;
         this._worldWater.returnWaterToCellOrCloud(
             this._creature.generations.worldController.grid.cell(this._creature.position[0], this._creature.position[1]),
             this._mass) 

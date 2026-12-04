@@ -74,6 +74,23 @@ describe('attack and reproduction', () => {
         expect(prey.deathCause).toBe("attacked");
     });
 
+    test('an attacker lighter than the cost dies before eating', () => {
+        worldController.simData.worldControllerData.ATTACK_COST_PER_MASS = 0.5;
+        const attacker = spawn("animal", [2, 2]);
+        attacker._mass._mass = 0.5;     // the attack costs 1
+        const prey = spawn("plant", [3, 2]);
+        prey._mass._mass = 0.2;
+
+        attacker.attack(1, attacker.findPreyDirection());
+
+        expect(attacker.isAlive).toBe(false);
+        expect(attacker.deathCause).toBe("basalConsumption");
+        expect(attacker._mass.massAtDeath).toBe(0);
+        expect(attacker._mass.totalAttacking).toBeCloseTo(0.5);
+        expect(attacker.killCount).toBe(0);
+        expect(prey.isAlive).toBe(true);
+    });
+
     test('the attack checks the prey before paying its cost', () => {
         worldController.simData.worldControllerData.ATTACK_COST_PER_MASS = 0.2;
         const attacker = spawn("animal", [2, 2]);

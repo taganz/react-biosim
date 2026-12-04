@@ -76,6 +76,31 @@ When it is on, mass is the creature's energy:
 - A creature with no mass left dies.
 - All mass is water, so it is conserved (see [World → Water](world.md#water)). A child's birth mass comes from its parent; in generational runs, the mass of each new generation comes from the cloud.
 
+### Mass balance
+
+`CreatureMass` adds up every flow of a creature's mass since it was born, and `creatureMassBalance()` puts them together:
+
+```
+mass at start + photosynthesis + eaten from plants + eaten from animals
+  − basal − thinking − moving − attacking − reproduction cost − given to children
+  = its mass now, or the mass it had when it died
+```
+
+| Flow | From → to |
+|---|---|
+| Mass at start (`startMass`) | Parent or cloud → creature |
+| Photosynthesis, eaten from plants and from animals | Cell or prey → creature, after the [assimilation efficiency](#assimilation-efficiency) |
+| Basal, thinking, moving, attacking, reproduction cost (`totalBasal` … `totalReproductionCost`) | Creature → cloud |
+| Given to children (`totalGivenToChildren`) | Creature → its children |
+| Mass at death (`massAtDeath`) | Creature → its cell, minus what its predator took (`takenByPredator`) |
+
+Two flows stay outside the sum, because they never go through the creature's mass:
+
+- **`totalNotAssimilated`**: what it took from its cell or its prey but sent to the cloud, the share above its assimilation efficiency. What it took is this plus what it gained.
+- **`takenByPredator`**: for a creature that was eaten, how much of its mass at death the predator took (assimilated or not). The rest returned to its cell.
+
+`massAtDeath` is the mass when it died: for a prey, before the predator took anything; for a creature that ran out of mass, 0. The test `MassBalance.test.ts` checks that the balance of every creature ends at its real mass.
+
 ### Assimilation efficiency
 
 Not everything a creature takes becomes its own mass. `ASSIMILATION_EFFICIENCY` gives, for each trophic level (plant, small animal, large animal), the share that does, separately for the two ways of gaining mass:
@@ -109,7 +134,7 @@ The **Reproduction** action creates a child during the generation, at most `REPR
 
 **Attack** fires when its output is above `ACTION_ATTACK_OFFSET` (0.6) and one of the 4 neighbouring cells (N, E, S, W) holds a creature the attacker can eat: alive, of a trophic level in the attacker's **diet** (see below), and with at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` (half) of the attacker's mass. If several can be eaten, one is chosen at random; neighbours that cannot be eaten are skipped, and with none the action does nothing. Plants never eat. The attack:
 
-1. costs `ATTACK_COST_PER_MASS × birth mass`, whether it succeeds or not. Whether the prey can be eaten is decided before paying it. There is no minimum mass to attack: a creature lighter than that cost dies trying;
+1. costs `ATTACK_COST_PER_MASS × birth mass`, whether it succeeds or not. Whether the prey can be eaten is decided before paying it. There is no minimum mass to attack: a creature lighter than that cost dies trying, of `basalConsumption` (out of mass), before it eats, so the prey survives;
 2. kills the target, and the attacker gains the target's mass, up to its maximum mass, times its [assimilation efficiency](#assimilation-efficiency) for prey.
 
 The diet depends only on the [trophic level](#genus-and-trophic-level) ([DIET in genus.ts](../../simulation/creature/genus.ts)):
@@ -178,7 +203,7 @@ Each creature keeps these values. Nothing in the simulation reads them; they are
 | `plantKillCount`, `animalKillCount` | Prey killed, split by the prey's genus like the mass eaten: plants, and the other genera (small animals for a large animal, `unknown` for a small one). `killCount` is their sum. |
 | `waterFromPhotosynthesis` | Total mass gained by Photosynthesis: the water taken from its cell times the [assimilation efficiency](#assimilation-efficiency). |
 | `waterFromPlants`, `waterFromAnimals` | Total mass gained from the prey it killed, split by the prey's genus: plants, and the other genera (small animals, or `unknown`). Each is what fitted below its maximum mass, times the assimilation efficiency. The rest of the prey returns to the prey's cell. |
-| `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass), `attacked`, `health`. Creatures replaced at the end of a generation never die, so these stay `null`. |
+| `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass, also by the cost of an attack), `attacked`, `health`. Creatures replaced at the end of a generation never die, so these stay `null`. |
 | `killedBySpecies` | For `attacked`, the species of the attacker. |
 
 **Update simulation** keeps these values, also when it applies a new map. Save files do not store them, so creatures loaded from a file start with an empty history.

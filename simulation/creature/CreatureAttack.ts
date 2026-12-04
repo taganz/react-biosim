@@ -58,7 +58,8 @@ export default class CreatureAttack {
         // check before paying the cost: it could leave the attacker too light for the prey it found
         const canEat = this.canEat(prey);
         this.creature._mass.consumeForAttack(this.creature.massAtBirth * this.worldControllerData.ATTACK_COST_PER_MASS);
-        if (!canEat) {
+        // a cost that uses up its mass kills it before it eats (Creature.attack records the death)
+        if (!canEat || !this.creature.isAlive) {
             return 0;
         }
         return this.eat(prey!);

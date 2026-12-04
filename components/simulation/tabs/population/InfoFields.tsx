@@ -126,6 +126,10 @@ export function MassBalanceFields({ balance, eatsPrey, endLabel, realMass }: Mas
           <span className="text-red"> (its mass is {formatMass(realMass)})</span>
         )}
       </Field>
+      <Field label="Not assimilated">{`${formatMass(balance.notAssimilated)} (taken, but sent to the cloud)`}</Field>
+      {balance.takenByPredator > 0 && (
+        <Field label="Taken by predator">{`${formatMass(balance.takenByPredator)} (of the mass at death; the rest returned to its cell)`}</Field>
+      )}
     </>
   );
 }

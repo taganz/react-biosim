@@ -13,7 +13,7 @@
   --plant: #2c8549; --herb: #2a68a8; --large: #b4442f; --unknown: #8a948f;
   --d-1: #1baf7a; --d-2: #eda100; --d-3: #e34948; --d-4: #6250d6;
   --g-photo: #1baf7a; --c-1: #8a948f; --c-2: #6250d6; --c-3: #eb6834; --c-4: #e34948; --c-5: #e87ba4;
-  --w-cloud: #6250d6; --w-cells: #1baf7a;
+  --w-cloud: #6250d6; --w-cells: #1baf7a; --lost: #9aa9c2;
   --good: #0a7a33; --bad: #c03030; --warn-bg: #fff4e0; --info-bg: #eaf2fc; --ok-bg: #e8f5ec;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
@@ -25,7 +25,7 @@
     --plant: #5cc27c; --herb: #6ea6e4; --large: #e8806a; --unknown: #8d9892; --d-1: #199e70; --d-2: #c98500; --d-3: #e66767; --d-4: #9085e9;
     --g-photo: #199e70; --c-1: #8d9892; --c-2: #9085e9; --c-3: #d95926; --c-4: #e66767; --c-5: #d55181;
     --good: #4cc06e; --bad: #ef7a7a; --warn-bg: #3a2f18; --info-bg: #1d2a3a; --ok-bg: #1c3324; color-scheme: dark;
-    --w-cloud: #9085e9; --w-cells: #199e70;
+    --w-cloud: #9085e9; --w-cells: #199e70; --lost: #5f6f8a;
   }
 }
 :root[data-theme="dark"] {
@@ -33,7 +33,7 @@
   --plant: #5cc27c; --herb: #6ea6e4; --large: #e8806a; --unknown: #8d9892; --d-1: #199e70; --d-2: #c98500; --d-3: #e66767; --d-4: #9085e9;
   --g-photo: #199e70; --c-1: #8d9892; --c-2: #9085e9; --c-3: #d95926; --c-4: #e66767; --c-5: #d55181;
   --good: #4cc06e; --bad: #ef7a7a; --warn-bg: #3a2f18; --info-bg: #1d2a3a; --ok-bg: #1c3324; color-scheme: dark;
-  --w-cloud: #9085e9; --w-cells: #199e70;
+  --w-cloud: #9085e9; --w-cells: #199e70; --lost: #5f6f8a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -67,6 +67,8 @@ th { color: var(--muted); font-weight: 500; background: var(--sunken); }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .circuit { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; }
+/* the Sankeys need the width for their labels: one per row on a narrow page */
+.charts.flows { grid-template-columns: repeat(auto-fill, minmax(min(100%, 620px), 1fr)); }
 figure.chart { margin: 0; background: var(--sunken); border-radius: 8px; padding: 10px 12px; }
 figcaption { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
 svg { width: 100%; height: auto; display: block; }
@@ -262,7 +264,8 @@ function decodeGenome(genomeHex, settings) {
 
 // ---------- species ----------
 
-const BALANCE = ["Start", "Photosynthesis", "FromPlants", "FromAnimals", "Basal", "Thinking", "Moving", "Attacking", "ReproductionCost", "GivenToChildren", "End"];
+// NotAssimilated and TakenByPredator are outside the sum, and missing in logs from before December 2026
+const BALANCE = ["Start", "Photosynthesis", "FromPlants", "FromAnimals", "Basal", "Thinking", "Moving", "Attacking", "ReproductionCost", "GivenToChildren", "End", "NotAssimilated", "TakenByPredator"];
 const COSTS = ["Basal", "Thinking", "Moving", "Attacking", "ReproductionCost"];
 const COST_LABEL = ["basal (genes)", "thinking (sensors and actions)", "moving", "attacking", "reproducing"];
 const DEATHS = ["Old", "BasalConsumption", "Attacked", "Health"];
@@ -507,6 +510,58 @@ function stackBar(parts) {
   const total = parts.reduce((s, p) => s + p.value, 0);
   if (total <= 0) return `<span class="muted">—</span>`;
   return `<div class="stack">${parts.filter((p) => p.value > 0).map((p) => `<span style="flex:${p.value};background:${p.color}" data-tip="${esc(`${p.label}: ${fmt((p.value / total) * 100, 0)}%`)}"></span>`).join("")}</div>`;
+}
+
+/**
+ * A Sankey of the mass of a creature: inputs (left) → the creature → outputs (right). The bypass, if any,
+ * goes from the top left to the top right over the creature: taken but never part of its mass.
+ * Each flow: { label, value, color }. Hovering a band or node shows its value and share.
+ */
+function sankey(title, inputs, outputs, bypass) {
+  const W = 600, H = 300, T = 8, B = 8, NODE = 8, GAP = 5;
+  const xL = 160, xM = 292, xR = 424;
+  const ins = inputs.filter((f) => f.value > 1e-9), outs = outputs.filter((f) => f.value > 1e-9);
+  const by = bypass && bypass.value > 1e-9 ? bypass : null;
+  const inSum = ins.reduce((t, f) => t + f.value, 0), outSum = outs.reduce((t, f) => t + f.value, 0);
+  if (inSum <= 0 && outSum <= 0) return `<figure class="chart"><figcaption>${esc(title)}</figcaption><p class="muted">No mass flows in this log.</p></figure>`;
+  const body = Math.max(inSum, outSum);
+  const gaps = Math.max(ins.length, outs.length) - 1 + (by ? 1 : 0);
+  const k = (H - T - B - GAP * 2 * Math.max(0, gaps)) / (body + (by ? by.value : 0));
+  const tip = (f, total, side) => `${f.label}: ${fmt(f.value, 3)} per creature\n${fmt((f.value / total) * 100, 0)}% of the mass ${side}`;
+  const band = (x1, a, x2, b, h, f, text) => {
+    const xm = (x1 + x2) / 2;
+    return `<path d="M${x1},${a} C${xm},${a} ${xm},${b} ${x2},${b} L${x2},${b + h} C${xm},${b + h} ${xm},${a + h} ${x1},${a + h} Z" fill="${f.color}" fill-opacity=".42" data-tip="${esc(text)}"/>`;
+  };
+  const label = (x, y, anchor, f) => `<text class="tick" x="${x}" y="${y + 4}" text-anchor="${anchor}" style="fill:var(--fg)">${esc(f.label)} <tspan style="fill:var(--muted)">${fmt(f.value, 2)}</tspan></text>`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+  const top = T + (by ? by.value * k + GAP * 2 : 0);
+  if (by) {
+    const h = by.value * k;
+    svg += band(xL + NODE, T, xR, T, h, by, `${by.label}: ${fmt(by.value, 3)} per creature\ntaken from the cell or the prey, sent straight to the cloud`);
+    svg += `<rect x="${xL}" y="${T}" width="${NODE}" height="${Math.max(1, h)}" rx="2" fill="${by.color}"/><rect x="${xR}" y="${T}" width="${NODE}" height="${Math.max(1, h)}" rx="2" fill="${by.color}"/>`;
+    svg += label(xL - 6, T + h / 2, "end", { label: "taken, not assimilated", value: by.value }) + label(xR + NODE + 6, T + h / 2, "start", by);
+  }
+  // the creature
+  svg += `<rect x="${xM}" y="${top}" width="${NODE}" height="${body * k}" rx="2" fill="var(--muted)" data-tip="${esc(`The creature: ${fmt(body, 3)} per creature went through its mass`)}"/>`;
+  svg += `<text class="tick" x="${xM + NODE / 2}" y="${top + body * k + 4 > H - 2 ? top - 4 : top + body * k + 14}" text-anchor="middle">creature</text>`;
+  let yl = top, ym = top;
+  for (const f of ins) {
+    const h = f.value * k;
+    svg += band(xL + NODE, yl, xM, ym, h, f, tip(f, inSum, "that came in"));
+    svg += `<rect x="${xL}" y="${yl}" width="${NODE}" height="${Math.max(1, h)}" rx="2" fill="${f.color}" data-tip="${esc(tip(f, inSum, "that came in"))}"/>`;
+    if (h >= 9) svg += label(xL - 6, yl + h / 2, "end", f);
+    yl += h + GAP; ym += h;
+  }
+  let yr = top; ym = top;
+  for (const f of outs) {
+    const h = f.value * k;
+    svg += band(xM + NODE, ym, xR, yr, h, f, tip(f, outSum, "that went out"));
+    svg += `<rect x="${xR}" y="${yr}" width="${NODE}" height="${Math.max(1, h)}" rx="2" fill="${f.color}" data-tip="${esc(tip(f, outSum, "that went out"))}"/>`;
+    if (h >= 9) svg += label(xR + NODE + 6, yr + h / 2, "start", f);
+    yr += h + GAP; ym += h;
+  }
+  svg += "</svg>";
+  return `<figure class="chart"><figcaption>${esc(title)}</figcaption>${svg}</figure>`;
 }
 
 function table(headers, rows, numeric = []) {
@@ -961,6 +1016,27 @@ ${legendOf(DEATHS.map((d, i) => [DEATH_LABEL[d], `var(--d-${i + 1})`]))}${topByG
     return [`<code>${shortId(s.id)}</code>`, genusLabel(s.genus), fmt(v("Start"), 2), stackBar(gainParts), fmt(gainParts.reduce((t, p) => t + p.value, 0), 2),
       stackBar(costParts), fmt(costParts.reduce((t, p) => t + p.value, 0), 2), fmt(v("GivenToChildren"), 2), fmt(v("End"), 2)];
   });
+  // mass flows of the mean creature of each trophic level, over all its species
+  const flowIn = [["Start", "at start", "var(--d-2)"], ["Photosynthesis", "photosynthesis", "var(--g-photo)"], ["FromPlants", "eaten from plants", "var(--plant)"], ["FromAnimals", "eaten from animals", "var(--herb)"]];
+  const hasFlowCols = all.some((s) => s.perCreature.avgMassNotAssimilated.value !== null);
+  const flowCharts = genera.filter((g) => g !== "unknown").map((g) => {
+    const group = all.filter((s) => s.genus === g);
+    const m = (k) => { const x = new WMean(); for (const s of group) x.add(s.perCreature[`avgMass${k}`].value, wc(s)); return Math.max(0, x.value ?? 0); };
+    const taken = m("TakenByPredator");
+    const inputs = flowIn.map(([k, l, c]) => ({ label: l, value: m(k), color: c }));
+    const outputs = [
+      ...COSTS.map((c, i) => ({ label: COST_LABEL[i].replace(/ \(.*\)/, ""), value: m(c), color: `var(--c-${i + 1})` })),
+      { label: "to children", value: m("GivenToChildren"), color: "var(--d-2)" },
+      { label: "taken by predators", value: taken, color: "var(--large)" },
+      { label: "kept, or back to the cell", value: Math.max(0, m("End") - taken), color: "var(--fg)" },
+    ];
+    return sankey(`${genusLabel(g)}: mass of the mean creature`, inputs, outputs, { label: "to the cloud", value: m("NotAssimilated"), color: "var(--lost)" });
+  });
+  const flowLegend = legendOf([["at start / to children", "var(--d-2)"], ["photosynthesis", "var(--g-photo)"], ["eaten from plants", "var(--plant)"], ["eaten from animals", "var(--herb)"],
+    ...COST_LABEL.map((l, i) => [l, `var(--c-${i + 1})`]), ["taken by predators", "var(--large)"], ["not assimilated, to the cloud", "var(--lost)"], ["kept, or back to the cell", "var(--fg)"]]);
+  sections.push(`<section class="panel"><h2>Mass flows</h2><p>Where the mass of a creature comes from and where it goes, for the mean creature of each trophic level (every species, weighted by its creatures, the living and the dead). Left, what came in: its mass at birth and what it assimilated. Right, what went out: the costs, which go to the cloud, the birth mass of its children, what a predator took when it was eaten, and the rest, still in the living or returned to the cell by the dead. ${hasFlowCols ? "Above the creature, what it took but did not assimilate (the assimilation efficiency): it goes straight to the cloud, never through its mass." : "This log is from before the columns <code>avgMassNotAssimilated</code> and <code>avgMassTakenByPredator</code>, so the chart cannot show what was not assimilated, and what predators took is inside the last flow."} Flows too thin to label are in the legend; hover any band.</p>
+${flowLegend}<div class="charts flows">${flowCharts.join("")}</div></section>`);
+
   sections.push(`<section class="panel"><h2>Mass balance of the main species</h2><p>Mean per creature (the living and the dead of each generation). Hover the bars to see each part.</p>
 ${legendOf([["photosynthesis", "var(--g-photo)"], ["from plants", "var(--plant)"], ["from animals", "var(--herb)"]])}${legendOf(COST_LABEL.map((l, i) => [l, `var(--c-${i + 1})`]))}
 ${table(["Species", "Genus", "At start", "Gains", "Total", "Costs", "Total", "To children", "At end"], balanceRows, [false, false, true, false, true, false, true, true, true])}</section>`);

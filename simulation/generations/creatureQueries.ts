@@ -18,7 +18,16 @@ export type MassBalance = {
   givenToChildren: number;
   /** start plus the gains minus the costs: its mass, or the mass it had when it died */
   end: number;
+  /** not part of the sum: taken from its cell or its prey but sent to the cloud, never through its mass */
+  notAssimilated: number;
+  /** not part of the sum: of the mass it had when it died, what its predator took (the rest returned to its cell) */
+  takenByPredator: number;
 };
+
+/** the mass the balance must end at: its mass if alive, the mass it had when it died otherwise */
+export function creatureRealMass(creature: Creature): number {
+  return creature.isAlive ? creature.mass : creature._mass.massAtDeath ?? 0;
+}
 
 export function creatureMassBalance(creature: Creature): MassBalance {
   const mass = creature._mass;
@@ -38,6 +47,8 @@ export function creatureMassBalance(creature: Creature): MassBalance {
     ...balance,
     end: balance.start + balance.photosynthesis + balance.fromPlants + balance.fromAnimals - balance.basal - balance.thinking
       - balance.moving - balance.attacking - balance.reproductionCost - balance.givenToChildren,
+    notAssimilated: mass.totalNotAssimilated,
+    takenByPredator: mass.takenByPredator,
   };
 }
 

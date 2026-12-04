@@ -28,7 +28,7 @@ export const creatureKey = (birthGen: number, id: number): string => `${birthGen
 
 const BALANCE_KEYS: (keyof MassBalance)[] = [
   "start", "photosynthesis", "fromPlants", "fromAnimals", "basal", "thinking", "moving", "attacking",
-  "reproductionCost", "givenToChildren", "end",
+  "reproductionCost", "givenToChildren", "end", "notAssimilated", "takenByPredator",
 ];
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 

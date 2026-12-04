@@ -6,7 +6,7 @@ import useWorldValue from "@/hooks/useWorldValue";
 import { getNetworkLabels } from "@/simulation/creature/brain/Helpers/networkLabels";
 import { GENUS_LABELS } from "./genusLabels";
 import { formatWeight } from "./NetworkDiagram";
-import { creatureMassBalance } from "@/simulation/generations/creatureQueries";
+import { creatureMassBalance, creatureRealMass } from "@/simulation/generations/creatureQueries";
 import { CostFields, Field, formatMass, GeneFields, Group, MassBalanceFields, Meter, YesNo } from "./InfoFields";
 
 interface Props {
@@ -154,7 +154,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
               balance={creatureMassBalance(creature)}
               eatsPrey={eatsPrey}
               endLabel={isInWorld ? "= Mass now" : "= Mass at death"}
-              realMass={isInWorld ? creature.mass : undefined}
+              realMass={creatureRealMass(creature)}
             />
           </Group>
         )}

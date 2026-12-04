@@ -224,6 +224,8 @@ export default class Creature {
       this.urgeToMove[1] = 0;
       this.brain.step();
       this.thinkCount++;
+      // an attack can leave it without mass
+      if (!this.isAlive) return;
     }
 
     // Calculate probability of movement
@@ -266,6 +268,8 @@ export default class Creature {
     this.attackCount++;
     // a kill is counted by CreatureAttack.eat, which knows the genus of the prey
     this._attack.attack(actionInputValue, targetDirection);
+    // its cost can leave it without mass: out of mass, like basal consumption
+    if (!this.isAlive) this.die("basalConsumption");
   }
 
   // MoveToPrey: an urge to move towards the closest prey found at the start of the thought, as
