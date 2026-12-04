@@ -4,7 +4,7 @@ import os from "os";
 import path from "path";
 import { crc32, createZip } from "@/simulation/log/zip";
 
-// the reader the log report and the species tree pages load (plain JS in public/)
+// the reader the log analysis page loads (plain JS in public/)
 const LogZip = require("../public/log-zip.js") as {
   readZip: (blob: Blob) => Promise<{ name: string; size: number; open: () => Promise<ReadableStream> }[]>;
   isZipName: (name: string) => boolean;

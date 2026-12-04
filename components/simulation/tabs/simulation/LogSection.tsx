@@ -270,24 +270,18 @@ export default function LogSection() {
           </Button>
         </div>
         <p className="text-xs">
-          To draw the tree of species, record the species from generation 1 with <b>All</b>: every species
-          seen in a generation gets a row at its end, also the ones that died out, with the species it came from.
-          Then open its .zip or its species file in the{" "}
-          <a className="underline" href="/species-tree.html" target="_blank" rel="noopener">species tree</a> page.
-          A recording keeps the options it started with.
-        </p>
-        <p className="text-xs">
-          The{" "}
-          <a className="underline" href="/log-report.html" target="_blank" rel="noopener">log report</a> page
-          reads the .zip (or the species, settings and creatures files) and shows why some species do better than others,
-          how complex their brains get, and which settings to change.
-        </p>
-        <p className="text-xs">
           Saving a snapshot or a recording downloads one <b>.zip</b> with the CSV files and the simulation as it
           is then, as a <b>.sim</b> file with the same name. For a recording stopped by a restart, a load or an extinction, it is the recorded
-          simulation as it was just before. Open it in the{" "}
-          <a className="underline" href="/energy-lab.html" target="_blank" rel="noopener">energy lab</a> page,
-          or load it in the Save tab, once taken out of the zip.
+          simulation as it was just before. Open the zip in the{" "}
+          <a className="underline" href="/log-analysis.html" target="_blank" rel="noopener">log analysis</a> page:
+          its <b>Report</b> shows why some species do better than others, how complex their brains get and which
+          settings to change, its <b>Species tree</b> draws how the species branch, and its <b>Energy lab</b> simulates
+          the mass of their creatures with the .sim. The .sim can also be loaded in the Save tab, once taken out of the zip.
+        </p>
+        <p className="text-xs">
+          To draw the tree of species, record the species from generation 1 with <b>All</b>: every species
+          seen in a generation gets a row at its end, also the ones that died out, with the species it came from.
+          A recording keeps the options it started with.
         </p>
         {message && <p role="status" className="text-sm">{message}</p>}
 

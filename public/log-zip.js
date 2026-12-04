@@ -1,6 +1,6 @@
 // Reads the entries of a zip file (the .zip the log saves, or one made by any zip tool) in the browser,
 // without a library: each entry is a slice of the file, inflated with DecompressionStream as it is read,
-// so a large entry is never read whole. Used by log-report.html and species-tree.html.
+// so a large entry is never read whole. Used by log-analysis.html.
 // No zip64 and no encryption. The writer is simulation/log/zip.ts.
 (function (root) {
   "use strict";

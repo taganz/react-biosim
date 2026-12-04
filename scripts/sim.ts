@@ -42,7 +42,7 @@ Options (they override the config file):
                                       (default: the base's seed, or a random one; printed in summary.json)
   --log                               record the log of species (and creatures, with LOG_CREATURES)
                                       at the end of every generation: log-settings.csv, log-species.csv, log-world.csv...
-                                      and log.zip with them and final.sim, for the log report page
+                                      and log.zip with them and final.sim, for the log analysis page
   --max-restarts <n>                  stop when the population dies out more than n times (default: 5)
   --max-seconds <s>                   stop after s seconds
   --progress <n>                      print a line every n generations (default: 10, 0: never)
@@ -208,7 +208,7 @@ async function main() {
   const finalSim = JSON.stringify(serializeSimulationData(wc, true));
   write("final.sim", finalSim);
   for (const file of logFiles) write(`log-${file.kind}.csv`, file.lines.join(""));
-  // the same files in one zip, as the app saves the log: the log report and species tree pages open it
+  // the same files in one zip, as the app saves the log: the log analysis page opens it
   if (logFiles.length > 0) {
     const zip = await createZip([
       ...logFiles.map((file) => ({ name: `log-${file.kind}.csv`, parts: file.lines })),

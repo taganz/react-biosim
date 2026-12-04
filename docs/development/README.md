@@ -64,9 +64,9 @@ simulation/              The engine: plain TypeScript, no React
   helpers/                 random.ts (the seeded random generator), helpers.ts
   constantsDefault.ts      Default constants and genus list
   startupScenario.ts       The default SimulationData: the app opens with it
-public/                  Scenario .sim files served to the Scenario tab, and standalone pages (energy lab, log
-                         report, species tree, brain-editor.html, which is generated); log-zip.js reads the
-                         log's zip for the log report and the species tree
+public/                  Scenario .sim files served to the Scenario tab, and standalone pages: log-analysis.html
+                         (report, species tree and energy lab of a log), with log-zip.js, which reads the log's
+                         zip, and brain-editor.html, which is generated
 scripts/                 sim.ts: command line of the headless runner (npm run sim, with tsx);
                          build-brain-editor.ts: builds public/brain-editor.html (npm run build:brain-editor)
 __tests__/               Jest tests for the engine; support/ holds TEST_SIMULATION_DATA
@@ -91,3 +91,4 @@ The reference pages are lists taken from the code. Update them in the same chang
 | A column of the log, or how species ids are made | [log-file.md](../reference/log-file.md) |
 | The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md) |
 | The brain editor page | [brain-editor.md](../user/brain-editor.md), and run `npm run build:brain-editor` |
+| The log analysis page (`public/log-analysis.html`) or the log files it reads | [log-analysis.md](../user/log-analysis.md) |

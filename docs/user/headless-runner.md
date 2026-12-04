@@ -83,7 +83,7 @@ npm run sim -- experiments/example.json --generations 50
 | `setup.sim` | The settings and map the run started with, and its seed: running it again (`--base results/<name>/setup.sim`) repeats the run. Load it in the app to watch the same configuration; delete `seed` from it to get a different run on every Restart. |
 | `final.sim` | The whole simulation at the end, with creatures and stats. Load it in the app, or continue it with `--base results/<name>/final.sim --resume`. |
 | `log-settings.csv`, `log-species.csv`, `log-world.csv`, `log-creatures.csv` | The [log](../reference/log-file.md), with `--log` only |
-| `log.zip` | With `--log` only: the log files above and `final.sim` in one zip, as the app saves the log. The log report and species tree pages open it as it is |
+| `log.zip` | With `--log` only: the log files above and `final.sim` in one zip, as the app saves the log. The [log analysis page](log-analysis.md) opens it as it is |
 
 **Status** is `completed`, `extinct` (the population died out more than `--max-restarts` times) or `timeout` (`--max-seconds`).
 
