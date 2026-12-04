@@ -444,35 +444,35 @@ export default function ScenarioSettings() {
             label="Cell water capacity"
             value={waterData.waterCellCapacity}
             onChange={(value) => setWaterValue("waterCellCapacity", value)}
-            step={0.1}
+            step={1}
             min={0}
           />
           <NumberInput
             label="Total water (per cell)"
             value={waterData.waterTotalPerCell}
             onChange={(value) => setWaterValue("waterTotalPerCell", value)}
-            step={0.1}
+            step={1}
             min={0}
           />
           <NumberInput
             label="Rain max per cell"
             value={waterData.waterRainMaxPerCell}
             onChange={(value) => setWaterValue("waterRainMaxPerCell", value)}
-            step={0.1}
+            step={1}
             min={0}
           />
           <NumberInput
             label="Initial water per cell"
             value={waterData.waterFirstRainPerCell}
             onChange={(value) => setWaterValue("waterFirstRainPerCell", value)}
-            step={0.1}
+            step={1}
             min={0}
           />
           <NumberInput
             label="Evaporation"
             value={waterData.waterEvaporationPerCellPerGeneration}
             onChange={(value) => setWaterValue("waterEvaporationPerCellPerGeneration", value)}
-            step={0.1}
+            step={1}
             min={0}
           />
           <SelectInput
