@@ -16,7 +16,7 @@ The id draws no random numbers, so a seeded run gives the same ids every time. C
 
 ## The files
 
-Each snapshot or recording is downloaded as one zip, `sim <code> log <gens>.zip`, with four or five files with the same name and a different ending. The log report and the species tree pages read the zip as it is; any zip tool unpacks it. Logs saved before the zip, and the headless runner, have the same files loose. The zip is made in the browser without a library ([zip.ts](../../simulation/log/zip.ts)) and read by [public/log-zip.js](../../public/log-zip.js); neither supports zip64, so the zip cannot go over 4 GB, far more than **Maximum rows** allows.
+Each snapshot or recording is downloaded as one zip, `sim <code> log <gens>.zip`, with four or five files with the same name and a different ending. The log report and the species tree pages read the zip as it is; any zip tool unpacks it. Logs saved before the zip have the same files loose. The headless runner writes them loose and also in `log.zip`. The zip is made in the browser without a library ([zip.ts](../../simulation/log/zip.ts)) and read by [public/log-zip.js](../../public/log-zip.js); neither supports zip64, so the zip cannot go over 4 GB, far more than **Maximum rows** allows.
 
 | File | Content |
 |---|---|
@@ -26,7 +26,7 @@ Each snapshot or recording is downloaded as one zip, `sim <code> log <gens>.zip`
 | `sim <code> log <gens> world.csv` | One row per recording: the population by trophic level and where the water is. Always written |
 | `sim <code> log <gens>.sim` | The simulation when the files were saved, as the Save tab saves it (without stats). For a recording stopped by a restart, a loaded file or an extinction, the running simulation is another run: the `.sim` is then the recorded one as it was just before (after an extinction, with no creatures left). It is missing only when the restart or load came during the pause between generations, when the world is half way. Once taken out of the zip, it can be loaded in the app or opened in the energy lab page (`/energy-lab.html`) |
 
-The settings file has the configuration when the recording started and the `.sim` the one when it was saved: they differ if the constants were changed in between. The headless runner does not write this `.sim`: with `--log` it already writes `final.sim`.
+The settings file has the configuration when the recording started and the `.sim` the one when it was saved: they differ if the constants were changed in between. The headless runner does not write this `.sim`: with `--log` it already writes `final.sim`, also inside `log.zip`.
 
 `<code>` is the simulation code; for a recording, the code of the run when it started, also after a restart or **Continue recording**. `<gens>` is the generation and step of a snapshot (`57 step 120`) or the first and last generation of a recording (`1-200`).
 

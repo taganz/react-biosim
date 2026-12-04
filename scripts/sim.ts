@@ -10,6 +10,7 @@ import {
 import { serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import { checkWaterSettings } from "@/simulation/water/checkWaterSettings";
+import { createZip } from "@/simulation/log/zip";
 
 type RunConfig = {
   name?: string;
@@ -41,6 +42,7 @@ Options (they override the config file):
                                       (default: the base's seed, or a random one; printed in summary.json)
   --log                               record the log of species (and creatures, with LOG_CREATURES)
                                       at the end of every generation: log-settings.csv, log-species.csv, log-world.csv...
+                                      and log.zip with them and final.sim, for the log report page
   --max-restarts <n>                  stop when the population dies out more than n times (default: 5)
   --max-seconds <s>                   stop after s seconds
   --progress <n>                      print a line every n generations (default: 10, 0: never)
@@ -194,7 +196,8 @@ async function main() {
       maxFitnessValue: average(lastRows, "maxFitnessValue"),
       durationMs: average(lastRows, "durationMs"),
     },
-    files: ["summary.json", "generations.csv", "setup.sim", "final.sim", ...logFiles.map((file) => `log-${file.kind}.csv`)],
+    files: ["summary.json", "generations.csv", "setup.sim", "final.sim", ...logFiles.map((file) => `log-${file.kind}.csv`),
+      ...(logFiles.length > 0 ? ["log.zip"] : [])],
   };
 
   fs.mkdirSync(outDir, { recursive: true });
@@ -202,8 +205,17 @@ async function main() {
   write("summary.json", JSON.stringify(summary, null, 2));
   write("generations.csv", toCsv(result.rows));
   write("setup.sim", JSON.stringify(result.setup, null, 2));
-  write("final.sim", JSON.stringify(serializeSimulationData(wc, true)));
+  const finalSim = JSON.stringify(serializeSimulationData(wc, true));
+  write("final.sim", finalSim);
   for (const file of logFiles) write(`log-${file.kind}.csv`, file.lines.join(""));
+  // the same files in one zip, as the app saves the log: the log report and species tree pages open it
+  if (logFiles.length > 0) {
+    const zip = await createZip([
+      ...logFiles.map((file) => ({ name: `log-${file.kind}.csv`, parts: file.lines })),
+      { name: "final.sim", parts: [finalSim] },
+    ]);
+    fs.writeFileSync(path.join(outDir, "log.zip"), new Uint8Array(await zip.arrayBuffer()));
+  }
 
   for (const warning of checkWaterSettings(wc.simData).warnings) print(`warning: ${warning}`);
   for (const key of result.unknownKeys) print(`warning: "${key}" is not a setting of the base; it was added but probably does nothing`);
