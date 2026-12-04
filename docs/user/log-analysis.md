@@ -1,0 +1,85 @@
+# Log analysis
+
+The **log analysis** page (`/log-analysis.html`, linked from *Simulation → Log*; the code is [public/log-analysis.html](../../public/log-analysis.html)) reads a [log](../reference/log-file.md) and shows it in three tabs:
+
+- [Report](#report): why some species do better than others and which settings hold back more complex brains.
+- [Species tree](#species-tree): how the species branch over the generations.
+- [Energy lab](#energy-lab): the mass of a creature step by step, with the constants and species of the `.sim` saved with the log.
+
+The page is a single file with no server code: it also works opened from disk, next to [public/log-zip.js](../../public/log-zip.js), which reads the zip. The files are read in the browser and not sent anywhere.
+
+## Loading a log
+
+Choose the `.zip` that saving the log downloads, or drop it anywhere on the page: the page reads the files inside without unpacking it. For a log with loose files (an older one or one of the headless runner), choose all its files at once, or drop them together: the browser does not let the page read the other files of the folder, so a file left out is missing, and the page says which ones are missing. It tells them apart by the end of their names:
+
+| File | Used by |
+|---|---|
+| `species.csv` | The report and the species tree. The report needs it |
+| `settings.csv` | The report, to decode the genomes |
+| `world.csv` | The report: the water and the rain |
+| `creatures.csv` | The report: who eats whom and the variation within species (optional) |
+| `.sim` (or `.json`) | The energy lab |
+
+They work with the names of the app and of the headless runner (`log-species.csv`…, `final.sim` in its `log.zip`), and with the ` (1)` the browser adds to a repeated download. The creatures file is read a piece at a time, also from inside the zip, so files of hundreds of MB work.
+
+A load replaces what the tabs that get a file show; a tab without a file in it keeps what it had, so a `.sim` alone loads only the energy lab. A dot in each tab shows whether it has something loaded. When the tab on screen gets nothing, the page moves to the first one that did.
+
+The tab on screen is in the address (`#report`, `#tree`, `#lab`), so a link can open one. The page can also load files served by the app, for example copied to `public/`:
+
+- `?zip=/<path>`: the zip of a log.
+- `?species=/<path>`: a species file, with the settings, world and creatures files and the `.sim` of the same log next to it (`… species.csv` → `… settings.csv`, `….sim`).
+- `?sim=/<path>`: a `.sim` for the energy lab.
+
+## Report
+
+- **Run** chooses the run when the log has several (after extinctions). It starts with the longest.
+- A species counts as **relevant** from a peak of 5 creatures; the page can change that.
+- **Download species summary** saves one row per species with its totals and its decoded circuit.
+
+The report has these sections:
+
+- **Settings** of the run.
+- **Diagnosis**: rules on the last third of the generations that point to the settings to change.
+- **Population** of each trophic level: plants, small animals and large animals. The report groups species by trophic level; logs without the `trophicLevel` column count their animals (`attack_plant`) as small.
+- With the world file, **Water and carrying capacity**: the rain of each generation against the rain setting on every cell and the rains that did not fall, where the water is over time, the share held by the creatures, how full the cells are and the mean mass per plant and animal, with rules in the diagnosis for water stuck in the cloud, water left in the cells, water that limits the population, a cloud that runs dry, and an inverted biomass pyramid.
+- **Most successful species**, measured four ways: duration, creatures × generations, peak, and clade (the species and all its descendants).
+- **Successful, relevant and ephemeral species compared**: brain, mass gained and spent, children, causes of death.
+- **Mutations that work**: each daughter species compared with its parent.
+- **Changes of the dominant species**.
+- **Complexity over time**: genes, connections left after pruning, internal neurons, share of environment and clock sensors, and number of distinct behaviours.
+- **Mass flows**: a Sankey for each trophic level, with the mean creature of every species weighted by its creatures. Left, what came in (mass at start, photosynthesis, eaten from plants and from animals); right, what went out (each cost, given to children, taken by predators, and the rest, still in the living or returned to the cell by the dead). Over the creature, what it took but did not assimilate, which goes straight to the cloud. Logs without `avgMassNotAssimilated` and `avgMassTakenByPredator` (before December 2026) show no such band, and what predators took stays in the last flow.
+- **Mass balance** of the main species.
+- With the creatures file, **who eats whom** and the **variation within species**.
+
+The genomes are decoded and pruned as `CreatureBrain` does, with the sensors, actions and Max neurons of the settings file; without the settings file the report has no circuits. Genomes written after a change of these during the recording are decoded wrongly.
+
+## Species tree
+
+It needs a species file recorded from generation 1 with **Which ones**: **All** ([why](../reference/log-file.md#drawing-the-tree-of-species)). The generation axis covers only the generations in the file, so a recording that starts later than generation 1 is not drawn with an empty stretch before it:
+
+- **Run** chooses the simulation code when the file has several runs (after extinctions).
+- **Thickness**: `alive` at each row, or `peakAlive`.
+- **Hide species with fewer than** *n* creatures at their peak (default 5). With **add hidden species to their visible ancestor** their creatures are added to the band of their nearest shown ancestor, so the bands keep the whole population.
+- **Scale**, **Colour** (genus or genome colour) and **lines to the parent**.
+- Hover a band to see the species; click it to highlight its ancestors and descendants and open its details: in a side panel next to the tree on wide screens (1100 px or more), below the tree otherwise. Drag the bar between the tree and the side panel (or focus it and use the arrow keys) to change their widths; the page remembers the width, and a double-click on the bar goes back to the default. **Find species** opens a species by the start of its id, also one hidden by the filter. **Close** or Esc clears it.
+- The details show everything the file has about the species:
+  - **Identity**: genus, genome colour, genes, `firstGen`, its first and last row, and how many rows and generations it has.
+  - **Lineage**: the species it came from, all its ancestors, the species it gave (most numerous first) and how many descendants it has. Each id opens that species.
+  - **Over its life**: most creatures at once, creatures born and died (summed from the last row of each generation), the average age at death and the share of each cause of death, weighted by the deaths of each generation.
+  - Sensors and actions used, the genome and, with `aliveCreatures`, the creatures alive in its last row. **Copy** copies the id or the genome.
+  - **The same in every row**: the columns whose value never changes.
+  - **Over time**: a chart of one column. **Every row**: a table of the other columns, one row per row of the file. Clicking a column header draws it; clicking it again sorts the table by it.
+  - **Download its rows** saves the rows of the species, with every column, as a CSV.
+  - **Simulate in the energy lab**, next to the genome, pastes it in the [Energy lab](#energy-lab) and simulates it in the simulator of its genus.
+
+## Energy lab
+
+Two simulators, a plant and an animal, apply the mass rules of the engine step by step: basal cost, thinking, photosynthesis, eating, moving, attacking and reproducing. Without a `.sim` they use the startup values of the engine (`startupScenario.ts`).
+
+- The strip at the top says what the `.sim` has: its code, steps per generation, world size, whether metabolism is on, and its species, creatures, actions and sensors. Notices warn about metabolism being off and about sensor or action names the engine no longer knows.
+- **Scenario constants**: the metabolism constants of the file, where each one came from (the file, or the startup value when it is missing), and an input to try another value. **Back to the values of the file** undoes the changes.
+- Each simulator has a **Species** (the most numerous plant and animal of the file are loaded first) or a **Generic** creature, and controls for its genome (primary and other genes, sensors, actions, stamina, maximum age), its feeding (photosynthesis output, water of the cell, attack and prey) and its behaviour (moving, reproducing). They show the balance per step at birth, the first reproduction, the children in its life, when and why it dies, the least photosynthesis or prey it needs, the mass over its life (expected, the central 80% of 200 sampled lives, the median, and the real creatures of the file), where it gains and spends mass, and a map of the expected children by two of the controls (click a cell to use its values).
+- **Copy genome** copies the genes of the species in hexadecimal, as the app copies them. **Copy JSON** copies it as an entry of `POPULATION_DEFAULT_SPECIES`, to start a run with it ([Default Species](../reference/population-and-selection.md#default-species-defaultspeciespopulation)). **Paste genome** simulates a genome copied from the app, from these buttons or from another file; pasted genomes are listed in the *Pasted* group of both simulators.
+- **Species of the file**: every species of the `.sim`, with its genus, genes, stamina, actions, sensors, creatures, mean mass and fixed cost per step. **Simulate** loads one in its simulator.
+
+The genes are read with the lists of sensors and actions of the file, in the order of the current table of the engine, so a species is read as it evolved only if those lists did not change. The genus comes from every connection of the genome, while the engine uses the ones left after pruning, and the cost of thinking counts the sensors and actions without pruning: both are approximate. The lab models animals with the small-animal constants.

@@ -438,6 +438,12 @@ export function simFileName(files: LogFile[]): string | null {
   return settings ? settings.name.replace(/ settings\.csv$/, ".sim") : null;
 }
 
+/** the name of the .zip the app saves the log files in: the one of their settings file, ending in .zip */
+export function zipFileName(files: LogFile[]): string | null {
+  const settings = files.find((file) => file.kind === "settings");
+  return settings ? settings.name.replace(/ settings\.csv$/, ".zip") : null;
+}
+
 /** the LOG_* options in a constants object, without the other constants */
 export function pickLogOptions(constants: Record<string, unknown> | undefined): Partial<LogOptions> {
   const result: Record<string, unknown> = {};

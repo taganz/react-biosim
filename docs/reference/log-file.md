@@ -16,7 +16,7 @@ The id draws no random numbers, so a seeded run gives the same ids every time. C
 
 ## The files
 
-Each snapshot or recording is downloaded as four or five files with the same name and a different ending:
+Each snapshot or recording is downloaded as one zip, `sim <code> log <gens>.zip`, with four or five files with the same name and a different ending. The [log analysis page](../user/log-analysis.md) reads the zip as it is; any zip tool unpacks it. Logs saved before the zip have the same files loose. The headless runner writes them loose and also in `log.zip`. The zip is made in the browser without a library ([zip.ts](../../simulation/log/zip.ts)) and read by [public/log-zip.js](../../public/log-zip.js); neither supports zip64, so the zip cannot go over 4 GB, far more than **Maximum rows** allows.
 
 | File | Content |
 |---|---|
@@ -24,9 +24,9 @@ Each snapshot or recording is downloaded as four or five files with the same nam
 | `sim <code> log <gens> species.csv` | One row per species, with **Species** on (`LOG_SPECIES`, default on) |
 | `sim <code> log <gens> creatures.csv` | One row per creature, with **Creatures** on (`LOG_CREATURES`, default off) |
 | `sim <code> log <gens> world.csv` | One row per recording: the population by trophic level and where the water is. Always written |
-| `sim <code> log <gens>.sim` | The simulation when the files were saved, as the Save tab saves it (without stats). For a recording stopped by a restart, a loaded file or an extinction, the running simulation is another run: the `.sim` is then the recorded one as it was just before (after an extinction, with no creatures left). It is missing only when the restart or load came during the pause between generations, when the world is half way. It can be loaded in the app or opened in the energy lab page (`/energy-lab.html`) |
+| `sim <code> log <gens>.sim` | The simulation when the files were saved, as the Save tab saves it (without stats). For a recording stopped by a restart, a loaded file or an extinction, the running simulation is another run: the `.sim` is then the recorded one as it was just before (after an extinction, with no creatures left). It is missing only when the restart or load came during the pause between generations, when the world is half way. The energy lab of the [log analysis page](../user/log-analysis.md#energy-lab) reads it from the zip; once taken out of it, it can be loaded in the app |
 
-The settings file has the configuration when the recording started and the `.sim` the one when it was saved: they differ if the constants were changed in between. The headless runner does not write this `.sim`: with `--log` it already writes `final.sim`.
+The settings file has the configuration when the recording started and the `.sim` the one when it was saved: they differ if the constants were changed in between. The headless runner does not write this `.sim`: with `--log` it already writes `final.sim`, also inside `log.zip`.
 
 `<code>` is the simulation code; for a recording, the code of the run when it started, also after a restart or **Continue recording**. `<gens>` is the generation and step of a snapshot (`57 step 120`) or the first and last generation of a recording (`1-200`).
 
@@ -145,47 +145,6 @@ A timeline where each species is a line, as thick as its creatures, branching fr
 - Every mutation makes a species, so most species have one or two creatures and live a generation. Filter them when drawing (for example `peakAlive` of at least 5), and hang the branches of the hidden ones on their nearest visible ancestor, going up `speciesParentId`.
 - In continuous runs, use the time windows as generations, or **Also every** steps with `step` for a finer x axis.
 
-The app draws it in the **species tree** page (`/species-tree.html`, linked from *Simulation → Log*; the code is [public/species-tree.html](../../public/species-tree.html)). Open a species file in it, or drop the file on it. The generation axis covers only the generations in the file, so a recording that starts later than generation 1 is not drawn with an empty stretch before it:
+The **Species tree** tab of the [log analysis page](../user/log-analysis.md#species-tree) draws it.
 
-- **Run** chooses the simulation code when the file has several runs (after extinctions).
-- **Thickness**: `alive` at each row, or `peakAlive`.
-- **Hide species with fewer than** *n* creatures at their peak (default 5). With **add hidden species to their visible ancestor** their creatures are added to the band of their nearest shown ancestor, so the bands keep the whole population.
-- **Scale**, **Colour** (genus or genome colour) and **lines to the parent**.
-- Hover a band to see the species; click it to highlight its ancestors and descendants and open its details: in a side panel next to the tree on wide screens (1100 px or more), below the tree otherwise. Drag the bar between the tree and the side panel (or focus it and use the arrow keys) to change their widths; the page remembers the width, and a double-click on the bar goes back to the default. **Find species** opens a species by the start of its id, also one hidden by the filter. **Close** or Esc clears it.
-- The details show everything the file has about the species:
-  - **Identity**: genus, genome colour, genes, `firstGen`, its first and last row, and how many rows and generations it has.
-  - **Lineage**: the species it came from, all its ancestors, the species it gave (most numerous first) and how many descendants it has. Each id opens that species.
-  - **Over its life**: most creatures at once, creatures born and died (summed from the last row of each generation), the average age at death and the share of each cause of death, weighted by the deaths of each generation.
-  - Sensors and actions used, the genome and, with `aliveCreatures`, the creatures alive in its last row. **Copy** copies the id or the genome.
-  - **The same in every row**: the columns whose value never changes.
-  - **Over time**: a chart of one column. **Every row**: a table of the other columns, one row per row of the file. Clicking a column header draws it; clicking it again sorts the table by it.
-  - **Download its rows** saves the rows of the species, with every column, as a CSV.
-
-The page loads a file served by the app with `?csv=/<path>`, for example a file copied to `public/`.
-
-## Analysis report
-
-The **log report** page (`/log-report.html`, linked from *Simulation → Log*; the code is [public/log-report.html](../../public/log-report.html)) shows why some species do better than others and which settings hold back more complex brains.
-
-- Choose all the files of one log at once, or drop them on the page together: the browser does not let the page read the other files of the folder, so a file left out is missing from the report, and the page says which ones are missing. It tells them apart by the end of their names: `species.csv` (needed), `settings.csv` (needed to decode the genomes), `world.csv` (the water and the rain) and `creatures.csv` (optional). They work with the names of the app and of the headless runner (`log-species.csv`…), and with the ` (1)` the browser adds to a repeated download. The files are read in the browser. The creatures file is read a piece at a time, so files of hundreds of MB work.
-- **Run** chooses the run when the log has several (after extinctions). It starts with the longest.
-- A species counts as **relevant** from a peak of 5 creatures; the page can change that.
-- **Download species summary** saves one row per species with its totals and its decoded circuit.
-- `?species=/<path>` loads a species file served by the app, and the settings and creatures files with the same name next to it.
-
-The report has these sections:
-
-- **Settings** of the run.
-- **Diagnosis**: rules on the last third of the generations that point to the settings to change.
-- **Population** of each trophic level: plants, small animals and large animals. The report groups species by trophic level; logs without the `trophicLevel` column count their animals (`attack_plant`) as small.
-- With the world file, **Water and carrying capacity**: the rain of each generation against the rain setting on every cell and the rains that did not fall, where the water is over time, the share held by the creatures, how full the cells are and the mean mass per plant and animal, with rules in the diagnosis for water stuck in the cloud, water left in the cells, water that limits the population, a cloud that runs dry, and an inverted biomass pyramid.
-- **Most successful species**, measured four ways: duration, creatures × generations, peak, and clade (the species and all its descendants).
-- **Successful, relevant and ephemeral species compared**: brain, mass gained and spent, children, causes of death.
-- **Mutations that work**: each daughter species compared with its parent.
-- **Changes of the dominant species**.
-- **Complexity over time**: genes, connections left after pruning, internal neurons, share of environment and clock sensors, and number of distinct behaviours.
-- **Mass flows**: a Sankey for each trophic level, with the mean creature of every species weighted by its creatures. Left, what came in (mass at start, photosynthesis, eaten from plants and from animals); right, what went out (each cost, given to children, taken by predators, and the rest, still in the living or returned to the cell by the dead). Over the creature, what it took but did not assimilate, which goes straight to the cloud. Logs without `avgMassNotAssimilated` and `avgMassTakenByPredator` (before December 2026) show no such band, and what predators took stays in the last flow.
-- **Mass balance** of the main species.
-- With the creatures file, **who eats whom** and the **variation within species**.
-
-The genomes are decoded and pruned as `CreatureBrain` does, with the sensors, actions and Max neurons of the settings file. Genomes written after a change of these during the recording are decoded wrongly.
+The [log analysis page](../user/log-analysis.md#report) also has a **Report** of the log: which species did best and why, which mutations helped, how complex the brains got, and a diagnosis of the settings to change.
