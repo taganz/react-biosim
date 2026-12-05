@@ -9,6 +9,7 @@ import {
 import Button from "@/components/global/Button";
 import { useCallback, useEffect } from "react";
 import { RainArea } from "@/simulation/world/areas/rain/RainArea";
+import { RadiationArea } from "@/simulation/world/areas/radiation/RadiationArea";
 import WorldObject from "@/simulation/world/objects/WorldObject";
 import { FaArrowDown, FaArrowUp, FaClone, FaTrash } from "react-icons/fa";
 
@@ -26,6 +27,11 @@ export default function MapDesignerLayerProperties() {
   const selectedRainArea =
     selectedObject && "rain" in selectedObject
       ? (selectedObject as RainArea)
+      : undefined;
+
+  const selectedRadiationArea =
+    selectedObject && "radiation" in selectedObject
+      ? (selectedObject as RadiationArea)
       : undefined;
 
   // the objects are atom state: change a clone of the selected one
@@ -66,6 +72,12 @@ export default function MapDesignerLayerProperties() {
   const updateRain = (value: number) => {
     if (selectedRainArea && !isNaN(value)) {
       update((obj) => ((obj as RainArea).rain = Math.max(0, value)));
+    }
+  };
+
+  const updateRadiation = (value: number) => {
+    if (selectedRadiationArea && !isNaN(value)) {
+      update((obj) => ((obj as RadiationArea).radiation = Math.max(0, value)));
     }
   };
 
@@ -154,6 +166,18 @@ export default function MapDesignerLayerProperties() {
                 label="Rain weight"
                 value={selectedRainArea.rain}
                 onChange={updateRain}
+                step={0.25}
+                min={0}
+              />
+            </div>
+          )}
+
+          {selectedRadiationArea && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberInput
+                label="Radiation (× mutation probabilities)"
+                value={selectedRadiationArea.radiation}
+                onChange={updateRadiation}
                 step={0.25}
                 min={0}
               />

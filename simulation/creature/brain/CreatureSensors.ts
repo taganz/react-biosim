@@ -15,7 +15,7 @@ const enum SensorCode {
   HorizontalBorderDistance, VerticalBorderDistance, BorderDistance,
   TouchNorth, TouchEast, TouchSouth, TouchWest, Pain, PopulationDensity, Mass,
   PreyDistance, PreyNorth, PreyEast, PreySouth, PreyWest, PredatorDistance, PredatorDirection,
-  PreyProximity, Threat,
+  PreyProximity, Threat, Radiation,
 }
 
 // the sensors that read the closest prey, found by one search shared by all of them
@@ -67,7 +67,8 @@ export type SensorName =
   | "PredatorDistance"      // 22
   | "PredatorDirection"     // 23
   | "PreyProximity"         // 24
-  | "Threat";               // 25
+  | "Threat"                // 25
+  | "Radiation";            // 26
 
 export type Sensor = {
   name: SensorName;
@@ -268,6 +269,14 @@ export default class CreatureSensors {
     // the closest creature that can eat this one (positive) or that this one can eat (negative)
     Threat: {
       name: "Threat",
+      enabled: false,
+      neuronCount: 1,
+      compatibleGenus: ["plant", "animal"],
+      mainGenus: null,
+    },
+    // the radiation of the creature's cell, r / (1 + r): 0 without radiation, 0.5 at the normal level of a map without radiation areas
+    Radiation: {
+      name: "Radiation",
       enabled: false,
       neuronCount: 1,
       compatibleGenus: ["plant", "animal"],
@@ -577,6 +586,11 @@ export default class CreatureSensors {
           const threat = sensedThreat !== undefined ? sensedThreat : CreatureSensors.searchThreat(creature);
           const radius = Math.abs(creature.generations.worldController.simData.constants.DETECT_RADIUS);
           value = threat ? threat.value * (radius + 1 - threat.distance) / radius : 0;
+          break;
+        }
+        case SensorCode.Radiation: {
+          const radiation = creature.generations.grid.radiation.at(position[0], position[1]);
+          value = radiation / (1 + radiation);
           break;
         }
         default:

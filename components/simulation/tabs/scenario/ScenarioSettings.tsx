@@ -41,6 +41,7 @@ import { DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
 import CreatureGenus from "@/simulation/creature/CreatureGenus";
 import { KnownTrophicLevel, kindOfLevel } from "@/simulation/creature/genus";
 import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
+import { RADIATION_HALF_LIFE_DEFAULT } from "@/simulation/radiation/radiationDefaults";
 
 const getPrettyName = (name: string) => name.replace(/([A-Z])/g, " $1").trim();
 
@@ -696,6 +697,13 @@ export default function ScenarioSettings() {
             step={0.001}
             min={0}
             max={1}
+          />
+          <NumberInput
+            label="Radiation half-life (steps)"
+            value={worldGenerationsData.radiationHalfLife ?? RADIATION_HALF_LIFE_DEFAULT}
+            onChange={(value) => setGenerationsValue("radiationHalfLife", Math.max(1, value))}
+            step={10}
+            min={1}
           />
         </div>
       </ScenarioSection>

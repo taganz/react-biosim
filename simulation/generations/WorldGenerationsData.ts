@@ -23,6 +23,8 @@ export default interface WorldGenerationsData {
     mutationProbability: number;
     deletionRatio: number;
     geneInsertionDeletionProbability: number;
+    /** steps for the radiation a pulse adds to fall to half; older files have none (see RADIATION_HALF_LIFE_DEFAULT) */
+    radiationHalfLife?: number;
     enabledSensors: SensorName[];
     enabledActions: ActionName[];
     metabolismEnabled: boolean;

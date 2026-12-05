@@ -6,7 +6,7 @@ import {WorldEvents} from "@/simulation/events/WorldEvents";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom} from "./store";
-import { showWaterAtom } from "./store/guiControlsAtoms";
+import { showWaterAtom, showRadiationAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
 import { Species } from "@/simulation/creature/Species";
 import Creature from "@/simulation/creature/Creature";
 import type { Gene } from "@/simulation/creature/brain/Genome";
@@ -35,6 +35,10 @@ export default function SimulationCanvas({ className }: Props) {
   const [selectedCell, setSelectedCell] = useAtom(selectedCellAtom);
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const showWater = useAtomValue(showWaterAtom);
+  const showRadiation = useAtomValue(showRadiationAtom);
+  const radiationTool = useAtomValue(radiationToolAtom);
+  const pulseRadius = useAtomValue(radiationPulseRadiusAtom);
+  const pulseIntensity = useAtomValue(radiationPulseIntensityAtom);
 
   useEffect(
     function instantiateWorld() {
@@ -105,6 +109,13 @@ export default function SimulationCanvas({ className }: Props) {
     [worldCanvas, showWater]
   );
 
+  useEffect(
+    function syncShowRadiation() {
+      worldCanvas?.setShowRadiation(showRadiation);
+    },
+    [worldCanvas, showRadiation]
+  );
+
   // Creature selection lives here (not in a tab) so it works whatever tab is open
   useEffect(
     function bindCanvasMouseEvents() {
@@ -112,6 +123,11 @@ export default function SimulationCanvas({ className }: Props) {
 
       const onClick = (e: MouseEvent) => {
         const [worldX, worldY] = worldCanvas.mouseEventPosToWorld(e);
+        // the radiation tool of Simulation → Radiation: a pulse instead of a selection
+        if (radiationTool) {
+          worldController.irradiate(worldX, worldY, pulseRadius, pulseIntensity);
+          return;
+        }
         const creature = worldController.grid.cell(worldX, worldY).creature;
         userSelectCreature(creature ?? null);
         setSelectedSpecies(
@@ -127,6 +143,8 @@ export default function SimulationCanvas({ className }: Props) {
           const [worldX, worldY] = worldCanvas.mouseEventPosToWorld(e);
           worldCanvas.redraw();
           worldCanvas.drawRectStroke(worldX, worldY, 1, 1, "rgba(0,0,0,0.5)", 1.5);
+          // the cells the pulse would reach
+          if (radiationTool) worldCanvas.drawCircleStroke(worldX, worldY, pulseRadius, "rgba(150,0,220,0.9)");
         }
       };
 
@@ -137,7 +155,8 @@ export default function SimulationCanvas({ className }: Props) {
         worldCanvas.canvas.removeEventListener("mousemove", onMouseMove);
       };
     },
-    [worldController, worldCanvas, userSelectCreature, setSelectedSpecies, setSelectedCell]
+    [worldController, worldCanvas, userSelectCreature, setSelectedSpecies, setSelectedCell,
+      radiationTool, pulseRadius, pulseIntensity]
   );
 
   // the creatures are replaced at the start of each generation, so the selection moves to a

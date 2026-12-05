@@ -33,6 +33,7 @@ export function serializeWorldGenerationData(worldController: WorldController)
     mutationProbability: wg.mutationProbability,
     deletionRatio: wg.deletionRatio,
     geneInsertionDeletionProbability: wg.geneInsertionDeletionProbability,
+    radiationHalfLife: wg.radiationHalfLife,
     enabledSensors: sensors,
     enabledActions: actions,
     metabolismEnabled: wg.metabolismEnabled,

@@ -21,4 +21,5 @@ export type SavedSimulationData = {
     startGenomes?: SavedStartGenome[];
     /** Water of each cell, row by row (y, then x), saved with the creatures. Older files do not have it */
     cellWater?: number[];
+    cellRadiation?: number[];
 }

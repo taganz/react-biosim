@@ -250,6 +250,8 @@ export default class WorldController {
       : sourceCreatures.map((creature) => creature.brain.genome);
     // the cells keep their water, like the creatures keep their mass: the first rain would refill them
     const cellWater = creatures ? WorldWater.cellWater(this.grid) : sim.cellWater;
+    // and the radiation of the pulses, over the normal levels of the new map
+    const cellRadiation = creatures ? this.grid.radiation.excess() : sim.cellRadiation;
     // a hot change goes on with the same random numbers
     if (!creatures) {
       this.restoreRandom(sim.worldControllerData);
@@ -282,6 +284,7 @@ export default class WorldController {
     if (!cellWater || !this.worldWater.restoreCells(this.grid, cellWater)) {
       this.worldWater.firstRain(this.grid);
     }
+    if (cellRadiation) this.grid.radiation.restoreExcess(cellRadiation);
     this.generations.startGenomes = startGenomes;
     // a hot change keeps the history of the running simulation; sim.stats is the one from load time.
     // A file without stats starts an empty history.
@@ -487,6 +490,9 @@ export default class WorldController {
       this.generationRegistry.recordStepRain(this.worldWater.rain(this.grid, 1 / this.stepsPerGen));
     }
 
+    // the radiation of the pulses falls back towards the normal level of each cell
+    this.grid.radiation.decay(this.generations.radiationHalfLife);
+
     // Compute step of every creature
     const numberOfSurvivorsThisStep : number = this.generations.step();
     
@@ -611,6 +617,21 @@ export default class WorldController {
 
 
   /** waits for a creature with this id to be born (null stops waiting) */
+  /**
+   * A pulse of radiation centred on cell (x, y): see GridRadiation.pulse(). The births of the
+   * creatures in those cells mutate more until it decays. Redraws the world, also while paused.
+   * Returns the number of cells raised
+   */
+  irradiate(x: number, y: number, radius: number, intensity: number): number {
+    if (!this.grid.isTileInsideWorld(x, y)) return 0;
+    const cells = this.grid.radiation.pulse(x, y, radius, intensity);
+    if (cells > 0) {
+      this.dispatchRedraw();
+      this.notifyStateChange();
+    }
+    return cells;
+  }
+
   watchCreatureId(id: number | null): void {
     this.watchedCreatureId = id;
     this.notifyStateChange();

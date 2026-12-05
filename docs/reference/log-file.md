@@ -122,6 +122,7 @@ One row each time the rows of species and creatures are written, with the whole 
 | `cellCapacity` | The most water all the cells can hold together |
 | `rainTotal` | Water that has fallen from the cloud to the cells since the world was made: the rains and the first rains. It adds up, so the rain between two rows is the difference. It starts again at 0 in a new world: a restart, a loaded file or **Update simulation** |
 | `rainMissed` | Rains that did not fall since the world was made, because the cloud had less water than the rain. In continuous runs each step is a rain |
+| `radiationExcess` | The radiation the [pulses](../model/world.md#radiation) added that has not decayed yet, summed over the cells. 0 without pulses |
 
 The water caps the biomass: a creature's mass is water taken from the cells (photosynthesis) or from its prey, so the creatures can never hold more than `waterTotal`. Where the water is shows what limits the population: the cloud (rain), the cells (plants that cannot take it), or the creatures (the total water).
 

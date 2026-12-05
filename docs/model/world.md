@@ -28,6 +28,7 @@ The map is a list of objects ([WorldObject.ts](../../simulation/world/objects/Wo
 | Rectangle, Ellipse | — | yes | Obstacle. Blocks movement. The touch sensors detect it. |
 | Reproduction area (rectangle or ellipse) | 0 | no | Used by the *Inside Reproduction Area* selection method. |
 | Rain area (rectangle or ellipse) | 1 | no | Where it rains with the `rainTypeZones` rain type (see [Water](#water)), in proportion to its **Rain weight** (`rain`, 1 by default). It has no effect on creatures. Files saved before November 2026 have health areas instead, which load as rain areas with their health value as weight. |
+| Radiation area (rectangle or ellipse) | 3 | no | Where the mutation probabilities apply, multiplied by its **Radiation** weight (`radiation`, 1 by default). See [Radiation](#radiation). |
 | Spawn area (rectangle) | 2 | no | Used by the *Asexual Zone* and *Default Species* population strategies. With several, generation 1 is split among them by size, and children are placed in their parent's area. |
 
 The world's edges block movement like an obstacle, and the touch sensors read them as solid.
@@ -66,3 +67,14 @@ The total amount of water is fixed and is split between three stores ([WorldWate
 - In generational runs with the classic selection methods, all water is **reset** at the end of every generation, followed by a new first rain. Continuous runs, and the Reproduction selection method, carry water over between generations.
 
 The **Water** section in the *Simulation* tab shows the three stores. Their sum should stay constant. Its **Show water in cells** option paints the water of each empty cell on the world, as a percentage of the cell's capacity.
+
+## Radiation
+
+Every cell has a radiation level ([GridRadiation.ts](../../simulation/radiation/GridRadiation.ts)). It multiplies the **Mutation probability** and the **Insertion/Deletion probability** of the children born from a parent standing in that cell (see [Mutation](brain.md#mutation)). The probabilities are capped at 1.
+
+- **Normal level.** Without radiation areas on the map it is 1 in every cell, so the probabilities are the ones of the Scenario tab. With radiation areas it is the sum of the **Radiation** weights of the areas covering the cell (a weight below 0 counts as 0), and 0 outside them: creatures born there do not mutate.
+- **Pulses.** With **Click on the world to send a pulse** in the *Simulation* tab (section *Radiation*), a click raises the radiation of the cells within **Pulse radius** of the clicked cell. The clicked cell gets **Pulse intensity** more, and the extra falls linearly with the distance to `intensity / (radius + 1)` at the edge. Pulses add up. Radiation areas do not change a pulse.
+- **Decay.** Every step, the radiation above the normal level of each cell is multiplied by `0.5 ^ (1 / half-life)`, so it halves every **Radiation half-life** steps (Scenario tab, *Mutations*). Below 0.001 above the normal level the cell is back at it.
+- The **Radiation** sensor reads the radiation `r` of the creature's cell as `r / (1 + r)`.
+
+A pulse is the user's click, so a run with pulses does not repeat with the same seed. The extra radiation is saved with a running simulation (`cellRadiation`) and kept by **Update simulation**; a restart, a setup or a generation start begins without it. **Show radiation in cells** paints each cell purple, more opaque the higher its radiation.

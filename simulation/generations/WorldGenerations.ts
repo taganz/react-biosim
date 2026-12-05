@@ -24,6 +24,7 @@ import { SimulationType } from "./SimulationType";
 import { GeneDecoding } from "../creature/brain/geneTranslation";
 import { addAnimalOldAgeDeath, computeAnimalGenomeStats, AnimalGenomeStats, AnimalOldAgeDeaths } from "./creatureQueries";
 import { countsByArea, positionInArea, spawnAreas } from "./population/spawnZones";
+import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
 
 
 // doesn't know currentStep nor currentGeneration, uses worldController
@@ -52,6 +53,8 @@ export default class WorldGenerations {
   mutationProbability: number = 0;
   deletionRatio : number;
   geneInsertionDeletionProbability: number = 0;
+  /** steps for the radiation a pulse adds to fall to half */
+  radiationHalfLife: number = RADIATION_HALF_LIFE_DEFAULT;
   sensors: CreatureSensors;
   enabledSensors: SensorName[];
   enabledActions: ActionName[];
@@ -102,6 +105,7 @@ export default class WorldGenerations {
     this.mutationProbability = worldGenerationsData.mutationProbability;
     this.deletionRatio = worldGenerationsData.deletionRatio;
     this.geneInsertionDeletionProbability = worldGenerationsData.geneInsertionDeletionProbability;
+    this.radiationHalfLife = worldGenerationsData.radiationHalfLife ?? RADIATION_HALF_LIFE_DEFAULT;
     this.sensors = new CreatureSensors();
     this.actions = new CreatureActions (worldController.simData.worldControllerData.ACTION_ATTACK_OFFSET);
     this.sensors.loadFromList(worldGenerationsData.enabledSensors);
@@ -253,18 +257,26 @@ export default class WorldGenerations {
   }
 
 
+  // the radiation of a cell; 1 if the position is not in the world
+  private radiationAt([x, y]: GridPosition): number {
+    return this.grid.isTileInsideWorld(x, y) ? this.grid.radiation.at(x, y) : 1;
+  }
+
   // creates a new creature, add to currentCreatures, add to grid, mutate genome.
   // parent is the creature the genome comes from, recorded for the lineage
   public newCreature(position : GridPosition, firstGeneration: boolean, genome?: Genome, parent?: Creature) : Creature {
     const traitRules = this.traitGeneRules();
     const randomGenome = !genome;
     if (genome && !firstGeneration) {
+      // the radiation of the parent's cell (or of the birth cell, without a parent) multiplies
+      // the mutation probabilities; it is 1 on maps without radiation areas and pulses
+      const radiation = this.radiationAt(parent ? parent.position : position);
       genome = genome.clone(
         true,
         this.mutationMode,
         this.maxGenomeSize,
-        this.mutationProbability,
-        this.geneInsertionDeletionProbability,
+        Math.min(1, this.mutationProbability * radiation),
+        Math.min(1, this.geneInsertionDeletionProbability * radiation),
         this.deletionRatio,
         traitRules
       )

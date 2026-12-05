@@ -55,6 +55,7 @@ export default function setupParams(worldController: WorldController): SetupPara
     ["mutationProbability", wg.mutationProbability],
     ["geneInsertionDeletionProbability", wg.geneInsertionDeletionProbability],
     ["deletionRatio", wg.deletionRatio],
+    ["radiationHalfLife", worldController.generations.radiationHalfLife],
     // Sensors and actions, in the order of their tables
     ...Object.keys(worldController.generations.sensors.data).map(
       (name): [string, Leaf] => [`sensor.${name}`, wg.enabledSensors.includes(name as never)]),

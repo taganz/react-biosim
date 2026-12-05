@@ -88,6 +88,8 @@ When a child is created from a parent, `Genome.clone()` copies the genes and may
 
 So each child has at most one point mutation and one insertion or deletion. Generation-1 creatures are not mutated.
 
+Both probabilities are multiplied by the **radiation** of the parent's cell when the child is born (capped at 1; a child without a parent uses its own cell). On a map without radiation areas and before any pulse the radiation is 1 everywhere, so the probabilities are the ones set in the Scenario tab. See [Radiation](world.md#radiation).
+
 With the Stamina action enabled, the Stamina gene follows its own rules: a point mutation only moves its weight a small step, deletions never remove it, and no other gene can become one (see [Stamina](../reference/sensors-and-actions.md#stamina)). The BirthMass gene, with the BirthMass action, follows the same rules (see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
 
 What the mutation modes mean in practice:

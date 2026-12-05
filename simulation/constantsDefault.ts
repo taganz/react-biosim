@@ -33,6 +33,7 @@ export const CONSTANTS_DEFAULT = {
     obstacle: "rgb(60, 60, 60)",
     rain: "rgba(0, 200, 255, 0.15)",
     spawn: "rgba(255, 255, 0, 0.1)",
+    radiation: "rgba(170, 0, 255, 0.12)",
   },
 
   DETECT_RADIUS : 10,

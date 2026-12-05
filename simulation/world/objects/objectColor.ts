@@ -16,6 +16,8 @@ export default function objectColor(obj: WorldObject, colors?: Partial<ObjectCol
       return colors?.rain ?? CONSTANTS_DEFAULT.colors.rain;
     case 2:
       return colors?.spawn ?? CONSTANTS_DEFAULT.colors.spawn;
+    case 3:
+      return colors?.radiation ?? CONSTANTS_DEFAULT.colors.radiation;
     default:
       return colors?.obstacle ?? obj.color;
   }

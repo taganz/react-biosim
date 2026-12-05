@@ -83,6 +83,9 @@ Every time a child is created from a parent, its genome is copied and may mutate
 | Mutation probability (0 - 1) | `worldGenerationsData.mutationProbability` | 0–1 | 0.05 | Chance that a child has one mutated gene. |
 | Insertion/Deletion probability (0 - 1) | `worldGenerationsData.geneInsertionDeletionProbability` | 0–1 | 0.015 | Chance that a child gains or loses one gene. |
 | — | `worldGenerationsData.deletionRatio` | 0–1 | 0.5 | Not in the UI. Share of insertion/deletion events that are deletions. |
+| Radiation half-life (steps) | `worldGenerationsData.radiationHalfLife` | ≥ 1 | 100 | Steps for the radiation a pulse adds to fall to half. Files without it use 100. See [Radiation](../model/world.md#radiation). |
+
+The two probabilities are multiplied by the radiation of the parent's cell, which is 1 on maps without radiation areas and pulses.
 
 ### Sensors and actions
 
