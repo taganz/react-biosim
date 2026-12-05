@@ -94,17 +94,36 @@ type DraftWithSpecies = {
   worldGenerationsData: ScenarioDecoding & { plantGenes?: number[] };
 };
 
+/*
+Where a rewritten genome comes from: the genes as they were before the first rewrite and the
+decoding they had then. Each rewrite starts from them, not from the last rewrite, so steps in
+between lose nothing: typing 12 over 3 in Max neurons goes through 1, which would fold every
+neuron, and unticking a sensor and ticking it again gives back the genes that read it.
+A genome edited in any other way is a new array, so it starts again from its own genes.
+*/
+const genomeOrigins = new WeakMap<readonly number[], { genes: readonly number[]; decoding: GeneDecoding }>();
+
+function rewriteGenome(genes: number[], from: GeneDecoding, to: GeneDecoding): number[] {
+  const origin = genomeOrigins.get(genes) ?? { genes, decoding: from };
+  const result = sameDecoding(origin.decoding, to)
+    ? origin.genes.slice()
+    : translateGenome(origin.genes, origin.decoding, to).genes;
+  genomeOrigins.set(result, origin);
+  return result;
+}
+
 /**
  * The next draft with its genomes rewritten from the decoding of the previous one: when an edit
  * changes the enabled sensors, the enabled actions or Max neurons, the species of generation 1
  * (POPULATION_DEFAULT_SPECIES) and the plant genes keep their brains, as the living creatures do
- * with "Update simulation". Returns next unchanged when the decoding is the same.
+ * with "Update simulation". A genome rewritten before is rewritten again from its genes before the
+ * first rewrite (see genomeOrigins). Returns next unchanged when the decoding is the same.
  */
 export function draftKeepingBrains<T extends DraftWithSpecies>(previous: DraftWithSpecies, next: T): T {
   const from = decodingFromData(previous.worldGenerationsData);
   const to = decodingFromData(next.worldGenerationsData);
   if (sameDecoding(from, to)) return next;
-  const translate = (genes: number[]) => translateGenome(genes, from, to).genes;
+  const translate = (genes: number[]) => rewriteGenome(genes, from, to);
   const species = next.constants?.POPULATION_DEFAULT_SPECIES;
   const plantGenes = next.worldGenerationsData.plantGenes;
   return {

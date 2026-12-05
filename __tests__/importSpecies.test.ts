@@ -2,6 +2,8 @@ import WorldController from "@/simulation/world/WorldController";
 import Genome from "@/simulation/creature/brain/Genome";
 import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
+import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
+import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { draftKeepingBrains, draftWithMissingEnabled, enableMissing, importGenome, missingInScenario, readSpeciesFile, sameGeneMeaning } from "@/simulation/creature/importSpecies";
 import { serializeGenerationStart, serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { setupWithDefaultSpecies } from "@/simulation/serialization/genomeFile";
@@ -175,9 +177,9 @@ describe("missingInScenario", () => {
 });
 
 describe("draftKeepingBrains", () => {
-  const before = {
-    enabledSensors: ["HorizontalPosition" as const, "VerticalPosition" as const, "Age" as const],
-    enabledActions: ["MoveNorth" as const, "MoveEast" as const],
+  const before: { enabledSensors: SensorName[]; enabledActions: ActionName[]; maxNumberNeurons: number } = {
+    enabledSensors: ["HorizontalPosition", "VerticalPosition", "Age"],
+    enabledActions: ["MoveNorth", "MoveEast"],
     maxNumberNeurons: 5,
   };
   // Age -> MoveEast and VerticalPosition -> MoveNorth with the lists of before
@@ -211,5 +213,40 @@ describe("draftKeepingBrains", () => {
   test("returns the same draft when the decoding does not change", () => {
     const next = { ...draft, worldGenerationsData: { ...draft.worldGenerationsData, enabledSensors: ["Age" as const, "HorizontalPosition" as const, "VerticalPosition" as const] } };
     expect(draftKeepingBrains(draft, next)).toBe(next);
+  });
+
+  // the draft after each edit, as ScenarioSettings applies them one by one
+  const applySteps = <T extends typeof draft>(start: T, steps: Partial<typeof before>[]) =>
+    steps.reduce((current, step) => draftKeepingBrains(current, { ...current, worldGenerationsData: { ...current.worldGenerationsData, ...step } }), start);
+
+  test("gives back the genes of a sensor unticked and ticked again", () => {
+    const result = applySteps(draft, [{ enabledSensors: ["HorizontalPosition", "Age"] }, { enabledSensors: before.enabledSensors }]);
+    expect(result.constants.POPULATION_DEFAULT_SPECIES[0].genome).toEqual(draft.constants.POPULATION_DEFAULT_SPECIES[0].genome);
+    expect(result.worldGenerationsData.plantGenes).toEqual(draft.worldGenerationsData.plantGenes);
+  });
+
+  test("keeps the neurons when Max neurons goes through lower values", () => {
+    // internal neuron 2 -> MoveEast, with Max neurons 3
+    const neuronGene = ((NeuronType.NEURON << 31) | (2 << 24) | (NeuronType.ACTION << 23) | (1 << 16) | 1234) >>> 0;
+    const start = {
+      constants: { POPULATION_DEFAULT_SPECIES: [{ name: "n", genome: [neuronGene], share: 1 }] },
+      worldGenerationsData: { ...before, maxNumberNeurons: 3, plantGenes: [] as number[] },
+    };
+    // typing 12 over 3 goes through 1; the arrows go through 2
+    for (const steps of [[1, 12], [2, 3]]) {
+      const result = applySteps(start, steps.map((maxNumberNeurons) => ({ maxNumberNeurons })));
+      const [gene] = result.constants.POPULATION_DEFAULT_SPECIES[0].genome;
+      expect(((gene >>> 24) & 127) % steps[steps.length - 1]).toEqual(2);
+    }
+  });
+
+  test("starts again from a genome edited in between", () => {
+    const off = applySteps(draft, [{ enabledSensors: ["HorizontalPosition", "Age"] }]);
+    // a species added while VerticalPosition is off: its genes are read without it
+    const added = [sensorToAction(0, 0)];
+    const edited = { ...off, constants: { POPULATION_DEFAULT_SPECIES: [...off.constants.POPULATION_DEFAULT_SPECIES, { name: "b", genome: added, share: 1 }] } };
+    const result = applySteps(edited, [{ enabledSensors: before.enabledSensors }]);
+    expect(readSensor(result.constants.POPULATION_DEFAULT_SPECIES[1].genome[0], result.worldGenerationsData)).toEqual("HorizontalPosition");
+    expect(result.constants.POPULATION_DEFAULT_SPECIES[0].genome).toEqual(draft.constants.POPULATION_DEFAULT_SPECIES[0].genome);
   });
 });
