@@ -600,6 +600,40 @@ const Report = (() => {
     return result;
   }
 
+  /**
+   * The rows of each recording (generation and step), in order. With rows every LOG_EVERY_N_STEPS steps, x is
+   * generation − 1 + step ÷ steps per generation, so the end of generation g stays at g; with only the end of each
+   * generation, x is the generation. perStep says which.
+   */
+  function rowsPerStep(rows, stepsPerGen) {
+    const groups = new Map();
+    const gens = new Set();
+    let maxStep = 1;
+    for (const row of rows) {
+      const gen = n0(row.generation), step = n0(row.step);
+      const key = `${gen};${step}`;
+      let g = groups.get(key);
+      if (!g) { g = { gen, step, x: gen, rows: [] }; groups.set(key, g); }
+      g.rows.push(row);
+      gens.add(gen);
+      if (step > maxStep) maxStep = step;
+    }
+    const list = [...groups.values()];
+    const perStep = list.length > gens.size;
+    if (perStep) {
+      const per = stepsPerGen > 0 ? stepsPerGen : maxStep;
+      for (const g of list) g.x = g.gen - 1 + Math.min(g.step, per) / per;
+    }
+    list.sort((a, b) => a.x - b.x);
+    return { list, perStep };
+  }
+
+  /** the tooltip title of a point of a chart with rows every few steps */
+  const stepLabel = (list) => {
+    const byX = new Map(list.map((g) => [g.x, `Generation ${g.gen}, step ${g.step}`]));
+    return (x) => byX.get(x) ?? `Generation ${fmt(x, 0)}`;
+  };
+
   function buildSpecies(byGen, settings) {
     const species = new Map();
     for (const [gen, rows] of byGen) {
@@ -657,7 +691,7 @@ const Report = (() => {
     for (const [gen, rows] of byGen) {
       const p = { gen, alive: {}, genomeSize: {}, links: {}, neurons: {}, envShare: {}, clockShare: {}, behaviours: {}, dominant: {}, moveToPrey: {}, envToMove: {} };
       for (const genus of genera) {
-        const gRows = rows.filter((r) => r.genus === genus && n0(r.alive) > 0);
+        const gRows = rows.filter((r) => levelOf(r.trophicLevel, r.genus) === genus && n0(r.alive) > 0);
         const total = gRows.reduce((sum, r) => sum + n0(r.alive), 0);
         p.alive[genus] = total;
         const m = { size: new WMean(), links: new WMean(), neurons: new WMean(), env: new WMean(), clock: new WMean(), mtp: new WMean(), envMove: new WMean() };
@@ -735,8 +769,11 @@ const Report = (() => {
   /** a tick label that fits the margin: 1.5k, 2M */
   const compact = (v) => (Math.abs(v) >= 1e6 ? `${fmt(v / 1e6, 1)}M` : Math.abs(v) >= 1e4 ? `${fmt(v / 1e3, 0)}k` : fmt(v, 2));
 
-  /** a line chart in SVG; hovering a generation shows the values of every series */
-  function lineChart(title, series, { unit = "" } = {}) {
+  /**
+   * A chart over time in SVG, one point per sample; hovering a sample shows the values of every series.
+   * x is the generation (with fractions for rows every few steps); labelOf(x) titles the tooltip.
+   */
+  function lineChart(title, series, { unit = "", labelOf = (g) => `Generation ${fmt(g, 0)}` } = {}) {
     const W = 560, H = 210, L = 46, R = 12, T = 10, B = 26;
     const all = series.flatMap((s) => s.points.filter((p) => p[1] !== null));
     if (all.length === 0) return `<figure class="chart"><figcaption>${esc(title)}</figcaption><p class="muted">No data.</p></figure>`;
@@ -753,22 +790,56 @@ const Report = (() => {
     const xStep = niceStep(Math.max(1, xMax - xMin));
     for (let v = Math.ceil(xMin / xStep) * xStep; v <= xMax; v += xStep) svg += `<text class="tick" x="${x(v)}" y="${H - 7}" text-anchor="middle">${fmt(v, 0)}</text>`;
     svg += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
-    for (const s of series) {
-      let d = "";
-      let pen = false;
-      for (const [px, py] of s.points) {
-        if (py === null) { pen = false; continue; }
-        d += `${pen ? "L" : "M"}${x(px).toFixed(1)},${y(py).toFixed(1)}`;
-        pen = true;
+    // points, not a line: each value is a sample (at the end of the generation, or every few steps),
+    // and the population moves a lot in between
+    // A point is [x, y] or [x, y, value for the tooltip] (for series scaled to fit, which show their real value).
+    // With more samples than fit (long logs, rows every few steps), the samples are grouped in columns of 2 px and
+    // each series draws only its lowest and highest point of each column: the shape is the same, the page lighter.
+    const xs = [...new Set(all.map((p) => p[0]))].sort((a, b) => a - b);
+    const plotW = W - L - R;
+    const maxCols = Math.floor(plotW / 2);
+    const cols = [];
+    const colOf = new Map();
+    for (const v of xs) {
+      const c = xs.length <= maxCols ? cols.length : Math.min(maxCols - 1, Math.floor(((x(v) - L) / plotW) * maxCols));
+      if (!cols.length || cols[cols.length - 1].c !== c) cols.push({ c, xs: [] });
+      cols[cols.length - 1].xs.push(v);
+      colOf.set(v, cols.length - 1);
+    }
+    const spacing = cols.length > 1 ? (x(cols[cols.length - 1].xs[0]) - x(cols[0].xs[0])) / (cols.length - 1) : 20;
+    const r = Math.min(3, Math.max(1.2, spacing * 0.4));
+    const extremes = series.map((s) => {
+      const byCol = new Array(cols.length);
+      for (const p of s.points) {
+        if (p[1] === null) continue;
+        const k = colOf.get(p[0]);
+        const e = byCol[k];
+        if (!e) byCol[k] = { min: p, max: p };
+        // compared by the real value: a scaled series can draw several at the same height
+        else { const v = p.length > 2 ? p[2] : p[1]; if (v < (e.min.length > 2 ? e.min[2] : e.min[1])) e.min = p; if (v > (e.max.length > 2 ? e.max[2] : e.max[1])) e.max = p; }
       }
-      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    }
-    const gens = [...new Set(all.map((p) => p[0]))].sort((a, b) => a - b);
-    const half = gens.length > 1 ? (x(gens[1]) - x(gens[0])) / 2 : 10;
-    for (const g of gens) {
-      const lines = series.map((s) => { const p = s.points.find((q) => q[0] === g); return p && p[1] !== null ? `${s.name}: ${fmt(p[1], 2)}${unit}` : null; }).filter(Boolean);
-      svg += `<rect class="hit" x="${x(g) - half}" y="${T}" width="${half * 2}" height="${H - T - B}" data-tip="${esc(`Generation ${g}\n${lines.join("\n")}`)}"/>`;
-    }
+      return byCol;
+    });
+    series.forEach((s, i) => {
+      let dots = "";
+      const dot = (p) => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${r.toFixed(1)}"/>`;
+      for (const e of extremes[i]) if (e) dots += dot(e.min) + (e.max !== e.min ? dot(e.max) : "");
+      svg += `<g fill="${s.color}">${dots}</g>`;
+    });
+    // the hover area of a column reaches halfway to its neighbours; a column of several samples shows the range
+    const tipValue = (p) => (p.length > 2 ? fmt(p[2], 2) : `${fmt(p[1], 2)}${unit}`);
+    cols.forEach((col, i) => {
+      const here = x(col.xs[0]), end = x(col.xs[col.xs.length - 1]);
+      const left = i > 0 ? (x(cols[i - 1].xs[cols[i - 1].xs.length - 1]) + here) / 2 : here - spacing / 2;
+      const right = i < cols.length - 1 ? (end + x(cols[i + 1].xs[0])) / 2 : end + spacing / 2;
+      const label = col.xs.length === 1 ? labelOf(col.xs[0]) : `${labelOf(col.xs[0])} – ${labelOf(col.xs[col.xs.length - 1])}`;
+      const lines = series.map((s, k) => {
+        const e = extremes[k][i];
+        if (!e) return null;
+        return `${s.name}: ${e.min === e.max || tipValue(e.min) === tipValue(e.max) ? tipValue(e.min) : `${tipValue(e.min)} – ${tipValue(e.max)}`}`;
+      }).filter(Boolean);
+      svg += `<rect class="hit" x="${left.toFixed(1)}" y="${T}" width="${(right - left).toFixed(1)}" height="${H - T - B}" data-tip="${esc(`${label}\n${lines.join("\n")}`)}"/>`;
+    });
     svg += "</svg>";
     const legend = series.length > 1 ? `<div class="legend">${series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>` : "";
     return `<figure class="chart"><figcaption>${esc(title)}</figcaption>${legend}${svg}</figure>`;
@@ -850,6 +921,7 @@ const Report = (() => {
     const run = runs[Number($("rRun").value) - 1] ?? runs[0];
     const MIN_PEAK = Math.max(1, Number($("rMinPeak").value) || 5);
     circuitCache = new Map();
+    const stepsPerGen = settings.get("stepsPerGen");
     const byGen = lastRowsPerGeneration(run.rows);
     const species = buildSpecies(byGen, settings);
     const all = [...species.values()];
@@ -1031,12 +1103,18 @@ const Report = (() => {
         const prev = byGenW.get(g);
         if (!prev || n0(row.step) >= n0(prev.step)) byGenW.set(g, row);
       }
-      const w = [...byGenW.entries()].sort((a, b) => a[0] - b[0]).map(([gen, row]) => ({
-        gen, creatures: n0(row.creatures), plants: n0(row.plants), animals: n0(row.animals), unknown: n0(row.unknown),
+      const waterPoint = (gen, x, row) => ({
+        gen, x, creatures: n0(row.creatures), plants: n0(row.plants), animals: n0(row.animals), unknown: n0(row.unknown),
         total: n0(row.waterTotal), cloud: n0(row.waterCloud), cells: n0(row.waterCells), inCreatures: n0(row.waterCreatures),
         inPlants: n0(row.waterPlants), inAnimals: n0(row.waterAnimals), inUnknown: n0(row.waterUnknown), capacity: n0(row.cellCapacity),
         rainTotal: num(row.rainTotal), rainMissedTotal: num(row.rainMissed),
-      }));
+      });
+      const w = [...byGenW.entries()].sort((a, b) => a[0] - b[0]).map(([gen, row]) => waterPoint(gen, gen, row));
+      // the charts of the moment (where the water is, the masses) take every recording; the rain, a sum over the
+      // generation, and the statistics take the end of each generation
+      const wSteps = rowsPerStep(worldRun.rows, stepsPerGen);
+      const wNow = wSteps.list.map((s) => waterPoint(s.gen, s.x, s.rows[s.rows.length - 1]));
+      const wOpts = wSteps.perStep ? { labelOf: stepLabel(wSteps.list) } : {};
       // rainTotal and rainMissed add up since the world was made: the rain of a generation is the difference with the
       // previous row. A loaded file or Update simulation makes a new world, which starts again from 0
       const hasRain = w.length > 0 && w[0].rainTotal !== null;
@@ -1061,14 +1139,15 @@ const Report = (() => {
       const pyramid = meanW((p) => (p.inPlants > 0 ? p.inAnimals / p.inPlants : null));
       const hasAnimals = w.some((p) => p.animals > 0);
       const line = (name, color, pick) => ({ name, color, points: w.map((p) => [p.gen, pick(p)]) });
+      const lineNow = (name, color, pick) => ({ name, color, points: wNow.map((p) => [p.x, pick(p)]) });
       const charts = [
         lineChart("Where the water is", [
-          line("cloud", "var(--w-cloud)", (p) => p.cloud), line("cells", "var(--w-cells)", (p) => p.cells),
-          line("plants", "var(--plant)", (p) => p.inPlants), line("animals", "var(--herb)", (p) => p.inAnimals),
-          ...(w.some((p) => p.inUnknown > 0) ? [line("no genus", "var(--unknown)", (p) => p.inUnknown)] : []),
-        ]),
-        lineChart("Water in the creatures (% of all the water)", [line("creatures", "var(--accent)", (p) => (p.total > 0 ? (p.inCreatures / p.total) * 100 : null))], { unit: "%" }),
-        lineChart("Water in the cells (% of what they can hold)", [line("cells", "var(--w-cells)", (p) => (p.capacity > 0 ? (p.cells / p.capacity) * 100 : null))], { unit: "%" }),
+          lineNow("cloud", "var(--w-cloud)", (p) => p.cloud), lineNow("cells", "var(--w-cells)", (p) => p.cells),
+          lineNow("plants", "var(--plant)", (p) => p.inPlants), lineNow("animals", "var(--herb)", (p) => p.inAnimals),
+          ...(wNow.some((p) => p.inUnknown > 0) ? [lineNow("no genus", "var(--unknown)", (p) => p.inUnknown)] : []),
+        ], wOpts),
+        lineChart("Water in the creatures (% of all the water)", [lineNow("creatures", "var(--accent)", (p) => (p.total > 0 ? (p.inCreatures / p.total) * 100 : null))], { unit: "%", ...wOpts }),
+        lineChart("Water in the cells (% of what they can hold)", [lineNow("cells", "var(--w-cells)", (p) => (p.capacity > 0 ? (p.cells / p.capacity) * 100 : null))], { unit: "%", ...wOpts }),
         ...(hasRain ? [
           lineChart("Rain per generation", [
             line("rain", "var(--w-cells)", (p) => p.rain),
@@ -1079,8 +1158,8 @@ const Report = (() => {
                 [line("without rain", "var(--d-3)", (p) => p.rainMissed)])]
             : []),
         ] : []),
-        lineChart("Mean mass (water) per creature", [line("plants", "var(--plant)", (p) => (p.plants > 0 ? p.inPlants / p.plants : null)),
-          ...(hasAnimals ? [line("animals", "var(--herb)", (p) => (p.animals > 0 ? p.inAnimals / p.animals : null))] : [])]),
+        lineChart("Mean mass (water) per creature", [lineNow("plants", "var(--plant)", (p) => (p.plants > 0 ? p.inPlants / p.plants : null)),
+          ...(hasAnimals ? [lineNow("animals", "var(--herb)", (p) => (p.animals > 0 ? p.inAnimals / p.animals : null))] : [])], wOpts),
       ];
       const first = w[0], last = w[w.length - 1];
       const placeRow = (label, pick) => [label, fmt(pick(first), 0), pct(first.total > 0 ? (pick(first) / first.total) * 100 : null), fmt(pick(last), 0), pct(last.total > 0 ? (pick(last) / last.total) * 100 : null)];
@@ -1105,7 +1184,7 @@ const Report = (() => {
       const rainText = !hasRain ? "<p class=\"muted\">This world file has no rain columns (<code>rainTotal</code>, <code>rainMissed</code>): it was recorded by a version of the app from before the rain was logged. The water charts work, since their columns are older. To have the rain, reload the app page (F5) and record the log again.</p>"
         : `<p>${st("simulationType") === "continuous" ? "It rains a little every step." : "It rains once between generations (and the cells get their first rain at the start)."} In the last third, ${fmt(meanRain, 0)} per generation${rainMax ? `, ${pct((meanRain / rainMax) * 100)} of the rain setting on every cell (<code>waterRainMaxPerCell</code> ${cText("waterRainMaxPerCell")} × ${fmt(size * size, 0)} cells)${rainReasons()}` : ""}. ${missedTotal > 0 ? `${fmt(missedTotal, 0)} ${st("simulationType") === "continuous" ? "steps" : "times"} it did not rain, because the cloud had less water than the rain.` : "It rained every time."}</p>`;
       waterSection = `<section class="panel"><h2>Water and carrying capacity</h2>
-  <p>The water of the world is fixed: it is in the cloud, in the cells or in the creatures, whose mass is water. So the total water caps the biomass, and the biomass divided by the mass of each creature caps the population. Rain takes water from the cloud to the cells, plants take it from the cells by photosynthesis, animals take it from what they eat, and the dead, the evaporation and the costs of living give it back. The last row of each generation.</p>
+  <p>The water of the world is fixed: it is in the cloud, in the cells or in the creatures, whose mass is water. So the total water caps the biomass, and the biomass divided by the mass of each creature caps the population. Rain takes water from the cloud to the cells, plants take it from the cells by photosynthesis, animals take it from what they eat, and the dead, the evaporation and the costs of living give it back. ${wSteps.perStep ? "The charts of the water and the masses have a point at every recording; the rain and the table, the end of each generation." : "The last row of each generation."}</p>
   ${rainText}<div class="charts">${charts.join("")}</div>${waterTable}</section>`;
 
       if (creaturesShare !== null && creaturesShare > 70)
@@ -1135,9 +1214,29 @@ const Report = (() => {
       `<div class="finding ${f.level}"><div class="tag">${f.level === "warn" ? "Change" : f.level === "info" ? "Note" : "OK"}</div><div><b>${esc(f.title)}</b><p>${f.evidence}</p><p>→ ${f.action}</p></div></div>`).join("")}</section>`);
 
     // population
-    const popCharts = genera.map((g) => lineChart(`Living creatures: ${genusLabel(g)}`, [{ name: genusLabel(g), color: genusColor(g), points: series.map((p) => [p.gen, p.alive[g]]) }]));
-    popCharts.push(lineChart("Living relevant species", [{ name: "species", color: "var(--accent)", points: series.map((p) => [p.gen, (byGen.get(p.gen) ?? []).filter((r) => n0(r.alive) > 0 && (species.get(r.speciesId)?.peak ?? 0) >= MIN_PEAK).length]) }]));
-    sections.push(`<section class="panel"><h2>Population</h2><p class="muted">Each genus in its own chart: plants are usually many more and would flatten the animals on a shared axis.</p><div class="charts">${popCharts.join("")}</div></section>`);
+    // one point per recording: every few steps when the log has them, so the swings within a generation show
+    const steps = rowsPerStep(run.rows, stepsPerGen);
+    const stepOpts = steps.perStep ? { labelOf: stepLabel(steps.list) } : {};
+    const aliveOf = (rows, g) => rows.reduce((sum, r) => sum + (levelOf(r.trophicLevel, r.genus) === g ? n0(r.alive) : 0), 0);
+    const popCharts = genera.map((g) => lineChart(`Living creatures: ${genusLabel(g)}`, [{ name: genusLabel(g), color: genusColor(g), points: steps.list.map((s) => [s.x, aliveOf(s.rows, g)]) }], stepOpts));
+    // the trophic levels together, each scaled to its own 95th percentile, so a level of few creatures is not
+    // flattened by a level of many and the lag between prey and predator shows. Not the maximum: one spike (often
+    // the first generation) would flatten the rest. Higher values are drawn at the top; the tooltip gives the creatures
+    if (genera.length > 1) {
+      const overlay = genera.map((g) => {
+        const counts = steps.list.map((s) => [s.x, aliveOf(s.rows, g)]);
+        const sorted = counts.map((p) => p[1]).sort((a, b) => a - b);
+        const high = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] || sorted[sorted.length - 1];
+        return { name: genusLabel(g), color: genusColor(g), points: counts.map(([vx, n]) => [vx, high > 0 ? Math.min(100, (n / high) * 100) : 0, n]) };
+      });
+      popCharts.unshift(lineChart("Trophic levels together (100 = 95th percentile of each)", overlay, stepOpts));
+    }
+    popCharts.push(lineChart("Living relevant species", [{ name: "species", color: "var(--accent)", points: steps.list.map((s) => [s.x, s.rows.filter((r) => n0(r.alive) > 0 && (species.get(r.speciesId)?.peak ?? 0) >= MIN_PEAK).length]) }], stepOpts));
+    const everyN = settings.get("LOG_EVERY_N_STEPS");
+    const popNote = steps.perStep
+      ? `One point at every recording${everyN ? ` (every ${fmt(everyN, 0)} steps)` : ""} and at the end of each generation, which is at its number on the axis.`
+      : "One point per generation: the state at its end. The population can be much larger in between.";
+    sections.push(`<section class="panel"><h2>Population</h2><p class="muted">The first chart puts the trophic levels together to compare when they rise and fall: each is scaled so that 100 is its 95th percentile, and the few higher values are drawn at the top (the tooltip gives the creatures). Then each one in its own chart with its creatures. ${popNote}</p><div class="charts">${popCharts.join("")}</div></section>`);
     if (waterSection) sections.push(waterSection);
 
     // most successful species
@@ -1260,7 +1359,7 @@ const Report = (() => {
       const signatures = genera.map((g) => {
         const counts = new Map();
         for (const r of byGen.get(lastGen) ?? []) {
-          if (r.genus !== g || n0(r.alive) === 0) continue;
+          if (levelOf(r.trophicLevel, r.genus) !== g || n0(r.alive) === 0) continue;
           const sig = species.get(r.speciesId)?.circuit?.signature ?? "?";
           counts.set(sig, (counts.get(sig) ?? 0) + n0(r.alive));
         }
