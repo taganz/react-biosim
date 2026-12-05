@@ -12,6 +12,8 @@ import RectangleReproductionArea from "@/simulation/world/areas/reproduction/Rec
 import EllipseReproductionArea from "@/simulation/world/areas/reproduction/EllipseReproductionArea";
 import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
 import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
+import RectangleRadiationArea from "@/simulation/world/areas/radiation/RectangleRadiationArea";
+import EllipseRadiationArea from "@/simulation/world/areas/radiation/EllipseRadiationArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";  // RD
 
 // default position and size for objects when created
@@ -92,7 +94,16 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
         true
       ),
   },
-
+  rectangleRadiation: {
+    name: "Rectangle Radiation",
+    create: () =>
+      new RectangleRadiationArea(defaultX, defaultY, defaultWidth, defaultHeight, true, 1),
+  },
+  ellipseRadiation: {
+    name: "Ellipse Radiation",
+    create: () =>
+      new EllipseRadiationArea(defaultX, defaultY, defaultWidth, defaultHeight, true, 1),
+  },
 };
 
 export default function MapDesignerFooter() {

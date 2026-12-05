@@ -53,7 +53,7 @@ function describeError(error: unknown): string {
 }
 
 // Reads the species of a .sim file, without loading it, to add them to POPULATION_DEFAULT_SPECIES:
-// those of its creatures, or its own species of generation 1 (what a setup of the brain editor has).
+// those of its creatures, or its own species of generation 1 (what a setup has).
 // Their genes are rewritten for the sensors, actions and Max neurons of the scenario (the draft)
 export default function ImportSpecies() {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);

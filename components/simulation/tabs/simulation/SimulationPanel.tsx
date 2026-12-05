@@ -12,6 +12,7 @@ import useSetRunOptions from "./useSetRunOptions";
 import FitnessGraph from "./FitnessGraph";
 import WorldWaterStatus from "./WorldWaterStatus";
 import LogSection from "./LogSection";
+import RadiationSection from "./RadiationSection";
 
 // the generator keeps 32 bits of the seed
 const MAX_SEED = 0xffffffff;
@@ -136,6 +137,7 @@ export default function SimulationPanel() {
       </CollapsibleSection>
       <FitnessGraph />
       <WorldWaterStatus />
+      <RadiationSection />
       <LogSection />
     </div>
   );

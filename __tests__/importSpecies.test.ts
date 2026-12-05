@@ -6,7 +6,6 @@ import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { draftKeepingBrains, draftWithMissingEnabled, enableMissing, importGenome, missingInScenario, readSpeciesFile, sameGeneMeaning } from "@/simulation/creature/importSpecies";
 import { serializeGenerationStart, serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
-import { setupWithDefaultSpecies } from "@/simulation/serialization/genomeFile";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 
 // a connection from a sensor to an action, with the ids of the lists of a decoding
@@ -53,12 +52,14 @@ describe("readSpeciesFile", () => {
     expect(defaultSpecies.map(({ name, genome }) => ({ name, genome: genome.genes }))).toEqual([expected]);
   });
 
-  test("reads the species of generation 1 of a setup saved by the brain editor", () => {
+  test("reads the species of generation 1 of a setup with species of generation 1", () => {
     const species = [
       { name: "left", genome: [sensorToAction(0, 1)] },
       { name: "right", genome: [sensorToAction(1, 2), sensorToAction(2, 0)] },
     ];
-    const setup = setupWithDefaultSpecies(serializeSimulationData(worldController), species);
+    // a setup whose generation 1 is made of these species
+    const saved = serializeSetup(worldController);
+    const setup = { ...saved, constants: { ...saved.constants, POPULATION_DEFAULT_SPECIES: species } };
     const { summary, defaultSpecies } = readSpeciesFile(JSON.stringify(setup));
     expect(summary.top).toEqual([]);
     expect(defaultSpecies.map(({ name, genome }) => ({ name, genome: genome.genes }))).toEqual(species);
@@ -187,7 +188,7 @@ describe("draftKeepingBrains", () => {
     constants: { POPULATION_DEFAULT_SPECIES: [{ name: "a", genome: [sensorToAction(2, 1), sensorToAction(1, 0)], share: 2 }] },
     worldGenerationsData: { ...before, plantGenes: [sensorToAction(2, 0)] },
   };
-  const readSensor = (gene: number, data: typeof before) => {
+  const readSensor = (gene: number, data: Parameters<typeof decodingFromData>[0]) => {
     const decoding = decodingFromData(data);
     return decoding.sensors[((gene >>> 24) & 127) % decoding.sensors.length];
   };

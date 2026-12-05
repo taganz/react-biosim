@@ -53,6 +53,7 @@ Sensor outputs are mostly between 0 and 1. Genus columns: P = plant, A = animal.
 | 23 | PredatorDirection | Not implemented yet (see [known issues](#known-issues)). | | ✓ |
 | 24 | PreyProximity | How close the closest prey is: `(DETECT_RADIUS + 1 − distance) / DETECT_RADIUS`, so 1 for a neighbour (diagonals included) and `1 / DETECT_RADIUS` at the edge of the radius. 0 if there is none. Unlike PreyDistance it is between 0 and 1 and grows as the prey gets closer. Disabled by default. | | ✓ |
 | 25 | Threat | The closest creature within `DETECT_RADIUS` that can eat this one (a predator) or that this one can eat (a prey), skipping those that are neither. Positive for a predator, negative for a prey; its size is the proximity, as in PreyProximity, so between −1 and 1. 0 if there is none. Disabled by default. See [Threat and FleeOrChase](#threat-and-fleeorchase). | ✓ | ✓ |
+| 26 | Radiation | The [radiation](../model/world.md#radiation) `r` of the creature's cell, as `r / (1 + r)`: 0 without radiation, 0.5 at the normal level of a map without radiation areas, near 1 in a strong pulse. Disabled by default. | ✓ | ✓ |
 
 The # column is the position in the full list. Genes do not use this number: they use the position among the **enabled** sensors (see [Gene encoding](#gene-encoding)).
 

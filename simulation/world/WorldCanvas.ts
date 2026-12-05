@@ -10,6 +10,7 @@ export default class WorldCanvas {
   ctx: CanvasRenderingContext2D;
   size: number;  // world size (not canvas size!), used for conversion
   showWater: boolean = false;  // paint the water of the empty cells under the creatures
+  showRadiation: boolean = false;  // paint the radiation of the cells under the creatures
     
   constructor(worldController: WorldController, canvas: HTMLCanvasElement)  {
     this.worldController = worldController;
@@ -57,6 +58,7 @@ export default class WorldCanvas {
     this.ctx.fillStyle = 'rgba(200, 200, 200, 1)'; // Grey color - ok gif
     this.ctx.fillRect(0, 0,this.canvas.width,this.canvas.height);
     if (this.showWater) this.drawWater();
+    if (this.showRadiation) this.drawRadiation();
 
     //this.selectionMethod?.onDrawBeforeCreatures?.(this);
 
@@ -154,6 +156,48 @@ public drawSelectionOverlay(overlay: HTMLCanvasElement, creature: Creature | nul
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = "#fff";
   ctx.stroke();
+}
+
+public setShowRadiation(showRadiation: boolean): void {
+  this.showRadiation = showRadiation;
+  this.redraw();
+}
+
+// Paints each cell purple, more opaque the higher its radiation: 1 (the normal level of a map
+// without radiation areas) is faint, 20 almost solid. One pixel per cell, scaled up like the water
+private drawRadiation(): void {
+  const radiation = this.worldController.grid.radiation;
+  const size = this.size;
+  if (radiation.size !== size) return;
+  const image = new ImageData(size, size);
+  const data = image.data;
+  for (let i = 0; i < size * size; i++) {
+    const alpha = 1 - Math.exp(-radiation.level[i] / 6);
+    data[i * 4] = 150;
+    data[i * 4 + 1] = 0;
+    data[i * 4 + 2] = 220;
+    data[i * 4 + 3] = Math.round(220 * alpha);
+  }
+  const radiationCanvas = document.createElement("canvas");
+  radiationCanvas.width = size;
+  radiationCanvas.height = size;
+  (radiationCanvas.getContext("2d") as CanvasRenderingContext2D).putImageData(image, 0, 0);
+  this.ctx.imageSmoothingEnabled = false;
+  this.ctx.drawImage(radiationCanvas, 0, 0, this.canvas.width, this.canvas.height);
+}
+
+// the circle a radiation pulse would cover, centred on a cell
+public drawCircleStroke(x: number, y: number, radius: number, color: string): void {
+  const cellWidth = this.canvas.width / this.size;
+  const cellHeight = this.canvas.height / this.size;
+  this.ctx.save();
+  this.ctx.beginPath();
+  this.ctx.ellipse((x + 0.5) * cellWidth, (y + 0.5) * cellHeight,
+    (radius + 0.5) * cellWidth, (radius + 0.5) * cellHeight, 0, 0, 2 * Math.PI);
+  this.ctx.lineWidth = 2;
+  this.ctx.strokeStyle = color;
+  this.ctx.stroke();
+  this.ctx.restore();
 }
 
 public setShowWater(showWater: boolean): void {

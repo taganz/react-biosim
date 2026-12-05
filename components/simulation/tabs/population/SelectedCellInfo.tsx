@@ -14,8 +14,9 @@ interface Props {
 
 const AREA_LABELS: Record<number, string> = {
   0: "reproduction area",
-  1: "health area",
+  1: "rain area",
   2: "spawn area",
+  3: "radiation area",
 };
 
 function objectLabel(obj: WorldObject): string {
@@ -68,6 +69,9 @@ export default function SelectedCellInfo({ position }: Props) {
             max={cell.waterCapacity}
             text={`${cell.water.toFixed(2)} / ${cell.waterCapacity.toFixed(2)}`}
           />
+        </Field>
+        <Field label="Radiation">
+          {grid.radiation.at(x, y).toFixed(2)} (normal {grid.radiation.base[y * grid.size + x].toFixed(2)})
         </Field>
       </Group>
     </div>

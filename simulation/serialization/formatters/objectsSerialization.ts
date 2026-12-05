@@ -5,6 +5,8 @@ import { DataFormatter } from "./DataFormatter";
 import EllipseReproductionArea from "@/simulation/world/areas/reproduction/EllipseReproductionArea";
 import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
 import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
+import RectangleRadiationArea from "@/simulation/world/areas/radiation/RectangleRadiationArea";
+import EllipseRadiationArea from "@/simulation/world/areas/radiation/EllipseRadiationArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";
 import SavedWorldObject from "../data/SavedWorldObject"
 import WorldObject from "@/simulation/world/objects/WorldObject"
@@ -106,6 +108,24 @@ const objectFormatters: {
     },
     deserialize(data): EllipseRainArea {
       return new EllipseRainArea(data.x, data.y, data.width, data.height, data.relative, data.rain);
+    },
+  },
+
+  RectangleRadiationArea: {
+    serialize({ x, y, width, height, relative, radiation }: RectangleRadiationArea) {
+      return { x, y, width, height, relative, radiation };
+    },
+    deserialize(data): RectangleRadiationArea {
+      return new RectangleRadiationArea(data.x, data.y, data.width, data.height, data.relative, data.radiation);
+    },
+  },
+
+  EllipseRadiationArea: {
+    serialize({ x, y, width, height, relative, radiation }: EllipseRadiationArea) {
+      return { x, y, width, height, relative, radiation };
+    },
+    deserialize(data): EllipseRadiationArea {
+      return new EllipseRadiationArea(data.x, data.y, data.width, data.height, data.relative, data.radiation);
     },
   },
 

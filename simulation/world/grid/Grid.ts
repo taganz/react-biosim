@@ -4,6 +4,7 @@ import Creature from "../../creature/Creature";
 import WorldObject from "../objects/WorldObject";
 import {Direction4} from '@/simulation/world/direction';
 import { random, randomInt, shuffle } from "@/simulation/helpers/random";
+import GridRadiation from "@/simulation/radiation/GridRadiation";
 
 
 export type GridCell = {
@@ -34,6 +35,8 @@ export class Grid {
   _grid : Array<Array<GridCell>>;
   _size : number;
   _objects : WorldObject[];
+  /** the radiation of each cell, set by the radiation areas and raised by pulses */
+  radiation : GridRadiation;
 
   constructor(size: number, objects: WorldObject[], cellWaterCapacityDefault: number) {
     this._grid = [];
@@ -73,6 +76,11 @@ export class Grid {
         }
       }
     }
+    this.radiation = new GridRadiation(
+      this._size,
+      (x, y) => this._grid[x][y].objects,
+      this._objects.some((obj) => obj.areaType === 3)
+    );
     //console.log("grid initialized");
   }
 

@@ -27,6 +27,7 @@ export default function deserializeSimulationData(worldController: WorldControll
         stats : (parsed.stats === undefined || Object.keys(parsed.stats).length === 0) ? undefined : generationRegistryFormatter.deserialize(parsed.stats),
         startGenomes : parsed.startGenomes === undefined ? undefined : deserializeStartGenomes(parsed.startGenomes),
         cellWater : parsed.cellWater,
+        cellRadiation : parsed.cellRadiation,
     };
 }
     
@@ -44,6 +45,10 @@ export function serializeSimulationData(worldController: WorldController, includ
         species: serializeSpecies(worldController),
         // rounded: 3 decimals are far below what a creature takes in a step, and keep the file small
         cellWater: WorldWater.cellWater(worldController.grid).map((water) => Math.round(water * 1000) / 1000),
+        // only while a pulse has not decayed: the normal levels come from the map
+        ...(worldController.grid.radiation.hasExcess
+          ? { cellRadiation: worldController.grid.radiation.excess().map((excess) => Math.round(excess * 1000) / 1000) }
+          : {}),
         ...(includeStats ? { stats: generationRegistryFormatter.serialize(worldController.generationRegistry) } : {}),
     }
     return serializedSimulationData;
@@ -60,7 +65,7 @@ export function serializeSetup(worldController: WorldController) : SavedSimulati
  */
 export function serializeGenerationStart(worldController: WorldController, includeStats: boolean) : SavedSimulationData {
   // a generation starts with the first rain, so the cell water is not saved either
-  const { species, cellWater, ...setup } = serializeSimulationData(worldController, includeStats);
+  const { species, cellWater, cellRadiation, ...setup } = serializeSimulationData(worldController, includeStats);
   return {
     ...setup,
     worldControllerData: { ...setup.worldControllerData, currentStep: 1 },

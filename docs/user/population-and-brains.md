@@ -29,7 +29,7 @@ Many species in the list have the same colour (in `trophicLevel` mode, species o
 
 ## Selecting a creature
 
-Click a creature in the world. This selects its species and draws a ring around it. Clicking an empty cell clears the creature and species and [selects the cell](#selected-cell) instead.
+Click a creature in the world. This selects its species and draws a ring around it. Clicking an empty cell clears the creature and species and [selects the cell](#selected-cell) instead. While **Click on the world to send a pulse** is on (Simulation tab, *Radiation*), a click sends a radiation pulse and selects nothing. In [place mode](lab.md#placing-creatures-on-the-world) a click puts a creature on the cell and selects it.
 
 When a new generation starts, the selection moves to a creature of the same species. Offspring often mutate, so the species may have no members in the new generation. In that case the creature that shares the most genes with the old one is selected, usually a descendant with a single mutation, and its species becomes the selected species.
 
@@ -71,7 +71,7 @@ The selected species, with the same groups as a [selected creature](#selected-cr
 
 Young creatures have had less time for the per creature averages, so compare species of a similar average age.
 
-Above the stats, a line says where the species comes from: a root species (from a random or loaded genome), or the id of the species it came from and the generation it appeared in. **Select parent species** selects that species, while it has living creatures. **Mark for log**, at the top, marks the species for the log (*Simulation → Log*, **Marked in Population**).
+Above the stats, a line says where the species comes from: a root species (from a random or loaded genome), or the id of the species it came from and the generation it appeared in. **Select parent species** selects that species, while it has living creatures. **Mark for log**, at the top, marks the species for the log (*Simulation → Log*, **Marked in Population**), the flask button next to it sends a copy of its genome to the [Lab](lab.md), and the pin button [places creatures](lab.md#placing-creatures-on-the-world) of the species on the world, one per click.
 
 ## Selected creature
 
@@ -100,8 +100,9 @@ See [Life history](../model/creatures.md#life-history) for what each value count
 Click an empty cell, or an obstacle, in the world to select it. A square marks it, and the **Cell (x, y)** section shows, updated at every step:
 
 - **Contents**: empty, obstacle, or the creature that has moved into it since. Click the creature to select it.
-- **Map objects**: the obstacles and areas (reproduction, health, spawn) that cover the cell.
+- **Map objects**: the obstacles and areas (reproduction, rain, spawn, radiation) that cover the cell.
 - **Water**: the water in the cell against its capacity ([World](../model/world.md)).
+- **Radiation**: the radiation of the cell now and its normal level ([Radiation](../model/world.md#radiation)).
 
 Selecting a creature or a species box clears the cell. To clear it yourself, use the **×** next to its name at the top of the panel.
 

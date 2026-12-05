@@ -34,13 +34,18 @@
                        "lastMovement": [dx, dy], "mass": 1, "massAtBirth": 1, "age": 120, "maxAgeFactor": 1.04 } ] }
   ],
   "cellWater": [ 50, 49.873, ... ],  // water of each cell, row by row (y, then x), 3 decimals
+  "cellRadiation": [ 0, 3.512, ... ], // radiation above the normal level of each cell, only while a pulse lasts
   "stats": {                         // SavedGenerationRegistry
     "generations": [ { "g": 1, "sC": 120, "sP": 500, "fV": 24, "b": 0, "d": 0 } ],  // generation, survivors, population, fitness, births, deaths
     "minSurvivorCount": 0, "maxSurvivorCount": 0, "maxFitnessValue": 0
   },
   "startGenomes": [                  // SavedStartGenome[], only in a "generation start" (see below)
     { "genes": [ -1234567, ... ], "count": 12 }
-  ]
+  ],
+  "lab": {                           // SavedLab, only with "Include the lab species" (see below)
+    "sensors": [ "HorizontalPosition", ... ], "actions": [ "MoveNorth", ... ],
+    "species": [ { "id": "lab-…", "name": "…", "genes": [ ... ], "originalGenes": [ ... ], "maxNeurons": 4, "source": "…" } ]
+  }
 }
 ```
 
@@ -48,10 +53,12 @@ Notes:
 
 - **Strategies and methods** are saved by their `name`, and loading looks the name up in `populationMap` / `selectionMap`. An unknown name falls back to *Asexual Random* or *Inside Reproduction Area*, with a console warning.
 - **Older files** are brought to the current format by [migrateSavedSimulationData](../../simulation/serialization/migrateSavedSimulationData.ts) before anything else reads them (see [Compatibility](#compatibility)).
-- **Map objects** are saved by class name. Each type needs an entry in `objectFormatters` in [objectsSerialization.ts](../../simulation/serialization/formatters/objectsSerialization.ts): `RectangleObject`, `EllipseObject`, the reproduction and rain areas in both shapes (`RectangleHealthArea` and `EllipseHealthArea`, from older files, load as rain areas), and `RectangleSpawnArea`.
+- **Map objects** are saved by class name. Each type needs an entry in `objectFormatters` in [objectsSerialization.ts](../../simulation/serialization/formatters/objectsSerialization.ts): `RectangleObject`, `EllipseObject`, the reproduction, rain and radiation areas in both shapes (`RectangleHealthArea` and `EllipseHealthArea`, from older files, load as rain areas), and `RectangleSpawnArea`.
 - **Creatures** are grouped by species, because creatures of a species share a genome. Each species saves its `id`, `parentId` and `firstGen` (see [species](../reference/log-file.md#species)); species of older files load as roots with an id computed from their genes. Only position, movement, mass, age and `maxAgeFactor` (its own maximum age over **Maximum age**; files without it draw a new one) are saved for each creature, and for a creature with stamina below 1 its `thinkCharge` and `urgeToMove`, so a resumed run thinks in the same steps and keeps its inertia. Ids, health and `distanceCovered` are not saved: they restart when the file is loaded. Files saved before October 2026 have no `age`, so their creatures start again at age 0: in a continuous run none of them dies of old age until `maxAge` steps have passed.
 - **`cellWater`** is saved with the creatures, so a resumed run continues with the water the cells had. Files without it (older files, setups, generation starts) give the cells the first rain. Resuming checks that it fits the world (same number of cells, and no more water than the total): otherwise it also falls back to the first rain.
+- **`cellRadiation`** is the radiation the [pulses](../model/world.md#radiation) added and has not decayed, saved only while some is left. Resuming adds it to the normal levels of the file's map; a file of another size ignores it. Setups and generation starts drop it.
 - `stats` is left out when **Include the stats history** is unchecked (`serializeSimulationData(worldController, false)`).
+- **`lab`** holds the species of the [Lab tab](../user/lab.md) when *Export → Save* ticks **Include the lab species**. It does not change the simulation: `useSimulationLoader` reads it apart and adds the species to the lab (`loadLab()` and `mergeLab()` in [labSpecies.ts](../../simulation/lab/labSpecies.ts)). Their genes are read with every sensor and action of the tables, listed in `sensors` and `actions` in table order, so a file saved before a sensor was added is still read right. The migration keeps the field as it is.
 - The run state in `worldControllerData` (`simCode`, `currentGen`, `currentStep`, times and speed) is read from the controller when saving, so a file records where the run is now.
 - **Random generator.** `seed` is a setting: the seed to start every run with, or missing for a random one. `runSeed` is the seed the saved run used, and `rngState` the [generator](../../simulation/helpers/random.ts) state at save time. Resuming a file (or a generation start) restores `rngState`, so loading the same file twice gives the same simulation. It is not the same as never having stopped: creatures are restored species by species, so they act in a different order and draw the random numbers in a different order. A setup (**My scenarios**) keeps `seed` and drops `runSeed` and `rngState`. Files without `rngState` (older ones) get a new seed on resume. **Update simulation** keeps the generator running.
 - `constants` is copied as is, so a file keeps its own `LOG_*`, `DETECT_RADIUS` and other constants.
@@ -81,7 +88,7 @@ When a run resumes, every saved creature is rebuilt for the new world (see [Arch
 | `serializeSetup` | Settings and map; no `species`, `stats` or `startGenomes`; run state at generation 1 | `loadSavedSimulationAndStartRun` → `startRun()` |
 | `serializeGenerationStart` | Settings, map, `startGenomes`, and `stats` if asked; `currentStep` is 1 | `loadSavedWorldAndResumeRun` → `startGeneration()` |
 
-`serializeSetup` takes the full file and drops what belongs to the run with `setupOf()` ([setupData.ts](../../simulation/serialization/setupData.ts)). The brain editor uses the same function for **Save as setup**, through `setupWithDefaultSpecies()` in [genomeFile.ts](../../simulation/serialization/genomeFile.ts), which also sets the *Default Species* strategy and `POPULATION_DEFAULT_SPECIES`.
+`serializeSetup` takes the full file and drops what belongs to the run with `setupOf()` ([setupData.ts](../../simulation/serialization/setupData.ts)).
 
 `startGenomes` are the genomes of the creatures that started the current generation. `WorldGenerations.startGenomes` records them each time a generation is populated (`populate`, `selectionAndRepopulate`, `populateWithGenomes`), and `resumeRun` keeps or rebuilds them. Creatures that share a genome are saved once with a `count`.
 

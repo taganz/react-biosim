@@ -83,6 +83,9 @@ Every time a child is created from a parent, its genome is copied and may mutate
 | Mutation probability (0 - 1) | `worldGenerationsData.mutationProbability` | 0–1 | 0.05 | Chance that a child has one mutated gene. |
 | Insertion/Deletion probability (0 - 1) | `worldGenerationsData.geneInsertionDeletionProbability` | 0–1 | 0.015 | Chance that a child gains or loses one gene. |
 | — | `worldGenerationsData.deletionRatio` | 0–1 | 0.5 | Not in the UI. Share of insertion/deletion events that are deletions. |
+| Radiation half-life (steps) | `worldGenerationsData.radiationHalfLife` | ≥ 1 | 100 | Steps for the radiation a pulse adds to fall to half. Files without it use 100. See [Radiation](../model/world.md#radiation). |
+
+The two probabilities are multiplied by the radiation of the parent's cell, which is 1 on maps without radiation areas and pulses.
 
 ### Sensors and actions
 
@@ -180,7 +183,7 @@ The simulation writes these values itself so that a saved file can resume where 
 | `GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS` | 0.05 | Share of living creatures selected by Greatest Distance (at least one). |
 | `GREATEST_MASS_SELECTION_TOP_SURVIVORS` | 0.05 | Share of creatures selected by Greatest Mass. |
 | `POPULATION_DEFAULT_GENUS` | `[]` | List of `{genus, probability}` used by the Random Fixed Genera strategy, where `genus` is a trophic level: `plant`, `animal_small` or `animal_large`. Choosing that strategy in the Scenario tab fills an empty list with the default one (plant 0.7, animal_small 0.3), and the probabilities can then be edited under *Genera of generation 1* or under *Constants*. Files saved before format 5 had `attack_plant`, which loads as `animal_small`. |
-| `POPULATION_DEFAULT_SPECIES` | `[]` | List of `{name, genome, share}`, the genomes of generation 1 in the [Default Species](population-and-selection.md#default-species-defaultspeciespopulation) strategy. `genome` is a list of genes as integers. `share` is optional (1 if missing, at least 0) and weighs how many creatures each species gets. Edited as JSON under *Constants*, removed and given a share under *Species of generation 1*, and added with the **+** button of *Top species in the loaded file*, whose JSON button copies an entry in this format. |
+| `POPULATION_DEFAULT_SPECIES` | `[]` | List of `{name, genome, share}`, the genomes of generation 1 in the [Default Species](population-and-selection.md#default-species-defaultspeciespopulation) strategy. `genome` is a list of genes as integers. `share` is optional (1 if missing, at least 0) and weighs how many creatures each species gets. Edited as JSON under *Constants*, removed and given a share under *Species of generation 1*, and added with the **+** button of *Top species in the loaded file* or the **→** button of the Lab tab, whose JSON button copies an entry in this format. |
 | `PRETTIFY_OUTPUT_TO_COPY`, `PRETTIFY_OUTPUT_TO_FILE` | `true` | Indent the JSON of saved simulations. |
 | `LOG_SPECIES`, `LOG_CREATURES` | `true`, `false` | Files of the [log](log-file.md): species and creatures. They are changed in *Simulation → Log* or under *Constants*, and apply at once, like the other `LOG_*`. |
 | `LOG_INCLUDE_DEAD` | `true` | The file of creatures also has the dead. |

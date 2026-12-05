@@ -35,7 +35,7 @@ interface Props {
   actionLabels: string[];
   // when set, nodes show their values and lines the signal they carry (value × weight)
   activity?: NetworkActivity;
-  // name of each internal neuron; N0, N1... when missing (the brain editor shows the number in the genes)
+  // name of each internal neuron; N0, N1... when missing (the Lab editor shows the number in the genes)
   neuronLabels?: string[];
 }
 

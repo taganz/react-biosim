@@ -252,6 +252,8 @@ export interface WorldSnapshot {
    *  fall because the cloud had too little water (each step of a continuous run is a rain) */
   rainTotal: number;
   rainMissed: number;
+  /** the radiation the pulses added that has not decayed yet, summed over the cells */
+  radiationExcess: number;
 }
 
 // the capacity of the cells only changes with the grid: once per run
@@ -275,6 +277,7 @@ export function worldSnapshot(world: WorldController): WorldSnapshot {
     waterCells: world.worldWater.waterInCells, waterCreatures: world.worldWater.waterInCreatures,
     waterPlants: 0, waterAnimals: 0, waterAnimalsSmall: 0, waterAnimalsLarge: 0, waterUnknown: 0, cellCapacity: cellCapacity(world.grid),
     rainTotal: world.worldWater.rainedTotal, rainMissed: world.worldWater.rainsMissed,
+    radiationExcess: world.grid.radiation.totalExcess,
   };
   for (const creature of world.generations.currentCreatures) {
     if (!creature.isAlive) continue;
@@ -295,6 +298,7 @@ export function worldSnapshot(world: WorldController): WorldSnapshot {
 export function worldColumns(): Column<WorldSnapshot>[] {
   const keys: (keyof WorldSnapshot)[] = ["creatures", "plants", "animals", "animalsSmall", "animalsLarge", "unknown",
     "waterTotal", "waterCloud", "waterCells", "waterCreatures", "waterPlants", "waterAnimals", "waterAnimalsSmall",
-    "waterAnimalsLarge", "waterUnknown", "cellCapacity", "rainTotal", "rainMissed"];
+    "waterAnimalsLarge", "waterUnknown", "cellCapacity", "rainTotal", "rainMissed",
+    "radiationExcess"];
   return [...contextColumns<WorldSnapshot>(), ...keys.map((key) => ({ name: key, value: (snapshot: WorldSnapshot) => snapshot[key] }))];
 }

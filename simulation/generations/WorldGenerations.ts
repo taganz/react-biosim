@@ -24,9 +24,14 @@ import { SimulationType } from "./SimulationType";
 import { GeneDecoding } from "../creature/brain/geneTranslation";
 import { addAnimalOldAgeDeath, computeAnimalGenomeStats, AnimalGenomeStats, AnimalOldAgeDeaths } from "./creatureQueries";
 import { countsByArea, positionInArea, spawnAreas } from "./population/spawnZones";
+import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
 
 
 // doesn't know currentStep nor currentGeneration, uses worldController
+
+export type PlaceResult =
+  | { creature: Creature; replaced: Creature | null; error?: undefined }
+  | { error: "outside" | "obstacle" | "noGenes" | "waiting" };
 
 export default class WorldGenerations {
   
@@ -52,6 +57,8 @@ export default class WorldGenerations {
   mutationProbability: number = 0;
   deletionRatio : number;
   geneInsertionDeletionProbability: number = 0;
+  /** steps for the radiation a pulse adds to fall to half */
+  radiationHalfLife: number = RADIATION_HALF_LIFE_DEFAULT;
   sensors: CreatureSensors;
   enabledSensors: SensorName[];
   enabledActions: ActionName[];
@@ -102,6 +109,7 @@ export default class WorldGenerations {
     this.mutationProbability = worldGenerationsData.mutationProbability;
     this.deletionRatio = worldGenerationsData.deletionRatio;
     this.geneInsertionDeletionProbability = worldGenerationsData.geneInsertionDeletionProbability;
+    this.radiationHalfLife = worldGenerationsData.radiationHalfLife ?? RADIATION_HALF_LIFE_DEFAULT;
     this.sensors = new CreatureSensors();
     this.actions = new CreatureActions (worldController.simData.worldControllerData.ACTION_ATTACK_OFFSET);
     this.sensors.loadFromList(worldGenerationsData.enabledSensors);
@@ -253,18 +261,26 @@ export default class WorldGenerations {
   }
 
 
+  // the radiation of a cell; 1 if the position is not in the world
+  private radiationAt([x, y]: GridPosition): number {
+    return this.grid.isTileInsideWorld(x, y) ? this.grid.radiation.at(x, y) : 1;
+  }
+
   // creates a new creature, add to currentCreatures, add to grid, mutate genome.
   // parent is the creature the genome comes from, recorded for the lineage
   public newCreature(position : GridPosition, firstGeneration: boolean, genome?: Genome, parent?: Creature) : Creature {
     const traitRules = this.traitGeneRules();
     const randomGenome = !genome;
     if (genome && !firstGeneration) {
+      // the radiation of the parent's cell (or of the birth cell, without a parent) multiplies
+      // the mutation probabilities; it is 1 on maps without radiation areas and pulses
+      const radiation = this.radiationAt(parent ? parent.position : position);
       genome = genome.clone(
         true,
         this.mutationMode,
         this.maxGenomeSize,
-        this.mutationProbability,
-        this.geneInsertionDeletionProbability,
+        Math.min(1, this.mutationProbability * radiation),
+        Math.min(1, this.geneInsertionDeletionProbability * radiation),
         this.deletionRatio,
         traitRules
       )
@@ -295,6 +311,33 @@ export default class WorldGenerations {
     this.lastCreatureIdCreated += 1;  
     this.birthsThisGeneration++;
     return creature;
+  }
+
+  /**
+   * Puts a creature with these genes on a cell, as the user asks from the Lab or Population tab.
+   * It is born like a creature of generation 1: without mutation, with the birth mass of its genus
+   * taken from the cloud, and a species of its own (a new lineage). On an obstacle it is refused;
+   * a creature already on the cell dies (cause "replaced") and returns its mass, as any death.
+   * The genes must be read with the decoding of this generations (geneDecoding).
+   * Not during step(), which goes through currentCreatures.
+   */
+  public placeCreature(position: GridPosition, genes: readonly Gene[]): PlaceResult {
+    const [x, y] = position;
+    if (!this.grid.isTileInsideWorld(x, y)) return { error: "outside" };
+    const cell = this.grid.cell(x, y);
+    if (cell.isSolid) return { error: "obstacle" };
+    if (genes.length === 0) return { error: "noGenes" };
+    const replaced = cell.creature;
+    if (replaced) {
+      replaced.replacedByUser();
+      this.grid.removeCreature(replaced);
+      const index = this.currentCreatures.indexOf(replaced);
+      if (index >= 0) this.currentCreatures.splice(index, 1);
+      this.deathsThisGeneration++;
+      this.speciesRegistry.removeDeadCreature(replaced);
+    }
+    const creature = this.newCreature([x, y], true, new Genome(genes.slice()));
+    return { creature, replaced };
   }
 
   // Recreates a creature of a previous run bound to this generations and grid, keeping its

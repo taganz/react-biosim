@@ -54,5 +54,6 @@ Click any creature in the world. A ring marks it, and the **Population** tab sho
 - [Population and brains](population-and-brains.md): species, neural networks, genomes
 - [Scenario, simulation and tools](settings-and-stats.md): change the rules and measure the results
 - [Map editor](map-editor.md): draw your own world
+- [Lab](lab.md): edit species and send them to the scenario
 - [Export](export.md): your own scenarios, save, load, export images and GIFs
 - [Scenarios](scenarios.md): what each included scenario shows

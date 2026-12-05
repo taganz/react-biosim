@@ -12,6 +12,8 @@ import { creaturesBySpecies, speciesShare } from "@/simulation/generations/popul
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { GENUS_LABELS } from "../population/genusLabels";
 import { speciesColor } from "./speciesColor";
+import SendToLabButton from "../lab/SendToLabButton";
+import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 
 type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
 
@@ -41,6 +43,8 @@ export default function DefaultSpeciesList() {
 
   const setShare = (index: number, share: number) =>
     update((list) => list.map((entry, i) => (i === index ? { ...entry, share } : entry)));
+
+  const decoding = useMemo(() => decodingFromData(simulationData.worldGenerationsData), [simulationData.worldGenerationsData]);
 
   // the same rounding as the strategy: in proportion to the shares, the remainder to the largest fractions
   const counts = creaturesBySpecies(species, population);
@@ -86,6 +90,7 @@ export default function DefaultSpeciesList() {
                     min={0}
                   />
                 </div>
+                <SendToLabButton genes={genome} decoding={decoding} name={name || `Species ${index + 1}`} source="species of generation 1" />
                 <Button
                   variant="dark"
                   icon={<FaTrash className="inline-block" />}

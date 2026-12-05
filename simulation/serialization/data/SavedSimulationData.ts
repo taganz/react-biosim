@@ -5,6 +5,7 @@ import SavedGenerationRegistry from "./SavedGenerationRegistry";
 import SavedSpecies from "./SavedSpecies";
 import SavedStartGenome from "./SavedStartGenome";
 import { WaterData } from "@/simulation/water/WaterData";
+import type { SavedLab } from "@/simulation/lab/labSpecies";
 
 /** The current file format. Older files are brought to it by migrateSavedSimulationData() */
 export type SavedSimulationData = {
@@ -21,4 +22,7 @@ export type SavedSimulationData = {
     startGenomes?: SavedStartGenome[];
     /** Water of each cell, row by row (y, then x), saved with the creatures. Older files do not have it */
     cellWater?: number[];
+    cellRadiation?: number[];
+    /** The species of the Lab tab, when Export → Save ticks "Include the lab species". Loading adds them to the lab */
+    lab?: SavedLab;
 }

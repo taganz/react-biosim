@@ -29,11 +29,11 @@ So a gene does not name a sensor: it names "the *n*-th enabled sensor". The same
 
 ## Building the network
 
-`CreatureBrain` turns the list of connections into a network once, when the creature is born, with `buildNetworkFromGenes()` in [buildNetwork.ts](../../simulation/creature/brain/buildNetwork.ts) (the [brain editor](../user/brain-editor.md) uses the same function):
+`CreatureBrain` turns the list of connections into a network once, when the creature is born, with `buildNetworkFromGenes()` in [buildNetwork.ts](../../simulation/creature/brain/buildNetwork.ts) (the [Lab](../user/lab.md) uses the same function):
 
 1. **Decode** every gene into a connection.
 2. **Prune useless neurons.** A neuron whose only outputs go back to itself cannot affect any action. It is removed with all the connections that feed it. The check is repeated until nothing more can be removed, because removing one neuron can make another useless.
-3. **Renumber** the remaining internal neurons as 0, 1, 2…. These are the N0, N1… labels in the diagrams of the app (the brain editor labels them with their number in the genes instead).
+3. **Renumber** the remaining internal neurons as 0, 1, 2…. These are the N0, N1… labels in the diagrams of the app (the Lab labels them with their number in the genes instead).
 4. **Order** the connections: first all connections into neurons, then all connections into actions.
 5. Mark each neuron as **driven** if it receives input from a sensor or from another neuron. A neuron with no inputs, or only a connection to itself, is **undriven**. It keeps its initial output of **0.5** forever and works as a constant bias. The network diagrams show these as dashed *constant neurons*.
 
@@ -87,6 +87,8 @@ When a child is created from a parent, `Genome.clone()` copies the genes and may
    - otherwise, one random gene is added at the end, as long as the genome is shorter than **Max genome size**.
 
 So each child has at most one point mutation and one insertion or deletion. Generation-1 creatures are not mutated.
+
+Both probabilities are multiplied by the **radiation** of the parent's cell when the child is born (capped at 1; a child without a parent uses its own cell). On a map without radiation areas and before any pulse the radiation is 1 everywhere, so the probabilities are the ones set in the Scenario tab. See [Radiation](world.md#radiation).
 
 With the Stamina action enabled, the Stamina gene follows its own rules: a point mutation only moves its weight a small step, deletions never remove it, and no other gene can become one (see [Stamina](../reference/sensors-and-actions.md#stamina)). The BirthMass gene, with the BirthMass action, follows the same rules (see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
 

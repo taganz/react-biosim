@@ -1,4 +1,4 @@
-import { useAtomValue, useAtom } from "jotai";
+import { useAtomValue, useAtom, useSetAtom } from "jotai";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import { worldControllerAtom, selectedCreatureAtom, selectedCellAtom } from "../../store";
 import { useMemo, useRef, useState } from "react";
@@ -22,6 +22,9 @@ import { GENUS_LABELS } from "./genusLabels";
 import useWorldValue from "@/hooks/useWorldValue";
 import { countLivingOfSpecies } from "@/simulation/generations/creatureQueries";
 import LogMarkButton from "../simulation/LogMarkButton";
+import SendToLabButton from "../lab/SendToLabButton";
+import PlaceButton from "../lab/PlaceButton";
+import { startPlaceModeAtom } from "../../store";
 
 interface Props {
   selectedSpecies?: Species;
@@ -32,6 +35,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
   const [selectedCreature, setSelectedCreature] = useAtom(selectedCreatureAtom);
   const [selectedCell, setSelectedCell] = useAtom(selectedCellAtom);
   const [networkView, setNetworkView] = useState<"live" | "structure">("live");
+  const startPlaceMode = useSetAtom(startPlaceModeAtom);
 
   // counted live: the species list is only grouped at the start of the generation, so it misses
   // species born later (continuous runs) and members that died since. "members,alive" is a primitive.
@@ -119,6 +123,28 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
               {selectedSpecies.id}
             </span>
             <LogMarkButton kind="species" id={selectedSpecies.id} />
+            {worldController && (
+              <SendToLabButton
+                key={selectedSpecies.id}
+                genes={selectedSpecies.genome.genes}
+                decoding={worldController.generations.geneDecoding}
+                name={`Species ${selectedSpecies.id}`}
+                source={`Population, generation ${worldController.currentGen}`}
+              />
+            )}
+            {worldController && (
+              <PlaceButton
+                label={`Species ${selectedSpecies.id}`}
+                onClick={() => {
+                  const { sensors, actions, maxNeurons } = worldController.generations.geneDecoding;
+                  startPlaceMode({
+                    label: `Species ${selectedSpecies.id}`,
+                    genes: selectedSpecies.genome.genes.slice(),
+                    decoding: { sensors: [...sensors], actions: [...actions], maxNeurons },
+                  });
+                }}
+              />
+            )}
           </div>
         )}
         {selectedCreature && (

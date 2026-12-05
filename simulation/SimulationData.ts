@@ -25,4 +25,6 @@ export type SimulationData = {
     startGenomes?: Genome[];
     /** Water of each cell, row by row, for resumeRun(); without it the cells get the first rain */
     cellWater?: number[];
+    /** the radiation above the normal level of each cell, row by row; only when a pulse has not decayed yet */
+    cellRadiation?: number[];
 }

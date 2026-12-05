@@ -122,6 +122,7 @@ One row each time the rows of species and creatures are written, with the whole 
 | `cellCapacity` | The most water all the cells can hold together |
 | `rainTotal` | Water that has fallen from the cloud to the cells since the world was made: the rains and the first rains. It adds up, so the rain between two rows is the difference. It starts again at 0 in a new world: a restart, a loaded file or **Update simulation** |
 | `rainMissed` | Rains that did not fall since the world was made, because the cloud had less water than the rain. In continuous runs each step is a rain |
+| `radiationExcess` | The radiation the [pulses](../model/world.md#radiation) added that has not decayed yet, summed over the cells. 0 without pulses |
 
 The water caps the biomass: a creature's mass is water taken from the cells (photosynthesis) or from its prey, so the creatures can never hold more than `waterTotal`. Where the water is shows what limits the population: the cloud (rain), the cells (plants that cannot take it), or the creatures (the total water).
 
@@ -132,6 +133,7 @@ Columns `kind;name;value;text`. Numbers and true/false values go to `value`; tex
 1. `LOG` rows: `formatVersion` (1), `startGen` and `startStep` of the log, `scope` (`all` or `marked`) and the `LOG_*` options.
 2. `SETTING` rows, the values of the Scenario and Simulation tabs: `simCode`, `phenotypeColorMode`, `metabolismEnabled`, `size`, `initialPopulation`, `stepsPerGen`, `seed` (`random` when it is not fixed), `runSeed` (the seed this run uses), `simulationType`, `maxAge`, `populationStrategy` (in continuous runs it only creates generation 1), `selectionMethod` (`none` in continuous runs, which have no selection), `initialGenomeSize`, `maxGenomeSize`, `maxNumberNeurons`, `mutationMode`, `mutationProbability`, `geneInsertionDeletionProbability`, `deletionRatio`, one `sensor.<name>` and `action.<name>` row per sensor and action ([table order](sensors-and-actions.md), 1 enabled, 0 not), and the six water settings.
 3. `CONSTANT` rows: the upper case values of `worldControllerData` (`MASS_*`, `REPRODUCTION_*`, `MOVE_*`, `ATTACK_*`…) and everything in `constants`. Nested values get a path, such as `colors.obstacle`.
+4. `EVENT` rows: what the user did to the running world by hand, so a log tells that the run was not left alone. Each creature [placed on the world](../user/lab.md#placing-creatures-on-the-world) adds a row `placeCreature.<n>`, numbered from 1 in each run, with the generation in `value` and in `text` the step, the name of the species, the cell, the id and species of the new creature and, if it replaced one, the id and species of that creature. A recording gets the rows of the placements made while it records; a snapshot gets every placement of the run. A restart or a loaded file starts the numbering again.
 
 The values are those of the running simulation when the recording started (for a snapshot, when it was taken).
 

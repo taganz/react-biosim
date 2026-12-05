@@ -1,0 +1,75 @@
+# Lab
+
+The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list is kept in this browser (localStorage), so it is still there after reloading the page or loading another scenario. Nothing in the lab changes the simulation until a species is sent to the scenario or placed on the world.
+
+The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
+
+## Bringing species into the lab
+
+The flask button sends a copy of a genome to the lab, where it is added at the end and selected:
+
+| Where | What it sends | Name in the lab |
+| --- | --- | --- |
+| Scenario → *Species of generation 1* | an entry of `POPULATION_DEFAULT_SPECIES` of the draft | its name |
+| Scenario → *Top species in the loaded file* | a species of the last loaded file | the file and its place in the list |
+| Population → the selected species | the genome of the species in the running world | `Species <id>` |
+
+The button shows a tick once it has sent the species; clicking it again sends another copy.
+
+## Sensors, actions and Max neurons
+
+Genes point to sensors and actions by their position among the enabled ones (see [gene encoding](../reference/sensors-and-actions.md#changing-the-decoding-during-a-run)). In the lab every sensor and every action is enabled, so the editor can connect any of them, whatever the scenario enables. Genomes are rewritten when they come in and when they go out, as **Update simulation** rewrites living creatures, so their brain stays the same.
+
+Each species has its own **Max neurons**, taken from where it came from. Changing it rewrites the genes: neurons not below the new value connect to another neuron. It also clears the undo steps of the species.
+
+## The list
+
+Each species shows its colour and genus as the scenario would give them, its number of genes, its Max neurons and where it came from. Click a species to edit it. Its buttons:
+
+- **→** sends a copy to the species of generation 1 (*Default Species* strategy, `POPULATION_DEFAULT_SPECIES` of the draft), with share 1 and the name it has in the lab. If the species uses sensors, actions or neurons the scenario does not enable, a box lists them first, and **Enable and send** enables them in the draft, raises **Max neurons** if needed and sends it. The species of generation 1 and the plant genes already in the draft are rewritten so they keep their brains. Like every change in the Scenario tab, it applies with **Restart**. The copy does not follow later edits in the lab.
+- **Place** (pin) starts [placing creatures](#placing-creatures-on-the-world) of the species on the world.
+- **Duplicate** adds a copy below it.
+- **Delete** removes it from the lab, after asking.
+
+## Placing creatures on the world
+
+The pin button of a species in the Lab, or of the selected species in Population, starts **place mode**: each click on a cell of the world then puts one creature of that species there, instead of selecting. A bar under the world says what is being placed and what the last click did; **Stop** or **Esc** ends place mode. Turning on the radiation tool (Simulation → Radiation) also ends it.
+
+- The creature is born at once, like a creature of generation 1: without mutation and with the birth mass of its genus (and its BirthMass gene), taken from the water in the cloud. It starts a new lineage: its species is a root species, whose id comes from its genes alone (see [species](../reference/log-file.md#species)). So a creature placed from a root species of the world joins that species, and one placed from a species that came from another starts a new one.
+- On an obstacle it is refused. On a cell with a creature, that creature dies (death cause `replaced`), returns its mass to the cell or the cloud like any death, and the new one takes its place.
+- It works paused and running. It is refused during the pause between generations and the wait after an extinction, when the world is half way; the bar says so.
+- The placed creature is selected, so the Population tab shows it.
+- Each placement is written in the log as an `EVENT` row of the settings file ([details](../reference/log-file.md#settings-file)). Placing draws random numbers (the phase of the brain, the age limit, a missing Stamina or BirthMass gene), so a seeded run with placements does not repeat the run without them.
+
+From the Lab, if the species uses sensors, actions or neurons the running simulation does not have, a box lists them first. **Enable and place** applies them to the running simulation at once, as **Update simulation** does (the living creatures are rewritten and keep their brains), and to the Scenario tab, then starts place mode. When the Scenario tab had changes waiting, they stay waiting. Place mode follows the edits of the species in the Lab: each click places the genes shown. If an edit (or an **Update simulation**) leaves the running simulation without something the species needs, the next click ends place mode and says what is missing.
+
+## Editing
+
+Under the list are the **Name** and **Max neurons** of the selected species, and its brain.
+
+### The brain
+
+The diagram is the same as in the Population tab. It is built exactly as a creature builds it at birth (see [brain](../model/brain.md#building-the-network)): genes whose neuron has no way to an action are pruned, and Stamina and BirthMass genes are not drawn. One difference: neurons keep the number they have in the genes (N3, N12…), where the Population tab numbers the neurons left after pruning from N0. So the diagram and the gene table use the same names.
+
+The line above the diagram gives the genus, the number of genes, connections and neurons, the pruned genes, the stamina, the birth mass and its factor (using the birth mass of the genus shown) and the think cost per step (with `SENSOR_COSTS` or `ACTION_COSTS` of the Scenario tab). A genome longer than **Max genome size** is marked: it still works, but mutation never makes it longer.
+
+Under the diagram, **What drives each action** is the same table as in the Population tab, with the editor's neuron names, and it follows every edit. It shows **effects**, while the gene table shows **weights**: an effect is the weight times what reaches the connection, added up over every path from a sensor to an action. A sensor counts per unit of its value, and a constant neuron (one without inputs, drawn dashed) always gives 0.5, so its effect is half its weight. For example, a gene N1 → Reproduction with weight 1.786 from a constant N1 shows as +0.89.
+
+### Changing the genes
+
+Every change applies at once, is saved in the browser and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change); the undo steps last until the page is reloaded. **Revert** goes back to the genes the species had when it came into the lab.
+
+- **Parts** lists every sensor, neuron and action that some gene uses, also the pruned ones. The × of a part deletes every gene that connects it.
+- **Genes** is one row per gene: where it comes from (a sensor or a neuron), where it goes (a neuron or an action), its weight, its role, and the gene in hexadecimal. Change the source and target in the lists, and the weight with the slider or the number field (from −4 to almost +4, kept in steps of 1/8192, as genes store it). The trash button deletes the gene. The role is *used*, *pruned* (the brain leaves it out), *stamina* or *birth mass*. A Stamina gene only has a weight: it gives the share of steps in which the brain runs, and only the first one counts. A genome without a Stamina gene gets a new one when its creatures are born. A BirthMass gene is the same, but its weight gives the birth mass (weight 0: the birth mass of the genus; see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
+- **Add Stamina gene** and **Add BirthMass gene**, under the table, appear when the genome has no gene of that action. They add it with weight 0 (stamina 0.5, or the birth mass of the genus); change its weight in the table. These genes cannot be added from **Add a connection**, because they are not connections.
+- **Add a connection** adds one gene. Adding a sensor or an action is adding a connection from that sensor or to that action. Every sensor and action is listed, whatever the scenario enables.
+- **Add a neuron** adds the lowest neuron number that no gene uses, with two genes: one from the chosen source into the neuron and one from the neuron to the chosen target. It is disabled when every number below Max neurons is used.
+- **Replace the genes** replaces the whole genome with a pasted one: genes in hexadecimal, a JSON list of numbers, or a JSON entry with `genome` (what the copy buttons give). It is read with the sensors and actions of the scenario (Scenario tab), the ones a genome copied from the app uses.
+
+A genome always keeps at least one gene: a change that would delete all of them is refused with a message.
+
+**Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of `POPULATION_DEFAULT_SPECIES` (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted under *Constants* or in another app; genes of a sensor or action the scenario does not enable are left out.
+
+## Saving the lab in a .sim file
+
+The lab is kept in this browser. To take it to another browser or keep it with a simulation, tick **Include the lab species** in *Export → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Scenario tab or *My scenarios*) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.

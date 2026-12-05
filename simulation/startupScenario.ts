@@ -28,6 +28,7 @@ const startupScenarioWorldGenerationsData : WorldGenerationsData = {
     mutationProbability: 0.05,
     deletionRatio: 0.5,
     geneInsertionDeletionProbability: 0.015,
+    radiationHalfLife: 100,
     enabledSensors: [
             "HorizontalPosition",
             "VerticalPosition",
