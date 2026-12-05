@@ -60,6 +60,15 @@ main { max-width: 1400px; margin: 0 auto; padding: 20px 16px 48px; display: flex
 #drop.over { outline: 2px dashed var(--accent); outline-offset: -4px; }
 #drop input, #drop button { font: inherit; color: var(--fg); }
 #fileStatus { color: var(--muted); font-size: 13px; }
+/* while a log loads, what is on screen is still the previous one: dim it and say so where it can be seen */
+body.loading .tool { opacity: .3; pointer-events: none; transition: opacity .15s; }
+#loading { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 24px #0006;
+  font-weight: 600; max-width: calc(100vw - 32px); }
+#loading span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#loading::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent);
+  animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 #drop .note { flex-basis: 100%; margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--info-bg); font-size: 13px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
 .tabs button { font: 600 14px/1.2 var(--font-display); color: var(--muted); background: none; border: none; border-bottom: 3px solid transparent;
@@ -291,6 +300,8 @@ main { max-width: 1400px; margin: 0 auto; padding: 20px 16px 48px; display: flex
     <span id="fileStatus">Choose the .zip of a log, or drop it on the page.</span>
     <p class="note">The <span class="mono">….zip</span> that saving the log downloads has every file the tabs use. For a log saved as separate files (older versions of the app, or the headless runner), <b>select all its files together</b> (Ctrl+click or Shift+click in the dialog): <span class="mono">… species.csv</span> (the report and the tree), <span class="mono">… settings.csv</span> (the circuits of the report), <span class="mono">… world.csv</span> (the water) and <span class="mono">… creatures.csv</span> (who eats whom) for the report, and the <span class="mono">….sim</span> for the energy lab. The page can only read the files you give it: one left out is missing. A <span class="mono">.sim</span> alone loads only the energy lab.</p>
   </section>
+
+  <div id="loading" role="status" aria-live="polite" hidden><span id="loadingText"></span></div>
 
   <nav class="tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="tab-report" data-view="report" aria-controls="view-report" aria-selected="true"><span class="dot" id="dot-report"></span>Report</button>
@@ -2792,6 +2803,28 @@ const Lab = (() => {
 const $ = (id) => document.getElementById(id);
 const setStatus = (text) => { $("fileStatus").textContent = text; };
 
+/**
+ * Runs a load with a banner on screen and the tabs dimmed, so the report of the previous log is not taken for
+ * this one. Loads can nest (loadFiles calls loadSources): the banner goes when the outer one ends.
+ */
+let loadingDepth = 0;
+async function whileLoading(label, work) {
+  loadingDepth++;
+  $("loadingText").textContent = `Loading ${label}…`;
+  $("loading").hidden = false;
+  document.body.classList.add("loading");
+  // let the browser draw the banner before the parsing takes the thread (a hidden tab has no frames: the timeout)
+  await new Promise((resolve) => { requestAnimationFrame(() => setTimeout(resolve, 0)); setTimeout(resolve, 100); });
+  try {
+    return await work();
+  } finally {
+    if (--loadingDepth === 0) {
+      $("loading").hidden = true;
+      document.body.classList.remove("loading");
+    }
+  }
+}
+
 /** which file of a log: by the end of its name, also when the browser added " (1)" to a repeated download */
 function kindOf(name) {
   const match = name.match(/(species|settings|creatures|world)(?: ?\(\d+\))?\.csv$/i);
@@ -2807,6 +2840,12 @@ function markLoaded() {
 
 /** the files of a log among the ones given: CSV files, a .sim, or zips with them inside (read without unpacking) */
 async function loadFiles(fileList) {
+  const files = [...fileList];
+  if (files.length === 0) return;
+  return whileLoading(files.map((f) => f.name).join(", "), () => readFiles(files));
+}
+
+async function readFiles(fileList) {
   const sources = {};
   const names = [];
   for (const file of fileList) {
@@ -2845,7 +2884,11 @@ const readText = async (source) => new Response(await source.open()).text();
  * open() returns a promise of a ReadableStream, or missing. The species file goes to the report and the tree,
  * the .sim to the energy lab; a tab whose file is missing keeps what it had.
  */
-async function loadSources(sources, label) {
+function loadSources(sources, label) {
+  return whileLoading(label, () => readSources(sources, label));
+}
+
+async function readSources(sources, label) {
   setStatus(`Reading ${label}…`);
   const notes = [];
   if (sources.species) {
@@ -2985,9 +3028,11 @@ document.addEventListener("drop", (event) => {
   const zip = params.get("zip"), species = params.get("species"), sim = params.get("sim");
   (async () => {
     if (sameSite(zip)) {
-      const response = await fetch(zip);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await loadFiles([new File([await response.blob()], zip.split("/").pop() || "log.zip")]);
+      await whileLoading(zip, async () => {
+        const response = await fetch(zip);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        await loadFiles([new File([await response.blob()], zip.split("/").pop() || "log.zip")]);
+      });
       return;
     }
     const sources = {};

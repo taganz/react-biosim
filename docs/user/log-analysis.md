@@ -22,7 +22,7 @@ Choose the `.zip` that saving the log downloads, or drop it anywhere on the page
 
 They work with the names of the app and of the headless runner (`log-species.csv`…, `final.sim` in its `log.zip`), and with the ` (1)` the browser adds to a repeated download. The creatures file is read a piece at a time, also from inside the zip, so files of hundreds of MB work.
 
-A load replaces what the tabs that get a file show; a tab without a file in it keeps what it had, so a `.sim` alone loads only the energy lab. A dot in each tab shows whether it has something loaded. When the tab on screen gets nothing, the page moves to the first one that did.
+While a log loads, a **Loading …** banner stays at the top of the window with the name of the file, and the tabs are dimmed and do not respond: what they show is still the previous log until the load ends. A load replaces what the tabs that get a file show; a tab without a file in it keeps what it had, so a `.sim` alone loads only the energy lab. A dot in each tab shows whether it has something loaded. When the tab on screen gets nothing, the page moves to the first one that did.
 
 The tab on screen is in the address (`#report`, `#tree`, `#lab`), so a link can open one. The page can also load files served by the app, for example copied to `public/`:
 
