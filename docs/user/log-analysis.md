@@ -1,9 +1,10 @@
 # Log analysis
 
-The **log analysis** page (`/log-analysis.html`, linked from *Simulation → Log*; the code is [public/log-analysis.html](../../public/log-analysis.html)) reads a [log](../reference/log-file.md) and shows it in three tabs:
+The **log analysis** page (`/log-analysis.html`, linked from *Simulation → Log*; the code is [public/log-analysis.html](../../public/log-analysis.html)) reads a [log](../reference/log-file.md) and shows it in four tabs:
 
 - [Report](#report): why some species do better than others and which settings hold back more complex brains.
 - [Species tree](#species-tree): how the species branch over the generations.
+- [Compare species](#compare-species): the species you choose, side by side.
 - [Energy lab](#energy-lab): the mass of a creature step by step, with the constants and species of the `.sim` saved with the log.
 
 The page is a single file with no server code: it also works opened from disk, next to [public/log-zip.js](../../public/log-zip.js), which reads the zip. The files are read in the browser and not sent anywhere.
@@ -14,17 +15,17 @@ Choose the `.zip` that saving the log downloads, or drop it anywhere on the page
 
 | File | Used by |
 |---|---|
-| `species.csv` | The report and the species tree. The report needs it |
-| `settings.csv` | The report, to decode the genomes |
+| `species.csv` | The report, the species tree and the comparison. The report needs it |
+| `settings.csv` | The report and the comparison, to decode the genomes |
 | `world.csv` | The report: the water and the rain |
-| `creatures.csv` | The report: who eats whom and the variation within species (optional) |
+| `creatures.csv` | The report and the comparison: who eats whom and the variation within species (optional) |
 | `.sim` (or `.json`) | The energy lab |
 
 They work with the names of the app and of the headless runner (`log-species.csv`…, `final.sim` in its `log.zip`), and with the ` (1)` the browser adds to a repeated download. The creatures file is read a piece at a time, also from inside the zip, so files of hundreds of MB work.
 
 While a log loads, a **Loading …** banner stays at the top of the window with the name of the file, and the tabs are dimmed and do not respond: what they show is still the previous log until the load ends. A load replaces what the tabs that get a file show; a tab without a file in it keeps what it had, so a `.sim` alone loads only the energy lab. A dot in each tab shows whether it has something loaded. When the tab on screen gets nothing, the page moves to the first one that did.
 
-The tab on screen is in the address (`#report`, `#tree`, `#lab`), so a link can open one. The page can also load files served by the app, for example copied to `public/`:
+The tab on screen is in the address (`#report`, `#tree`, `#compare`, `#lab`), so a link can open one; the comparison adds its species (`#compare=<id>,<id>`). The page can also load files served by the app, for example copied to `public/`:
 
 - `?zip=/<path>`: the zip of a log.
 - `?species=/<path>`: a species file, with the settings, world and creatures files and the `.sim` of the same log next to it (`… species.csv` → `… settings.csv`, `….sim`).
@@ -75,6 +76,39 @@ It needs a species file recorded from generation 1 with **Which ones**: **All** 
   - **Over time**: a chart of one column. **Every row**: a table of the other columns, one row per row of the file. Clicking a column header draws it; clicking it again sorts the table by it.
   - **Download its rows** saves the rows of the species, with every column, as a CSV.
   - **Simulate in the energy lab**, next to the genome, pastes it in the [Energy lab](#energy-lab) and simulates it in the simulator of its genus.
+  - **Add to comparison** adds it to [Compare species](#compare-species). Once it is there, the button opens the comparison.
+
+## Compare species
+
+Up to 8 species side by side, each with its own colour. Add them with **Add to comparison** in the details of a species of the tree, in **Add species** by the start of their id, or with **Add the most numerous** (the one with most creature-generations that is not in the comparison yet). The chips under the controls list them; × removes one, **Remove all** empties the list. The species are in the address, so a link opens the same comparison once the log is loaded.
+
+The comparison reads one run at a time, as the report splits them (**Run**); adding a species from another run moves to it. A species of the list that is not in the run on screen is dimmed and left out.
+
+- **Observations**: sentences drawn from the parameters:
+  - species of different trophic levels;
+  - the one that dominated, the one that lasted longest and the one that founded the largest lineage;
+  - for a species and its ancestor, what changed in the brain (sensors, actions and neurons gained or lost, the same circuit with other weights) and how its peak compares;
+  - two species with the same circuit, whose difference in success does not come from the wiring;
+  - many children and early deaths against few children and long lives (r and K);
+  - species that never lived at the same time, and species whose numbers move against each other (correlation of −0.5 or less: competition or predation) or together (0.5 or more);
+  - who ate how many creatures of whom (with the creatures file);
+  - the main cause of death of each, where each one gets its mass, the cost whose share differs most, which one turns mass into children best, and which one moves much more;
+  - a species that died out after one of its daughters, with more creature-generations, appeared.
+- **Parameters**: a table with one column per species. It has these groups:
+  - **Identity and lineage**: trophic level, genus, genome colour, the generation it appeared and its last one, how it ended, the species it came from and how many ancestors it has.
+  - **Success**: duration, creature-generations, most at once and when, largest share of the population, clade, descendant species and daughter species.
+  - **Brain and genome**: genes, effective connections, internal neurons, share of environment and clock sensors, sensors and actions (in bold, the ones not every compared species uses), and the circuit.
+  - **Demography**: born and died per generation, children per creature, age of the living and at death, turnover (deaths per creature-generation) and the share that can reproduce.
+  - **Survival**: the causes of death, the main one and the share of each, and health.
+  - **Mass and energy**: the mass of the living, at start, gained (and from where) and spent (and on what), given to children, not assimilated, taken by predators, what is left before reproducing, and children per mass gained.
+  - **Behaviour**: distance covered, steps stopped, the share that can move, attacks, plants and animals eaten per creature and the share of attacks that kill.
+  - **Creatures file**, with the creatures file: creatures in the file, the share that had children, the mass at birth and its variation, the age at death (median and the central 80%), the share eaten, by whom, and what it eats.
+
+  Where a higher or lower value is better, the best is green and the worst red. **Reference**, under a species, shows the others as differences from it. A name with a dotted line explains itself on hover. **Download the comparison** saves the table as a CSV, with a column per species.
+- **Pairs**: for each pair, how they are related (parent, ancestor, sisters, a common ancestor, or none in the log), how many genes one has that the other does not (ignoring their order), the generations both had creatures, the correlation of their creatures while both lines existed, and, with the creatures file, how many creatures each ate of the other.
+- **Over time**: two charts of a column of the species file, one line per species. Choose the column above each one.
+
+The values are those of the report: weighted by the creatures of each generation (the living, or the living and the dead), from the last row of each species in each generation. The creatures file is read once per run, also by the report, and its rows appear when it has been read. Without the settings file the circuits, connections and neurons are missing.
 
 ## Energy lab
 
