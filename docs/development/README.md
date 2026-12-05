@@ -20,7 +20,6 @@ npx tsc --noEmit   # type check
 npm run lint       # ESLint
 npm run build      # production build
 npm run sim        # headless runner, see docs/user/headless-runner.md
-npm run build:brain-editor  # rebuilds public/brain-editor.html, see docs/user/brain-editor.md
 ```
 
 `npm run lint` runs the ESLint CLI with `eslint.config.mjs` (Next.js 16 removed `next lint`) and should report nothing. It includes the React Compiler rules: don't mutate state, props or atom values (change a clone), don't read or write refs during render, and don't call `setState` synchronously in an effect. ESLint does not type-check, so also run `npx tsc --noEmit`.
@@ -39,10 +38,8 @@ Without them the tags load with empty ids and do nothing. You do not need them f
 ## Project layout
 
 ```
-app/                     Next.js App Router: page.tsx (tabs), layout.tsx, brain-editor/ (the brain editor page)
+app/                     Next.js App Router: page.tsx (tabs), layout.tsx
 components/
-  brain-editor/          The brain editor: BrainEditor (file, list, save), GenomeEditor (diagram, genes),
-                         GeneListsEditor (sensors, actions, Max neurons), standalone.tsx (entry of brain-editor.html)
   global/                Reusable UI: Button, inputs, tabs, toggles, LinearGraph
   providers/             JotaiProvider
   simulation/            Everything tied to the simulation
@@ -50,26 +47,25 @@ components/
     controlbar/            Top bar: generation counter, survivors, speed controls, Restart, Play / Pause
     store/                 Jotai atoms
     tabs/                  One folder per tab: scenario, simulation, export, tools, population, save, lab
+                           (LabPanel, GenomeEditor: the diagram and genes of a species)
 hooks/                   useWorldValue, useSimulationLoader, mouse and scroll helpers
 helpers/                 Coordinates, map-object geometry, random strings, user scenario storage
 simulation/              The engine: plain TypeScript, no React
   world/                   WorldController (loop), Grid, WorldCanvas, objects and areas, stats
   generations/             WorldGenerations, population strategies, selection methods
   creature/                Creature, mass, attack, reproduction, genus, phenotype
-    brain/                 Genome, CreatureBrain, buildNetwork, Network, sensors, actions, genomeEditing (brain editor)
+    brain/                 Genome, CreatureBrain, buildNetwork, Network, sensors, actions, genomeEditing (the Lab editor)
   water/                   WorldWater, rain types
   lab/                     labSpecies: the species of the Lab tab, kept with every sensor and action enabled
-  serialization/           Saved* types and the formatters that read and write them; genomeFile (brain editor)
+  serialization/           Saved* types and the formatters that read and write them
   log/                     SimulationLog: CSV tables of species and creatures; zip.ts: the zip they are saved in
   headless/                runHeadless: runs a simulation in Node without drawing
   helpers/                 random.ts (the seeded random generator), helpers.ts
   constantsDefault.ts      Default constants and genus list
   startupScenario.ts       The default SimulationData: the app opens with it
 public/                  Scenario .sim files served to the Scenario tab, and standalone pages: log-analysis.html
-                         (report, species tree and energy lab of a log), with log-zip.js, which reads the log's
-                         zip, and brain-editor.html, which is generated
-scripts/                 sim.ts: command line of the headless runner (npm run sim, with tsx);
-                         build-brain-editor.ts: builds public/brain-editor.html (npm run build:brain-editor)
+                         (report, species tree and energy lab of a log), with log-zip.js, which reads the log's zip
+scripts/                 sim.ts: command line of the headless runner (npm run sim, with tsx)
 __tests__/               Jest tests for the engine; support/ holds TEST_SIMULATION_DATA
 ```
 
@@ -92,5 +88,4 @@ The reference pages are lists taken from the code. Update them in the same chang
 | A column of the log, or how species ids are made | [log-file.md](../reference/log-file.md) |
 | The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md) |
 | The Lab tab | [lab.md](../user/lab.md) |
-| The brain editor page | [brain-editor.md](../user/brain-editor.md), and run `npm run build:brain-editor` |
 | The log analysis page (`public/log-analysis.html`) or the log files it reads | [log-analysis.md](../user/log-analysis.md) |

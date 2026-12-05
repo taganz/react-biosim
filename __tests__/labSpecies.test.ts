@@ -2,8 +2,9 @@ import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
 import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
 import {
-  allGeneLists, fromLabSpecies, labDecoding, loadLab, missingForLab, saveLab, toLabSpecies, withMaxNeurons,
+  allGeneLists, fromLabSpecies, labDecoding, loadLab, mergeLab, missingForLab, saveLab, toLabSpecies, withMaxNeurons,
 } from "@/simulation/lab/labSpecies";
+import migrateSavedSimulationData from "@/simulation/serialization/migrateSavedSimulationData";
 
 const gene = (sourceType: number, sourceId: number, sinkType: number, sinkId: number, weight = 1234) =>
   ((sourceType << 31) | (sourceId << 24) | (sinkType << 23) | (sinkId << 16) | weight) >>> 0;
@@ -65,5 +66,20 @@ describe("lab species", () => {
   it("ignores what it cannot read", () => {
     expect(loadLab(null)).toEqual([]);
     expect(loadLab({ sensors: [], actions: [], species: [{ name: "x", genes: "nope" }, null] })).toEqual([]);
+  });
+
+  it("adds the species of a file once, with a new id when another has its id", () => {
+    const a = toLabSpecies([sensorToAction(1, 1)], labDecoding(2), { id: "a", name: "A", source: "" });
+    const b = toLabSpecies([sensorToAction(2, 1)], labDecoding(2), { id: "b", name: "B", source: "" });
+    const otherA = { ...b, id: "a", name: "other A" };
+    const { species, added } = mergeLab([a], [a, b, otherA], () => "new");
+    expect(added).toBe(2);
+    expect(species.map((entry) => entry.id)).toEqual(["a", "b", "new"]);
+  });
+
+  it("keeps the lab of a .sim file through the migration", () => {
+    const lab = saveLab([toLabSpecies([sensorToAction(1, 1)], labDecoding(2), { id: "a", name: "A", source: "" })]);
+    const file = { version: 1, constants: {}, worldGenerationsData: { enabledSensors: [], enabledActions: [], plantGenes: [] }, worldControllerData: {}, worldObjects: [], lab };
+    expect(migrateSavedSimulationData(JSON.parse(JSON.stringify(file))).lab).toEqual(lab);
   });
 });

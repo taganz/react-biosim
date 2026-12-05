@@ -45,6 +45,31 @@ From the Lab, if the species uses sensors, actions or neurons the running simula
 
 ## Editing
 
-Under the list are the **Name** and **Max neurons** of the selected species, and the same brain editor as the [brain editor page](brain-editor.md#editing): diagram, *What drives each action*, parts, genes, and adding connections and neurons. **Undo** goes back one change; the undo steps last until the page is reloaded. **Revert** goes back to the genes the species had when it came into the lab.
+Under the list are the **Name** and **Max neurons** of the selected species, and its brain.
 
-**Copy genome** and **Copy JSON** copy the genes as the scenario reads them now, so they can be pasted under *Constants* or in another app; genes of a sensor or action the scenario does not enable are left out. **Replace the genes** reads a pasted genome with the sensors and actions of the scenario (Scenario tab), the ones a genome copied from the app uses.
+### The brain
+
+The diagram is the same as in the Population tab. It is built exactly as a creature builds it at birth (see [brain](../model/brain.md#building-the-network)): genes whose neuron has no way to an action are pruned, and Stamina and BirthMass genes are not drawn. One difference: neurons keep the number they have in the genes (N3, N12…), where the Population tab numbers the neurons left after pruning from N0. So the diagram and the gene table use the same names.
+
+The line above the diagram gives the genus, the number of genes, connections and neurons, the pruned genes, the stamina, the birth mass and its factor (using the birth mass of the genus shown) and the think cost per step (with `SENSOR_COSTS` or `ACTION_COSTS` of the Scenario tab). A genome longer than **Max genome size** is marked: it still works, but mutation never makes it longer.
+
+Under the diagram, **What drives each action** is the same table as in the Population tab, with the editor's neuron names, and it follows every edit. It shows **effects**, while the gene table shows **weights**: an effect is the weight times what reaches the connection, added up over every path from a sensor to an action. A sensor counts per unit of its value, and a constant neuron (one without inputs, drawn dashed) always gives 0.5, so its effect is half its weight. For example, a gene N1 → Reproduction with weight 1.786 from a constant N1 shows as +0.89.
+
+### Changing the genes
+
+Every change applies at once, is saved in the browser and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change); the undo steps last until the page is reloaded. **Revert** goes back to the genes the species had when it came into the lab.
+
+- **Parts** lists every sensor, neuron and action that some gene uses, also the pruned ones. The × of a part deletes every gene that connects it.
+- **Genes** is one row per gene: where it comes from (a sensor or a neuron), where it goes (a neuron or an action), its weight, its role, and the gene in hexadecimal. Change the source and target in the lists, and the weight with the slider or the number field (from −4 to almost +4, kept in steps of 1/8192, as genes store it). The trash button deletes the gene. The role is *used*, *pruned* (the brain leaves it out), *stamina* or *birth mass*. A Stamina gene only has a weight: it gives the share of steps in which the brain runs, and only the first one counts. A genome without a Stamina gene gets a new one when its creatures are born. A BirthMass gene is the same, but its weight gives the birth mass (weight 0: the birth mass of the genus; see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
+- **Add Stamina gene** and **Add BirthMass gene**, under the table, appear when the genome has no gene of that action. They add it with weight 0 (stamina 0.5, or the birth mass of the genus); change its weight in the table. These genes cannot be added from **Add a connection**, because they are not connections.
+- **Add a connection** adds one gene. Adding a sensor or an action is adding a connection from that sensor or to that action. Every sensor and action is listed, whatever the scenario enables.
+- **Add a neuron** adds the lowest neuron number that no gene uses, with two genes: one from the chosen source into the neuron and one from the neuron to the chosen target. It is disabled when every number below Max neurons is used.
+- **Replace the genes** replaces the whole genome with a pasted one: genes in hexadecimal, a JSON list of numbers, or a JSON entry with `genome` (what the copy buttons give). It is read with the sensors and actions of the scenario (Scenario tab), the ones a genome copied from the app uses.
+
+A genome always keeps at least one gene: a change that would delete all of them is refused with a message.
+
+**Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of `POPULATION_DEFAULT_SPECIES` (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted under *Constants* or in another app; genes of a sensor or action the scenario does not enable are left out.
+
+## Saving the lab in a .sim file
+
+The lab is kept in this browser. To take it to another browser or keep it with a simulation, tick **Include the lab species** in *Export → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Scenario tab or *My scenarios*) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { loadedSpeciesAtom, simulationDataAtom, worldControllerAtom } from "@/components/simulation/store";
+import { labSpeciesAtom, loadedSpeciesAtom, newLabId, simulationDataAtom, worldControllerAtom } from "@/components/simulation/store";
+import { loadLab, mergeLab } from "@/simulation/lab/labSpecies";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
 import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
 import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
@@ -23,6 +24,7 @@ export default function useSimulationLoader() {
   const worldController = useAtomValue(worldControllerAtom);
   const setSimulationData = useSetAtom(simulationDataAtom);
   const setLoadedSpecies = useSetAtom(loadedSpeciesAtom);
+  const setLabSpecies = useSetAtom(labSpeciesAtom);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
   // only the latest request may change the simulation, in case the user picks another file while one is loading
   const lastRequest = useRef(0);
@@ -53,12 +55,26 @@ export default function useSimulationLoader() {
           decoding: decodingFromData(simulationData.worldGenerationsData),
         });
 
+        // a file saved with "Include the lab species": they are added to the lab
+        let labAdded = 0;
+        if (text.includes('"lab"')) {
+          const incoming = loadLab(JSON.parse(text).lab);
+          if (incoming.length > 0) {
+            setLabSpecies((prev) => {
+              const merged = mergeLab(prev, incoming, newLabId);
+              labAdded = merged.added;
+              return merged.species;
+            });
+          }
+        }
+        const labNote = labAdded > 0 ? ` ${labAdded} lab ${labAdded === 1 ? "species was" : "species were"} added to the Lab tab.` : "";
+
         setStatus({
           state: "success",
           message:
-            action === "startRun"
+            (action === "startRun"
               ? `Loaded ${sourceName}.`
-              : `Loaded ${sourceName} at generation ${simulationData.worldControllerData.currentGen}.`,
+              : `Loaded ${sourceName} at generation ${simulationData.worldControllerData.currentGen}.`) + labNote,
         });
       } catch (error) {
         if (request !== lastRequest.current) return;
@@ -66,7 +82,7 @@ export default function useSimulationLoader() {
         setStatus({ state: "error", message: `Could not load ${sourceName}: ${describeError(error)}` });
       }
     },
-    [worldController, setSimulationData, setLoadedSpecies]
+    [worldController, setSimulationData, setLoadedSpecies, setLabSpecies]
   );
 
   return { status, load };

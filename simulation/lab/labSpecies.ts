@@ -105,6 +105,23 @@ export function saveLab(species: readonly LabSpecies[]): SavedLab {
   return { sensors, actions, species: species.map((entry) => ({ ...entry, genes: entry.genes.slice(), originalGenes: entry.originalGenes.slice() })) };
 }
 
+/**
+ * The lab with the species of a loaded file added at the end. A species already in the lab (same id
+ * and genes) is not added again; one with the id of another gets a new id from newId.
+ */
+export function mergeLab(current: readonly LabSpecies[], incoming: readonly LabSpecies[], newId: () => string): { species: LabSpecies[]; added: number } {
+  const species = current.slice();
+  let added = 0;
+  for (const entry of incoming) {
+    const same = species.find((item) => item.id === entry.id);
+    if (same && same.maxNeurons === entry.maxNeurons && same.genes.length === entry.genes.length
+      && same.genes.every((gene, index) => gene === entry.genes[index])) continue;
+    species.push(same ? { ...entry, id: newId() } : entry);
+    added++;
+  }
+  return { species, added };
+}
+
 const isGeneList = (value: unknown): value is Gene[] =>
   Array.isArray(value) && value.every((gene) => typeof gene === "number" && Number.isFinite(gene));
 

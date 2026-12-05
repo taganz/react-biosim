@@ -68,7 +68,7 @@ const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "b
 
 export default function GenomeEditor({
   title, copyKey, creatures = 0, speciesId, genes, context, controller, maxGenomeSize,
-  revertTitle = "Back to the genes of the file", pasteSource = "this file", translatePasted = (pasted) => pasted,
+  revertTitle = "Back to the first genes", pasteSource = "the scenario", translatePasted = (pasted) => pasted,
   edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson,
 }: Props) {
   const [message, setMessage] = useState<string | null>(null);

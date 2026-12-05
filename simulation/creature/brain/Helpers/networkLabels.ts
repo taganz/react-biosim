@@ -9,7 +9,7 @@ export function getNetworkLabels(creature: Creature): { sensors: string[]; actio
   return networkLabelsFromLists(creature.brain.sensors, creature.brain.actions);
 }
 
-// The same from the sensor and action tables, for brains without a creature (the brain editor)
+// The same from the sensor and action tables, for brains without a creature (the Lab editor)
 export function networkLabelsFromLists(
   sensorTable: { data: Record<string, { enabled: boolean; name: string; neuronCount: number }> },
   actionTable: { data: Record<string, { enabled: boolean; name: string }> }

@@ -9,7 +9,7 @@ import { Genus, genusOfBrain } from "../genus";
 import CreatureBrain from "./CreatureBrain";
 
 /*
-Helpers of the brain editor (app/brain-editor): they read and change genomes gene by gene.
+Helpers of the genome editor of the Lab tab: they read and change genomes gene by gene.
 A gene is one connection; the editor shows its ids as the engine decodes them (modulo the
 number of enabled sensors, enabled actions or Max neurons) and writes them back in that form.
 Genomes are never left empty: a creature needs at least one gene.

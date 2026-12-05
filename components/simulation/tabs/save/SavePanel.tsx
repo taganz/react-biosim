@@ -1,7 +1,8 @@
 "use client";
 
 import Button from "@/components/global/Button";
-import { simulationDataAtom, worldControllerAtom } from "../../store";
+import { labSpeciesAtom, simulationDataAtom, worldControllerAtom } from "../../store";
+import { saveLab } from "@/simulation/lab/labSpecies";
 import { useAtomValue } from "jotai";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import type WorldController from "@/simulation/world/WorldController";
@@ -23,10 +24,13 @@ export default function SavePanel() {
   const worldController = useAtomValue(worldControllerAtom);
   const [dataSavedWorld, setDataSavedWorld] = useState("");
   const [includeStats, setIncludeStats] = useState(false);
+  const labSpecies = useAtomValue(labSpeciesAtom);
+  const [includeLab, setIncludeLab] = useState(false);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
 
   const toJson = (worldController: WorldController, prettify: boolean) => {
     const savedWorld : SavedSimulationData = serializeSimulationData(worldController, includeStats);
+    if (includeLab && labSpecies.length > 0) savedWorld.lab = saveLab(labSpecies);
     return prettify ? JSON.stringify(savedWorld, null, 2) : JSON.stringify(savedWorld);
   };
 
@@ -79,6 +83,12 @@ export default function SavePanel() {
           checked={includeStats}
           onChange={setIncludeStats}
           label="Include the stats history (one short row per generation)"
+        />
+        <CheckboxInput
+          id="save-include-lab"
+          checked={includeLab}
+          onChange={setIncludeLab}
+          label={`Include the lab species (${labSpecies.length}): loading the file adds them to the Lab tab`}
         />
         <div className="flex flex-wrap gap-2">
           <Button onClick={handleSaveToFile}>Save to file</Button>

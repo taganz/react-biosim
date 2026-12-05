@@ -4,7 +4,7 @@ import { NeuronType } from "./brain/Neuron";
 
 /*
 The genus of a creature, worked out from its genome at birth, and the trophic level it belongs to.
-Plain functions with no engine imports, so that the brain editor can use them too.
+Plain functions with no engine imports, so that any code, without a world, can use them.
 
 - The kind comes from the actions the brain is connected to: Attack makes an animal, otherwise
   Photosynthesis makes a plant, otherwise the creature is unknown.

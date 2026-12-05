@@ -8,7 +8,7 @@ export type FileDefaultSpecies = { name: string; genome: Genome; share?: number 
 
 export type SpeciesFile = {
   summary: LoadedSpeciesSummary;
-  /** the species of generation 1 of the file (constants.POPULATION_DEFAULT_SPECIES), what a setup saved by the brain editor has */
+  /** the species of generation 1 of the file (constants.POPULATION_DEFAULT_SPECIES) */
   defaultSpecies: FileDefaultSpecies[];
   /** how the genes of the file are read: its enabled sensors and actions and its Max neurons */
   decoding: GeneDecoding;

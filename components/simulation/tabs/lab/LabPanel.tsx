@@ -7,8 +7,8 @@ import { FaArrowRight, FaCheck, FaClone, FaExclamationTriangle, FaTrash } from "
 import Button from "@/components/global/Button";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import TextInput from "@/components/global/inputs/TextInput";
-import GenomeEditor from "@/components/brain-editor/GenomeEditor";
-import useCopy from "@/components/brain-editor/useCopy";
+import GenomeEditor from "./GenomeEditor";
+import useCopy from "./useCopy";
 import {
   labSelectedIdAtom, labSpeciesAtom, labUndoAtom, newLabId, placeModeAtom, simulationDataAtom, startPlaceModeAtom, worldControllerAtom,
 } from "../../store";
