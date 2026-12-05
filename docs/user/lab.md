@@ -1,6 +1,6 @@
 # Lab
 
-The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list is kept in this browser (localStorage), so it is still there after reloading the page or loading another scenario. Nothing in the lab changes the simulation until a species is sent to it.
+The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list is kept in this browser (localStorage), so it is still there after reloading the page or loading another scenario. Nothing in the lab changes the simulation until a species is sent to the scenario or placed on the world.
 
 The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
 
@@ -27,8 +27,21 @@ Each species has its own **Max neurons**, taken from where it came from. Changin
 Each species shows its colour and genus as the scenario would give them, its number of genes, its Max neurons and where it came from. Click a species to edit it. Its buttons:
 
 - **→** sends a copy to the species of generation 1 (*Default Species* strategy, `POPULATION_DEFAULT_SPECIES` of the draft), with share 1 and the name it has in the lab. If the species uses sensors, actions or neurons the scenario does not enable, a box lists them first, and **Enable and send** enables them in the draft, raises **Max neurons** if needed and sends it. The species of generation 1 and the plant genes already in the draft are rewritten so they keep their brains. Like every change in the Scenario tab, it applies with **Restart**. The copy does not follow later edits in the lab.
+- **Place** (pin) starts [placing creatures](#placing-creatures-on-the-world) of the species on the world.
 - **Duplicate** adds a copy below it.
 - **Delete** removes it from the lab, after asking.
+
+## Placing creatures on the world
+
+The pin button of a species in the Lab, or of the selected species in Population, starts **place mode**: each click on a cell of the world then puts one creature of that species there, instead of selecting. A bar under the world says what is being placed and what the last click did; **Stop** or **Esc** ends place mode. Turning on the radiation tool (Simulation → Radiation) also ends it.
+
+- The creature is born at once, like a creature of generation 1: without mutation and with the birth mass of its genus (and its BirthMass gene), taken from the water in the cloud. It starts a new lineage: its species is a root species, whose id comes from its genes alone (see [species](../reference/log-file.md#species)). So a creature placed from a root species of the world joins that species, and one placed from a species that came from another starts a new one.
+- On an obstacle it is refused. On a cell with a creature, that creature dies (death cause `replaced`), returns its mass to the cell or the cloud like any death, and the new one takes its place.
+- It works paused and running. It is refused during the pause between generations and the wait after an extinction, when the world is half way; the bar says so.
+- The placed creature is selected, so the Population tab shows it.
+- Each placement is written in the log as an `EVENT` row of the settings file ([details](../reference/log-file.md#settings-file)). Placing draws random numbers (the phase of the brain, the age limit, a missing Stamina or BirthMass gene), so a seeded run with placements does not repeat the run without them.
+
+From the Lab, if the species uses sensors, actions or neurons the running simulation does not have, a box lists them first. **Enable and place** applies them to the running simulation at once, as **Update simulation** does (the living creatures are rewritten and keep their brains), and to the Scenario tab, then starts place mode. When the Scenario tab had changes waiting, they stay waiting. Place mode follows the edits of the species in the Lab: each click places the genes shown. If an edit (or an **Update simulation**) leaves the running simulation without something the species needs, the next click ends place mode and says what is missing.
 
 ## Editing
 

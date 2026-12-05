@@ -19,7 +19,8 @@ import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
 export const maxHealth = 100;
 
 // the reasons passed to die()
-export type DeathCause = "old" | "basalConsumption" | "attacked" | "health" | "unknown";
+// replaced: a creature placed by the user on its cell (WorldGenerations.placeCreature)
+export type DeathCause = "old" | "basalConsumption" | "attacked" | "health" | "replaced" | "unknown";
 
 const distanceStraightMin = 35;   // <--- ajustar, passar a parametres de la simulacio?
 const distanceStraightMax = 120;   // <--- ajustar, passar a parametres de la simulacio?  - treure?
@@ -432,6 +433,11 @@ export default class Creature {
     const waterGotFromCell = this._mass.addFromGrid(cell, waterWanted);
     this.waterFromPhotosynthesis += waterGotFromCell;
 
+ }
+
+ /** another creature was placed on its cell by the user */
+ replacedByUser() {
+  this.die("replaced");
  }
 
  killedByAttack(killerSpeciesId: string) {

@@ -203,7 +203,7 @@ Each creature keeps these values. Nothing in the simulation reads them; they are
 | `plantKillCount`, `animalKillCount` | Prey killed, split by the prey's genus like the mass eaten: plants, and the other genera (small animals for a large animal, `unknown` for a small one). `killCount` is their sum. |
 | `waterFromPhotosynthesis` | Total mass gained by Photosynthesis: the water taken from its cell times the [assimilation efficiency](#assimilation-efficiency). |
 | `waterFromPlants`, `waterFromAnimals` | Total mass gained from the prey it killed, split by the prey's genus: plants, and the other genera (small animals, or `unknown`). Each is what fitted below its maximum mass, times the assimilation efficiency. The rest of the prey returns to the prey's cell. |
-| `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass, also by the cost of an attack), `attacked`, `health`. Creatures replaced at the end of a generation never die, so these stay `null`. |
+| `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass, also by the cost of an attack), `attacked`, `health`, `replaced` (another creature was [placed on its cell](../user/lab.md#placing-creatures-on-the-world)). Creatures replaced at the end of a generation never die, so these stay `null`. |
 | `killedBySpecies` | For `attacked`, the species of the attacker. |
 
 **Update simulation** keeps these values, also when it applies a new map. Save files do not store them, so creatures loaded from a file start with an empty history.

@@ -29,6 +29,10 @@ import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
 
 // doesn't know currentStep nor currentGeneration, uses worldController
 
+export type PlaceResult =
+  | { creature: Creature; replaced: Creature | null; error?: undefined }
+  | { error: "outside" | "obstacle" | "noGenes" | "waiting" };
+
 export default class WorldGenerations {
   
   worldController: WorldController;
@@ -307,6 +311,33 @@ export default class WorldGenerations {
     this.lastCreatureIdCreated += 1;  
     this.birthsThisGeneration++;
     return creature;
+  }
+
+  /**
+   * Puts a creature with these genes on a cell, as the user asks from the Lab or Population tab.
+   * It is born like a creature of generation 1: without mutation, with the birth mass of its genus
+   * taken from the cloud, and a species of its own (a new lineage). On an obstacle it is refused;
+   * a creature already on the cell dies (cause "replaced") and returns its mass, as any death.
+   * The genes must be read with the decoding of this generations (geneDecoding).
+   * Not during step(), which goes through currentCreatures.
+   */
+  public placeCreature(position: GridPosition, genes: readonly Gene[]): PlaceResult {
+    const [x, y] = position;
+    if (!this.grid.isTileInsideWorld(x, y)) return { error: "outside" };
+    const cell = this.grid.cell(x, y);
+    if (cell.isSolid) return { error: "obstacle" };
+    if (genes.length === 0) return { error: "noGenes" };
+    const replaced = cell.creature;
+    if (replaced) {
+      replaced.replacedByUser();
+      this.grid.removeCreature(replaced);
+      const index = this.currentCreatures.indexOf(replaced);
+      if (index >= 0) this.currentCreatures.splice(index, 1);
+      this.deathsThisGeneration++;
+      this.speciesRegistry.removeDeadCreature(replaced);
+    }
+    const creature = this.newCreature([x, y], true, new Genome(genes.slice()));
+    return { creature, replaced };
   }
 
   // Recreates a creature of a previous run bound to this generations and grid, keeping its

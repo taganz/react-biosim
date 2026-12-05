@@ -1,6 +1,7 @@
 "use client";
 
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
+import { placeModeAtom } from "../../store";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import useWorldValue from "@/hooks/useWorldValue";
@@ -18,6 +19,7 @@ import CollapsibleSection from "../CollapsibleSection";
 export default function RadiationSection() {
   const [showRadiation, setShowRadiation] = useAtom(showRadiationAtom);
   const [radiationTool, setRadiationTool] = useAtom(radiationToolAtom);
+  const setPlaceMode = useSetAtom(placeModeAtom);
   const [radius, setRadius] = useAtom(radiationPulseRadiusAtom);
   const [intensity, setIntensity] = useAtom(radiationPulseIntensityAtom);
   // read again on every step: they change as the pulses decay
@@ -62,7 +64,11 @@ export default function RadiationSection() {
         id="radiationTool"
         label="Click on the world to send a pulse (instead of selecting)"
         checked={radiationTool}
-        onChange={setRadiationTool}
+        onChange={(checked) => {
+          setRadiationTool(checked);
+          // both take the clicks on the world
+          if (checked) setPlaceMode(null);
+        }}
       />
       <CheckboxInput
         id="showRadiation"

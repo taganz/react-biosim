@@ -5,7 +5,9 @@ import WorldController from "@/simulation/world/WorldController";
 import {WorldEvents} from "@/simulation/events/WorldEvents";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
-import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom} from "./store";
+import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom} from "./store";
+import PlaceModeBar from "./PlaceModeBar";
+import { placeOnWorld } from "./placeOnWorld";
 import { showWaterAtom, showRadiationAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
 import { Species } from "@/simulation/creature/Species";
 import Creature from "@/simulation/creature/Creature";
@@ -39,6 +41,8 @@ export default function SimulationCanvas({ className }: Props) {
   const radiationTool = useAtomValue(radiationToolAtom);
   const pulseRadius = useAtomValue(radiationPulseRadiusAtom);
   const pulseIntensity = useAtomValue(radiationPulseIntensityAtom);
+  const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
+  const setPlaceMessage = useSetAtom(placeMessageAtom);
 
   useEffect(
     function instantiateWorld() {
@@ -123,6 +127,18 @@ export default function SimulationCanvas({ className }: Props) {
 
       const onClick = (e: MouseEvent) => {
         const [worldX, worldY] = worldCanvas.mouseEventPosToWorld(e);
+        // place mode (Lab and Population tabs): a creature instead of a selection
+        if (placeMode) {
+          const outcome = placeOnWorld(worldController, placeMode, worldX, worldY);
+          setPlaceMessage(outcome.message);
+          if (outcome.stop) setPlaceMode(null);
+          if (outcome.creature) {
+            userSelectCreature(outcome.creature);
+            setSelectedSpecies(Species.of(outcome.creature));
+            setSelectedCell(null);
+          }
+          return;
+        }
         // the radiation tool of Simulation → Radiation: a pulse instead of a selection
         if (radiationTool) {
           worldController.irradiate(worldX, worldY, pulseRadius, pulseIntensity);
@@ -156,7 +172,20 @@ export default function SimulationCanvas({ className }: Props) {
       };
     },
     [worldController, worldCanvas, userSelectCreature, setSelectedSpecies, setSelectedCell,
-      radiationTool, pulseRadius, pulseIntensity]
+      radiationTool, pulseRadius, pulseIntensity, placeMode, setPlaceMode, setPlaceMessage]
+  );
+
+  // Esc leaves place mode
+  useEffect(
+    function leavePlaceModeWithEscape() {
+      if (!placeMode) return;
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") setPlaceMode(null);
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    },
+    [placeMode, setPlaceMode]
   );
 
   // the creatures are replaced at the start of each generation, so the selection moves to a
@@ -249,12 +278,13 @@ export default function SimulationCanvas({ className }: Props) {
     // lg:sticky: in two columns the world stays in view, under the control bar, while the tabs scroll
     <div className="relative self-start lg:sticky lg:top-[calc(var(--control-bar-height)+1.25rem)]">
       {/* block, so the wrapper has exactly the canvas height and the overlay lines up */}
-      <canvas className={`block ${className ?? ""}`} id="simCanvas" ref={canvasRef}></canvas>
+      <canvas className={`block ${placeMode ? "cursor-crosshair" : ""} ${className ?? ""}`} id="simCanvas" ref={canvasRef}></canvas>
       <canvas
         ref={overlayRef}
         aria-hidden="true"
         className="pointer-events-none absolute left-0 top-0"
       ></canvas>
+      <PlaceModeBar />
     </div>
   );
 }

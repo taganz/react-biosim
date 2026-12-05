@@ -1,15 +1,20 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { FaArrowRight, FaCheck, FaClone, FaExclamationTriangle, FaTrash } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import TextInput from "@/components/global/inputs/TextInput";
 import GenomeEditor from "@/components/brain-editor/GenomeEditor";
 import useCopy from "@/components/brain-editor/useCopy";
-import { labSelectedIdAtom, labSpeciesAtom, labUndoAtom, newLabId, simulationDataAtom } from "../../store";
+import {
+  labSelectedIdAtom, labSpeciesAtom, labUndoAtom, newLabId, placeModeAtom, simulationDataAtom, startPlaceModeAtom, worldControllerAtom,
+} from "../../store";
+import worldControllerSimDataHotChange from "@/simulation/world/worldControllerSimDataHotChange";
+import PlaceButton from "./PlaceButton";
+import { getChangedSections } from "../scenario/scenarioSectionChanges";
 import Genome, { Gene } from "@/simulation/creature/brain/Genome";
 import { decodingFromData, MissingDecoding, translateGenome } from "@/simulation/creature/brain/geneTranslation";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
@@ -39,8 +44,12 @@ export default function LabPanel() {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const [undo, setUndo] = useAtom(labUndoAtom);
   const lastTag = useRef<Record<string, string | undefined>>({});
-  // the species waiting for the user to confirm what sending it enables in the scenario
-  const [pendingSend, setPendingSend] = useState<string | null>(null);
+  // the species waiting for the user to confirm what sending or placing it enables: in the
+  // scenario (the draft) or in the running simulation (and the draft)
+  const [pending, setPending] = useState<{ id: string; target: "scenario" | "world" } | null>(null);
+  const worldController = useAtomValue(worldControllerAtom);
+  const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
+  const startPlaceMode = useSetAtom(startPlaceModeAtom);
   // the species sent to generation 1 in this session, to show it
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
   const { copied, copy } = useCopy();
@@ -98,7 +107,8 @@ export default function LabPanel() {
   const remove = (entry: LabSpecies) => {
     if (!window.confirm(`Delete "${entry.name}" from the lab? It cannot be undone.`)) return;
     setSpecies((prev) => prev.filter((item) => item.id !== entry.id));
-    if (pendingSend === entry.id) setPendingSend(null);
+    if (pending?.id === entry.id) setPending(null);
+    if (placeMode?.labId === entry.id) setPlaceMode(null);
   };
 
   // a copy in the species of generation 1, with the sensors and actions of the draft
@@ -115,13 +125,51 @@ export default function LabPanel() {
       };
     });
     setSent((prev) => new Set(prev).add(entry.id));
-    setPendingSend(null);
+    setPending(null);
   };
 
   const requestSend = (entry: LabSpecies) => {
     const missing = missingForLab([entry], draftDecoding);
-    if (lacksSomething(missing)) setPendingSend(entry.id);
+    if (lacksSomething(missing)) setPending({ id: entry.id, target: "scenario" });
     else sendToDefaultSpecies(entry, null);
+  };
+
+  const placeModeOf = (entry: LabSpecies) => ({
+    label: entry.name, genes: entry.genes.slice(), decoding: labDecoding(entry.maxNeurons), labId: entry.id,
+  });
+
+  // place mode follows the edits of its species, so a click places the genes shown
+  useEffect(() => {
+    if (!placeMode?.labId) return;
+    const entry = species.find((item) => item.id === placeMode.labId);
+    if (!entry) return setPlaceMode(null);
+    if (entry.name !== placeMode.label || entry.maxNeurons !== placeMode.decoding.maxNeurons || !sameGenes(entry.genes, placeMode.genes)) {
+      setPlaceMode(placeModeOf(entry));
+    }
+  }, [species, placeMode, setPlaceMode]);
+
+  // enables what is missing in the running simulation, as Update simulation does (the living creatures
+  // keep their brains), and in the draft, so the Scenario tab still matches it
+  const enableInWorld = (missing: MissingDecoding) => {
+    if (!worldController) return;
+    const next = draftWithMissingEnabled(worldController.simData, missing);
+    const applied = { ...next, worldControllerData: { ...next.worldControllerData } };
+    // a draft with nothing waiting becomes the applied data, as after Update simulation, so it still
+    // matches the run (the hot change writes the generation and step into it); otherwise it keeps its changes
+    const draftWasApplied = getChangedSections(simulationData, worldController.simData).size === 0;
+    worldControllerSimDataHotChange(worldController, applied);
+    setSimulationData((prev) => (draftWasApplied ? applied : draftWithMissingEnabled(prev, missing)));
+  };
+
+  const requestPlace = (entry: LabSpecies, enable: MissingDecoding | null = null) => {
+    if (!worldController) return;
+    if (enable) enableInWorld(enable);
+    else if (lacksSomething(missingForLab([entry], worldController.generations.geneDecoding))) {
+      setPending({ id: entry.id, target: "world" });
+      return;
+    }
+    setPending(null);
+    startPlaceMode(placeModeOf(entry));
   };
 
   // the genes as the scenario reads them: what is copied and what decides the colour
@@ -132,8 +180,9 @@ export default function LabPanel() {
       <p className="text-sm">
         Species to edit, kept in this browser. Send species here with the lab buttons of Scenario → Species of
         generation 1, Scenario → Top species in the loaded file and Population → the selected species. In the lab
-        a species can use any sensor and action: when it is sent to the scenario, what the scenario lacks is
-        enabled after asking, and the species already there keep their brains.
+        a species can use any sensor and action: when it is sent to the scenario or placed on the world, what is
+        missing is enabled after asking, and the species already there keep their brains. The pin button places
+        creatures of a species on the world, one per click on a cell; Esc stops.
       </p>
 
       {species.length === 0 ? (
@@ -144,7 +193,10 @@ export default function LabPanel() {
             const genes = forDraft(entry);
             const genus = genusOfGenes(genes, draftContext);
             const isSelected = entry.id === selected?.id;
-            const missing = pendingSend === entry.id ? missingForLab([entry], draftDecoding) : null;
+            const target = pending?.id === entry.id ? pending.target : null;
+            const missing = target === "scenario" ? missingForLab([entry], draftDecoding)
+              : target === "world" && worldController ? missingForLab([entry], worldController.generations.geneDecoding)
+              : null;
             return (
               <li key={entry.id} className={classNames("flex flex-col gap-2 border p-2", isSelected ? "border-blue" : "border-grey-mid")}>
                 <div className="flex items-start gap-3">
@@ -174,6 +226,7 @@ export default function LabPanel() {
                     className="shrink-0"
                     onClick={() => requestSend(entry)}
                   />
+                  <PlaceButton label={entry.name} onClick={() => requestPlace(entry)} />
                   <Button
                     variant="dark"
                     icon={<FaClone className="inline-block" />}
@@ -191,24 +244,30 @@ export default function LabPanel() {
                     onClick={() => remove(entry)}
                   />
                 </div>
-                {missing && (
+                {missing && target && (
                   <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
                     <p className="flex items-center gap-2 font-bold">
                       <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
-                      Sending it enables in the scenario
+                      {target === "scenario" ? "Sending it enables in the scenario" : "Placing it enables in the running simulation"}
                     </p>
                     <ul className="list-inside list-disc text-xs">
-                      {missingText(missing, draft.maxNumberNeurons).map((line) => <li key={line}>{line}</li>)}
+                      {missingText(missing, target === "scenario" ? draft.maxNumberNeurons : worldController?.generations.maxNumberNeurons ?? 0)
+                        .map((line) => <li key={line}>{line}</li>)}
                     </ul>
                     <p className="text-xs">
-                      The species of generation 1 and the plant genes already in the scenario are rewritten, so they keep
-                      their brains. Like any change in the Scenario tab, it applies with Restart.
+                      {target === "scenario"
+                        ? "The species of generation 1 and the plant genes already in the scenario are rewritten, so they keep their brains. Like any change in the Scenario tab, it applies with Restart."
+                        : "It is applied now, as Update simulation does: the living creatures are rewritten, so they keep their brains. The Scenario tab gets the same change; other changes waiting there are not applied."}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      <Button variant="primary" icon={<FaCheck className="inline-block" />} onClick={() => sendToDefaultSpecies(entry, missing)}>
-                        Enable and send
+                      <Button
+                        variant="primary"
+                        icon={<FaCheck className="inline-block" />}
+                        onClick={() => (target === "scenario" ? sendToDefaultSpecies(entry, missing) : requestPlace(entry, missing))}
+                      >
+                        {target === "scenario" ? "Enable and send" : "Enable and place"}
                       </Button>
-                      <Button variant="grey" onClick={() => setPendingSend(null)}>Cancel</Button>
+                      <Button variant="grey" onClick={() => setPending(null)}>Cancel</Button>
                     </div>
                   </div>
                 )}

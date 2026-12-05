@@ -3,7 +3,7 @@ import { GenerationRegistry } from "./stats/GenerationRegistry";
 import {Grid} from "./grid/Grid"
 import WorldObject from "./objects/WorldObject";
 import WorldControllerData from "./WorldControllerData";
-import WorldGenerations from "../generations/WorldGenerations";
+import WorldGenerations, { PlaceResult } from "../generations/WorldGenerations";
 import Creature from "../creature/Creature"
 import SimulationLog, { LogOptions } from "../log/SimulationLog";
 import generateRandomString from "@/helpers/generateRandomString";
@@ -630,6 +630,28 @@ export default class WorldController {
       this.notifyStateChange();
     }
     return cells;
+  }
+
+  /**
+   * Puts a creature with these genes on cell (x, y), replacing the one there (see
+   * WorldGenerations.placeCreature). The genes are read with the sensors and actions of the running
+   * simulation. Refused during the pause between generations and the wait after an extinction,
+   * when the world is half way. Works paused and running: the loop only gives way between steps.
+   * label names it in the EVENT row of the log. Redraws the world, also while paused.
+   */
+  placeCreature(x: number, y: number, genes: readonly Gene[], label: string): PlaceResult {
+    if (this.isWaiting) return { error: "waiting" };
+    const result = this.generations.placeCreature([x, y], genes);
+    if (result.error) return result;
+    const { creature, replaced } = result;
+    this.simulationLog.onUserEvent(
+      "placeCreature",
+      `${label} placed at (${x}, ${y}) as creature ${creature.id} of species ${creature.speciesId}` +
+        (replaced ? `, replacing creature ${replaced.id} of species ${replaced.speciesId}` : "")
+    );
+    this.dispatchRedraw();
+    this.notifyStateChange();
+    return result;
   }
 
   watchCreatureId(id: number | null): void {

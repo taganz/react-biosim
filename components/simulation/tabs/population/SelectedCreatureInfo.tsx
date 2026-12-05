@@ -18,6 +18,7 @@ interface Props {
 const DEATH_CAUSES: Record<DeathCause, string> = {
   old: "Died of old age",
   basalConsumption: "Ran out of mass (basal consumption)",
+  replaced: "Replaced by a creature placed on its cell",
   attacked: "Was eaten",
   health: "Its health reached 0",
   unknown: "Died",

@@ -104,6 +104,8 @@ export default class SimulationLog {
   readonly markedCreatures = new Set<string>();
   /** increases with every change, so the UI can read the sets */
   version = 0;
+  /** what the user did to the world in this run (placed creatures), as settings rows */
+  private runEvents: { name: string; generation: number; text: string }[] = [];
 
   constructor(world: WorldController) {
     this.world = world;
@@ -173,6 +175,8 @@ export default class SimulationLog {
     const world = this.world;
     const options = this.options;
     const recording = this.newRecording(options, this.scope);
+    // the snapshot describes the run: every event of it
+    for (const event of this.runEvents) recording.settings.push(this.eventLine(event, options));
     this.writeRows(recording, false);
     const step = world.currentStep;
     return this.filesOf(recording, `sim ${world.simCode} log ${world.currentGen} step ${step}`);
@@ -292,8 +296,28 @@ export default class SimulationLog {
     this.recording.endSim = serializeSimulationData(this.world, false);
   }
 
+  /**
+   * WorldController: the user changed the world by hand (a placed creature). It is written as an
+   * EVENT row of the settings file of the recording, and of every snapshot of this run, so a
+   * log tells that the run was not left alone. The rows of species and creatures are not touched.
+   */
+  onUserEvent(name: string, text: string): void {
+    const event = { name: `${name}.${this.runEvents.length + 1}`, generation: this.world.currentGen, text: `step ${this.world.currentStep}: ${text}` };
+    this.runEvents.push(event);
+    if (this._state === LogState.RECORDING && this.recording && !this.startWithNextRun) {
+      this.recording.settings.push(this.eventLine(event, this.recording.options));
+      this.changed();
+    }
+  }
+
+  private eventLine(event: { name: string; generation: number; text: string }, options: LogOptions): string {
+    return ["EVENT", event.name, formatValue(event.generation, options.LOG_LOCALE_STRING, 10), formatValue(event.text, options.LOG_LOCALE_STRING)]
+      .join(CSV_SEPARATOR) + "\n";
+  }
+
   /** WorldController: the run was replaced (restart, a loaded file). The rows are kept */
   onRunReplaced(): void {
+    this.runEvents = [];
     if (this.startWithNextRun) {
       this.startWithNextRun = false;
       this.pendingStart = true;
