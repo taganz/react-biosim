@@ -107,10 +107,11 @@ A **recording** adds rows at the end of every generation until it is stopped. Ch
 - **Rows**, out of **Maximum rows**, with *(not saved)* when there are rows that have not been saved, and the **Generations** in it.
 - **Save recording** downloads its zip; **Delete recording** deletes it. **Start recording** and **Delete recording** ask first when there are rows that have not been saved.
 
-The **log analysis** page, linked from the section, reads the zip of a log without unpacking it (or the loose files of an older log or of the headless runner) and shows it in three tabs ([details](log-analysis.md)):
+The **log analysis** page, linked from the section, reads the zip of a log without unpacking it (or the loose files of an older log or of the headless runner) and shows it in four tabs ([details](log-analysis.md)):
 
 - **Report**: which species did best and why, which mutations helped, how complex the brains got over time, and a diagnosis of the settings to change.
-- **Species tree**: the species over time, each one branching from the one it came from. Record the species from *Generation 1* with **All** for it: every species seen in a generation gets a row at its end, also the ones that died out, with the species it came from. Click a species (or find it by its id) to see everything the file has about it.
+- **Species tree**: the species over time, each one branching from the one it came from. Record the species from *Generation 1* with **All** for it: every species seen in a generation gets a row at its end, also the ones that died out, with the species it came from. Click a species (or find it by its id) to see everything the file has about it, and add it to the comparison.
+- **Compare species**: up to 8 species side by side, with their success, brain, demography, causes of death, mass balance and behaviour, how each pair is related, and observations drawn from the differences.
 - **Energy lab**: the mass of a plant and an animal step by step, with the constants and species of the `.sim` in the zip.
 
 **Options** (the `LOG_*` constants) apply at once, also while paused, and are saved with the simulation; the Scenario tab does not show them as pending changes. A recording keeps the options it started with.

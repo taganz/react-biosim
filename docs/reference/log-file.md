@@ -147,6 +147,6 @@ A timeline where each species is a line, as thick as its creatures, branching fr
 - Every mutation makes a species, so most species have one or two creatures and live a generation. Filter them when drawing (for example `peakAlive` of at least 5), and hang the branches of the hidden ones on their nearest visible ancestor, going up `speciesParentId`.
 - In continuous runs, use the time windows as generations, or **Also every** steps with `step` for a finer x axis.
 
-The **Species tree** tab of the [log analysis page](../user/log-analysis.md#species-tree) draws it.
+The **Species tree** tab of the [log analysis page](../user/log-analysis.md#species-tree) draws it, and its **Compare species** tab puts the species chosen in it side by side.
 
 The [log analysis page](../user/log-analysis.md#report) also has a **Report** of the log: which species did best and why, which mutations helped, how complex the brains got, and a diagnosis of the settings to change.
