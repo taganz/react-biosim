@@ -35,6 +35,8 @@ import MapDesigner from "./map/MapDesigner";
 import ScenarioConstants from "./ScenarioConstants";
 import BrainChangeNotice from "./BrainChangeNotice";
 import DefaultSpeciesList from "./DefaultSpeciesList";
+import { draftKeepingBrains } from "@/simulation/creature/importSpecies";
+import { SimulationData } from "@/simulation/SimulationData";
 import { DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
 import CreatureGenus from "@/simulation/creature/CreatureGenus";
 import { KnownTrophicLevel, kindOfLevel } from "@/simulation/creature/genus";
@@ -205,7 +207,11 @@ function GenusListEditor({
 // simulationData until the draft is applied with "Update simulation" or "Restart".
 export default function ScenarioSettings() {
   const worldController = useAtomValue(worldControllerAtom);
-  const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
+  const [simulationData, setDraft] = useAtom(simulationDataAtom);
+  // every edit here goes through this: one that changes the enabled sensors, the enabled actions or
+  // Max neurons rewrites the genomes of the draft (species of generation 1, plant genes) so they keep their brains
+  const setSimulationData = (change: (prev: SimulationData) => SimulationData) =>
+    setDraft((prev) => draftKeepingBrains(prev, change(prev)));
   const appliedSimulationData = useWorldValue((world) => world.simData, null);
   const hasPendingChanges =
     appliedSimulationData !== null && appliedSimulationData !== simulationData;
@@ -374,7 +380,7 @@ export default function ScenarioSettings() {
   };
 
   const handleDiscard = () => {
-    if (appliedSimulationData) setSimulationData(appliedSimulationData);
+    if (appliedSimulationData) setDraft(appliedSimulationData);
   };
 
   return (

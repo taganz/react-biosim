@@ -91,25 +91,37 @@ export function enableMissing<T extends ScenarioDecoding>(scenario: T, missing: 
 
 type DraftWithSpecies = {
   constants?: { POPULATION_DEFAULT_SPECIES?: { name: string; genome: number[]; share?: number }[] } & Record<string, unknown>;
-  worldGenerationsData: ScenarioDecoding;
+  worldGenerationsData: ScenarioDecoding & { plantGenes?: number[] };
 };
+
+/**
+ * The next draft with its genomes rewritten from the decoding of the previous one: when an edit
+ * changes the enabled sensors, the enabled actions or Max neurons, the species of generation 1
+ * (POPULATION_DEFAULT_SPECIES) and the plant genes keep their brains, as the living creatures do
+ * with "Update simulation". Returns next unchanged when the decoding is the same.
+ */
+export function draftKeepingBrains<T extends DraftWithSpecies>(previous: DraftWithSpecies, next: T): T {
+  const from = decodingFromData(previous.worldGenerationsData);
+  const to = decodingFromData(next.worldGenerationsData);
+  if (sameDecoding(from, to)) return next;
+  const translate = (genes: number[]) => translateGenome(genes, from, to).genes;
+  const species = next.constants?.POPULATION_DEFAULT_SPECIES;
+  const plantGenes = next.worldGenerationsData.plantGenes;
+  return {
+    ...next,
+    worldGenerationsData: plantGenes?.length
+      ? { ...next.worldGenerationsData, plantGenes: translate(plantGenes) }
+      : next.worldGenerationsData,
+    ...(species?.length
+      ? { constants: { ...next.constants, POPULATION_DEFAULT_SPECIES: species.map((entry) => ({ ...entry, genome: translate(entry.genome) })) } }
+      : {}),
+  };
+}
 
 /**
  * The draft with what is missing enabled (see enableMissing). The species of generation 1 already in
  * the draft are rewritten for the new sensors, actions and Max neurons, so they keep their brains
  */
 export function draftWithMissingEnabled<T extends DraftWithSpecies>(draft: T, missing: MissingDecoding): T {
-  const worldGenerationsData = enableMissing(draft.worldGenerationsData, missing);
-  const species = draft.constants?.POPULATION_DEFAULT_SPECIES;
-  if (!species?.length) return { ...draft, worldGenerationsData };
-  const from = decodingFromData(draft.worldGenerationsData);
-  const to = decodingFromData(worldGenerationsData);
-  return {
-    ...draft,
-    worldGenerationsData,
-    constants: {
-      ...draft.constants,
-      POPULATION_DEFAULT_SPECIES: species.map((entry) => ({ ...entry, genome: translateGenome(entry.genome, from, to).genes })),
-    },
-  };
+  return draftKeepingBrains(draft, { ...draft, worldGenerationsData: enableMissing(draft.worldGenerationsData, missing) });
 }

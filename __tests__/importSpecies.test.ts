@@ -2,7 +2,7 @@ import WorldController from "@/simulation/world/WorldController";
 import Genome from "@/simulation/creature/brain/Genome";
 import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
-import { draftWithMissingEnabled, enableMissing, importGenome, missingInScenario, readSpeciesFile, sameGeneMeaning } from "@/simulation/creature/importSpecies";
+import { draftKeepingBrains, draftWithMissingEnabled, enableMissing, importGenome, missingInScenario, readSpeciesFile, sameGeneMeaning } from "@/simulation/creature/importSpecies";
 import { serializeGenerationStart, serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { setupWithDefaultSpecies } from "@/simulation/serialization/genomeFile";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
@@ -171,5 +171,45 @@ describe("missingInScenario", () => {
     const [gene] = result.constants.POPULATION_DEFAULT_SPECIES[0].genome;
     const decoding = decodingFromData(result.worldGenerationsData);
     expect(decoding.sensors[((gene >>> 24) & 127) % decoding.sensors.length]).toEqual("Age");
+  });
+});
+
+describe("draftKeepingBrains", () => {
+  const before = {
+    enabledSensors: ["HorizontalPosition" as const, "VerticalPosition" as const, "Age" as const],
+    enabledActions: ["MoveNorth" as const, "MoveEast" as const],
+    maxNumberNeurons: 5,
+  };
+  // Age -> MoveEast and VerticalPosition -> MoveNorth with the lists of before
+  const draft = {
+    constants: { POPULATION_DEFAULT_SPECIES: [{ name: "a", genome: [sensorToAction(2, 1), sensorToAction(1, 0)], share: 2 }] },
+    worldGenerationsData: { ...before, plantGenes: [sensorToAction(2, 0)] },
+  };
+  const readSensor = (gene: number, data: typeof before) => {
+    const decoding = decodingFromData(data);
+    return decoding.sensors[((gene >>> 24) & 127) % decoding.sensors.length];
+  };
+
+  test("rewrites the species of generation 1 and the plant genes when a sensor is disabled", () => {
+    const next = { ...draft, worldGenerationsData: { ...draft.worldGenerationsData, enabledSensors: ["HorizontalPosition" as const, "Age" as const] } };
+    const result = draftKeepingBrains(draft, next);
+    const [species] = result.constants.POPULATION_DEFAULT_SPECIES;
+    // the VerticalPosition gene is deleted; the Age one keeps reading Age
+    expect(species.genome).toHaveLength(1);
+    expect(readSensor(species.genome[0], result.worldGenerationsData)).toEqual("Age");
+    expect(species).toMatchObject({ name: "a", share: 2 });
+    expect(readSensor(result.worldGenerationsData.plantGenes[0], result.worldGenerationsData)).toEqual("Age");
+  });
+
+  test("keeps the brains when a sensor is enabled", () => {
+    const next = { ...draft, worldGenerationsData: { ...draft.worldGenerationsData, enabledSensors: ["Random" as const, ...before.enabledSensors] } };
+    const result = draftKeepingBrains(draft, next);
+    const genome = result.constants.POPULATION_DEFAULT_SPECIES[0].genome;
+    expect(genome.map((gene) => readSensor(gene, result.worldGenerationsData))).toEqual(["Age", "VerticalPosition"]);
+  });
+
+  test("returns the same draft when the decoding does not change", () => {
+    const next = { ...draft, worldGenerationsData: { ...draft.worldGenerationsData, enabledSensors: ["Age" as const, "HorizontalPosition" as const, "VerticalPosition" as const] } };
+    expect(draftKeepingBrains(draft, next)).toBe(next);
   });
 });

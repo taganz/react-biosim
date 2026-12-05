@@ -6,6 +6,7 @@ import { atom } from "jotai";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario"
 import { GridPosition } from "@/simulation/world/grid/Grid";
 import { LoadedSpeciesSummary } from "@/simulation/creature/speciesSummary";
+import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
 
 
 
@@ -20,8 +21,11 @@ export const worldCreaturesAtom = atom(<Creature[]>[]);
 export const selectedCreatureAtom = atom (<Creature | null>(null));
 export const selectedSpeciesAtom = atom<Species | undefined>(undefined);
 // the top species of the last file loaded in Scenario → Load scenario; null until one is loaded
-// firstGenerationSpecies: the species generation 1 of a setup is made of (Default Species), null when it has random genomes
-export const loadedSpeciesAtom = atom<{ sourceName: string; summary: LoadedSpeciesSummary; firstGenerationSpecies: string[] | null } | null>(null);
+// firstGenerationSpecies: the species generation 1 of a setup is made of (Default Species), null when it has random genomes.
+// decoding: how the genes of the file are read, to rewrite them for the draft when it enables other sensors or actions
+export const loadedSpeciesAtom = atom<{
+  sourceName: string; summary: LoadedSpeciesSummary; firstGenerationSpecies: string[] | null; decoding: GeneDecoding;
+} | null>(null);
 // an empty cell clicked on the world; null while a creature is selected
 export const selectedCellAtom = atom<GridPosition | null>(null);
 // the "Select creature id" field of the Population tab. It is emptied when that creature is selected,

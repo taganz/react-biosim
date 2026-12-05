@@ -60,6 +60,7 @@ These items were on the old list, or found while writing these docs, and are now
 - The log was redone and moved to *Simulation → Log*: tables of species and creatures with every relevant value, for all of them or the ones marked in Population, as a snapshot or recorded every generation, with a settings file. The event log of *Tools → Logger* is gone. Species are now lineages with a unique id (genome and parent species), also in the Population tab.
 - *Asexual Zone* used only the first spawn area, and placed children in random cells when there were more survivors than Initial population. It now splits generation 1 among all spawn areas by size, and places each child in its parent's spawn area.
 - **Update simulation** with other enabled sensors, actions or Max neurons rewired every living brain, because genes are decoded by position and modulo. The genes are now rewritten so the brains stay the same.
+- Ticking or unticking a sensor or action, or changing Max neurons, in the Scenario tab left the species of generation 1 of *Default Species* and the plant genes with their old genes, so they got other brains. The **+** of *Top species in the loaded file* added the genes of the file unchanged even when the draft enabled other sensors or actions. Both are now rewritten for the draft.
 
 - Loading a setup or a scenario from Start gave the run a new random simulation code instead of the one in the file.
 - A simulation code applied with **Update simulation** was replaced by a random one at the next **Restart** or restart after an extinction.

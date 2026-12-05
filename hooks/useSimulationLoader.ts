@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { loadedSpeciesAtom, simulationDataAtom, worldControllerAtom } from "@/components/simulation/store";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
 import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
+import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 
 export type LoadStatus =
   | { state: "idle" }
@@ -49,6 +50,7 @@ export default function useSimulationLoader() {
           sourceName,
           summary: summarizeLoadedSpecies(simulationData),
           firstGenerationSpecies: firstGenerationSpeciesNames(simulationData),
+          decoding: decodingFromData(simulationData.worldGenerationsData),
         });
 
         setStatus({

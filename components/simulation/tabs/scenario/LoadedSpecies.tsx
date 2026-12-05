@@ -9,6 +9,7 @@ import Genome from "@/simulation/creature/brain/Genome";
 import ScenarioSection from "./ScenarioSection";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { speciesColor } from "./speciesColor";
+import { importGenome } from "@/simulation/creature/importSpecies";
 
 // a number for each loaded file, so its section is mounted again, and open, after every load
 const loadIds = new WeakMap<object, number>();
@@ -36,7 +37,9 @@ export default function LoadedSpecies() {
   const [copied, setCopied] = useState<string | null>(null);
 
   if (!loaded) return null;
-  const { sourceName, summary, firstGenerationSpecies } = loaded;
+  const { sourceName, summary, firstGenerationSpecies, decoding } = loaded;
+  // the genes of the file rewritten for the draft, which may enable other sensors, actions or Max neurons
+  const forDraft = (genome: Genome) => importGenome(genome, decoding, simulationData.worldGenerationsData).genes;
 
   const copy = (text: string, key: string) => {
     navigator.clipboard.writeText(text).then(
@@ -55,7 +58,7 @@ export default function LoadedSpecies() {
         ...prev.constants,
         POPULATION_DEFAULT_SPECIES: [
           ...(prev.constants?.POPULATION_DEFAULT_SPECIES ?? []),
-          { name, genome: genome.genes.slice() },
+          { name, genome: importGenome(genome, decoding, prev.worldGenerationsData).genes },
         ],
       },
     }));
@@ -83,12 +86,13 @@ export default function LoadedSpecies() {
         <ol className="flex flex-col gap-2">
           {summary.top.map(({ genome, creatures, percentage }, index) => {
             const hex = genome.toHexadecimalString();
+            const genes = forDraft(genome);
             return (
               <li key={hex} className="flex items-start gap-3 border border-grey-mid p-2">
                 <span className="w-6 shrink-0 text-right tabular-nums">{index + 1}.</span>
                 <span
                   className="mt-1 h-4 w-4 shrink-0 rounded-sm"
-                  style={{ backgroundColor: speciesColor(genome.genes, genusOfGenes(genome.genes, context), colorMode) }}
+                  style={{ backgroundColor: speciesColor(genes, genusOfGenes(genes, context), colorMode) }}
                   aria-hidden
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -111,7 +115,7 @@ export default function LoadedSpecies() {
                   aria-label="Copy as JSON for POPULATION_DEFAULT_SPECIES"
                   title={copied === `json:${hex}` ? "Copied" : "Copy as JSON, to paste in the list of POPULATION_DEFAULT_SPECIES"}
                   className="shrink-0"
-                  onClick={() => copy(JSON.stringify({ name: speciesName(index), genome: genome.genes }), `json:${hex}`)}
+                  onClick={() => copy(JSON.stringify({ name: speciesName(index), genome: genes }), `json:${hex}`)}
                 />
                 <Button
                   variant="dark"

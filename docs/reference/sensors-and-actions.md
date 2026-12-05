@@ -158,6 +158,8 @@ Two cases cannot keep the brain:
 - A gene that uses a sensor or action that is **no longer enabled** is deleted. If every gene of a genome would be deleted, it keeps its first gene unchanged.
 - A neuron that is **not below a lower Max neurons** is left as it is, so it is taken modulo the new value and connects to another neuron.
 
+The genomes kept in the draft of the Scenario tab are rewritten the same way at the moment a sensor or action is ticked or unticked, or Max neurons changes (`draftKeepingBrains()` in `simulation/creature/importSpecies.ts`): the species of generation 1 of *Default Species* (`POPULATION_DEFAULT_SPECIES`) and `plantGenes`. Unticking a sensor or action therefore deletes their genes from those genomes, and ticking it again does not bring them back. The species listed under *Top species in the loaded file* are rewritten from the settings of the file to those of the draft when they are added.
+
 When the draft would do either to some living creature, the bar at the top of the Scenario tab says how many creatures get a different brain. Loading a file and **Restart** do not translate anything: a file is decoded with its own settings.
 
 The rewritten genes have other codes, so the species keep their members but may get another colour code.
