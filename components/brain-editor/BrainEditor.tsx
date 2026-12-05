@@ -344,10 +344,14 @@ export default function BrainEditor({ backLink }: { backLink?: ReactNode }) {
               {selected ? (
                 <GenomeEditor
                   key={selected.key}
-                  entry={selected}
+                  title={selected.label}
+                  copyKey={selected.key}
+                  creatures={selected.creatures}
+                  speciesId={selected.speciesId}
                   genes={genesOf(selected)}
                   context={loaded.context}
-                  data={loaded.data}
+                  controller={loaded.data.worldControllerData}
+                  maxGenomeSize={loaded.data.worldGenerationsData.maxGenomeSize}
                   edited={!sameGenes(genesOf(selected), selected.genes)}
                   canUndo={(undo[selected.key] ?? []).length > 0}
                   onChange={(genes, tag) => changeGenes(selected.key, genes, tag)}

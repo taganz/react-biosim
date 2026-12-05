@@ -49,7 +49,7 @@ components/
     SimulationCanvas.tsx   Creates the WorldController and draws the world
     controlbar/            Top bar: generation counter, survivors, speed controls, Restart, Play / Pause
     store/                 Jotai atoms
-    tabs/                  One folder per tab: scenario, simulation, export, tools, population, save
+    tabs/                  One folder per tab: scenario, simulation, export, tools, population, save, lab
 hooks/                   useWorldValue, useSimulationLoader, mouse and scroll helpers
 helpers/                 Coordinates, map-object geometry, random strings, user scenario storage
 simulation/              The engine: plain TypeScript, no React
@@ -58,6 +58,7 @@ simulation/              The engine: plain TypeScript, no React
   creature/                Creature, mass, attack, reproduction, genus, phenotype
     brain/                 Genome, CreatureBrain, buildNetwork, Network, sensors, actions, genomeEditing (brain editor)
   water/                   WorldWater, rain types
+  lab/                     labSpecies: the species of the Lab tab, kept with every sensor and action enabled
   serialization/           Saved* types and the formatters that read and write them; genomeFile (brain editor)
   log/                     SimulationLog: CSV tables of species and creatures; zip.ts: the zip they are saved in
   headless/                runHeadless: runs a simulation in Node without drawing
@@ -90,5 +91,6 @@ The reference pages are lists taken from the code. Update them in the same chang
 | The save format | [serialization.md](serialization.md) |
 | A column of the log, or how species ids are made | [log-file.md](../reference/log-file.md) |
 | The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md) |
+| The Lab tab | [lab.md](../user/lab.md) |
 | The brain editor page | [brain-editor.md](../user/brain-editor.md), and run `npm run build:brain-editor` |
 | The log analysis page (`public/log-analysis.html`) or the log files it reads | [log-analysis.md](../user/log-analysis.md) |

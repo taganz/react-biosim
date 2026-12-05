@@ -1,0 +1,69 @@
+import { NeuronType } from "@/simulation/creature/brain/Neuron";
+import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
+import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
+import {
+  allGeneLists, fromLabSpecies, labDecoding, loadLab, missingForLab, saveLab, toLabSpecies, withMaxNeurons,
+} from "@/simulation/lab/labSpecies";
+
+const gene = (sourceType: number, sourceId: number, sinkType: number, sinkId: number, weight = 1234) =>
+  ((sourceType << 31) | (sourceId << 24) | (sinkType << 23) | (sinkId << 16) | weight) >>> 0;
+const sensorToAction = (sensorId: number, actionId: number) => gene(NeuronType.SENSOR, sensorId, NeuronType.ACTION, actionId);
+
+// the names a gene connects, read with a decoding
+function describe2(g: number, decoding: GeneDecoding) {
+  const c = decodeGene(g, { sensorCount: decoding.sensors.length, actionCount: decoding.actions.length, maxNeurons: decoding.maxNeurons });
+  const source = c.sourceType === NeuronType.SENSOR ? decoding.sensors[c.sourceId] : `N${c.sourceId}`;
+  const sink = c.sinkType === NeuronType.ACTION ? decoding.actions[c.sinkId] : `N${c.sinkId}`;
+  return `${source}>${sink}`;
+}
+
+describe("lab species", () => {
+  const all = allGeneLists();
+  const scenario: GeneDecoding = { sensors: [all.sensors[2], all.sensors[5]], actions: [all.actions[0], all.actions[3]], maxNeurons: 2 };
+
+  it("keeps the brain when a genome comes into the lab and goes back", () => {
+    const genes = [sensorToAction(1, 1), gene(NeuronType.SENSOR, 0, NeuronType.NEURON, 1)];
+    const lab = toLabSpecies(genes, scenario, { id: "a", name: "A", source: "test" });
+    expect(lab.maxNeurons).toBe(2);
+    expect(lab.genes.map((g) => describe2(g, labDecoding(2)))).toEqual(genes.map((g) => describe2(g, scenario)));
+    expect(fromLabSpecies(lab, scenario).genes.map((g) => describe2(g, scenario))).toEqual(genes.map((g) => describe2(g, scenario)));
+  });
+
+  it("lists what a destination lacks, in table order", () => {
+    const sensorIds = [7, 3];
+    const lab = toLabSpecies(sensorIds.map((id) => sensorToAction(id, 0)), labDecoding(4), { id: "a", name: "A", source: "" });
+    const missing = missingForLab([lab], scenario);
+    expect(missing.sensors).toEqual([all.sensors[3], all.sensors[7]]);
+    expect(missing.actions).toEqual([]);
+    expect(missing.maxNeurons).toBeNull();
+    // without enabling them, the genes of the missing sensors are deleted on the way
+    expect(fromLabSpecies(lab, scenario).removed).toBe(1);
+  });
+
+  it("asks for more neurons when a neuron would fold", () => {
+    const lab = toLabSpecies([gene(NeuronType.NEURON, 3, NeuronType.ACTION, 0)], labDecoding(4), { id: "a", name: "A", source: "" });
+    expect(missingForLab([lab], scenario).maxNeurons).toBe(4);
+  });
+
+  it("changes Max neurons keeping the neuron numbers that still exist", () => {
+    const lab = toLabSpecies([gene(NeuronType.NEURON, 1, NeuronType.ACTION, 2)], labDecoding(3), { id: "a", name: "A", source: "" });
+    const more = withMaxNeurons(lab, 6);
+    expect(more.genes.map((g) => describe2(g, labDecoding(6)))).toEqual([`N1>${all.actions[2]}`]);
+  });
+
+  it("saves and loads, rewriting genes saved with other tables", () => {
+    const lab = toLabSpecies([sensorToAction(4, 2)], labDecoding(2), { id: "a", name: "A", source: "s" });
+    const saved = JSON.parse(JSON.stringify(saveLab([lab])));
+    expect(loadLab(saved)).toEqual([lab]);
+
+    // saved when the tables had only some of the sensors: positions differ
+    const old = { sensors: [all.sensors[4]], actions: [all.actions[2]], species: [{ ...lab, genes: [sensorToAction(0, 0)], originalGenes: [sensorToAction(0, 0)] }] };
+    const [loaded] = loadLab(old);
+    expect(describe2(loaded.genes[0], labDecoding(2))).toBe(`${all.sensors[4]}>${all.actions[2]}`);
+  });
+
+  it("ignores what it cannot read", () => {
+    expect(loadLab(null)).toEqual([]);
+    expect(loadLab({ sensors: [], actions: [], species: [{ name: "x", genes: "nope" }, null] })).toEqual([]);
+  });
+});

@@ -71,7 +71,7 @@ The selected species, with the same groups as a [selected creature](#selected-cr
 
 Young creatures have had less time for the per creature averages, so compare species of a similar average age.
 
-Above the stats, a line says where the species comes from: a root species (from a random or loaded genome), or the id of the species it came from and the generation it appeared in. **Select parent species** selects that species, while it has living creatures. **Mark for log**, at the top, marks the species for the log (*Simulation → Log*, **Marked in Population**).
+Above the stats, a line says where the species comes from: a root species (from a random or loaded genome), or the id of the species it came from and the generation it appeared in. **Select parent species** selects that species, while it has living creatures. **Mark for log**, at the top, marks the species for the log (*Simulation → Log*, **Marked in Population**), and the flask button next to it sends a copy of its genome to the [Lab](lab.md).
 
 ## Selected creature
 

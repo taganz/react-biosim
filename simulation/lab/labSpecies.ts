@@ -1,0 +1,141 @@
+import { Gene } from "@/simulation/creature/brain/Genome";
+import CreatureSensors, { SensorName } from "@/simulation/creature/brain/CreatureSensors";
+import CreatureActions, { ActionName } from "@/simulation/creature/brain/CreatureActions";
+import {
+  GeneDecoding, GenomeTranslation, MissingDecoding, missingForGenomes, translateGenome,
+} from "@/simulation/creature/brain/geneTranslation";
+
+/*
+The species of the Lab tab. Their genes are kept with every sensor and every action of the
+tables enabled (the lab decoding), so the editor can connect any of them whatever the scenario
+enables. Each species has its own Max neurons. A species is rewritten with translateGenome() when it
+comes into the lab and when it is sent somewhere, as "Update simulation" rewrites living creatures.
+*/
+
+export type LabSpecies = {
+  /** unique in the lab, not a species id of the world */
+  id: string;
+  name: string;
+  /** the genes with the lab decoding of this species (labDecoding(maxNeurons)) */
+  genes: Gene[];
+  /** the genes as the species came into the lab, for Revert */
+  originalGenes: Gene[];
+  maxNeurons: number;
+  /** where it came from, to show it */
+  source: string;
+};
+
+/** every sensor and every action of the tables, in table order */
+export function allGeneLists(): { sensors: SensorName[]; actions: ActionName[] } {
+  const sensors = new CreatureSensors();
+  sensors.loadFromList(Object.keys(sensors.data) as SensorName[]);
+  const actions = new CreatureActions(0);
+  actions.loadFromList(Object.keys(actions.data));
+  return { sensors: sensors.enabledSensors, actions: actions.enabledActions };
+}
+
+/** how the genes of a lab species are read */
+export function labDecoding(maxNeurons: number): GeneDecoding {
+  return { ...allGeneLists(), maxNeurons };
+}
+
+/** the lists of the lab decoding, in the shape editorContext() and the drafts use */
+export function labLists(maxNeurons: number) {
+  const { sensors, actions } = allGeneLists();
+  return { enabledSensors: sensors, enabledActions: actions, maxNumberNeurons: maxNeurons };
+}
+
+/** a lab species from genes read with another decoding: its brain stays the same */
+export function toLabSpecies(genes: readonly Gene[], from: GeneDecoding, fields: { id: string; name: string; source: string }): LabSpecies {
+  const maxNeurons = Math.max(1, from.maxNeurons);
+  const labGenes = translateGenome(genes, from, labDecoding(maxNeurons)).genes;
+  return { ...fields, genes: labGenes, originalGenes: labGenes.slice(), maxNeurons };
+}
+
+/** the genes of a lab species for another decoding, with what is lost on the way */
+export function fromLabSpecies(species: Pick<LabSpecies, "genes" | "maxNeurons">, to: GeneDecoding): GenomeTranslation {
+  return translateGenome(species.genes, labDecoding(species.maxNeurons), to);
+}
+
+/** the sensors, actions and Max neurons a decoding lacks to keep every gene of these species */
+export function missingForLab(species: readonly Pick<LabSpecies, "genes" | "maxNeurons">[], to: GeneDecoding): MissingDecoding {
+  const result: MissingDecoding = { sensors: [], actions: [], maxNeurons: null };
+  for (const entry of species) {
+    const missing = missingForGenomes([entry.genes], labDecoding(entry.maxNeurons), to);
+    result.sensors.push(...missing.sensors.filter((name) => !result.sensors.includes(name)));
+    result.actions.push(...missing.actions.filter((name) => !result.actions.includes(name)));
+    if (missing.maxNeurons !== null) result.maxNeurons = Math.max(result.maxNeurons ?? 0, missing.maxNeurons);
+  }
+  // in table order, as the enabled lists are
+  const all = allGeneLists();
+  result.sensors = all.sensors.filter((name) => result.sensors.includes(name));
+  result.actions = all.actions.filter((name) => result.actions.includes(name));
+  return result;
+}
+
+export const lacksSomething = (missing: MissingDecoding) =>
+  missing.sensors.length > 0 || missing.actions.length > 0 || missing.maxNeurons !== null;
+
+/** the species with another Max neurons: neurons not below it connect to another neuron */
+export function withMaxNeurons(species: LabSpecies, maxNeurons: number): LabSpecies {
+  if (!Number.isInteger(maxNeurons) || maxNeurons < 1 || maxNeurons === species.maxNeurons) return species;
+  const from = labDecoding(species.maxNeurons);
+  const to = labDecoding(maxNeurons);
+  return {
+    ...species,
+    genes: translateGenome(species.genes, from, to).genes,
+    originalGenes: translateGenome(species.originalGenes, from, to).genes,
+    maxNeurons,
+  };
+}
+
+/*
+Saved form (localStorage, and .sim files when they include the lab): the species with the sensor and
+action lists their genes were written with. Read again with other tables (a sensor added since),
+the genes are rewritten for the current ones.
+*/
+export type SavedLab = {
+  sensors: string[];
+  actions: string[];
+  species: LabSpecies[];
+};
+
+export function saveLab(species: readonly LabSpecies[]): SavedLab {
+  const { sensors, actions } = allGeneLists();
+  return { sensors, actions, species: species.map((entry) => ({ ...entry, genes: entry.genes.slice(), originalGenes: entry.originalGenes.slice() })) };
+}
+
+const isGeneList = (value: unknown): value is Gene[] =>
+  Array.isArray(value) && value.every((gene) => typeof gene === "number" && Number.isFinite(gene));
+
+/** the species of a saved lab; entries that cannot be read are left out */
+export function loadLab(saved: unknown): LabSpecies[] {
+  if (!saved || typeof saved !== "object") return [];
+  const { sensors, actions, species } = saved as Partial<SavedLab>;
+  if (!Array.isArray(species) || !Array.isArray(sensors) || !Array.isArray(actions)) return [];
+  const current = allGeneLists();
+  // a name the tables no longer have cannot be enabled: its genes are deleted
+  const savedSensors = sensors.filter((name): name is SensorName => typeof name === "string");
+  const savedActions = actions.filter((name): name is ActionName => typeof name === "string");
+  const result: LabSpecies[] = [];
+  const ids = new Set<string>();
+  species.forEach((entry, index) => {
+    if (!entry || typeof entry !== "object" || !isGeneList(entry.genes) || entry.genes.length === 0) return;
+    const maxNeurons = Number.isInteger(entry.maxNeurons) && entry.maxNeurons >= 1 ? entry.maxNeurons : 1;
+    const from: GeneDecoding = { sensors: savedSensors, actions: savedActions, maxNeurons };
+    const to: GeneDecoding = { ...current, maxNeurons };
+    const original = isGeneList(entry.originalGenes) && entry.originalGenes.length > 0 ? entry.originalGenes : entry.genes;
+    let id = typeof entry.id === "string" && entry.id !== "" ? entry.id : `saved-${index}`;
+    while (ids.has(id)) id += "+";
+    ids.add(id);
+    result.push({
+      id,
+      name: typeof entry.name === "string" ? entry.name : `Species ${index + 1}`,
+      genes: translateGenome(entry.genes, from, to).genes,
+      originalGenes: translateGenome(original, from, to).genes,
+      maxNeurons,
+      source: typeof entry.source === "string" ? entry.source : "",
+    });
+  });
+  return result;
+}

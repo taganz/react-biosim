@@ -22,6 +22,7 @@ import { GENUS_LABELS } from "./genusLabels";
 import useWorldValue from "@/hooks/useWorldValue";
 import { countLivingOfSpecies } from "@/simulation/generations/creatureQueries";
 import LogMarkButton from "../simulation/LogMarkButton";
+import SendToLabButton from "../lab/SendToLabButton";
 
 interface Props {
   selectedSpecies?: Species;
@@ -119,6 +120,15 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
               {selectedSpecies.id}
             </span>
             <LogMarkButton kind="species" id={selectedSpecies.id} />
+            {worldController && (
+              <SendToLabButton
+                key={selectedSpecies.id}
+                genes={selectedSpecies.genome.genes}
+                decoding={worldController.generations.geneDecoding}
+                name={`Species ${selectedSpecies.id}`}
+                source={`Population, generation ${worldController.currentGen}`}
+              />
+            )}
           </div>
         )}
         {selectedCreature && (

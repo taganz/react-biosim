@@ -185,7 +185,7 @@ describe("draftKeepingBrains", () => {
     constants: { POPULATION_DEFAULT_SPECIES: [{ name: "a", genome: [sensorToAction(2, 1), sensorToAction(1, 0)], share: 2 }] },
     worldGenerationsData: { ...before, plantGenes: [sensorToAction(2, 0)] },
   };
-  const readSensor = (gene: number, data: typeof before) => {
+  const readSensor = (gene: number, data: Parameters<typeof decodingFromData>[0]) => {
     const decoding = decodingFromData(data);
     return decoding.sensors[((gene >>> 24) & 127) % decoding.sensors.length];
   };

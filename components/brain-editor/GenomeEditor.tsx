@@ -18,16 +18,28 @@ import {
   setGeneWeight, thinkCost, usedNeuronIds,
 } from "@/simulation/creature/brain/genomeEditing";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
-import { GenomeEntry } from "@/simulation/serialization/genomeFile";
 import { isAnimal } from "@/simulation/creature/genus";
 
 const { SENSOR, ACTION, NEURON } = NeuronType;
 
 interface Props {
-  entry: GenomeEntry;
+  title: string;
+  /** what identifies the genome in the keys of copied */
+  copyKey: string;
+  /** creatures that carry it, shown when above 0 */
+  creatures?: number;
+  speciesId?: string;
   genes: Gene[];
   context: EditorContext;
-  data: SavedSimulationData;
+  /** the settings stamina, birth mass and the think cost are read with */
+  controller: SavedSimulationData["worldControllerData"];
+  maxGenomeSize?: number;
+  /** what Revert goes back to */
+  revertTitle?: string;
+  /** whose sensors and actions a pasted genome is read with */
+  pasteSource?: string;
+  /** rewrites a pasted genome for the decoding of the editor, when it is read with another one */
+  translatePasted?: (genes: Gene[]) => Gene[];
   edited: boolean;
   canUndo: boolean;
   onChange: (genes: Gene[], tag?: string) => void;
@@ -55,13 +67,13 @@ const ROLE_LABELS: Record<GeneRow["role"], { text: string; title: string }> = {
 const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "birthMass";
 
 export default function GenomeEditor({
-  entry, genes, context, data, edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson,
+  title, copyKey, creatures = 0, speciesId, genes, context, controller, maxGenomeSize,
+  revertTitle = "Back to the genes of the file", pasteSource = "this file", translatePasted = (pasted) => pasted,
+  edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson,
 }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const view = describeGenome(genes, context);
   const { counts, sensorLabels, actionLabels, traitIds } = context;
-  const controller = data.worldControllerData;
-  const maxGenomeSize = data.worldGenerationsData.maxGenomeSize;
 
   const neuronIds = [...Array(counts.maxNeurons).keys()];
   const sensorOptions = sensorLabels.map((label, id) => ({ key: `s${id}`, label }));
@@ -115,12 +127,12 @@ export default function GenomeEditor({
       <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-auto text-lg font-bold">
-            {entry.label}
+            {title}
             {edited && <span className="ml-2 rounded bg-blue px-1 text-sm">edited</span>}
           </h2>
           <Button
             variant="grey"
-            icon={copied === `hex:${entry.key}` ? <FaCheck className="inline-block" /> : <FaClipboard className="inline-block" />}
+            icon={copied === `hex:${copyKey}` ? <FaCheck className="inline-block" /> : <FaClipboard className="inline-block" />}
             onClick={onCopyHex}
             title="Copy the genes in hexadecimal, as the app copies them"
           >
@@ -128,17 +140,17 @@ export default function GenomeEditor({
           </Button>
           <Button
             variant="grey"
-            icon={copied === `json:${entry.key}` ? <FaCheck className="inline-block" /> : <FaCode className="inline-block" />}
+            icon={copied === `json:${copyKey}` ? <FaCheck className="inline-block" /> : <FaCode className="inline-block" />}
             onClick={onCopyJson}
             title="Copy as a JSON entry of POPULATION_DEFAULT_SPECIES"
           >
             Copy JSON
           </Button>
           <Button variant="grey" onClick={onUndo} disabled={!canUndo}>Undo</Button>
-          <Button variant="danger" onClick={onRevert} disabled={!edited} title="Back to the genes of the file">Revert</Button>
+          <Button variant="danger" onClick={onRevert} disabled={!edited} title={revertTitle}>Revert</Button>
         </div>
         <p className="text-sm tabular-nums">
-          {entry.creatures > 0 && `${entry.creatures} creatures · `}
+          {creatures > 0 && `${creatures} creatures · `}
           {GENUS_LABELS[view.genus]} · {genes.length} genes
           {maxGenomeSize !== undefined && genes.length > maxGenomeSize && (
             <span className="ml-1 bg-red px-1">more than Max genome size ({maxGenomeSize})</span>
@@ -148,7 +160,7 @@ export default function GenomeEditor({
           {stamina !== undefined && ` · stamina ${stamina.toFixed(2)}`}
           {birthMassFactor !== undefined && ` · birth mass ${(genusBirthMass * birthMassFactor).toPrecision(3)} (×${birthMassFactor.toFixed(2)})`}
           {cost > 0 && ` · think cost ${cost.toPrecision(3)} per step`}
-          {entry.speciesId && <span className="ml-2 font-mono text-xs" title="Species id in the file">{entry.speciesId}</span>}
+          {speciesId && <span className="ml-2 font-mono text-xs" title="Species id in the file">{speciesId}</span>}
         </p>
       </section>
 
@@ -207,7 +219,8 @@ export default function GenomeEditor({
 
       <section className="flex flex-col gap-2">
         <h3 className="font-bold">Genes</h3>
-        <div className="overflow-x-auto">
+        {/* relative: the sr-only header is absolute and would widen the page from outside the scroll box */}
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left">
@@ -334,9 +347,9 @@ export default function GenomeEditor({
         />
       </div>
 
-      <PasteGenome onReplace={(text) => {
+      <PasteGenome source={pasteSource} onReplace={(text) => {
         try {
-          change(parseGenomeText(text));
+          change(translatePasted(parseGenomeText(text)));
         } catch (err) {
           setMessage(`Could not read the genome: ${err instanceof Error ? err.message : String(err)}`);
         }
@@ -488,14 +501,14 @@ function AddNeuron({ freeNeuron, sourceGroups, sinkGroups, defaultSource, defaul
   );
 }
 
-function PasteGenome({ onReplace }: { onReplace: (text: string) => void }) {
+function PasteGenome({ source, onReplace }: { source: string; onReplace: (text: string) => void }) {
   const [text, setText] = useState("");
   return (
     <section className="flex flex-col gap-2 border border-grey-mid p-3">
       <h3 className="font-bold">Replace the genes</h3>
       <p className="text-xs">
         Paste a genome copied from the app or from this page: genes in hexadecimal, a JSON list of numbers, or a
-        JSON entry with <code>genome</code>. It is read with the sensors and actions of this file.
+        JSON entry with <code>genome</code>. It is read with the sensors and actions of {source}.
       </p>
       <textarea
         aria-label="Genome to paste"

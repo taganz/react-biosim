@@ -10,6 +10,7 @@ import ScenarioSection from "./ScenarioSection";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { speciesColor } from "./speciesColor";
 import { importGenome } from "@/simulation/creature/importSpecies";
+import SendToLabButton from "../lab/SendToLabButton";
 
 // a number for each loaded file, so its section is mounted again, and open, after every load
 const loadIds = new WeakMap<object, number>();
@@ -125,6 +126,7 @@ export default function LoadedSpecies() {
                   className="shrink-0"
                   onClick={() => addToDefaultSpecies(genome, speciesName(index))}
                 />
+                <SendToLabButton genes={genome.genes} decoding={decoding} name={speciesName(index)} source={sourceName.replace(/^"(.*)"$/, "$1")} />
               </li>
             );
           })}
