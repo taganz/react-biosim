@@ -784,7 +784,7 @@ const Report = (() => {
    * A chart over time in SVG, one point per sample; hovering a sample shows the values of every series.
    * x is the generation (with fractions for rows every few steps); labelOf(x) titles the tooltip.
    */
-  function lineChart(title, series, { unit = "", labelOf = (g) => `Generation ${fmt(g, 0)}` } = {}) {
+  function lineChart(title, series, { unit = "", labelOf = (g) => `Generation ${fmt(g, 0)}`, connect = false } = {}) {
     const W = 560, H = 210, L = 46, R = 12, T = 10, B = 26;
     const all = series.flatMap((s) => s.points.filter((p) => p[1] !== null));
     if (all.length === 0) return `<figure class="chart"><figcaption>${esc(title)}</figcaption><p class="muted">No data.</p></figure>`;
@@ -831,9 +831,24 @@ const Report = (() => {
       }
       return byCol;
     });
+    // connect: samples every few steps are close enough in time to join them with a line, which the eye can follow
+    // through the swings; a column of several samples is drawn from its first extreme to the other, in time order
+    const showDots = !connect || cols.length <= 60;
     series.forEach((s, i) => {
+      if (connect) {
+        let d = "";
+        let pen = false;
+        for (let k = 0; k < cols.length; k++) {
+          const e = extremes[i][k];
+          if (!e) { pen = false; continue; }
+          const pts = e.max === e.min ? [e.min] : e.min[0] <= e.max[0] ? [e.min, e.max] : [e.max, e.min];
+          for (const p of pts) { d += `${pen ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`; pen = true; }
+        }
+        svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      if (!showDots) return;
       let dots = "";
-      const dot = (p) => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${r.toFixed(1)}"/>`;
+      const dot = (p) => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${(connect ? Math.min(r, 2) : r).toFixed(1)}"/>`;
       for (const e of extremes[i]) if (e) dots += dot(e.min) + (e.max !== e.min ? dot(e.max) : "");
       svg += `<g fill="${s.color}">${dots}</g>`;
     });
@@ -1125,7 +1140,7 @@ const Report = (() => {
       // generation, and the statistics take the end of each generation
       const wSteps = rowsPerStep(worldRun.rows, stepsPerGen);
       const wNow = wSteps.list.map((s) => waterPoint(s.gen, s.x, s.rows[s.rows.length - 1]));
-      const wOpts = wSteps.perStep ? { labelOf: stepLabel(wSteps.list) } : {};
+      const wOpts = wSteps.perStep ? { labelOf: stepLabel(wSteps.list), connect: true } : {};
       // rainTotal and rainMissed add up since the world was made: the rain of a generation is the difference with the
       // previous row. A loaded file or Update simulation makes a new world, which starts again from 0
       const hasRain = w.length > 0 && w[0].rainTotal !== null;
@@ -1195,7 +1210,7 @@ const Report = (() => {
       const rainText = !hasRain ? "<p class=\"muted\">This world file has no rain columns (<code>rainTotal</code>, <code>rainMissed</code>): it was recorded by a version of the app from before the rain was logged. The water charts work, since their columns are older. To have the rain, reload the app page (F5) and record the log again.</p>"
         : `<p>${st("simulationType") === "continuous" ? "It rains a little every step." : "It rains once between generations (and the cells get their first rain at the start)."} In the last third, ${fmt(meanRain, 0)} per generation${rainMax ? `, ${pct((meanRain / rainMax) * 100)} of the rain setting on every cell (<code>waterRainMaxPerCell</code> ${cText("waterRainMaxPerCell")} × ${fmt(size * size, 0)} cells)${rainReasons()}` : ""}. ${missedTotal > 0 ? `${fmt(missedTotal, 0)} ${st("simulationType") === "continuous" ? "steps" : "times"} it did not rain, because the cloud had less water than the rain.` : "It rained every time."}</p>`;
       waterSection = `<section class="panel"><h2>Water and carrying capacity</h2>
-  <p>The water of the world is fixed: it is in the cloud, in the cells or in the creatures, whose mass is water. So the total water caps the biomass, and the biomass divided by the mass of each creature caps the population. Rain takes water from the cloud to the cells, plants take it from the cells by photosynthesis, animals take it from what they eat, and the dead, the evaporation and the costs of living give it back. ${wSteps.perStep ? "The charts of the water and the masses have a point at every recording; the rain and the table, the end of each generation." : "The last row of each generation."}</p>
+  <p>The water of the world is fixed: it is in the cloud, in the cells or in the creatures, whose mass is water. So the total water caps the biomass, and the biomass divided by the mass of each creature caps the population. Rain takes water from the cloud to the cells, plants take it from the cells by photosynthesis, animals take it from what they eat, and the dead, the evaporation and the costs of living give it back. ${wSteps.perStep ? "The charts of the water and the masses have a line through every recording; the rain and the table, the end of each generation." : "The last row of each generation."}</p>
   ${rainText}<div class="charts">${charts.join("")}</div>${waterTable}</section>`;
 
       if (creaturesShare !== null && creaturesShare > 70)
@@ -1227,7 +1242,7 @@ const Report = (() => {
     // population
     // one point per recording: every few steps when the log has them, so the swings within a generation show
     const steps = rowsPerStep(run.rows, stepsPerGen);
-    const stepOpts = steps.perStep ? { labelOf: stepLabel(steps.list) } : {};
+    const stepOpts = steps.perStep ? { labelOf: stepLabel(steps.list), connect: true } : {};
     const aliveOf = (rows, g) => rows.reduce((sum, r) => sum + (levelOf(r.trophicLevel, r.genus) === g ? n0(r.alive) : 0), 0);
     const popCharts = genera.map((g) => lineChart(`Living creatures: ${genusLabel(g)}`, [{ name: genusLabel(g), color: genusColor(g), points: steps.list.map((s) => [s.x, aliveOf(s.rows, g)]) }], stepOpts));
     // the trophic levels together, each scaled to its own 95th percentile, so a level of few creatures is not
@@ -1245,7 +1260,7 @@ const Report = (() => {
     popCharts.push(lineChart("Living relevant species", [{ name: "species", color: "var(--accent)", points: steps.list.map((s) => [s.x, s.rows.filter((r) => n0(r.alive) > 0 && (species.get(r.speciesId)?.peak ?? 0) >= MIN_PEAK).length]) }], stepOpts));
     const everyN = settings.get("LOG_EVERY_N_STEPS");
     const popNote = steps.perStep
-      ? `One point at every recording${everyN ? ` (every ${fmt(everyN, 0)} steps)` : ""} and at the end of each generation, which is at its number on the axis.`
+      ? `A line through the recordings${everyN ? ` (every ${fmt(everyN, 0)} steps)` : ""} and the end of each generation, which is at its number on the axis.`
       : "One point per generation: the state at its end. The population can be much larger in between.";
     sections.push(`<section class="panel"><h2>Population</h2><p class="muted">The first chart puts the trophic levels together to compare when they rise and fall: each is scaled so that 100 is its 95th percentile, and the few higher values are drawn at the top (the tooltip gives the creatures). Then each one in its own chart with its creatures. ${popNote}</p><div class="charts">${popCharts.join("")}</div></section>`);
     if (waterSection) sections.push(waterSection);
@@ -1529,6 +1544,10 @@ const Report = (() => {
 const Tree = (() => {
   const $ = (id) => document.getElementById(id);
   const SVG_NS = "http://www.w3.org/2000/svg";
+  // the extremes of any iterable, with a loop: Math.max(...values) passes each value as an argument and throws
+  // "Maximum call stack size exceeded" past some 100,000 values (a large log, or rows every few steps)
+  const maxOf = (values, start = -Infinity) => { let m = start; for (const v of values) if (v > m) m = v; return m; };
+  const minOf = (values, start = Infinity) => { let m = start; for (const v of values) if (v < m) m = v; return m; };
   // small animals blue, large animals with the carnivore colour; attack_plant and attack_animal are the
   // genera of logs written before animals had a size
   const GENUS_VAR = { plant: "--plant", animal_small_still: "--herb", animal_small_mobile: "--herb",
@@ -1599,7 +1618,7 @@ const Tree = (() => {
 
   // the species of one run, with their points in time
   function buildSpecies(runRows, metric) {
-    const maxStep = Math.max(...runRows.map((row) => row.step));
+    const maxStep = maxOf(runRows.map((row) => row.step));
     const species = new Map();
     for (const row of runRows) {
       let s = species.get(row.id);
@@ -1670,7 +1689,7 @@ const Tree = (() => {
         children.get(parent.id).push(s);
       } else roots.push(s);
     }
-    const firstX = (s) => Math.min(...series.get(s.id).keys());
+    const firstX = (s) => minOf(series.get(s.id).keys());
     const byStart = (a, b) => firstX(a) - firstX(b) || b.peak - a.peak;
     const order = [];
     const visit = (s) => { order.push(s); for (const child of (children.get(s.id) ?? []).sort(byStart)) visit(child); };
@@ -1694,7 +1713,7 @@ const Tree = (() => {
     // lanes: each species gets the height of its thickest moment
     let y = MARGIN.top;
     for (const s of order) {
-      const max = Math.max(...series.get(s.id).values());
+      const max = maxOf(series.get(s.id).values());
       const height = Math.max(MIN_LANE, max * scale);
       s.yc = y + height / 2;
       y += height + LANE_GAP;
@@ -1946,9 +1965,9 @@ const Tree = (() => {
     const points = entries.map((e) => [e.x, read(e)]).filter(([, v]) => !Number.isNaN(v));
     if (points.length === 0) { svg.innerHTML = `<text x="${m.left}" y="${height / 2}" fill="currentColor" opacity="0.6">no values</text>`; return; }
     const xs = points.map((p) => p[0]), vs = points.map((p) => p[1]);
-    let minX = Math.min(...xs), maxX = Math.max(...xs);
+    let minX = minOf(xs), maxX = maxOf(xs);
     if (minX === maxX) { minX -= 0.5; maxX += 0.5; }
-    let minV = Math.min(0, ...vs), maxV = Math.max(...vs);
+    let minV = minOf(vs, 0), maxV = maxOf(vs);
     if (minV === maxV) maxV = minV + 1;
     const sx = (x) => m.left + ((x - minX) / (maxX - minX)) * (width - m.left - m.right);
     const sy = (v) => height - m.bottom - ((v - minV) / (maxV - minV)) * (height - m.top - m.bottom);
