@@ -432,7 +432,7 @@ export default class Creature {
 //TODO wanted water depends on actionInputValue
  photosynthesis(actionInputValue: number) : void {
     const cell = this.generations.grid.cell(this.position[0], this.position[1]);
-    const waterWanted = this.worldControllerData.MASS_WATER_TO_MASS_PER_STEP * actionInputValue; 
+    const waterWanted = this.worldControllerData.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP * actionInputValue; 
     const waterGotFromCell = this._mass.addFromGrid(cell, waterWanted);
     this.waterFromPhotosynthesis += waterGotFromCell;
 

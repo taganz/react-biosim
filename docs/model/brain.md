@@ -64,7 +64,7 @@ Some consequences:
 | Action | Fires when | Strength |
 |---|---|---|
 | Movement actions | output > 0 | the output is added to the urge to move |
-| Photosynthesis | output > 0 | water taken = `MASS_WATER_TO_MASS_PER_STEP × output` |
+| Photosynthesis | output > 0 | water taken = `PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP × output` |
 | Reproduction | output > 0 | the output is not used |
 | Attack | output > `ACTION_ATTACK_OFFSET` (0.6) | the output is not used |
 

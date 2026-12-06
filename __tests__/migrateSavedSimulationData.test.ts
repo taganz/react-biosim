@@ -103,6 +103,20 @@ describe("save format migration", () => {
     expect(migrateSavedSimulationData(withBoth).constants.DETECT_RADIUS_PLANTS).toBe(7);
   });
 
+  test("MASS_WATER_TO_MASS_PER_STEP loads as PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP", () => {
+    const { PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP, ...controller } = current.worldControllerData;
+    const old = migrateSavedSimulationData({ ...current, worldControllerData: { ...controller, MASS_WATER_TO_MASS_PER_STEP: 0.3 } as any });
+    expect(old.worldControllerData.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP).toBe(0.3);
+    expect("MASS_WATER_TO_MASS_PER_STEP" in old.worldControllerData).toBe(false);
+    const withBoth = { ...current, worldControllerData: { ...controller, MASS_WATER_TO_MASS_PER_STEP: 0.3, PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP: 0.2 } as any };
+    expect(migrateSavedSimulationData(withBoth).worldControllerData.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP).toBe(0.2);
+  });
+
+  test("an old .sim file runs with the water uptake it was saved with", () => {
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/carlos.sim"), "utf8"));
+    expect(migrateSavedSimulationData(file).worldControllerData.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP).toBe(0.3);
+  });
+
   test("drops the constants of the event logger, in files of any version", () => {
     const old = { LOG_LEVEL: 2, LOG_ENABLED: true, LOG_CREATURE_ID: 3, LOG_LOCALE_STRING: "en-US" };
     const fromVersion1 = migrateSavedSimulationData(version1({ constants: old })).constants;

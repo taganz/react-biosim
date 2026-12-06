@@ -18,7 +18,7 @@ En la ejecución continua `results/prova261110b` (de `sim 1101_4 generation 530`
 
 - Acciones: las 6 de movimiento, Photosynthesis y AttackPlant. **Sin Reproduction** (ver trampa B).
 - Sensores: posición, edad, oscilador, aleatorio, velocidades, distancias al borde y `PreyN/E/S/W`. Sin `PreyDistance`, que vale 999999 sin presa y satura la red.
-- `MASS_WATER_TO_MASS_PER_STEP` 0.25, `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` 0.005, `MASS_MAX_MULTIPLE_MASS_AT_BIRT` 10, `ATTACK_MIN_PREY_MASS_FACTOR` 0.1, `ATTACK_SAME_GENUS` false.
+- `PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP` 0.25, `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` 0.005, `MASS_MAX_MULTIPLE_MASS_AT_BIRT` 10, `ATTACK_MIN_PREY_MASS_FACTOR` 0.1, `ATTACK_SAME_GENUS` false.
 - Genoma de 6 a 12 genes, 2 neuronas, 2000 criaturas, 300 pasos por generación.
 - Fotosíntesis anulada en los no-plantas **desde el script** (ver trampa A).
 

@@ -493,7 +493,9 @@ const Report = (() => {
     const sensors = [];
     const actions = [];
     for (const row of text ? parseCsv(text) : []) {
-      values.set(row.name, { value: num(row.value), text: row.text, kind: row.kind });
+      // logs written before the rename have MASS_WATER_TO_MASS_PER_STEP
+      const name = row.name === "MASS_WATER_TO_MASS_PER_STEP" ? "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP" : row.name;
+      values.set(name, { value: num(row.value), text: row.text, kind: row.kind });
       if (row.kind === "SETTING" && row.name.startsWith("sensor.") && num(row.value) === 1) sensors.push(row.name.slice(7));
       if (row.kind === "SETTING" && row.name.startsWith("action.") && num(row.value) === 1) actions.push(row.name.slice(7));
     }
@@ -1272,7 +1274,7 @@ const Report = (() => {
           `Rain is the bottleneck: raise <code>waterRainMaxPerCell</code> (now ${cText("waterRainMaxPerCell")}) or lower <code>waterEvaporationPerCellPerGeneration</code> (now ${cText("waterEvaporationPerCellPerGeneration")}).`);
       if (cellsShare !== null && cellsShare > 50 && creaturesShare !== null && creaturesShare < 30)
         add("info", "Water left in the cells", `${pct(cellsShare)} of the water is in the cells (${pct(cellsFull)} of what they hold) and only ${pct(creaturesShare)} in the creatures.`,
-          `Water is not the limit: plants cannot take it fast enough or where it is. Check <code>MASS_WATER_TO_MASS_PER_STEP</code> (now ${cText("MASS_WATER_TO_MASS_PER_STEP")}), the maximum mass (<code>MASS_MAX_MULTIPLE_MASS_AT_BIRT</code>, now ${cText("MASS_MAX_MULTIPLE_MASS_AT_BIRT")}) and the room for plants to spread.`);
+          `Water is not the limit: plants cannot take it fast enough or where it is. Check <code>PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP</code> (now ${cText("PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP")}), the maximum mass (<code>MASS_MAX_MULTIPLE_MASS_AT_BIRT</code>, now ${cText("MASS_MAX_MULTIPLE_MASS_AT_BIRT")}) and the room for plants to spread.`);
       const missedFinal = wFinal.reduce((t, p) => t + (p.rainMissed ?? 0), 0);
       if (missedFinal > 0)
         add("info", "The cloud runs dry", `In the last third it did not rain ${fmt(missedFinal, 0)} ${st("simulationType") === "continuous" ? "steps" : "times"}: the cloud had less water than the rain.`,
@@ -2210,7 +2212,7 @@ const Lab = (() => {
 
   // ---------------------------------------------------------------- constants (startupScenario.ts)
   const PARAMS = [
-    ["MASS_WATER_TO_MASS_PER_STEP", 0.1, "Water that photosynthesis takes in a step, × output"],
+    ["PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP", 0.1, "Water that photosynthesis takes in a step, × output"],
     ["MASS_AT_BIRTH_PLANT", 1, "Mass at birth of a plant"],
     ["MASS_AT_BIRTH_ATTACK_PLANT", 3, "Mass at birth of an animal"],
     ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 5, "Most mass, × mass at birth"],
@@ -2328,7 +2330,7 @@ const Lab = (() => {
       think: thinkSpecies != null ? thinkSpecies : P.MASS_COST_PER_SENSOR * x.sens + P.MASS_COST_PER_ACTION * x.acts,
       // mass gained per step: what is taken × the assimilation efficiency (the rest goes to the cloud)
       effPhoto, effPrey,
-      water: effPhoto * Math.min(P.MASS_WATER_TO_MASS_PER_STEP * x.photo, x.cell),
+      water: effPhoto * Math.min(P.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP * x.photo, x.cell),
       preyGain: effPrey * x.prey,
       rthr: birth * (P.REPRODUCTION_MULTIPLE_MASS_AT_BIRTH + P.REPRODUCTION_COST_PER_MASS_DO),
       rdo: birth * P.REPRODUCTION_COST_PER_MASS_DO,
@@ -2468,6 +2470,10 @@ const Lab = (() => {
   // files saved before format 4 name some constants differently (see migrateSavedSimulationData.ts)
   function currentKeys(wcd) {
     const w = { ...wcd };
+    // renamed: files saved before have the old name
+    if (typeof w.MASS_WATER_TO_MASS_PER_STEP === "number" && typeof w.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP !== "number") {
+      w.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP = w.MASS_WATER_TO_MASS_PER_STEP;
+    }
     if (typeof w.MOVE_COST_PER_MASS_TRY === "number" || typeof w.MOVE_COST_PER_MASS_DO === "number") {
       w.MOVE_COST_PER_MASS = (w.MOVE_COST_PER_MASS_TRY || 0) + (w.MOVE_COST_PER_MASS_DO || 0);
     }
@@ -2862,7 +2868,7 @@ const Lab = (() => {
       : `Generic${sim.genus === "attack_plant" ? ` ${d.level === "animal_large" ? "large" : "small"} animal` : ""} · mass at birth ${fmtN(d.birth)} · most ${fmtN(d.maxMass)}`;
     // break-even
     const fixed = d.basal + (d.birth > d.mthr ? x.pmove * d.mcost : 0) + x.st * (d.think + x.patt * d.atry);
-    const minPhoto = Math.max(0, (fixed - x.st * (d.birth >= d.minEat ? x.patt * x.pprey * d.preyGain : 0)) / (x.st * d.effPhoto * P.MASS_WATER_TO_MASS_PER_STEP));
+    const minPhoto = Math.max(0, (fixed - x.st * (d.birth >= d.minEat ? x.patt * x.pprey * d.preyGain : 0)) / (x.st * d.effPhoto * P.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP));
     const preyPerStep = d.preyGain > 0 ? Math.max(0, (fixed - x.st * d.water) / d.preyGain) : null;
     const kp = [
       ["Balance per step at birth", (net >= 0 ? "+" : "") + fmt(net, 3), net >= 0 ? "pos" : "neg", "mean gain − mean cost"],

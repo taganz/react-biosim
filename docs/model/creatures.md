@@ -69,7 +69,7 @@ When it is on, mass is the creature's energy:
 
 | Gains mass | Loses mass |
 |---|---|
-| **Photosynthesis:** takes `MASS_WATER_TO_MASS_PER_STEP × action output` of water from its cell, or less if it would go over its maximum mass. It gains the [assimilation efficiency](#assimilation-efficiency) of that water. | Basal metabolism and action cost, every step |
+| **Photosynthesis:** takes `PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP × action output` of water from its cell, or less if it would go over its maximum mass. It gains the [assimilation efficiency](#assimilation-efficiency) of that water. | Basal metabolism and action cost, every step |
 | **Attack:** a bite takes from the prey what the attacker lacks to reach its maximum mass, and gains the assimilation efficiency of it. The prey keeps the rest, and dies only if it is left without mass. | Moving, attacking, reproducing (see [parameters](../reference/parameters.md#metabolism-constants-worldcontrollerdata)), and the bites of predators |
 
 - Mass is capped at `MASS_MAX_MULTIPLE_MASS_AT_BIRT × birth mass`.
@@ -113,7 +113,7 @@ The rest goes to the cloud, like the mass spent on metabolism: it is the energy 
 - With 1 (the startup value, and the value of any trophic level or source missing from a file) everything becomes mass, as before the setting existed.
 - With 0 the creature takes nothing: an animal with photosynthesis 0 cannot photosynthesise, and an attacker with prey 0 does not harm its prey (it only pays the cost of the attack).
 - Values are kept between 0 and 1.
-- **Uptake and efficiency are separate for photosynthesis.** The uptake stays as it was (`MASS_WATER_TO_MASS_PER_STEP` per step), and the efficiency is applied to what is taken. So a plant with efficiency 0.5 takes the same water from its cell but grows half as fast.
+- **Uptake and efficiency are separate for photosynthesis.** The uptake stays as it was (`PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP` per step), and the efficiency is applied to what is taken. So a plant with efficiency 0.5 takes the same water from its cell but grows half as fast. Growth depends only on uptake × efficiency, but the two are not interchangeable: the uptake sets how fast a plant drains its cell, and a low efficiency sends more water to the cloud, as transpiration does in real plants.
 - **The maximum mass applies after the efficiency.** A creature takes only as much as fits below its maximum mass once assimilated: room / efficiency, where the room is its maximum mass minus its mass. An animal with prey efficiency 0.5 and room for 1 bites 2 of the prey: it gains 1, 1 goes to the cloud, and the prey keeps the rest.
 - Creatures of genus `unknown` have neither photosynthesis nor attack genes, so they have no row.
 - Files saved before animals had a size (format 5) had one row for animals (`attack_plant`): it loads as the row of both small and large animals.

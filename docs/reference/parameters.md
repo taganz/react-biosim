@@ -134,7 +134,7 @@ Mass is only consumed when metabolism is enabled. The mass thresholds ("needs mo
 
 | Key | Startup | Meaning |
 |---|---|---|
-| `MASS_WATER_TO_MASS_PER_STEP` | 0.1 | Water a creature takes from its cell in one photosynthesis step, multiplied by the action's output. |
+| `PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP` | 0.1 | Water a creature takes from its cell in one photosynthesis step, multiplied by the action's output. Only its photosynthesis [assimilation efficiency](../model/creatures.md#assimilation-efficiency) becomes mass; the rest goes to the cloud. Called `MASS_WATER_TO_MASS_PER_STEP` before; files with the old name load with it. |
 | `MASS_AT_BIRTH_PLANT` | 1 | Birth mass of a plant. With the BirthMass action, the birth mass of a plant whose BirthMass gene has weight 0. |
 | `MASS_AT_BIRTH_ATTACK_PLANT` | 3 | Birth mass of an animal. With the BirthMass action, the birth mass of an animal whose BirthMass gene has weight 0. |
 | `MASS_MAX_MULTIPLE_MASS_AT_BIRT` | 5 | Maximum mass, as a multiple of birth mass. |

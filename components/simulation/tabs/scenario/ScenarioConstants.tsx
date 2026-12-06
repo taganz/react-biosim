@@ -115,7 +115,7 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
   {
     title: "Mass and metabolism",
     rows: [
-      ["MASS_WATER_TO_MASS_PER_STEP", 0.01, "Water a plant turns into mass in one photosynthesis step, times the action's output."],
+      ["PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP", 0.01, "Water a plant takes from its cell in one photosynthesis step, times the action's output. Its assimilation efficiency becomes mass and the rest goes to the cloud."],
       ["MASS_AT_BIRTH_PLANT", 0.1, "Birth mass of a plant."],
       ["MASS_AT_BIRTH_ATTACK_PLANT", 0.1, "Birth mass of an animal."],
       ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 0.1, "Maximum mass, as a multiple of birth mass."],

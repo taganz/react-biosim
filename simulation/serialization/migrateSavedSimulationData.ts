@@ -25,13 +25,24 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   if (version > SAVE_FORMAT_VERSION) {
     throw new Error(`it was saved by a newer version of the app (format ${version}, this one reads up to ${SAVE_FORMAT_VERSION}).`);
   }
-  const version2 = version < 2 ? fromVersion1(parsed) : parsed;
+  // before fromVersion1, which fills in missing settings with the startup values
+  const renamed = withWaterUptakeName(parsed);
+  const version2 = version < 2 ? fromVersion1(renamed) : renamed;
   const version3 = version < 3 ? fromVersion2(version2) : version2;
   const version4 = version < 4 ? fromVersion3(version3) : version3;
   const current = version < 5 ? fromVersion4(version4) : version4;
   // the constants of the event logger can be in files of any version
   const constants = withPlantDetectRadius(migrateLogConstants(current.constants));
   return constants === current.constants ? current : { ...current, constants };
+}
+
+// MASS_WATER_TO_MASS_PER_STEP is now PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP: only the assimilation
+// efficiency of the water taken becomes mass. The new name wins if a file has both
+// (in files of any version)
+function withWaterUptakeName(parsed: any): any {
+  if (!("MASS_WATER_TO_MASS_PER_STEP" in parsed.worldControllerData)) return parsed;
+  const { MASS_WATER_TO_MASS_PER_STEP, ...controller } = parsed.worldControllerData;
+  return { ...parsed, worldControllerData: { PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP: MASS_WATER_TO_MASS_PER_STEP, ...controller } };
 }
 
 // files saved before DETECT_RADIUS_PLANTS detected plants within DETECT_RADIUS, as animals

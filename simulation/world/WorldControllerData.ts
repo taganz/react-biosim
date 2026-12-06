@@ -14,7 +14,7 @@ export default interface WorldControllerData {
     stepsPerGen: number;
 
     // model values
-    MASS_WATER_TO_MASS_PER_STEP : number, 
+    PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP : number, 
     MASS_AT_BIRTH_PLANT : number, 
     MASS_AT_BIRTH_ATTACK_PLANT : number, 
     MASS_MAX_MULTIPLE_MASS_AT_BIRT : number, 
