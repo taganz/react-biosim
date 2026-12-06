@@ -63,7 +63,7 @@ Ranked by gain for the effort. "Same seeded results" means a run with the same s
 | 1 | Genus map for the prey search | Search 2–4× faster, so about **1.5–1.8× overall** with hunters | ~2 h | Yes |
 | 2 | Per-block genus counts | Large in sparse worlds, small in dense ones | ~4 h | Yes |
 | 3 | Run seeds in parallel | **~8–10× more runs per hour** on this machine | ~1 h | Yes |
-| 4 | Smaller `DETECT_RADIUS` | Up to ~3× on the search (radius 5 reads 120 cells, not 440) | None | No |
+| 4 | Smaller `DETECT_RADIUS` / `DETECT_RADIUS_PLANTS` | Up to ~3× on the search (radius 5 reads 120 cells, not 440) | None | No |
 | 5 | Stamina | Proportional to the mean stamina | None | No |
 | 6 | Stop at the first match in a ring | ~10–20 % on the search | Small | No |
 
@@ -102,7 +102,7 @@ The engine is single-threaded and each run is independent. A small script (for e
 
 These are settings or rule changes, not optimisations: seeded runs give different results afterwards.
 
-- **4. Smaller `DETECT_RADIUS`.** The work grows with the square of the radius when no prey is near.
+- **4. Smaller `DETECT_RADIUS` / `DETECT_RADIUS_PLANTS`.** The work grows with the square of the radius when no prey is near. The prey search of a small animal goes only to `DETECT_RADIUS_PLANTS` and that of a large animal only to `DETECT_RADIUS`, so in herbivore runs the plant radius is the one that counts.
 - **5. Stamina.** A creature searches only in the steps it thinks.
 - **6. Stop at the first match in a ring.** Today the search scans the whole ring to keep the old tie-break (the last match in x-then-y order). Stopping early changes which prey is picked when several are at the same distance.
 

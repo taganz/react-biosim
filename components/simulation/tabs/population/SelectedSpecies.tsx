@@ -293,7 +293,7 @@ function BirthMassNote({ brain }: { brain: CreatureBrain }) {
   const [first, ...ignored] = brain.birthMassGeneIndexes;
   return (
     <p className="text-xs">
-      <strong>Birth mass:</strong> {brain.creature.massAtBirth.toFixed(2)} (×{brain.birthMassFactor.toFixed(2)} the birth mass of its genus
+      <strong>Birth mass:</strong> {brain.creature.massAtBirth.toFixed(2)} (×{brain.birthMassFactor.toFixed(2)} the birth mass of its genus, ± the birth variation
       {first === undefined
         ? "; no BirthMass gene"
         : `; gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0

@@ -63,13 +63,14 @@ describe("stamina", () => {
     expect(CreatureBrain.staminaFromWeight(-4, { STAMINA_DEFAULT: 1, STAMINA_MIN: 0 })).toBeGreaterThan(0);
   });
 
-  test("without the Stamina action every brain has stamina 1 and creating a creature draws only its maximum age", () => {
+  test("without the Stamina action every brain has stamina 1 and creating a creature draws only its maximum age and birth mass", () => {
     const world = makeWorld(false);
     const before = getRandomState();
     const creature = world.generations.newCreature([1, 1], true, new Genome([geneTo(world, "MoveEast", 1)]));
     expect(creature.brain.stamina).toBe(1);
     const after = getRandomState();
     setRandomState(before);
+    random();
     random();
     expect(after).toBe(getRandomState());
   });

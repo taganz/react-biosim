@@ -91,7 +91,7 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
         "PreyDistance"          
       ];
       cs.loadFromList(enabledSensors);
-      generations.worldController.simData.constants.DETECT_RADIUS = 5
+      generations.worldController.simData.constants.DETECT_RADIUS_PLANTS = 5;
       let joeAttackPlantAt00 = worldController.generations.newCreature([0, 0], true, genomeAttackPlant);
       let joeAttackPlantAt11 = worldController.generations.newCreature([1, 1], true, genomeAttackPlant);   // same genus: not a prey
       let joePlantAt22 = worldController.generations.newCreature([2, 2], true, genomePlant);
@@ -126,7 +126,7 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
         "PreyDistance"          
       ];
       cs.loadFromList(enabledSensors);
-      generations.worldController.simData.constants.DETECT_RADIUS = 1;
+      generations.worldController.simData.constants.DETECT_RADIUS_PLANTS = 1;
       let joeAattackPlantAt00 = worldController.generations.newCreature([0, 0], true, genomeAttackPlant);
       let joePlantAt22 = worldController.generations.newCreature([2, 2], true, genomePlant);
       expect(cs.calculateOutputs(joeAattackPlantAt00)).toEqual([999999]);  
@@ -139,7 +139,7 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
       "PreyWest"
     ];
     cs.loadFromList(enabledSensors);
-    generations.worldController.simData.constants.DETECT_RADIUS = 5;
+    generations.worldController.simData.constants.DETECT_RADIUS_PLANTS = 5;
     let joeAattackPlantAt00 = worldController.generations.newCreature([0, 0], true, genomeAttackPlant);
     let joePlantAt22 = worldController.generations.newCreature([2, 2], true, genomePlant);
     expect(cs.calculateOutputs(joeAattackPlantAt00)).toEqual([0, 1, 1, 0]);  
@@ -152,7 +152,7 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
       "PreyWest"
     ];
     cs.loadFromList(enabledSensors);
-    generations.worldController.simData.constants.DETECT_RADIUS = 1;
+    generations.worldController.simData.constants.DETECT_RADIUS_PLANTS = 1;
     let joeAattackPlantAt00 = worldController.generations.newCreature([0, 0], true, genomeAttackPlant);
     let joePlantAt22 = worldController.generations.newCreature([2, 2], true, genomePlant);
     expect(cs.calculateOutputs(joeAattackPlantAt00)).toEqual([0, 0, 0, 0]);  

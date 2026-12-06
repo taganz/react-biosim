@@ -18,7 +18,7 @@ const RADIUS = 5;
 function makeWorld(withBirthMass = false): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
-    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: RADIUS },
+    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: RADIUS, DETECT_RADIUS_PLANTS: RADIUS },
     worldObjects: [],
     worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
     worldGenerationsData: {
@@ -183,7 +183,7 @@ describe("detectClosestClassified", () => {
       for (let y = 0; y < 10; y++) {
         for (const radius of [1, 3, 5]) {
           const expected = detectClosest(grid, [x, y], radius, "plant");
-          const found = detectClosestClassified(grid, [x, y], radius, null as unknown as Creature, byGenus);
+          const found = detectClosestClassified(grid, [x, y], radius, radius, null as unknown as Creature, byGenus);
           expect(found && { position: found.position, distance: found.distance }).toEqual(
             expected && { position: expected.position, distance: expected.distance });
         }
@@ -191,3 +191,21 @@ describe("detectClosestClassified", () => {
     }
   });
 });
+
+describe("detectClosestClassified with two radii", () => {
+  test("finds plants within the plant radius and animals within the animal radius, the closest first", () => {
+    const world = makeWorld();
+    const grid = world.generations.grid;
+    const everything = () => 1;
+    const search = (plantRadius: number, animalRadius: number) =>
+      detectClosestClassified(grid, [0, 0], plantRadius, animalRadius, null as unknown as Creature, everything)?.position ?? null;
+    plant(world, [2, 2]);
+    animal(world, [4, 0]);
+    expect(search(5, 5)).toEqual([2, 2]);
+    expect(search(1, 5)).toEqual([4, 0]);   // the plant is past its radius
+    expect(search(1, 3)).toBeNull();
+    expect(search(2, 0)).toEqual([2, 2]);   // a radius of 0 skips animals
+    expect(search(0, 4)).toEqual([4, 0]);
+  });
+});
+

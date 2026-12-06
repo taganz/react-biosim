@@ -310,6 +310,15 @@ body.loading .tool { opacity: .3; pointer-events: none; transition: opacity .15s
 #view-lab .genus.attack_plant { background: var(--herb-soft); color: var(--herb); }
 #view-lab .genus.unknown { background: var(--sunken); color: var(--muted); }
 #view-lab .empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+#view-lab .run { border-top: 1px dashed var(--line); padding-top: 10px; }
+#view-lab .run .kpi .bar { margin-top: 4px; }
+#view-lab .run-more > summary { cursor: pointer; color: var(--muted); }
+#view-lab .run-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px 20px; margin-top: 8px; }
+#view-lab .run-group { display: grid; gap: 2px; align-content: start; }
+#view-lab .run-field { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; border-bottom: 1px solid var(--line); padding: 2px 0; }
+#view-lab .run-field span:first-child { color: var(--muted); }
+#view-lab .run-field .num { text-align: right; white-space: nowrap; }
+#view-lab .run-field.sub { padding-left: 14px; font-size: 12px; border-bottom-style: dotted; }
 #view-lab .foot { font-size: 12px; color: var(--muted); max-width: 90ch; display: grid; gap: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   #view-lab .kpi .v { transition: color .2s; }
@@ -424,8 +433,8 @@ body.loading .tool { opacity: .3; pointer-events: none; transition: opacity .15s
       </section>
 
       <footer class="foot">
-        <p><b>Model.</b> Solid line: expected value (movement, attack and free cell as averages). Band: the central 80% of 200 sampled lives; dashed line: the median. The water of the cell does not run out: it is limited with "most water of the cell". A creature dies of age when its age goes over the maximum age.</p>
-        <p><b>Species.</b> The genes are read as <span class="mono">Genome.geneToConnection</span> reads them, with the lists of sensors and actions of the file in the order of the current table. The genus comes from every connection of the genome (the engine uses the ones left after pruning the brain), and the sensors and actions are counted without pruning: the cost of thinking is approximate. The output of the actions depends on the brain and is not computed: set it with the controls. <b>Copy genome</b>, next to the species of each simulator, copies its genes in hexadecimal, in the same format as the app. <b>Copy JSON</b> copies it as an entry of <span class="mono">POPULATION_DEFAULT_SPECIES</span>, for example <span class="mono">{"name":"file #3","genome":[…]}</span>, to paste it in the list of that constant in <i>Scenario → Constants</i> and start generation 1 of the <i>Default Species</i> strategy with it. <b>Paste genome</b> simulates a genome of another file: it takes the hexadecimal of the app or of <b>Copy genome</b>, a list of genes, one or several entries of <b>Copy JSON</b> or the whole list of <span class="mono">POPULATION_DEFAULT_SPECIES</span>. Pasted genomes appear in the <i>Pasted</i> group of both simulators and are read with the lists of sensors and actions of the loaded file (they are read again when another one is loaded); without a file, as if every sensor and action were enabled. A gene points to a sensor or an action by its position in those lists, so a species is read as it evolved only if the lists of both files are the same. <b>Simulate in the energy lab</b>, in the details of a species of the tree, pastes its genome here.</p>
+        <p><b>Model.</b> Solid line: expected value (movement, attack and free cell as averages). Band: the central 80% of 200 sampled lives; dashed line: the median. The water of the cell does not run out: it is limited with "most water of the cell". A creature dies of age when its age goes over the maximum age; in a generational run the maximum age is at most the length of the generation. The mass at birth is that of the genus (<span class="mono">MASS_AT_BIRTH_PLANT</span> or <span class="mono">MASS_AT_BIRTH_ATTACK_PLANT</span>) × the factor of the BirthMass gene; an animal with a factor of at least <span class="mono">ANIMAL_LARGE_BIRTH_FACTOR</span> is large and takes the efficiencies of large animals. The expected line is a typical creature; each sampled life draws, as the engine does, its own mass at birth and maximum age within ± <span class="mono">BIRTH_VARIATION</span>, and the mass at birth of each child.</p>
+        <p><b>Species.</b> The genes are read as <span class="mono">Genome.geneToConnection</span> reads them, with the lists of sensors and actions of the file in the order of the current table. The Stamina and BirthMass genes are not connections: the first of each gives the trait, and they cost nothing. The genus comes from every connection of the genome (the engine uses the ones left after pruning the brain), and the sensors and actions are counted without pruning: the cost of thinking is approximate. The output of the actions depends on the brain and is not computed: set it with the controls. <b>Copy genome</b>, next to the species of each simulator, copies its genes in hexadecimal, in the same format as the app. <b>Copy JSON</b> copies it as an entry of <span class="mono">POPULATION_DEFAULT_SPECIES</span>, for example <span class="mono">{"name":"file #3","genome":[…]}</span>, to paste it in the list of that constant in <i>Scenario → Constants</i> and start generation 1 of the <i>Default Species</i> strategy with it. <b>Paste genome</b> simulates a genome of another file: it takes the hexadecimal of the app or of <b>Copy genome</b>, a list of genes, one or several entries of <b>Copy JSON</b> or the whole list of <span class="mono">POPULATION_DEFAULT_SPECIES</span>. Pasted genomes appear in the <i>Pasted</i> group of both simulators and are read with the lists of sensors and actions of the loaded file (they are read again when another one is loaded); without a file, as if every sensor and action were enabled. A gene points to a sensor or an action by its position in those lists, so a species is read as it evolved only if the lists of both files are the same. <b>Simulate in the energy lab</b>, in the details of a species of the tree, pastes its genome here.</p>
       </footer>
     </div>
   </div>
@@ -1049,6 +1058,7 @@ const Report = (() => {
       ["Costs", `gene ${cText("MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE")}, primary gene ${cText("MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY")}, move ${cText("MOVE_COST_PER_MASS")}, attack ${cText("ATTACK_COST_PER_MASS")}, reproduce ${cText("REPRODUCTION_COST_PER_MASS_DO")}` +
         (costRows.length ? `; ${costRows.map((k) => `${esc(k)} ${fmt(settings.get(k), 4)}`).join(", ")}` : "")],
       ["Eating", `the attacker weighs at least ${cText("ATTACK_MIN_PREY_MASS_FACTOR")} times the prey, large from a birth mass factor of ${cText("ANIMAL_LARGE_BIRTH_FACTOR")}, detect radius ${cText("DETECT_RADIUS")}` +
+        (settings.values.get("DETECT_RADIUS_PLANTS") ? ` for animals and ${cText("DETECT_RADIUS_PLANTS")} for plants` : "") +
         (assimRows.length ? `; efficiency ${assimRows.map((k) => `${esc(k.replace("ASSIMILATION_EFFICIENCY.", ""))} ${fmt(settings.get(k), 2)}`).join(", ")}` : "")],
       ["Water", `${esc(st("rainType"))}, at most ${st("waterRainMaxPerCell")} per cell, evaporation ${st("waterEvaporationPerCellPerGeneration")}`],
     );
@@ -2187,14 +2197,16 @@ const Tree = (() => {
 // ================================================================ energy lab
 const Lab = (() => {
   // ---------------------------------------------------------------- engine tables (simulation/creature/brain)
-  const SENSOR_TABLE = ["HorizontalPosition","VerticalPosition","Age","Oscillator","Random","HorizontalSpeed","VerticalSpeed","HorizontalBorderDistance","VerticalBorderDistance","BorderDistance","TouchNorth","TouchEast","TouchSouth","TouchWest","Pain","PopulationDensity","Mass","PreyDistance","PreyNorth","PreyEast","PreySouth","PreyWest","PredatorDistance","PredatorDirection","PreyProximity"];
-  const ACTION_TABLE = ["MoveNorth","MoveSouth","MoveEast","MoveWest","RandomMove","MoveForward","Photosynthesis","Reproduction","Attack","Stamina","MoveToPrey"];
+  const SENSOR_TABLE = ["HorizontalPosition","VerticalPosition","Age","Oscillator","Random","HorizontalSpeed","VerticalSpeed","HorizontalBorderDistance","VerticalBorderDistance","BorderDistance","TouchNorth","TouchEast","TouchSouth","TouchWest","Pain","PopulationDensity","Mass","PreyDistance","PreyNorth","PreyEast","PreySouth","PreyWest","PredatorDistance","PredatorDirection","PreyProximity","Threat","Radiation"];
+  const ACTION_TABLE = ["MoveNorth","MoveSouth","MoveEast","MoveWest","RandomMove","MoveForward","Photosynthesis","Reproduction","Attack","Stamina","MoveToPrey","FleeOrChase","BirthMass"];
   // files before format 3 had two attack actions, which did the same; their carnivores count as animals
   const ACTION_TABLE_V2 = ["MoveNorth","MoveSouth","MoveEast","MoveWest","RandomMove","MoveForward","Photosynthesis","Reproduction","AttackPlant","AttackAnimal","Stamina","MoveToPrey"];
   const ATTACK_ACTIONS = ["Attack","AttackPlant","AttackAnimal"];
   const ACTION_MAIN_GENUS = { Photosynthesis: "plant", Attack: "attack_plant", AttackPlant: "attack_plant", AttackAnimal: "attack_plant" };
-  const MOVE_ACTIONS = ["MoveNorth","MoveSouth","MoveEast","MoveWest","RandomMove","MoveForward","MoveToPrey"];
+  const MOVE_ACTIONS = ["MoveNorth","MoveSouth","MoveEast","MoveWest","RandomMove","MoveForward","MoveToPrey","FleeOrChase"];
   const GENUS_LABEL = { plant: "plant", attack_plant: "animal", unknown: "no genus" };
+  // the label of a species: its genus and, for animals, its size (genus.ts: large from ANIMAL_LARGE_BIRTH_FACTOR)
+  const speciesLabel = (s, P) => s.genus === "attack_plant" ? `${isLarge(birthFactorOf(s, P), P) ? "large" : "small"} animal` : GENUS_LABEL[s.genus];
 
   // ---------------------------------------------------------------- constants (startupScenario.ts)
   const PARAMS = [
@@ -2202,11 +2214,15 @@ const Lab = (() => {
     ["MASS_AT_BIRTH_PLANT", 1, "Mass at birth of a plant"],
     ["MASS_AT_BIRTH_ATTACK_PLANT", 3, "Mass at birth of an animal"],
     ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 5, "Most mass, × mass at birth"],
+    ["BIRTH_VARIATION", 0.2, "Each creature's mass at birth and maximum age differ by up to ± this share (0–0.9; only in the samples)"],
+    ["MASS_AT_BIRTH_GENE_RANGE", 4, "The BirthMass gene multiplies the mass at birth by 1/this to this"],
+    ["ANIMAL_LARGE_BIRTH_FACTOR", 2, "An animal is large from this BirthMass factor"],
     ["MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY", 0.01, "Per step, per primary gene"],
     ["MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", 0.04, "Per step, per other gene"],
     ["MASS_COST_PER_SENSOR", 0, "Per sensor read without a cost of its own, in steps it thinks (only here and in old files: the app uses the cost of each sensor)"],
     ["MASS_COST_PER_ACTION", 0, "Per connected action without a cost of its own, in steps it thinks (only here and in old files)"],
     ["STAMINA_MIN", 0.05, "Least stamina of a Stamina gene"],
+    ["STAMINA_DEFAULT", 1, "Stamina of a genome without a Stamina gene"],
     ["REPRODUCTION_MULTIPLE_MASS_AT_BIRTH", 3, "Threshold to reproduce, × mass at birth (+ DO)"],
     ["REPRODUCTION_COST_PER_MASS_TRY", 0.1, "A try without a free cell, × mass at birth"],
     ["REPRODUCTION_COST_PER_MASS_DO", 0.25, "Reproducing, × mass at birth (plus the mass of the child)"],
@@ -2214,11 +2230,13 @@ const Lab = (() => {
     ["MOVE_COST_PER_MASS", 0.8, "Each try to move, × mass at birth (also when blocked)"],
     ["ATTACK_COST_PER_MASS", 0.007, "Each attack, × mass at birth"],
     ["ASSIMILATION_EFFICIENCY.plant.photosynthesis", 1, "Share of the water of photosynthesis that a plant turns into mass (0–1; the rest goes to the cloud)"],
-    ["ASSIMILATION_EFFICIENCY.attack_plant.photosynthesis", 1, "The same for an animal"],
-    ["ASSIMILATION_EFFICIENCY.attack_plant.prey", 1, "Share of the mass of the prey that an animal turns into mass (0–1)"],
+    ["ASSIMILATION_EFFICIENCY.animal_small.photosynthesis", 1, "The same for a small animal"],
+    ["ASSIMILATION_EFFICIENCY.animal_small.prey", 1, "Share of the mass of the prey that a small animal turns into mass (0–1)"],
+    ["ASSIMILATION_EFFICIENCY.animal_large.photosynthesis", 1, "The same for a large animal"],
+    ["ASSIMILATION_EFFICIENCY.animal_large.prey", 1, "Share of the mass of the prey that a large animal turns into mass (0–1)"],
     ["ATTACK_MIN_PREY_MASS_FACTOR", 2, "The attacker weighs at least this multiple of the prey"],
   ];
-  const KNOWN_KEYS = new Set([...PARAMS.map(p => p[0]), "size","stepsPerGen","ASSIMILATION_EFFICIENCY","REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT","MASS_AT_BIRTH_ATTACK","SENSOR_COSTS","ACTION_COSTS","STAMINA_DEFAULT","STAMINA_MUTATION_STEP","ACTION_REPRODUCTION_OFFSET","ACTION_ATTACK_OFFSET","ATTACK_COST_PER_MASS_DO","ATTACK_SAME_GENUS","MOVE_COST_PER_MASS_TRY","MOVE_COST_PER_MASS_DO","ATTACK_COST_PER_MASS_TRY","pauseBetweenSteps","immediateSteps","pauseBetweenGenerations","simCode","currentGen","currentStep","lastGenerationDuration","totalTime","runSeed","rngState","seed","lastCreatureIdCreated","lastCreatureCount","lastSurvivorsCount","lastFitnessMaxValue","lastSurvivalRate","maxAge","continuous","MAX_AGE"]);
+  const KNOWN_KEYS = new Set([...PARAMS.map(p => p[0]), "size","stepsPerGen","ASSIMILATION_EFFICIENCY","REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT","MASS_AT_BIRTH_ATTACK","SENSOR_COSTS","ACTION_COSTS","STAMINA_DEFAULT","STAMINA_MUTATION_STEP","MASS_AT_BIRTH_MUTATION_STEP","ACTION_REPRODUCTION_OFFSET","ACTION_ATTACK_OFFSET","ATTACK_COST_PER_MASS_DO","ATTACK_SAME_GENUS","MOVE_COST_PER_MASS_TRY","MOVE_COST_PER_MASS_DO","ATTACK_COST_PER_MASS_TRY","pauseBetweenSteps","immediateSteps","pauseBetweenGenerations","simCode","currentGen","currentStep","lastGenerationDuration","totalTime","runSeed","rngState","seed","lastCreatureIdCreated","lastCreatureCount","lastSurvivorsCount","lastFitnessMaxValue","lastSurvivalRate","maxAge","continuous","MAX_AGE"]);
   const DEFAULTS = Object.fromEntries(PARAMS.map(p => [p[0], p[1]]));
 
   const state = {
@@ -2227,14 +2245,16 @@ const Lab = (() => {
     source: Object.fromEntries(PARAMS.map(p => [p[0], "startup"])),
     file: null,        // { name, gen, wcd, water, species: [...], enabledSensors, enabledActions }
     stepsPerGen: 300,
+    run: null,         // the species stats of the log: { byId: Map(speciesId → row of species.csv), note } (linkRun)
+    continuous: false, // a continuous run: creatures live to their maximum age, past the end of the generation
     pasted: [],        // genomes pasted by hand: { name, genes }, decoded again when a file is loaded
     pastedSpecies: [], // those genomes decoded with the tables of the loaded file
   };
 
   // ---------------------------------------------------------------- simulators: inputs
   const SIM_DEFS = {
-    plant: { title: "Plant", genus: "plant", inputs: { prim: 2, other: 1, sens: 2, acts: 2, st: 1, photo: 1, cell: 1, repro: 1, pfree: 1, pmove: 0, patt: 0, pprey: 0, prey: 0, maxAge: 300 } },
-    herb:  { title: "Animal", genus: "attack_plant", inputs: { prim: 1, other: 4, sens: 4, acts: 4, st: 1, photo: 0, cell: 1, repro: 1, pfree: 1, pmove: 0.1, patt: 0.5, pprey: 0.8, prey: 1.2, maxAge: 300 } },
+    plant: { title: "Plant", genus: "plant", inputs: { prim: 2, other: 1, sens: 2, acts: 2, st: 1, photo: 1, cell: 1, repro: 1, pfree: 1, pmove: 0, patt: 0, pprey: 0, prey: 0, maxAge: 300, bm: 1 } },
+    herb:  { title: "Animal", genus: "attack_plant", inputs: { prim: 1, other: 4, sens: 4, acts: 4, st: 1, photo: 0, cell: 1, repro: 1, pfree: 1, pmove: 0.1, patt: 0.5, pprey: 0.8, prey: 1.2, maxAge: 300, bm: 1 } },
   };
   const sims = {};
   for (const k of Object.keys(SIM_DEFS)) sims[k] = { kind: k, genus: SIM_DEFS[k].genus, x: { ...SIM_DEFS[k].inputs }, species: null, mapY: k === "plant" ? "photo" : "pmove" };
@@ -2243,9 +2263,10 @@ const Lab = (() => {
     { group: "Genome" },
     { id: "prim", label: "Primary genes", type: "int", min: 0, max: 2 },
     { id: "other", label: "Other genes", type: "int", min: 0, max: 64 },
-    { id: "sens", label: "Sensors read", type: "int", min: 0, max: 25 },
-    { id: "acts", label: "Connected actions", type: "int", min: 0, max: 12 },
+    { id: "sens", label: "Sensors read", type: "int", min: 0, max: 27 },
+    { id: "acts", label: "Connected actions", type: "int", min: 0, max: 13 },
     { id: "st", label: "Stamina (share of steps it thinks)", type: "range", min: 0.05, max: 1, step: 0.05, fmt: 2 },
+    { id: "bm", label: "Birth mass factor (BirthMass gene)", type: "range", min: 0.25, max: 4, step: 0.05, fmt: 2, birthRange: true },
     { id: "maxAge", label: "Maximum age (steps)", type: "int", min: 10, max: 2000 },
     { group: "Feeding" },
     { id: "photo", label: "Output of Photosynthesis", type: "range", min: 0, max: 1, step: 0.05, fmt: 2 },
@@ -2260,21 +2281,48 @@ const Lab = (() => {
   ];
 
   // ---------------------------------------------------------------- model
-  function birthMass(sim, P) {
-    if (sim.genus === "attack_plant") return P.MASS_AT_BIRTH_ATTACK_PLANT;
-    return P.MASS_AT_BIRTH_PLANT;
+  const finite = (v, missing) => typeof v === "number" && Number.isFinite(v) ? v : missing;
+  // CreatureBrain.birthMassRange: MASS_AT_BIRTH_GENE_RANGE, at least 1
+  const birthRange = (P) => Math.max(1, finite(P.MASS_AT_BIRTH_GENE_RANGE, 4));
+  // CreatureBrain.birthMassFactorFromWeight: the weight of the first BirthMass gene, -4..4, to 1/range..range on a log scale
+  function birthFactorOf(s, P) {
+    return s && s.birthW != null ? Math.pow(birthRange(P), s.birthW / 4) : 1;
+  }
+  // CreatureBrain.staminaFromWeight: the weight of the first Stamina gene, -4..4, to 0..1; without one, STAMINA_DEFAULT
+  function staminaOf(s, P) {
+    if (!s.staminaEnabled) return 1;
+    const min = Math.min(1, Math.max(0.001, finite(P.STAMINA_MIN, 0.05)));
+    const value = s.staminaW == null ? finite(P.STAMINA_DEFAULT, 1) : (s.staminaW + 4) / 8;
+    return Math.min(1, Math.max(min, value));
+  }
+  // genus.ts largeBirthFactor: an animal is large from ANIMAL_LARGE_BIRTH_FACTOR
+  const isLarge = (factor, P) => factor >= finite(P.ANIMAL_LARGE_BIRTH_FACTOR, 2);
+  // the trophic level that the efficiencies are set by
+  const levelOf = (sim, P, x) => sim.genus === "attack_plant" ? (isLarge(x.bm, P) ? "animal_large" : "animal_small") : "plant";
+  // birthVariation.ts: BIRTH_VARIATION, 0 to 0.9; missing: 0.2
+  const variationOf = (P) => Math.min(0.9, Math.max(0, finite(P.BIRTH_VARIATION, 0.2)));
+  // MASS_AT_BIRTH_ATTACK_PLANT for animals of any size, MASS_AT_BIRTH_PLANT otherwise, × the BirthMass factor
+  function birthMass(sim, P, x) {
+    return (sim.genus === "attack_plant" ? P.MASS_AT_BIRTH_ATTACK_PLANT : P.MASS_AT_BIRTH_PLANT) * x.bm;
   }
   // CreatureMass.efficiency: missing or not a number counts as 1; kept between 0 and 1
-  function efficiency(P, genus, kind) {
-    const v = P[`ASSIMILATION_EFFICIENCY.${genus}.${kind}`];
+  function efficiency(P, level, kind) {
+    const v = P[`ASSIMILATION_EFFICIENCY.${level}.${kind}`];
     return typeof v === "number" && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
   }
-  function derive(sim, P, x = sim.x) {
-    const birth = birthMass(sim, P);
-    const effPhoto = efficiency(P, sim.genus, "photosynthesis"), effPrey = efficiency(P, sim.genus, "prey");
+  // the most steps a life can last: the maximum age × (1 + BIRTH_VARIATION); in a generational run, the generation
+  function lifeSteps(P, x) {
+    const most = Math.round(x.maxAge * (1 + variationOf(P)));
+    return (state.continuous ? most : Math.min(most, Math.max(x.maxAge, state.stepsPerGen))) + 2;
+  }
+  // fb: the factor by which this creature's mass at birth differs (BIRTH_VARIATION); 1 for a typical creature
+  function derive(sim, P, x = sim.x, fb = 1) {
+    const child = birthMass(sim, P, x), birth = child * fb;
+    const level = levelOf(sim, P, x);
+    const effPhoto = efficiency(P, level, "photosynthesis"), effPrey = efficiency(P, level, "prey");
     const thinkSpecies = sim.species && sim.species.thinkCost != null && sameGenome(sim, x) ? sim.species.thinkCost(P) : null;
     return {
-      birth,
+      birth, child, level,
       maxMass: birth * P.MASS_MAX_MULTIPLE_MASS_AT_BIRT,
       basal: P.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY * x.prim + P.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE * x.other,
       think: thinkSpecies != null ? thinkSpecies : P.MASS_COST_PER_SENSOR * x.sens + P.MASS_COST_PER_ACTION * x.acts,
@@ -2283,7 +2331,7 @@ const Lab = (() => {
       water: effPhoto * Math.min(P.MASS_WATER_TO_MASS_PER_STEP * x.photo, x.cell),
       preyGain: effPrey * x.prey,
       rthr: birth * (P.REPRODUCTION_MULTIPLE_MASS_AT_BIRTH + P.REPRODUCTION_COST_PER_MASS_DO),
-      rcost: birth * (P.REPRODUCTION_COST_PER_MASS_DO + 1),
+      rdo: birth * P.REPRODUCTION_COST_PER_MASS_DO,
       rtry: birth * P.REPRODUCTION_COST_PER_MASS_TRY,
       mthr: birth * (P.MOVE_MULTIPLE_MASS_AT_BIRTH + P.MOVE_COST_PER_MASS),
       mcost: birth * P.MOVE_COST_PER_MASS,
@@ -2296,9 +2344,15 @@ const Lab = (() => {
     return x.sens === s.sensors.length && x.acts === s.actions.length;
   }
   // one life. rng = null: expected values; otherwise one sampled life
+  // A sampled life also draws its factors of BIRTH_VARIATION: one for its mass at birth, one for its maximum age,
+  // and one for the mass at birth of each child (Creature.maxAge, CreatureMass)
   function live(sim, P, x, rng) {
-    const d = derive(sim, P, x);
-    const steps = x.maxAge + 2;
+    const v = rng ? variationOf(P) : 0;
+    const draw = () => v > 0 ? 1 + (rng() * 2 - 1) * v : 1;
+    const d = derive(sim, P, x, draw());
+    const steps = lifeSteps(P, x);
+    const ownAge = Math.max(1, Math.round(x.maxAge * draw()));
+    const maxAge = state.continuous ? ownAge : Math.min(ownAge, Math.max(x.maxAge, state.stepsPerGen));
     const mass = new Float64Array(steps + 1);
     let m = d.birth; mass[0] = m;
     let charge = x.st < 1 ? (rng ? rng() : 0) : 0;
@@ -2306,7 +2360,7 @@ const Lab = (() => {
     let kids = 0, firstRepro = null, death = null, cause = null, maxM = m;
     const eatCap = (cur) => Math.max(0, Math.min(d.preyGain, d.maxMass - cur));
     for (let s = 1; s <= steps; s++) {
-      if (s - 1 > x.maxAge) { death = s; cause = "age"; m = 0; mass[s] = 0; break; }
+      if (s - 1 > maxAge) { death = s; cause = "age"; m = 0; mass[s] = 0; break; }
       let thinks = true;
       if (x.st < 1) { charge += x.st; if (charge >= 1) charge -= 1; else thinks = false; }
       const want = d.basal + (thinks ? d.think : 0);
@@ -2318,11 +2372,16 @@ const Lab = (() => {
         const g = Math.max(0, Math.min(d.water, d.maxMass - m)); m += g; T.photo += g;
         if (x.repro && m > d.rthr) {
           if (rng) {
-            if (rng() < x.pfree) { const c2 = Math.min(m, d.rcost); m -= c2; T.repro += c2 - Math.min(c2, d.birth); T.children += Math.min(c2, d.birth); kids += 1; if (firstRepro == null) firstRepro = s; }
+            if (rng() < x.pfree) {
+              // the cost of reproducing, then the child's own mass at birth (CreaturerReproduction.reproduce)
+              const c2 = Math.min(m, d.rdo); m -= c2; T.repro += c2;
+              const c5 = Math.min(m, d.child * draw()); m -= c5; T.children += c5;
+              kids += 1; if (firstRepro == null) firstRepro = s;
+            }
             else { const c2 = Math.min(m, d.rtry); m -= c2; T.repro += c2; }
           } else {
-            const doCost = x.pfree * d.birth * P.REPRODUCTION_COST_PER_MASS_DO + (1 - x.pfree) * d.rtry;
-            const child = x.pfree * d.birth;
+            const doCost = x.pfree * d.rdo + (1 - x.pfree) * d.rtry;
+            const child = x.pfree * d.child;
             m -= doCost + child; T.repro += doCost; T.children += child; kids += x.pfree;
             if (firstRepro == null && x.pfree > 0) firstRepro = s;
           }
@@ -2376,11 +2435,14 @@ const Lab = (() => {
   }
 
   // ---------------------------------------------------------------- genome decoding (Genome.geneToConnection)
-  function decodeSpecies(genes, enabledSensors, enabledActions, P, staminaEnabled) {
+  // the genes of trait actions (Stamina, BirthMass) are not connections: the weight of the first one gives the
+  // trait, and they cost nothing (buildNetwork.buildNetworkFromGenes, CreatureMass.geneCounts)
+  function decodeSpecies(genes, enabledSensors, enabledActions) {
     const nS = enabledSensors.length, nA = enabledActions.length;
+    const staminaEnabled = enabledActions.includes("Stamina"), birthEnabled = enabledActions.includes("BirthMass");
     const sensors = new Set(), actions = new Set();
     let genus = { plant: false, attack_plant: false };
-    let staminaW = null, staminaGenes = 0, broken = false;
+    let staminaW = null, staminaGenes = 0, birthW = null, birthGenes = 0, broken = false;
     const actionsInGenome = new Set();
     for (const gene of genes) {
       const sourceType = (gene >> 31) & 1, sourceId = (gene >> 24) & 127, sinkType = (gene >> 23) & 1, sinkId = (gene >> 16) & 127;
@@ -2388,15 +2450,16 @@ const Lab = (() => {
       if (sinkType === 1 && nA === 0) { broken = true; continue; }
       if (sourceType === 1 && nS === 0) { broken = true; continue; }
       const action = sinkType === 1 ? enabledActions[sinkId % nA] : null;
-      if (action === "Stamina" && staminaEnabled) { staminaGenes++; if (staminaW === null) staminaW = weight; continue; }
+      if (action === "Stamina") { staminaGenes++; if (staminaW === null) staminaW = weight; continue; }
+      if (action === "BirthMass") { birthGenes++; if (birthW === null) birthW = weight; continue; }
       if (sourceType === 1) sensors.add(enabledSensors[sourceId % nS]);
       if (action) { actions.add(action); actionsInGenome.add(action); const mg = ACTION_MAIN_GENUS[action]; if (mg) genus[mg] = true; }
     }
     const g = genus.attack_plant ? "attack_plant" : genus.plant ? "plant" : "unknown";
     const primaryActs = g === "plant" ? ["Photosynthesis", "Reproduction"] : ["Reproduction"];
     const prim = primaryActs.filter(a => actionsInGenome.has(a)).length;
-    const st = staminaEnabled ? (staminaW === null ? 1 : Math.max(P.STAMINA_MIN, Math.min(1, (staminaW + 4) / 8))) : 1;
-    return { genus: g, prim, other: genes.length - prim - staminaGenes, staminaGenes, total: genes.length, sensors: [...sensors], actions: [...actions], st, broken,
+    return { genus: g, prim, other: genes.length - prim - staminaGenes - birthGenes, staminaGenes, staminaW, staminaEnabled, birthGenes, birthW, birthEnabled,
+      total: genes.length, sensors: [...sensors], actions: [...actions], broken,
       moves: [...actions].some(a => MOVE_ACTIONS.includes(a)), attacks: ATTACK_ACTIONS.some(a => actions.has(a)), photos: actions.has("Photosynthesis") };
   }
 
@@ -2411,14 +2474,13 @@ const Lab = (() => {
       const birth = typeof w.MASS_AT_BIRTH_ATTACK_PLANT === "number" && w.MASS_AT_BIRTH_ATTACK_PLANT > 0 ? w.MASS_AT_BIRTH_ATTACK_PLANT : 3;
       w.ATTACK_COST_PER_MASS = w.ATTACK_COST_PER_MASS_TRY / birth;
     }
-    // ASSIMILATION_EFFICIENCY is nested by genus: one flat key per value, as in PARAMS. Files saved
-    // since animals have a size (format 5) have it by trophic level: the lab models a small animal
+    // ASSIMILATION_EFFICIENCY is nested by trophic level: one flat key per value, as in PARAMS. Files saved
+    // before animals had a size (format 5) have it by genus, and their animals (attack_plant) are small ones
     const eff = w.ASSIMILATION_EFFICIENCY;
     if (eff && typeof eff === "object") {
       for (const [level, values] of Object.entries(eff)) {
-        if (level === "animal_large") continue;
-        const genus = level === "animal_small" ? "attack_plant" : level;
-        for (const [kind, v] of Object.entries(values || {})) w[`ASSIMILATION_EFFICIENCY.${genus}.${kind}`] = v;
+        const key = level === "attack_plant" ? "animal_small" : level;
+        for (const [kind, v] of Object.entries(values || {})) w[`ASSIMILATION_EFFICIENCY.${key}.${kind}`] = v;
       }
     }
     return w;
@@ -2443,20 +2505,29 @@ const Lab = (() => {
     const enabledActions = actionTable.filter(a => fileActions.includes(a));
     const unknownS = fileSensors.filter(s => !SENSOR_TABLE.includes(s)), unknownA = fileActions.filter(a => !actionTable.includes(a));
     const staminaEnabled = enabledActions.includes("Stamina");
-    const ctx = { enabledSensors, enabledActions, staminaEnabled, P, sensorCosts: wcd.SENSOR_COSTS || {}, actionCosts: wcd.ACTION_COSTS || {} };
+    const ctx = { enabledSensors, enabledActions, P, sensorCosts: wcd.SENSOR_COSTS || {}, actionCosts: wcd.ACTION_COSTS || {} };
     const species = (data.species || []).map((sp, i) => {
       const cr = sp.creatures || [];
       const masses = cr.map(c => c.mass).filter(v => typeof v === "number");
       const ages = cr.filter(c => typeof c.age === "number" && typeof c.mass === "number").map(c => [c.age, c.mass]);
-      const mb = cr.length ? cr[0].massAtBirth : null;
-      return makeSpecies(sp.genes || [], ctx, { idx: i, key: String(i), label: `#${i + 1}`, name: `${name.replace(/\.sim$/i, "")} #${i + 1}`,
+      // each creature has its own mass at birth (BIRTH_VARIATION): their mean
+      const births = cr.map(c => c.massAtBirth).filter(v => typeof v === "number");
+      const mb = births.length ? births.reduce((a, b) => a + b, 0) / births.length : null;
+      return makeSpecies(sp.genes || [], ctx, { idx: i, key: String(i), label: `#${i + 1}`, name: `${name.replace(/\.sim$/i, "")} #${i + 1}`, id: sp.id ?? null,
         n: cr.length, meanMass: masses.length ? masses.reduce((a, b) => a + b, 0) / masses.length : null, massAtBirth: mb, points: ages });
     }).sort((a, b) => b.n - a.n);
     state.P = { ...P }; state.fileP = { ...P }; state.source = source;
     state.stepsPerGen = typeof wcd.stepsPerGen === "number" ? wcd.stepsPerGen : 300;
+    // migrateSavedSimulationData: files without a simulation type are continuous if they used the old continuous strategy
+    state.continuous = gen.simulationType ? gen.simulationType === "continuous"
+      : gen.populationStrategy === "ContinuousPopulation" || gen.selectionMethod === "ContinuousSelection";
+    const fileMaxAge = typeof gen.maxAge === "number" && gen.maxAge > 0 ? gen.maxAge : 1000;
+    // a generational run ends its creatures with the generation (Creature.maxAge)
+    const maxAge = state.continuous ? fileMaxAge : Math.min(fileMaxAge, state.stepsPerGen);
     state.file = { name, gen, wcd, water: data.waterData || null, species, enabledSensors, enabledActions, unknownS, unknownA, unused, metabolism: gen.metabolismEnabled, staminaEnabled, version: data.version, ctx };
     decodePasted();
-    for (const k of Object.keys(sims)) { sims[k].species = null; sims[k].genus = SIM_DEFS[k].genus; sims[k].x = { ...SIM_DEFS[k].inputs, maxAge: state.stepsPerGen }; }
+    linkRun();
+    for (const k of Object.keys(sims)) { sims[k].species = null; sims[k].genus = SIM_DEFS[k].genus; sims[k].x = { ...SIM_DEFS[k].inputs, maxAge }; }
     // load the most numerous plant and animal species
     const firstPlant = species.find(s => s.genus === "plant" && !s.broken), firstHerb = species.find(s => s.genus === "attack_plant" && !s.broken);
     if (firstPlant) applySpecies("plant", firstPlant);
@@ -2464,9 +2535,38 @@ const Lab = (() => {
     renderAll();
     return true;
   }
+  /**
+   * The row of species.csv of each species of the .sim: the species stats of the app (SpeciesStats) when the .sim
+   * was saved. Rows of the run of the .sim (its simCode) at or before its generation and step; the latest of them,
+   * since the stats add up during a generation. Without such a row, the latest one of the species
+   */
+  function linkRun() {
+    state.run = null;
+    const f = state.file;
+    const rows = Report.data().rows;
+    if (!f) return;
+    if (!rows || !rows.length) { state.run = { byId: new Map(), note: "Load the log's species.csv with the .sim to compare with the run." }; return; }
+    const num = Report.lib.num;
+    const ids = new Set(f.species.map((sp) => sp.id).filter(Boolean));
+    const code = f.wcd.simCode, gen = num(f.wcd.currentGen), step = num(f.wcd.currentStep) ?? 0;
+    const sameCode = code != null && rows.some((r) => r.simCode === code);
+    const at = (r) => (num(r.generation) ?? 0) * 1e7 + (num(r.step) ?? 0);
+    const limit = gen == null ? Infinity : gen * 1e7 + step;
+    const before = new Map(), any = new Map();
+    for (const r of rows) {
+      if (!ids.has(r.speciesId) || (sameCode && r.simCode !== code)) continue;
+      const t = at(r);
+      const a = any.get(r.speciesId); if (!a || t >= at(a)) any.set(r.speciesId, r);
+      const b = before.get(r.speciesId); if (t <= limit && (!b || t >= at(b))) before.set(r.speciesId, r);
+    }
+    const byId = new Map([...any, ...before]);
+    state.run = { byId, note: ids.size ? "" : "The .sim has no species ids (saved before they existed): its species cannot be found in the log." };
+  }
+  /** called when a species file is loaded after the .sim */
+  function refreshRun() { if (!state.file) return; linkRun(); renderSims(); }
   // a species from its genes, decoded with the tables of ctx; extra holds what the file knows of its creatures
   function makeSpecies(genes, ctx, extra) {
-    const dec = decodeSpecies(genes, ctx.enabledSensors, ctx.enabledActions, ctx.P, ctx.staminaEnabled);
+    const dec = decodeSpecies(genes, ctx.enabledSensors, ctx.enabledActions);
     const s = { n: 0, meanMass: null, massAtBirth: null, points: [], ...extra, ...dec,
       hex: ((genes[0] ?? 0) >>> 0).toString(16).padStart(8, "0").slice(0, 6),
       // the genome as Genome.toHexadecimalString writes it, to paste it in the app
@@ -2480,7 +2580,7 @@ const Lab = (() => {
   // without a file, pasted genomes are read as if every sensor and action were enabled
   function pasteCtx() {
     if (state.file) return state.file.ctx;
-    return { enabledSensors: SENSOR_TABLE, enabledActions: ACTION_TABLE, staminaEnabled: true, P: state.P, sensorCosts: {}, actionCosts: {} };
+    return { enabledSensors: SENSOR_TABLE, enabledActions: ACTION_TABLE, P: state.P, sensorCosts: {}, actionCosts: {} };
   }
   function decodePasted() {
     const ctx = pasteCtx();
@@ -2538,12 +2638,17 @@ const Lab = (() => {
     sim.species = s;
     if (kind === "herb") sim.genus = "attack_plant";
     else sim.genus = "plant";
-    x.prim = s.prim; x.other = s.other; x.sens = s.sensors.length; x.acts = s.actions.length; x.st = s.st;
+    x.prim = s.prim; x.other = s.other; x.sens = s.sensors.length; x.acts = s.actions.length;
+    setTraits(x, s);
     if (!s.photos) x.photo = 0; else if (x.photo === 0) x.photo = 1;
     if (!s.moves) x.pmove = 0; else if (x.pmove === 0) x.pmove = 0.3;
     if (kind === "herb") { if (!s.attacks) x.patt = 0; else if (x.patt === 0) x.patt = 0.5; }
     if (!s.actions.includes("Reproduction")) x.repro = 0; else x.repro = 1;
   }
+
+  // the stamina and the birth mass factor of a species, which follow the constants
+  function setTraits(x, s) { x.st = staminaOf(s, state.P); x.bm = birthFactorOf(s, state.P); }
+  function refreshTraits() { for (const sim of Object.values(sims)) if (sim.species) setTraits(sim.x, sim.species); }
 
   // ---------------------------------------------------------------- rendering helpers
   const $ = (s, el = document) => el.querySelector(s);
@@ -2561,7 +2666,7 @@ const Lab = (() => {
     const nSp = f.species.length, nCr = f.species.reduce((a, s) => a + s.n, 0);
     chips.innerHTML = [
       `<span class="chip"><b>${esc(f.name)}</b></span>`,
-      `<span class="chip">${f.wcd.simCode ? "code " + esc(f.wcd.simCode) + " · " : ""}${state.stepsPerGen} steps/generation${f.wcd.size ? " · world " + f.wcd.size + "×" + f.wcd.size : ""}</span>`,
+      `<span class="chip">${f.wcd.simCode ? "code " + esc(f.wcd.simCode) + " · " : ""}${state.stepsPerGen} steps/generation${state.continuous ? " · continuous" : ""} · maximum age ${fmtN(f.gen.maxAge ?? 1000)}${f.wcd.size ? " · world " + f.wcd.size + "×" + f.wcd.size : ""}</span>`,
       `<span class="chip ${f.metabolism ? "" : "warn"}">metabolism ${f.metabolism ? "on" : "off"}</span>`,
       `<span class="chip">${nSp} species · ${nCr} creatures</span>`,
       `<span class="chip">${f.enabledActions.length} actions · ${f.enabledSensors.length} sensors</span>`,
@@ -2588,7 +2693,7 @@ const Lab = (() => {
     $("#paramsSummary").textContent = `${PARAMS.length} constants · ${state.file ? "from " + state.file.name : "startup values"}${nMissing ? " · " + nMissing + " missing in the file" : ""}${nChanged ? " · " + nChanged + " changed" : ""}`;
     $("#ptable").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => {
       const v = parseFloat(inp.value); if (!Number.isFinite(v)) { inp.value = state.P[inp.dataset.k]; return; }
-      state.P[inp.dataset.k] = v; renderParams(); renderSims(); renderSpecies();
+      state.P[inp.dataset.k] = v; refreshTraits(); renderParams(); renderSims(); renderSpecies();
     }));
   }
 
@@ -2608,6 +2713,7 @@ const Lab = (() => {
       </div>
       <div class="controls" data-role="controls"></div>
       <div class="kpis" data-role="kpis"></div>
+      <div class="sect run" data-role="run"></div>
       <div class="sect"><div class="map-head"><h3>Mass over its life</h3><div class="legend" data-role="legend"></div></div><div data-role="chart"></div></div>
       <div class="two">
         <div class="sect"><h3>Where it gains and spends mass (expected life)</h3><div data-role="bars"></div></div>
@@ -2715,6 +2821,8 @@ const Lab = (() => {
     for (const c of CONTROLS) {
       if (c.group) continue;
       const inp = document.getElementById(`${kind}-${c.id}`); if (!inp) continue;
+      // the BirthMass factor goes from 1/MASS_AT_BIRTH_GENE_RANGE to MASS_AT_BIRTH_GENE_RANGE
+      if (c.birthRange) { const r = birthRange(state.P); inp.min = String(1 / r); inp.max = String(r); inp.step = "any"; }
       const v = sim.x[c.id];
       if (c.type === "check") inp.checked = !!v; else if (document.activeElement !== inp) inp.value = v;
       const o = document.getElementById(`${kind}-${c.id}-o`); if (o) o.textContent = fmt(v, c.fmt);
@@ -2725,12 +2833,12 @@ const Lab = (() => {
     if (f) {
       const okGenus = kind === "plant" ? ["plant", "unknown"] : ["attack_plant"];
       f.species.filter(s => okGenus.includes(s.genus)).slice(0, 300).forEach(s => {
-        opts.push(`<option value="${s.key}">#${s.idx + 1} ${GENUS_LABEL[s.genus]} · ${s.total} genes · ${s.n} creatures</option>`);
+        opts.push(`<option value="${s.key}">#${s.idx + 1} ${speciesLabel(s, state.P)} · ${s.total} genes · ${s.n} creatures</option>`);
       });
     }
     // pasted genomes are offered in both simulators, whatever their genus: they were pasted on purpose
     if (state.pastedSpecies.length) {
-      opts.push(`<optgroup label="Pasted">${state.pastedSpecies.map(s => `<option value="${s.key}">${esc(s.name)} · ${GENUS_LABEL[s.genus]} · ${s.total} genes</option>`).join("")}</optgroup>`);
+      opts.push(`<optgroup label="Pasted">${state.pastedSpecies.map(s => `<option value="${s.key}">${esc(s.name)} · ${speciesLabel(s, state.P)} · ${s.total} genes</option>`).join("")}</optgroup>`);
     }
     sel.innerHTML = opts.join("");
     sel.value = sim.species ? sim.species.key : "";
@@ -2749,8 +2857,8 @@ const Lab = (() => {
     const net = netAtBirth(d, x);
     const s = sim.species;
     el.querySelector('[data-role="genusLine"]').innerHTML = s
-      ? `${s.pasted ? `Pasted: ${esc(s.name)}` : `Species #${s.idx + 1}`} <span class="genus ${s.genus}">${GENUS_LABEL[s.genus]}</span>${s.pasted && !state.file ? " · read with every sensor and action (no file)" : ""}${s.broken ? " · genes that point to nothing" : ""} · mass at birth ${fmtN(d.birth)} · actions: ${s.actions.map(a => `<span class="mono">${a}</span>`).join(", ") || "none"}`
-      : `Generic · mass at birth ${fmtN(d.birth)} · most ${fmtN(d.maxMass)}`;
+      ? `${s.pasted ? `Pasted: ${esc(s.name)}` : `Species #${s.idx + 1}`} <span class="genus ${s.genus}">${speciesLabel(s, P)}</span>${s.pasted && !state.file ? " · read with every sensor and action (no file)" : ""}${s.broken ? " · genes that point to nothing" : ""} · mass at birth ${fmtN(d.birth)} · actions: ${s.actions.map(a => `<span class="mono">${a}</span>`).join(", ") || "none"}`
+      : `Generic${sim.genus === "attack_plant" ? ` ${d.level === "animal_large" ? "large" : "small"} animal` : ""} · mass at birth ${fmtN(d.birth)} · most ${fmtN(d.maxMass)}`;
     // break-even
     const fixed = d.basal + (d.birth > d.mthr ? x.pmove * d.mcost : 0) + x.st * (d.think + x.patt * d.atry);
     const minPhoto = Math.max(0, (fixed - x.st * (d.birth >= d.minEat ? x.patt * x.pprey * d.preyGain : 0)) / (x.st * d.effPhoto * P.MASS_WATER_TO_MASS_PER_STEP));
@@ -2769,11 +2877,67 @@ const Lab = (() => {
     el.querySelector('[data-role="chart"]').innerHTML = massChart(exp, mc, d, s, x);
     el.querySelector('[data-role="legend"]').innerHTML =
       `<span><i style="background:var(--accent)"></i>expected</span><span><i style="background:var(--accent);opacity:.35;height:9px"></i>80% of samples</span><span><i style="background:repeating-linear-gradient(90deg,var(--fg) 0 4px,transparent 4px 7px)"></i>median</span><span><i style="background:var(--warn)"></i>reproduction threshold</span>${s && s.points.length ? `<span><i style="background:var(--fg);width:6px;height:6px;border-radius:50%"></i>real creatures</span>` : ""}`;
-    el.querySelector('[data-role="bars"]').innerHTML = barsHtml(exp, d);
+    const row = runRow(s);
+    el.querySelector('[data-role="run"]').innerHTML = runHtml(s, row, exp, mc);
+    el.querySelector('[data-role="bars"]').innerHTML = barsHtml(exp, d, row);
     el.querySelector('[data-role="map"]').innerHTML = mapSvg(kind);
     el.querySelectorAll("rect.cell").forEach(r => r.addEventListener("click", () => {
       sim.x.other = +r.dataset.o; sim.x[sim.mapY] = +r.dataset.y; renderSim(kind);
     }));
+  }
+
+  // ---------------------------------------------------------------- the species in the run (species.csv)
+  const runRow = (s) => s && s.id && state.run ? state.run.byId.get(s.id) ?? null : null;
+  const DEATH_CAUSES = [["pctDeathOld", "Old age"], ["pctDeathBasalConsumption", "Ran out of mass"], ["pctDeathAttacked", "Eaten"], ["pctDeathHealth", "Health reached 0"]];
+  const DEATH_COLORS = ["var(--muted)", "var(--bad)", "var(--herb)", "var(--warn)"];
+  /** the species stats of the app (SpeciesStats.tsx) of the row, next to what the model expects */
+  function runHtml(s, row, exp, mc) {
+    if (!s || s.pasted) return "";
+    const head = (extra) => `<div class="map-head"><h3>In the run</h3><span class="small muted">${extra}</span></div>`;
+    if (!state.run) return "";
+    if (!row) return head(esc(state.run.note || "This species has no rows in the log's species.csv (filtered out, or the log did not record it)."));
+    const v = (k) => Report.lib.num(row[k]);
+    const f2 = (k, d = 2) => fmt(v(k), d);
+    const eatsPrey = (row.usedActions || "").split("|").includes("Attack");
+    const where = `species.csv · generation ${esc(row.generation)}, step ${esc(row.step)}${state.file.wcd.currentGen != null && String(state.file.wcd.currentGen) !== row.generation ? ` (the .sim is at generation ${esc(state.file.wcd.currentGen)})` : ""}`;
+    // the run against the model: the averages of the run cover the lives of this generation so far
+    const deaths = DEATH_CAUSES.map(([k, label], i) => [label, v(k) ?? 0, DEATH_COLORS[i]]).filter((x) => x[1] > 0);
+    const deathBar = deaths.length ? `<div class="bar" style="height:10px">${deaths.map(([l, p, c]) => `<span title="${l}: ${fmt(p, 0)}%" style="width:${p}%;background:${c}"></span>`).join("")}</div>` : "";
+    const cmp = [
+      ["Children per creature", f2("avgChildren"), `model: ${fmt(exp.kids, 1)} in a whole life`],
+      ["Age at death", v("avgAgeAtDeath") == null ? "—" : f2("avgAgeAtDeath", 0), `model: ${exp.death ? "step " + exp.death + (exp.cause === "age" ? ", of age" : ", out of mass") : "—"}`],
+      ["Mass of the living", v("avgMass") == null ? "—" : f2("avgMass"), `can reproduce: ${v("pctCanReproduce") == null ? "—" : fmt(v("pctCanReproduce"), 0) + "%"}`],
+      ["Deaths", v("died") == null ? "—" : fmt(v("died"), 0), deaths.length ? deaths.map(([l, p]) => `${l.toLowerCase()} ${fmt(p, 0)}%`).join(", ") : "none"],
+    ];
+    const cards = cmp.map(([l, val, sub], i) => `<div class="kpi"><span class="label">${l}</span><span class="v">${val}</span><span class="s">${sub}</span>${i === 3 ? deathBar : ""}</div>`).join("");
+    // every group of the app's species stats, with its labels
+    const field = (label, value) => `<div class="run-field"><span>${label}</span><span class="num">${value}</span></div>`;
+    const sub = (label, value) => `<div class="run-field sub"><span>${label}</span><span class="num">${value}</span></div>`;
+    const group = (title, fields) => `<div class="run-group"><p class="label">${title}</p>${fields.join("")}</div>`;
+    const has = (k) => v(k) != null;
+    const mass = (k) => fmt(v(k), 3);
+    const groups = [
+      group("Population", [field("Alive (of all this generation)", `${f2("alive", 0)} of ${fmt((v("started") ?? 0) + (v("born") ?? 0), 0)}`), field("Started generation", f2("started", 0)), field("Born since", f2("born", 0)), field("Died", f2("died", 0)), field("Most alive at once", f2("peakAlive", 0))]),
+      has("avgAge") ? group("Life (average of the living)", [field("Health", `${f2("avgHealth", 1)} / 100`), field("Age", `${f2("avgAge", 1)} steps`)]) : "",
+      group("Body", [has("avgMass") ? field("Mass (average of the living)", mass("avgMass")) : "", field("Mass at birth (mean in the .sim)", s.massAtBirth == null ? "—" : fmt(s.massAtBirth, 3)),
+        has("pctCanMove") ? field("Enough mass to move (of the living)", `${f2("pctCanMove", 0)}%`) : "", has("pctCanReproduce") ? field("Enough mass to reproduce (of the living)", `${f2("pctCanReproduce", 0)}%`) : ""]),
+      has("avgDistance") ? group("Movement (average of the living)", [field("Distance index", f2("avgDistance", 1)), field("Steps stopped", f2("avgStepsStopped", 1))]) : "",
+      group("Activity (average per creature, dead or alive)", [field("Children", f2("avgChildren")), ...(eatsPrey ? [field("Attacks", f2("avgAttacks")), field("Kills of plants", f2("avgPlantKills")), field("Kills of animals", f2("avgAnimalKills"))] : [])]),
+      has("avgMassStart") ? group("Mass balance (average per creature, dead or alive)", [
+        field("Mass at start", mass("avgMassStart")), field("+ Photosynthesis", mass("avgMassPhotosynthesis")),
+        ...(eatsPrey ? [field("+ Eaten from plants", mass("avgMassFromPlants")), field("+ Eaten from animals", mass("avgMassFromAnimals"))] : []),
+        field("− Basal (genes)", mass("avgMassBasal")),
+        field("− Actions", fmt((v("avgMassThinking") ?? 0) + (v("avgMassMoving") ?? 0) + (v("avgMassAttacking") ?? 0), 3)),
+        sub("thinking", mass("avgMassThinking")), sub("moving", mass("avgMassMoving")), ...(eatsPrey ? [sub("attacking", mass("avgMassAttacking"))] : []),
+        field("− Reproduction", fmt((v("avgMassReproductionCost") ?? 0) + (v("avgMassGivenToChildren") ?? 0), 3)),
+        sub("cost", mass("avgMassReproductionCost")), sub("given to children", mass("avgMassGivenToChildren")),
+        field("= Mass now or at death", mass("avgMassEnd")), field("Not assimilated", mass("avgMassNotAssimilated")),
+        ...((v("avgMassTakenByPredator") ?? 0) > 0 ? [field("Taken by predator", mass("avgMassTakenByPredator"))] : [])]) : "",
+      has("avgAgeAtDeath") ? group("Deaths", [field("Average age", f2("avgAgeAtDeath", 1)), ...DEATH_CAUSES.filter(([k]) => has(k)).map(([k, l]) => field(l, `${f2(k, 0)}%`))]) : "",
+      group("Brain", [field("Genes", f2("genomeSize", 0)), field("Sensors used", esc((row.usedSensors || "—").replaceAll("|", ", "))), field("Actions used", esc((row.usedActions || "—").replaceAll("|", ", ")))]),
+    ];
+    return `${head(where)}<div class="kpis">${cards}</div>
+      <details class="run-more"><summary class="small">All the species stats, as in the app</summary><div class="run-grid">${groups.join("")}</div></details>`;
   }
 
   function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
@@ -2805,18 +2969,30 @@ const Lab = (() => {
     g += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mass per step">${g}</svg><p class="muted small" style="text-align:right">step →</p>`;
   }
-  function barsHtml(exp, d) {
+  // the expected life of the model and, with a row of species.csv, the mean balance per creature of the run
+  function barsHtml(exp, d, stats) {
     const T = exp.T;
     const gains = [["mass at birth", d.birth, "var(--muted)"], ["photosynthesis", T.photo, "var(--plant)"], ["prey", T.eaten, "var(--herb)"]];
     const costs = [["basal (genes)", T.basal, "#8a8f8c"], ["thinking", T.think, "#a98ec9"], ["moving", T.move, "var(--bad)"], ["attacking", T.attack, "#d08a3c"], ["reproducing", T.repro, "var(--warn)"], ["children", T.children, "var(--accent)"]];
     const tot = (a) => a.reduce((s, r) => s + r[1], 0);
+    let run = "";
+    if (stats) {
+      const v = (k) => Report.lib.num(stats[k]) ?? 0;
+      const rg = [[gains[0][0], v("avgMassStart"), gains[0][2]], [gains[1][0], v("avgMassPhotosynthesis"), gains[1][2]], [gains[2][0], v("avgMassFromPlants") + v("avgMassFromAnimals"), gains[2][2]]];
+      const rc = [[costs[0][0], v("avgMassBasal"), costs[0][2]], [costs[1][0], v("avgMassThinking"), costs[1][2]], [costs[2][0], v("avgMassMoving"), costs[2][2]], [costs[3][0], v("avgMassAttacking"), costs[3][2]], [costs[4][0], v("avgMassReproductionCost"), costs[4][2]], [costs[5][0], v("avgMassGivenToChildren"), costs[5][2]]];
+      const maxR = Math.max(tot(rg), tot(rc), 1e-9);
+      const left = v("avgMassEnd");
+      const bar = (name, arr, extra) => `<div class="bar-row"><span>${name}</span><div class="bar">${arr.filter(r => r[1] > 1e-9).map(r => `<span title="${r[0]}: ${fmt(r[1], 2)}" style="width:${(r[1] / maxR * 100).toFixed(2)}%;background:${r[2]}"></span>`).join("")}${extra || ""}</div><span class="num" style="text-align:right">${fmt(tot(arr), 1)}</span></div>`;
+      const endBar = left > 1e-6 ? `<span title="mass now or at death: ${fmt(left, 2)}" style="width:${(left / maxR * 100).toFixed(2)}%;background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px)"></span>` : "";
+      run = `<p class="label" style="margin-top:6px">In the run · mean per creature, dead or alive (lives not ended yet)</p>${bar("in", rg)}${bar("out", rc, endBar)}`;
+    }
     const maxT = Math.max(tot(gains), tot(costs) + (exp.cause === "age" ? 0 : 0), 1e-9);
     const lost = tot(gains) - tot(costs);
     const row = (name, arr, extra) => `<div class="bar-row"><span>${name}</span><div class="bar">${arr.filter(r => r[1] > 1e-9).map(r => `<span title="${r[0]}: ${fmt(r[1], 2)}" style="width:${(r[1] / maxT * 100).toFixed(2)}%;background:${r[2]}"></span>`).join("")}${extra || ""}</div><span class="num" style="text-align:right">${fmt(tot(arr), 1)}</span></div>`;
     const leftover = lost > 1e-6 ? `<span title="mass at death: ${fmt(lost, 2)}" style="width:${(lost / maxT * 100).toFixed(2)}%;background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px)"></span>` : "";
     const legend = [...gains, ...costs].filter(r => r[1] > 1e-9).map(r => `<span><i style="background:${r[2]}"></i>${r[0]} ${fmt(r[1], 1)}</span>`).join("")
       + (lost > 1e-6 ? `<span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px)"></i>back to the cell at death ${fmt(lost, 1)}</span>` : "");
-    return `<div class="bars">${row("in", gains)}${row("out", costs, leftover)}<div class="bar-legend">${legend}</div></div>`;
+    return `<div class="bars">${run ? `<p class="label">Model · expected life</p>` : ""}${row("in", gains)}${row("out", costs, leftover)}${run}<div class="bar-legend">${legend}</div></div>`;
   }
   function mapSvg(kind) {
     const sim = sims[kind], P = state.P;
@@ -2856,24 +3032,23 @@ const Lab = (() => {
     const rows = list.slice(0, 250).map(s => {
       const kind = s.genus === "attack_plant" ? "herb" : "plant";
       const tmp = { kind, genus: kind === "herb" ? "attack_plant" : "plant", species: s, x: { ...sims[kind].x } };
-      tmp.x.prim = s.prim; tmp.x.other = s.other; tmp.x.sens = s.sensors.length; tmp.x.acts = s.actions.length; tmp.x.st = s.st;
+      tmp.x.prim = s.prim; tmp.x.other = s.other; tmp.x.sens = s.sensors.length; tmp.x.acts = s.actions.length; setTraits(tmp.x, s);
       const d = derive(tmp, state.P, tmp.x);
-      const fixedCost = d.basal + x0(s.st) * d.think;
+      const fixedCost = d.basal + tmp.x.st * d.think;
       const loaded = sims[kind].species === s;
-      return `<tr><td class="mono">#${s.idx + 1}</td><td><span class="genus ${s.genus}">${GENUS_LABEL[s.genus]}</span></td>
-        <td class="num">${s.total}</td><td class="num">${s.prim}</td><td class="num">${s.other}</td><td class="num">${s.staminaGenes ? fmt(s.st, 2) : "—"}</td>
+      return `<tr><td class="mono">#${s.idx + 1}</td><td><span class="genus ${s.genus}">${speciesLabel(s, state.P)}</span></td>
+        <td class="num">${s.total}</td><td class="num">${s.prim}</td><td class="num">${s.other}</td><td class="num">${s.staminaGenes ? fmt(tmp.x.st, 2) : "—"}</td><td class="num">${s.birthGenes ? "×" + fmt(tmp.x.bm, 2) : "—"}</td><td class="num">${fmtN(d.birth)}</td>
         <td class="small">${s.actions.map(a => `<span class="mono">${a}</span>`).join(" ") || "—"}</td>
         <td class="num">${s.sensors.length}</td><td class="num">${s.n}</td><td class="num">${s.meanMass == null ? "—" : fmt(s.meanMass, 2)}</td>
         <td class="num">${fmt(fixedCost, 3)}</td>
         <td><button class="btn small" data-sp="${s.idx}" data-kind="${kind}" ${loaded ? "disabled" : ""}>${loaded ? "In use" : "Simulate"}</button></td></tr>`;
     }).join("");
-    body.innerHTML = `<div class="sp-wrap"><table><thead><tr><th>Species</th><th>Genus</th><th>Genes</th><th>Primary</th><th>Other</th><th>Stamina</th><th>Actions</th><th>Sensors</th><th>Creatures</th><th>Mean mass</th><th>Fixed cost/step</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${list.length > 250 ? `<p class="muted small">Showing 250 of ${list.length}.</p>` : ""}`;
+    body.innerHTML = `<div class="sp-wrap"><table><thead><tr><th>Species</th><th>Genus</th><th>Genes</th><th>Primary</th><th>Other</th><th>Stamina</th><th title="Factor of the BirthMass gene">Birth mass factor</th><th title="Mass at birth of a typical creature, before BIRTH_VARIATION">Mass at birth</th><th>Actions</th><th>Sensors</th><th>Creatures</th><th>Mean mass</th><th>Fixed cost/step</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${list.length > 250 ? `<p class="muted small">Showing 250 of ${list.length}.</p>` : ""}`;
     body.querySelectorAll("button[data-sp]").forEach(b => b.addEventListener("click", () => {
       const s = f.species.find(z => String(z.idx) === b.dataset.sp); applySpecies(b.dataset.kind, s); renderSim(b.dataset.kind); renderSpecies();
       document.getElementById(`sim-${b.dataset.kind}`).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }));
   }
-  function x0(st) { return st; }
 
   function renderSims() { renderSim("plant"); renderSim("herb"); }
   function renderAll() { renderFileInfo(); renderParams(); renderSims(); renderSpecies(); }
@@ -2881,7 +3056,7 @@ const Lab = (() => {
   // ---------------------------------------------------------------- wiring
   const simsEl = $("#sims"); simsEl.appendChild(buildSim("plant")); simsEl.appendChild(buildSim("herb"));
   $("#spFilter").addEventListener("change", renderSpecies);
-  $("#resetParams").addEventListener("click", () => { state.P = { ...state.fileP }; renderParams(); renderSims(); renderSpecies(); });
+  $("#resetParams").addEventListener("click", () => { state.P = { ...state.fileP }; refreshTraits(); renderParams(); renderSims(); renderSpecies(); });
   renderParams(); renderSims();
 
   /** simulates a genome in hexadecimal (from the species tree): it is pasted, and loaded in the simulator of its genus */
@@ -2894,7 +3069,7 @@ const Lab = (() => {
     document.getElementById(`sim-${kind}`).scrollIntoView({ block: "start" });
   }
 
-  return { loadSim, simulateGenome };
+  return { loadSim, simulateGenome, refreshRun };
 })();
 
 // ================================================================ species comparison
@@ -3685,6 +3860,8 @@ async function readSources(sources, label) {
         const open = (kind) => sources[kind]?.open ?? null;
         await Report.load({ settings: open("settings"), world: open("world"), creatures: open("creatures") }, speciesText);
         loaded.report = true;
+        // the energy lab compares its species with their stats in this file
+        Lab.refreshRun();
         try {
           Compare.load();
           loaded.compare = true;

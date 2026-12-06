@@ -98,6 +98,13 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
 
   const unknownKeys: string[] = [];
   const merged = applyOverrides(saved, options.overrides ?? {}, unknownKeys);
+  // files saved before DETECT_RADIUS_PLANTS detected plants within DETECT_RADIUS, also when an
+  // override changes it: not the default of DETECT_RADIUS_PLANTS
+  const overriddenConstants = (options.overrides?.constants ?? {}) as Record<string, unknown>;
+  if (typeof options.base === "object" && options.base.constants?.DETECT_RADIUS_PLANTS === undefined
+      && !("DETECT_RADIUS_PLANTS" in overriddenConstants)) {
+    merged.constants = { ...merged.constants, DETECT_RADIUS_PLANTS: merged.constants.DETECT_RADIUS };
+  }
   // no pauses and few redraw events: nothing is drawn
   merged.worldControllerData = { ...merged.worldControllerData, pauseBetweenSteps: 0, pauseBetweenGenerations: 0, immediateSteps: 1000 };
   if (options.seed !== undefined) {

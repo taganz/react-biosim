@@ -36,7 +36,8 @@ export const CONSTANTS_DEFAULT = {
     radiation: "rgba(170, 0, 255, 0.12)",
   },
 
-  DETECT_RADIUS : 10,
+  DETECT_RADIUS : 10,          // radius, in cells, at which animals are detected (prey sensors, Threat, MoveToPrey, FleeOrChase)
+  DETECT_RADIUS_PLANTS : 10,   // the same for plants
 };
 
 // genus list given to POPULATION_DEFAULT_GENUS when Random Fixed Genera is chosen with an empty one,

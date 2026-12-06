@@ -30,8 +30,15 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version4 = version < 4 ? fromVersion3(version3) : version3;
   const current = version < 5 ? fromVersion4(version4) : version4;
   // the constants of the event logger can be in files of any version
-  const constants = migrateLogConstants(current.constants);
+  const constants = withPlantDetectRadius(migrateLogConstants(current.constants));
   return constants === current.constants ? current : { ...current, constants };
+}
+
+// files saved before DETECT_RADIUS_PLANTS detected plants within DETECT_RADIUS, as animals
+function withPlantDetectRadius(constants: any): any {
+  if (constants === null || typeof constants !== "object") return constants;
+  if (constants.DETECT_RADIUS_PLANTS !== undefined || constants.DETECT_RADIUS === undefined) return constants;
+  return { ...constants, DETECT_RADIUS_PLANTS: constants.DETECT_RADIUS };
 }
 
 // version 1: files saved before October 2026, and hand-written scenarios.

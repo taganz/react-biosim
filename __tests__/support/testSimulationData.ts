@@ -25,6 +25,7 @@ export const TEST_SIMULATION_DATA : SimulationData = {
     size: 50,
     MASS_AT_BIRTH_ATTACK_PLANT: 2,
     MASS_MAX_MULTIPLE_MASS_AT_BIRT: 10,
+    BIRTH_VARIATION: 0,   // exact birth masses; tests of the variation set it
     MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0,
     MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: 0,
     MOVE_COST_PER_MASS: 0,

@@ -6,6 +6,7 @@ import Genome, { Gene } from "./brain/Genome";
 import { NeuronType } from "./brain/Neuron";
 import { ActionName } from "./brain/CreatureActions";
 import { Genus, isAnimal } from "./genus";
+import { birthVariation, birthVariationFactor } from "./birthVariation";
 
 // primary: the first Reproduction gene and, in plants, the first Photosynthesis gene.
 // stamina: the Stamina genes; birthMass: the BirthMass genes. Both cost nothing
@@ -52,6 +53,8 @@ export default class CreatureMass {
             : creature.generations.worldController.simData.worldControllerData.MASS_AT_BIRTH_PLANT;
         // with the BirthMass action, the gene multiplies the massAtBirth of plants or animals
         this._massAtBirth *= creature.brain.birthMassFactor;
+        // and each creature differs from it by up to ± BIRTH_VARIATION
+        this._massAtBirth *= birthVariationFactor(birthVariation(creature.generations.worldController.simData.worldControllerData));
 
         this._mass = this._massAtBirth;
         this.startMass = this._mass;
@@ -119,6 +122,12 @@ export default class CreatureMass {
 
     get massAtBirth(): number {
         return this._massAtBirth;
+    }
+
+    // a creature loaded from a file or copied keeps its birth mass, and the maximum mass that goes with it
+    setMassAtBirth(mass: number) {
+        this._maxMass = mass * this._creature.generations.worldController.simData.worldControllerData.MASS_MAX_MULTIPLE_MASS_AT_BIRT;
+        this._massAtBirth = mass;
     }
 
 

@@ -18,6 +18,9 @@ export default interface WorldControllerData {
     MASS_AT_BIRTH_PLANT : number, 
     MASS_AT_BIRTH_ATTACK_PLANT : number, 
     MASS_MAX_MULTIPLE_MASS_AT_BIRT : number, 
+    /** each creature's own maximum age and birth mass are the settings times factors drawn at birth,
+     *  each between 1 - this and 1 + this (0 to 0.9). Missing: 0.2 */
+    BIRTH_VARIATION? : number,
     
     MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE : number, 
     MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY : number,

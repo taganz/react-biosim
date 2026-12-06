@@ -2,6 +2,7 @@ import WorldGenerations from "../generations/WorldGenerations";
 import Genome from "./brain/Genome";
 import { probabilityToBool } from "../helpers/helpers";
 import { random } from "../helpers/random";
+import { birthVariation, birthVariationFactor } from "./birthVariation";
 import {GridPosition } from "../world/grid/Grid";
 import type { DetectedCreature } from "../world/grid/GridDetect";
 import CreatureMass from "./CreatureMass";
@@ -25,8 +26,6 @@ export type DeathCause = "old" | "basalConsumption" | "attacked" | "health" | "r
 const distanceStraightMin = 35;   // <--- ajustar, passar a parametres de la simulacio?
 const distanceStraightMax = 120;   // <--- ajustar, passar a parametres de la simulacio?  - treure?
 const stepsStoppedPenalization = 100;
-// each creature lives up to Maximum age ± this share, so that creatures born together do not all die in the same step
-export const maxAgeVariation = 0.1;
 
   
 
@@ -61,7 +60,8 @@ export default class Creature {
   // the trophic level of its genus, kept for the attack rules
   _trophicLevel : TrophicLevel;
   _age : number = 0;
-  // its own Maximum age is the parameter times this, drawn at birth between 1 - maxAgeVariation and 1 + maxAgeVariation
+  // its own Maximum age is the parameter times this, drawn at birth between 1 - BIRTH_VARIATION and 1 + BIRTH_VARIATION,
+  // so that creatures born together do not all die in the same step
   maxAgeFactor : number;
   // stamina accumulated towards the next run of the brain: it runs when this reaches 1
   thinkCharge : number = 0;
@@ -138,7 +138,7 @@ export default class Creature {
     // a random phase, so that creatures with the same stamina do not think in the same steps.
     // Drawn only with stamina below 1
     if (this.brain.stamina < 1) this.thinkCharge = random();
-    this.maxAgeFactor = 1 + (random() * 2 - 1) * maxAgeVariation;
+    this.maxAgeFactor = birthVariationFactor(birthVariation(this.worldControllerData));
     
     //this._worldWater = this.generations.worldController.worldWater;
     this._mass = new CreatureMass(this, firstGeneration);
@@ -182,7 +182,7 @@ export default class Creature {
     return this._color;
   }
 
-  // Maximum age ± maxAgeVariation. In generational runs creatures are replaced when the
+  // Maximum age ± BIRTH_VARIATION. In generational runs creatures are replaced when the
   // generation ends, so the limit only applies when it is shorter than the generation
   get maxAge(): number {
     const own = Math.max(1, Math.round(this.generations.maxAge * this.maxAgeFactor));
@@ -418,7 +418,7 @@ export default class Creature {
   }
 
   set massAtBirth(mass: number) {
-    this._mass._massAtBirth = mass;
+    this._mass.setMassAtBirth(mass);
   }
   
   /** colour code of the genome (not unique: see speciesId) */

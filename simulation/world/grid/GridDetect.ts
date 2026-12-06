@@ -122,13 +122,16 @@ export interface ClassifiedCreature extends DetectedCreature {
     value: number;
 }
 
-// returns the closest creature inside radius distance for which classify(searcher, creature) is
-// not 0, with that value. The same rings, bounds and order as detectClosest: among creatures at
+// returns the closest creature for which classify(searcher, creature) is not 0, with that value,
+// within plantRadius for plants and unknown creatures and within animalRadius for animals (a
+// radius of 0 skips them). The same rings, bounds and order as detectClosest: among creatures at
 // the same distance, the last one by x, then by y. classify gets the searcher so that callers
 // need no closure per search
-export function detectClosestClassified(grid: Grid, origin: GridPosition, radius: number,
+export function detectClosestClassified(grid: Grid, origin: GridPosition, plantRadius: number, animalRadius: number,
         searcher: Creature, classify: (searcher: Creature, creature: Creature) => number): ClassifiedCreature | null {
-    const absRadius = Math.abs(radius);
+    const absPlantRadius = Math.abs(plantRadius);
+    const absAnimalRadius = Math.abs(animalRadius);
+    const absRadius = Math.max(absPlantRadius, absAnimalRadius);
     const x0 = origin[0];
     const y0 = origin[1];
     const [minX, minY] = grid.clamp(x0 - absRadius, y0 - absRadius);
@@ -139,6 +142,9 @@ export function detectClosestClassified(grid: Grid, origin: GridPosition, radius
         const toX = Math.min(x0 + distance, maxX);
         const fromY = Math.max(y0 - distance, minY);
         const toY = Math.min(y0 + distance, maxY);
+        // past one of the radii a ring skips plants or animals
+        const plantsIn = distance <= absPlantRadius;
+        const animalsIn = distance <= absAnimalRadius;
         let found: Creature | null = null;
         let foundValue = 0;
         let foundX = 0;
@@ -152,6 +158,11 @@ export function detectClosestClassified(grid: Grid, origin: GridPosition, radius
                 if (j < fromY) continue;
                 const creature = grid.cell(i, j).creature;
                 if (creature == null) continue;
+                if (!(plantsIn && animalsIn)) {
+                    const level = creature._trophicLevel;
+                    const animal = level === "animal_small" || level === "animal_large";
+                    if (animal ? !animalsIn : !plantsIn) continue;
+                }
                 const value = classify(searcher, creature);
                 if (value !== 0) { found = creature; foundValue = value; foundX = i; foundY = j; }
             }

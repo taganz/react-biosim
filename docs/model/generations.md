@@ -71,7 +71,7 @@ With **Simulation type** set to **Continuous** (*Scenario → Generations*), the
 - **Generation 1** is created by the population strategy, as usual. After that the strategy is not used, and there is no selection method.
 - **At the end of a generation** nothing happens to the creatures: they keep their position, mass and age. Creature ids are not reset.
 - **Births:** new creatures only come from the **Reproduction** action, which needs [metabolism](creatures.md#mass-and-metabolism) to be on. The Scenario tab shows a warning when metabolism is off or the action is disabled.
-- **Deaths:** creatures die of hunger, of attacks, or of old age when they are older than their own maximum age (**Maximum age** ± up to 10%, drawn at birth).
+- **Deaths:** creatures die of hunger, of attacks, or of old age when they are older than their own maximum age (**Maximum age** ± up to `BIRTH_VARIATION`, 20%, drawn at birth).
 - **Water** is never reset. The rain of a generation is spread over its steps: each step rains `1 ÷ steps per generation` of **Rain max per cell** (see [World → Water](world.md#water)).
 - **The Age sensor** is the age of the creature divided by **Maximum age**, instead of the time since the start of the generation.
 - **Stats:** the plotted value is the population at the end of each window. The fitness chart in the Simulation tab also shows the births and deaths of the last window.

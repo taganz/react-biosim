@@ -13,10 +13,11 @@ const SENSORS: SensorName[] = ["HorizontalPosition", "PreyNorth", "PreyProximity
 const ACTIONS: ActionName[] = ["MoveEast", "Photosynthesis", "Attack", "MoveToPrey"];
 
 // withBirthMass: the BirthMass action is enabled, so that animals can be large
-function makeWorld(radius = 5, withBirthMass = false): WorldController {
+// plantRadius: DETECT_RADIUS_PLANTS, the same as radius (DETECT_RADIUS, for animals) if not given
+function makeWorld(radius = 5, withBirthMass = false, plantRadius = radius): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
-    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: radius },
+    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: radius, DETECT_RADIUS_PLANTS: plantRadius },
     worldObjects: [],
     worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
     worldGenerationsData: {
@@ -126,6 +127,42 @@ describe("PreyProximity sensor", () => {
     expect(proximity(world, big)).toBeCloseTo(0.6);
     // the small animal sees the plant (distance 2), not the large animals
     expect(proximity(world, small)).toBeCloseTo(0.8);
+  });
+});
+
+describe("separate radii for plants (DETECT_RADIUS_PLANTS) and animals (DETECT_RADIUS)", () => {
+  function proximity(world: WorldController, creature: Creature): number {
+    const sensors = world.generations.sensors;
+    return sensors.calculateOutputs(creature)[sensors.sensorNameToId("PreyProximity")];
+  }
+
+  test("a small animal sees plants only within DETECT_RADIUS_PLANTS, and PreyProximity uses it", () => {
+    const world = makeWorld(8, false, 3);
+    const herbivore = hunter(world, [1, 1]);
+    plant(world, [6, 1]);               // distance 5: within DETECT_RADIUS but not DETECT_RADIUS_PLANTS
+    expect(CreatureSensors.searchPrey(herbivore)).toBeNull();
+    expect(proximity(world, herbivore)).toBe(0);
+    plant(world, [4, 1]);               // distance 3: the edge of DETECT_RADIUS_PLANTS
+    expect(CreatureSensors.searchPrey(herbivore)?.position).toEqual([4, 1]);
+    expect(proximity(world, herbivore)).toBeCloseTo(1 / 3);
+  });
+
+  test("a large animal sees small animals within DETECT_RADIUS, whatever DETECT_RADIUS_PLANTS is", () => {
+    const world = makeWorld(6, true, 1);
+    const big = withMass(largeHunter(world, [1, 1]), 10);
+    withMass(hunter(world, [7, 1]), 2);  // distance 6
+    expect(proximity(world, big)).toBeCloseTo(1 / 6);
+    const near = makeWorld(2, true, 9);
+    const big2 = withMass(largeHunter(near, [1, 1]), 10);
+    withMass(hunter(near, [5, 1]), 2);   // distance 4: past DETECT_RADIUS
+    expect(proximity(near, big2)).toBe(0);
+  });
+
+  test("MoveToPrey heads for a plant further away than DETECT_RADIUS when DETECT_RADIUS_PLANTS reaches it", () => {
+    const world = makeWorld(2, false, 6);
+    const herbivore = hunter(world, [1, 5]);
+    plant(world, [6, 5]);
+    expect(urgeTowardsPrey(herbivore)).toEqual([1, 0]);
   });
 });
 

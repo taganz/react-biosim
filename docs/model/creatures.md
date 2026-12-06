@@ -18,14 +18,14 @@ A creature is created by the population strategy, or by another creature through
 - **Generation 1:** usually a random genome of **Initial genome size** genes. Some strategies build genomes for a given trophic level instead.
 - **Later generations:** a copy of the parent's genome, which may mutate (see [Mutation](brain.md#mutation)).
 - The **genus** is worked out from the new genome, so a mutation can turn an animal into a plant or the other way round, a still animal into a mobile one, or a small animal into a large one.
-- **Birth mass** depends on the kind of creature: `MASS_AT_BIRTH_PLANT` for plants and for `unknown`, `MASS_AT_BIRTH_ATTACK_PLANT` for animals of any size. With the BirthMass action enabled, the creature's BirthMass gene multiplies it (see [BirthMass](../reference/sensors-and-actions.md#birthmass)). With metabolism on, generation-1 creatures take that mass from the cloud's water.
+- **Birth mass** depends on the kind of creature: `MASS_AT_BIRTH_PLANT` for plants and for `unknown`, `MASS_AT_BIRTH_ATTACK_PLANT` for animals of any size. With the BirthMass action enabled, the creature's BirthMass gene multiplies it (see [BirthMass](../reference/sensors-and-actions.md#birthmass)). Then each creature draws its own factor between 1 − `BIRTH_VARIATION` and 1 + `BIRTH_VARIATION` (±20%), independently of the one of its maximum age, so two creatures of the same species are rarely born with the same mass. Everything this page measures in birth masses uses the creature's own. With metabolism on, generation-1 creatures take that mass from the cloud's water.
 - **Health** starts at 100.
 
 ## One step
 
 At every step, each living creature runs `computeStep()`, in this order:
 
-1. **Age.** If its age is above its own maximum age, it dies of old age. Each creature draws it at birth: **Maximum age** ± up to 10%, so creatures born together do not die in the same step. In generational runs the limit is the smaller of **Maximum age** and *Steps per generation* + 1, so it only applies when **Maximum age** is shorter than the generation: otherwise creatures are replaced first.
+1. **Age.** If its age is above its own maximum age, it dies of old age. Each creature draws it at birth: **Maximum age** ± up to `BIRTH_VARIATION` (20%), all values equally likely, so creatures born together do not die in the same step. In generational runs the limit is the smaller of **Maximum age** and *Steps per generation* + 1, so it only applies when **Maximum age** is shorter than the generation: otherwise creatures are replaced first.
 2. **Basal metabolism.** It spends `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` for each primary gene (the first gene that drives Reproduction and, in plants only, the first that drives Photosynthesis) and `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` for every other gene except the Stamina and BirthMass genes, so bigger genomes cost more. In the steps its brain runs (every step, unless the Stamina action is enabled) it also pays the thinking cost: the cost of each sensor its brain reads and each action it is connected to (`SENSOR_COSTS`, `ACTION_COSTS`; 0 for those without one).
 3. **Think and act.** It reads its sensors, runs its network and executes the actions (see [Brain and genome](brain.md)). Movement actions only add to an *urge to move*. Photosynthesis, Reproduction and Attack happen straight away. With the Stamina action enabled, the brain runs only in a share of the steps equal to the creature's stamina; in the other steps the creature keeps the urge to move of its last thought and does no other action (see [Stamina](../reference/sensors-and-actions.md#stamina)).
 4. **Move.** The urge to move is resolved (see [Movement](#movement)).
@@ -186,7 +186,7 @@ A creature dies when:
 - its mass reaches 0 (metabolism only);
 - its health reaches 0. Nothing lowers health at present;
 - it is killed by an attack;
-- it is older than its own maximum age, **Maximum age** ± 10% (in generational runs, only when it is shorter than the generation).
+- it is older than its own maximum age, **Maximum age** ± `BIRTH_VARIATION` (in generational runs, only when it is shorter than the generation).
 
 When it dies, its remaining mass goes back to its cell as water, and it is removed from the grid. In the classic model creatures do not die during a generation: they simply fail to be selected at the end.
 

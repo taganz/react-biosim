@@ -1,5 +1,6 @@
 import { SimulationData } from "@/simulation/SimulationData";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
+import { birthVariation } from "@/simulation/creature/birthVariation";
 
 export interface WaterSettingsCheck {
     /** the run cannot start with these settings */
@@ -28,7 +29,8 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
     // with the BirthMass action, a random genome can be born with up to MASS_AT_BIRTH_GENE_RANGE times as much
     const birthMassRange = sim.worldGenerationsData.enabledActions.includes("BirthMass")
         ? CreatureBrain.birthMassRange(sim.worldControllerData) : 1;
-    const maximumNeed = population * Math.max(...masses) * birthMassRange;
+    // and each creature is born with up to 1 + BIRTH_VARIATION times its birth mass
+    const maximumNeed = population * Math.max(...masses) * birthMassRange * (1 + birthVariation(sim.worldControllerData));
 
     if (minimumNeed > total) {
         errors.push(`The first generation needs at least ${format(minimumNeed)} water (${population} creatures × the smallest mass at birth), `

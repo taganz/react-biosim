@@ -13,6 +13,7 @@ import { BIRTH_MASS_MISSING_VALUES, STAMINA_MISSING_VALUES } from "@/simulation/
 import { OFFSPRING_MAX_DISTANCE_PERCENT_MISSING, offspringMaxDistance } from "@/simulation/creature/CreaturerReproduction";
 import { ObjectColors } from "@/simulation/world/objects/objectColor";
 import { ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT, KnownTrophicLevel } from "@/simulation/creature/genus";
+import { BIRTH_VARIATION_MISSING } from "@/simulation/creature/birthVariation";
 import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
 import useSetLogOptions from "../simulation/useSetLogOptions";
 import ScenarioSection from "./ScenarioSection";
@@ -20,7 +21,8 @@ import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
 
 type Constants = typeof CONSTANTS_DEFAULT;
 // what the settings missing from older files are worth
-const MISSING_VALUES = { ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT };
+const MISSING_VALUES = { ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
+  BIRTH_VARIATION: BIRTH_VARIATION_MISSING };
 type MassConstant = {
   [K in keyof WorldControllerData]-?: K extends Uppercase<K> ? (NonNullable<WorldControllerData[K]> extends number ? K : never) : never;
 }[keyof WorldControllerData];
@@ -117,6 +119,7 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["MASS_AT_BIRTH_PLANT", 0.1, "Birth mass of a plant."],
       ["MASS_AT_BIRTH_ATTACK_PLANT", 0.1, "Birth mass of an animal."],
       ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 0.1, "Maximum mass, as a multiple of birth mass."],
+      ["BIRTH_VARIATION", 0.05, "Each creature's own Maximum age and birth mass are the settings times factors drawn at birth, each between 1 - this and 1 + this, all equally likely (0.2: ±20%). 0: all equal. At most 0.9."],
       ["MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", 0.01, "Mass spent per step for each gene, except the primary genes and the Stamina and BirthMass genes."],
       ["MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY", 0.01, "Mass spent per step for each primary gene (Reproduction, and Photosynthesis in plants)."],
     ],
@@ -332,10 +335,18 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
               max={1}
             />
           </ConstantRow>
-          <ConstantRow name="DETECT_RADIUS" description="Radius, in cells, of the prey sensors.">
+          <ConstantRow name="DETECT_RADIUS" description="Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect animals.">
             <NumberInput
               value={constants.DETECT_RADIUS}
               onChange={(value) => setConstant("DETECT_RADIUS", value)}
+              integer
+              min={1}
+            />
+          </ConstantRow>
+          <ConstantRow name="DETECT_RADIUS_PLANTS" description="The same for plants.">
+            <NumberInput
+              value={constants.DETECT_RADIUS_PLANTS ?? constants.DETECT_RADIUS}
+              onChange={(value) => setConstant("DETECT_RADIUS_PLANTS", value)}
               integer
               min={1}
             />

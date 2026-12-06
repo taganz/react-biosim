@@ -81,6 +81,8 @@ describe("continuous simulation type", () => {
     // startRun has already run a step; every creature has the same age
     const generations = worldController.generations;
     generations.maxAge = generations.currentCreatures[0]._age + 2;
+    // without the birth variation, so that all of them die in the same step
+    for (const creature of generations.currentCreatures) creature.maxAgeFactor = 1;
     for (let i = 0; i < 3; i++) generations.step();
     expect(generations.currentCreatures).toHaveLength(10);
 
@@ -105,12 +107,12 @@ describe("continuous simulation type", () => {
     expect(worldController.generations.currentCreatures[0].maxAge).toBe(6);
   });
 
-  test("each creature lives up to maxAge give or take 10%, kept in the save", () => {
+  test("each creature lives up to maxAge give or take BIRTH_VARIATION (20%), kept in the save", () => {
     start("continuous", 1000, 1000);
     const creatures = worldController.generations.currentCreatures;
     for (const creature of creatures) {
-      expect(creature.maxAge).toBeGreaterThanOrEqual(900);
-      expect(creature.maxAge).toBeLessThanOrEqual(1100);
+      expect(creature.maxAge).toBeGreaterThanOrEqual(800);
+      expect(creature.maxAge).toBeLessThanOrEqual(1200);
     }
     expect(new Set(creatures.map((c) => c.maxAge)).size).toBeGreaterThan(1);
 

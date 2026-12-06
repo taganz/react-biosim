@@ -72,6 +72,7 @@ const startupScenarioWorldControllerData : WorldControllerData = {
           MASS_AT_BIRTH_PLANT : 1,
           MASS_AT_BIRTH_ATTACK_PLANT : 3,
           MASS_MAX_MULTIPLE_MASS_AT_BIRT : 5,
+          BIRTH_VARIATION : 0.2,   // each creature's maximum age and birth mass, ± up to 20 %
 
           MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE : 0.04,   // 0.07
           MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY : 0.01,   // the first Reproduction gene and, in plants, the first Photosynthesis gene
