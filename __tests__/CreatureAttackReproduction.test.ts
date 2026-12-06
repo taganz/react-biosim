@@ -74,7 +74,7 @@ describe('attack and reproduction', () => {
         expect(prey.deathCause).toBe("attacked");
     });
 
-    test('an attacker lighter than the cost dies before eating', () => {
+    test('the attacker eats before paying the cost: a light one survives the bite', () => {
         worldController.simData.worldControllerData.ATTACK_COST_PER_MASS = 0.5;
         const attacker = spawn("animal", [2, 2]);
         attacker._mass._mass = 0.5;     // the attack costs 1
@@ -83,27 +83,46 @@ describe('attack and reproduction', () => {
 
         attacker.attack(1, attacker.findPreyDirection());
 
+        expect(prey.deathCause).toBe("attacked");
+        expect(attacker.killCount).toBe(1);
         expect(attacker.isAlive).toBe(false);
         expect(attacker.deathCause).toBe("basalConsumption");
-        expect(attacker._mass.massAtDeath).toBe(0);
-        expect(attacker._mass.totalAttacking).toBeCloseTo(0.5);
-        expect(attacker.killCount).toBe(0);
-        expect(prey.isAlive).toBe(true);
+        expect(attacker._mass.totalAttacking).toBeCloseTo(0.7);
     });
 
-    test('the attack checks the prey before paying its cost', () => {
-        worldController.simData.worldControllerData.ATTACK_COST_PER_MASS = 0.2;
+    test('a bite takes only what the attacker lacks to reach its maximum mass', () => {
+        worldController.simData.worldControllerData.ATTACK_COST_PER_MASS = 0.1;
         const attacker = spawn("animal", [2, 2]);
-        expect(attacker.massAtBirth).toBe(2);   // so the attack costs 0.4
-        attacker._mass._mass = 2;
+        const maxMass = attacker._mass._maxMass;
+        attacker._mass._mass = maxMass - 0.3;
         const prey = spawn("plant", [3, 2]);
-        prey._mass._mass = 0.9;     // edible now, too heavy once the attacker has paid the 0.4
+        prey._mass._mass = 1;
 
         attacker.attack(1, attacker.findPreyDirection());
 
-        expect(prey.deathCause).toBe("attacked");
-        expect(attacker.killCount).toBe(1);
-        expect(attacker.mass).toBeCloseTo(2 - 0.4 + 0.9);
+        // efficiency 1 in the test data: it takes 0.3, eats up to its maximum and then pays the cost
+        expect(prey.isAlive).toBe(true);
+        expect(prey.mass).toBeCloseTo(0.7);
+        expect(prey._mass.takenByPredator).toBeCloseTo(0.3);
+        expect(attacker.mass).toBeCloseTo(maxMass - 0.1 * attacker.massAtBirth);
+        expect(attacker.plantBiteCount).toBe(1);
+        expect(attacker.killCount).toBe(0);
+    });
+
+    test('an attacker at its maximum mass takes nothing and pays the cost', () => {
+        const attacker = spawn("animal", [2, 2]);
+        const maxMass = attacker._mass._maxMass;
+        attacker._mass._mass = maxMass;
+        const prey = spawn("plant", [3, 2]);
+        const preyMass = prey.mass;
+
+        attacker.attack(1, attacker.findPreyDirection());
+
+        expect(prey.isAlive).toBe(true);
+        expect(prey.mass).toBe(preyMass);
+        expect(attacker.plantBiteCount).toBe(0);
+        expect(attacker.mass).toBeLessThan(maxMass);
+        expect(attacker.attackCount).toBe(1);
     });
 
     test('without enough mass moving is not a try: no mass is lost', () => {

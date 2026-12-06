@@ -36,9 +36,9 @@ export default class CreatureMass {
     // taken from its cell or its prey but not assimilated: it went straight to the cloud, never
     // through its mass (what it took is this plus the mass gained)
     totalNotAssimilated : number = 0;
-    // the mass it had when it died, before a predator took any: null while it lives
+    // the mass it had when it died: null while it lives; 0 if it ran out of mass or a bite took the last of it
     massAtDeath : number | null = null;
-    // of massAtDeath, what its predator took; the rest returned to its cell
+    // taken from it by the bites of predators, a loss of its balance
     takenByPredator : number = 0;
     startMass : number;                // the mass it got at birth, or had when it was loaded from a file
     genes : GeneCounts;                 // the genes by how much they cost
@@ -163,20 +163,21 @@ export default class CreatureMass {
     }
 
     
-    // takes the prey's mass, as much as fits below the maximum mass once the assimilation efficiency
-    // is applied: that share becomes mass and the rest goes to the cloud. Called before the prey dies,
-    // so whatever is not taken returns to its cell. Returns the mass gained
+    // a bite: takes from the prey what it lacks to reach its maximum mass, room / efficiency, so
+    // that once the assimilation efficiency is applied it ends at the maximum; that share becomes mass
+    // and the rest goes to the cloud. The prey keeps the rest, and dies only if it is left without
+    // mass (the caller kills it). Returns the mass gained
     eat(prey: CreatureMass): number {
         if (!this._metabolismEnabled) {return 0}
         const efficiency = this._preyEfficiency;
         if (efficiency <= 0) return 0;
         const room = Math.max(0, this._maxMass - this._mass);
         const taken = Math.max(0, Math.min(prey._mass, room / efficiency));
+        if (taken <= 0) return 0;
         const gained = taken * efficiency;
-        // the prey dies right after: its balance ends with the mass it had before being eaten
-        if (prey.massAtDeath === null) prey.massAtDeath = prey._mass;
+        // a loss of the prey's balance, like a cost
         prey.takenByPredator += taken;
-        prey._mass -= taken;
+        prey._mass = taken < prey._mass ? prey._mass - taken : 0;
         this._mass += gained;
         // the prey's water is already inside creatures
         if (taken > gained) {

@@ -28,7 +28,7 @@ export const creatureKey = (birthGen: number, id: number): string => `${birthGen
 
 const BALANCE_KEYS: (keyof MassBalance)[] = [
   "start", "photosynthesis", "fromPlants", "fromAnimals", "basal", "thinking", "moving", "attacking",
-  "reproductionCost", "givenToChildren", "end", "notAssimilated", "takenByPredator",
+  "reproductionCost", "givenToChildren", "takenByPredator", "end", "notAssimilated",
 ];
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -91,6 +91,8 @@ export function creatureColumns(options: CreatureColumnOptions): Column<Creature
     { name: "canReproduce", value: (c) => c.isAlive && c.reproduction.hasEnoughtMassToReproduce },
     { name: "stamina", value: (c) => c.brain.stamina },
     { name: "children", value: (c) => c.childrenCount },
+    { name: "plantBites", value: (c) => c.plantBiteCount },
+    { name: "animalBites", value: (c) => c.animalBiteCount },
     { name: "plantKills", value: (c) => c.plantKillCount },
     { name: "animalKills", value: (c) => c.animalKillCount },
     { name: "attacks", value: (c) => c.attackCount },
@@ -165,6 +167,8 @@ export function speciesColumns(options: SpeciesColumnOptions): Column<SpeciesSna
     { name: "pctCanMove", value: (s) => s.stats.living?.canMove ?? null },
     { name: "pctCanReproduce", value: (s) => s.stats.living?.canReproduce ?? null },
     { name: "avgChildren", value: (s) => s.stats.perCreature?.children ?? null },
+    { name: "avgPlantBites", value: (s) => s.stats.perCreature?.plantBites ?? null },
+    { name: "avgAnimalBites", value: (s) => s.stats.perCreature?.animalBites ?? null },
     { name: "avgPlantKills", value: (s) => s.stats.perCreature?.plantKills ?? null },
     { name: "avgAnimalKills", value: (s) => s.stats.perCreature?.animalKills ?? null },
     { name: "avgAttacks", value: (s) => s.stats.perCreature?.attacks ?? null },

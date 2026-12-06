@@ -70,7 +70,7 @@ When it is on, mass is the creature's energy:
 | Gains mass | Loses mass |
 |---|---|
 | **Photosynthesis:** takes `MASS_WATER_TO_MASS_PER_STEP × action output` of water from its cell, or less if it would go over its maximum mass. It gains the [assimilation efficiency](#assimilation-efficiency) of that water. | Basal metabolism and action cost, every step |
-| **Attack:** a successful attack takes the prey's mass, up to the maximum mass, and gains the assimilation efficiency of it. What it does not take returns to the prey's cell when it dies. | Moving, attacking, reproducing (see [parameters](../reference/parameters.md#metabolism-constants-worldcontrollerdata)) |
+| **Attack:** a bite takes from the prey what the attacker lacks to reach its maximum mass, and gains the assimilation efficiency of it. The prey keeps the rest, and dies only if it is left without mass. | Moving, attacking, reproducing (see [parameters](../reference/parameters.md#metabolism-constants-worldcontrollerdata)), and the bites of predators |
 
 - Mass is capped at `MASS_MAX_MULTIPLE_MASS_AT_BIRT × birth mass`.
 - A creature with no mass left dies.
@@ -82,7 +82,7 @@ When it is on, mass is the creature's energy:
 
 ```
 mass at start + photosynthesis + eaten from plants + eaten from animals
-  − basal − thinking − moving − attacking − reproduction cost − given to children
+  − basal − thinking − moving − attacking − reproduction cost − given to children − bitten by predators
   = its mass now, or the mass it had when it died
 ```
 
@@ -92,14 +92,14 @@ mass at start + photosynthesis + eaten from plants + eaten from animals
 | Photosynthesis, eaten from plants and from animals | Cell or prey → creature, after the [assimilation efficiency](#assimilation-efficiency) |
 | Basal, thinking, moving, attacking, reproduction cost (`totalBasal` … `totalReproductionCost`) | Creature → cloud |
 | Given to children (`totalGivenToChildren`) | Creature → its children |
-| Mass at death (`massAtDeath`) | Creature → its cell, minus what its predator took (`takenByPredator`) |
+| Bitten by predators (`takenByPredator`) | Creature → its predators (what they assimilate) and the cloud (the rest) |
+| Mass at death (`massAtDeath`) | Creature → its cell |
 
-Two flows stay outside the sum, because they never go through the creature's mass:
+One flow stays outside the sum, because it never goes through the creature's mass:
 
 - **`totalNotAssimilated`**: what it took from its cell or its prey but sent to the cloud, the share above its assimilation efficiency. What it took is this plus what it gained.
-- **`takenByPredator`**: for a creature that was eaten, how much of its mass at death the predator took (assimilated or not). The rest returned to its cell.
 
-`massAtDeath` is the mass when it died: for a prey, before the predator took anything; for a creature that ran out of mass, 0. The test `MassBalance.test.ts` checks that the balance of every creature ends at its real mass.
+`massAtDeath` is the mass when it died: 0 for a creature that ran out of mass or whose last mass a bite took. The test `MassBalance.test.ts` checks that the balance of every creature ends at its real mass.
 
 ### Assimilation efficiency
 
@@ -111,10 +111,10 @@ Not everything a creature takes becomes its own mass. `ASSIMILATION_EFFICIENCY` 
 The rest goes to the cloud, like the mass spent on metabolism: it is the energy lost between trophic levels. It does not go to the cell, which would water the plants right next to the creature that ate.
 
 - With 1 (the startup value, and the value of any trophic level or source missing from a file) everything becomes mass, as before the setting existed.
-- With 0 the creature takes nothing: an animal with photosynthesis 0 cannot photosynthesise, and an attacker with prey 0 kills its prey without gaining anything, so all the prey's mass returns to its cell.
+- With 0 the creature takes nothing: an animal with photosynthesis 0 cannot photosynthesise, and an attacker with prey 0 does not harm its prey (it only pays the cost of the attack).
 - Values are kept between 0 and 1.
-- **Uptake and efficiency are separate.** The uptake stays as it was (`MASS_WATER_TO_MASS_PER_STEP` per step, or the whole prey), and the efficiency is applied to what is taken. So a plant with efficiency 0.5 takes the same water from its cell but grows half as fast.
-- **The maximum mass applies after the efficiency.** A creature takes only as much as fits below its maximum mass once assimilated. Near the maximum, an animal with prey efficiency 0.5 and room for 1 takes 2 of the prey: it gains 1, 1 goes to the cloud, and the rest of the prey returns to the prey's cell.
+- **Uptake and efficiency are separate for photosynthesis.** The uptake stays as it was (`MASS_WATER_TO_MASS_PER_STEP` per step), and the efficiency is applied to what is taken. So a plant with efficiency 0.5 takes the same water from its cell but grows half as fast.
+- **The maximum mass applies after the efficiency.** A creature takes only as much as fits below its maximum mass once assimilated: room / efficiency, where the room is its maximum mass minus its mass. An animal with prey efficiency 0.5 and room for 1 bites 2 of the prey: it gains 1, 1 goes to the cloud, and the prey keeps the rest.
 - Creatures of genus `unknown` have neither photosynthesis nor attack genes, so they have no row.
 - Files saved before animals had a size (format 5) had one row for animals (`attack_plant`): it loads as the row of both small and large animals.
 
@@ -134,8 +134,11 @@ The **Reproduction** action creates a child during the generation, at most `REPR
 
 **Attack** fires when its output is above `ACTION_ATTACK_OFFSET` (0.6) and one of the 4 neighbouring cells (N, E, S, W) holds a creature the attacker can eat: alive, of a trophic level in the attacker's **diet** (see below), and with at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` (half) of the attacker's mass. If several can be eaten, one is chosen at random; neighbours that cannot be eaten are skipped, and with none the action does nothing. Plants never eat. The attack:
 
-1. costs `ATTACK_COST_PER_MASS × birth mass`, whether it succeeds or not. Whether the prey can be eaten is decided before paying it. There is no minimum mass to attack: a creature lighter than that cost dies trying, of `basalConsumption` (out of mass), before it eats, so the prey survives;
-2. kills the target, and the attacker gains the target's mass, up to its maximum mass, times its [assimilation efficiency](#assimilation-efficiency) for prey.
+1. **bites** the target: it takes from it what it lacks to reach its maximum mass, room / efficiency, where the room is its maximum mass minus its mass and the efficiency its [assimilation efficiency](#assimilation-efficiency) for prey, or the whole prey if that is less. It gains the efficiency of what it takes, so it ends at its maximum mass unless the prey had less; the rest goes to the cloud;
+2. the target keeps what was not taken, and dies (`attacked`) only if it is left without mass. A creature at its maximum mass takes nothing;
+3. then costs `ATTACK_COST_PER_MASS × birth mass`, whether it bit or not. It is paid after eating, so a creature at its maximum mass ends a little below it. There is no minimum mass to attack: a creature lighter than that cost, after its bite, dies of `basalConsumption` (out of mass).
+
+Without metabolism mass never changes, so the first bite kills the target.
 
 The diet depends only on the [trophic level](#genus-and-trophic-level) ([DIET in genus.ts](../../simulation/creature/genus.ts)):
 
@@ -185,7 +188,7 @@ A creature dies when:
 
 - its mass reaches 0 (metabolism only);
 - its health reaches 0. Nothing lowers health at present;
-- it is killed by an attack;
+- a bite leaves it without mass;
 - it is older than its own maximum age, **Maximum age** ± `BIRTH_VARIATION` (in generational runs, only when it is shorter than the generation).
 
 When it dies, its remaining mass goes back to its cell as water, and it is removed from the grid. In the classic model creatures do not die during a generation: they simply fail to be selected at the end.
@@ -200,9 +203,10 @@ Each creature keeps these values. Nothing in the simulation reads them; they are
 | `birthGen` | The generation it was born in. `stepBirth` is the step within that generation. |
 | `childrenCount` | How many creatures got their genome from it. |
 | `attackCount` | Attack actions executed. |
-| `plantKillCount`, `animalKillCount` | Prey killed, split by the prey's genus like the mass eaten: plants, and the other genera (small animals for a large animal, `unknown` for a small one). `killCount` is their sum. |
+| `plantBiteCount`, `animalBiteCount` | Bites that took mass from a prey, split by the prey's genus like the mass eaten: plants, and the other genera (small animals for a large animal, `unknown` for a small one). |
+| `plantKillCount`, `animalKillCount` | Of those bites, the ones that left the prey without mass, so killed it. `killCount` is their sum. |
 | `waterFromPhotosynthesis` | Total mass gained by Photosynthesis: the water taken from its cell times the [assimilation efficiency](#assimilation-efficiency). |
-| `waterFromPlants`, `waterFromAnimals` | Total mass gained from the prey it killed, split by the prey's genus: plants, and the other genera (small animals, or `unknown`). Each is what fitted below its maximum mass, times the assimilation efficiency. The rest of the prey returns to the prey's cell. |
+| `waterFromPlants`, `waterFromAnimals` | Total mass gained from its bites, split by the prey's genus: plants, and the other genera (small animals, or `unknown`). Each bite gains what fitted below its maximum mass. |
 | `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass, also by the cost of an attack), `attacked`, `health`, `replaced` (another creature was [placed on its cell](../user/lab.md#placing-creatures-on-the-world)). Creatures replaced at the end of a generation never die, so these stay `null`. |
 | `killedBySpecies` | For `attacked`, the species of the attacker. |
 

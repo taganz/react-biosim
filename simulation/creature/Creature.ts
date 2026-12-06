@@ -74,7 +74,10 @@ export default class Creature {
   spawnZone : number | null = null;
   childrenCount : number = 0;
   attackCount : number = 0;          // every attack action, including the ones without enough mass
-  // prey killed, split like the mass eaten: plants and other animals
+  // bites that took mass from a prey, and prey left without mass by its bite (killed), split like
+  // the mass eaten: plants and other animals
+  plantBiteCount : number = 0;
+  animalBiteCount : number = 0;
   plantKillCount : number = 0;
   animalKillCount : number = 0;
   thinkCount : number = 0;           // steps in which the brain ran
@@ -267,7 +270,7 @@ export default class Creature {
   //TODO actionInputValue es sempre 1?
   attack(actionInputValue: number, targetDirection: Direction4) {
     this.attackCount++;
-    // a kill is counted by CreatureAttack.eat, which knows the genus of the prey
+    // bites and kills are counted by CreatureAttack.eat, which knows the genus of the prey
     this._attack.attack(actionInputValue, targetDirection);
     // its cost can leave it without mass: out of mass, like basal consumption
     if (!this.isAlive) this.die("basalConsumption");

@@ -120,6 +120,9 @@ export function MassBalanceFields({ balance, eatsPrey, endLabel, realMass }: Mas
       <Field label="− Reproduction">
         {`${formatMass(reproduction)} (cost ${formatMass(balance.reproductionCost)}, given to children ${formatMass(balance.givenToChildren)})`}
       </Field>
+      {balance.takenByPredator > 0 && (
+        <Field label="− Bitten by predators">{formatMass(balance.takenByPredator)}</Field>
+      )}
       <Field label={endLabel}>
         {formatMass(balance.end)}
         {realMass !== undefined && Math.abs(balance.end - realMass) > 0.005 && (
@@ -127,9 +130,6 @@ export function MassBalanceFields({ balance, eatsPrey, endLabel, realMass }: Mas
         )}
       </Field>
       <Field label="Not assimilated">{`${formatMass(balance.notAssimilated)} (taken, but sent to the cloud)`}</Field>
-      {balance.takenByPredator > 0 && (
-        <Field label="Taken by predator">{`${formatMass(balance.takenByPredator)} (of the mass at death; the rest returned to its cell)`}</Field>
-      )}
     </>
   );
 }

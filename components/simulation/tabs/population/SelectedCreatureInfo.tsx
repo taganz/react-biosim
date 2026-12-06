@@ -143,8 +143,8 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           {eatsPrey && (
             <>
               <Field label="Attacks">{creature.attackCount}</Field>
-              <Field label="Kills of plants">{creature.plantKillCount}</Field>
-              <Field label="Kills of animals">{creature.animalKillCount}</Field>
+              <Field label="Bites (kills) of plants">{`${creature.plantBiteCount} (${creature.plantKillCount})`}</Field>
+              <Field label="Bites (kills) of animals">{`${creature.animalBiteCount} (${creature.animalKillCount})`}</Field>
             </>
           )}
         </Group>

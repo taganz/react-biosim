@@ -366,6 +366,8 @@ export default class WorldGenerations {
     creature.thinkCount = source.thinkCount;
     creature.childrenCount = source.childrenCount;
     creature.attackCount = source.attackCount;
+    creature.plantBiteCount = source.plantBiteCount;
+    creature.animalBiteCount = source.animalBiteCount;
     creature.plantKillCount = source.plantKillCount;
     creature.animalKillCount = source.animalKillCount;
     creature.waterFromPhotosynthesis = source.waterFromPhotosynthesis;

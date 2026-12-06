@@ -95,6 +95,8 @@ describe("continuous simulation type", () => {
     start("generational", 1000);
     const generations = worldController.generations;
     generations.maxAge = generations.currentCreatures[0]._age + 2;
+    // without the birth variation, so that all of them die in the same step
+    for (const creature of generations.currentCreatures) creature.maxAgeFactor = 1;
     for (let i = 0; i < 3; i++) generations.step();
     expect(generations.currentCreatures.every((c) => c.isAlive)).toBe(true);
 

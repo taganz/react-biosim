@@ -51,7 +51,7 @@ describe("mass balance", () => {
       return worldController.generations.newCreature(position, true, genome);
     }
 
-    test("the prey's balance ends at its mass before being eaten", () => {
+    test("a prey eaten whole ends its balance at 0, the bite as a loss", () => {
       const attacker = spawn("animal", [2, 2]);
       const prey = spawn("plant", [3, 2]);
       const preyMass = prey.mass;
@@ -59,14 +59,27 @@ describe("mass balance", () => {
       attacker.attack(1, attacker.findPreyDirection());
 
       expect(prey.isAlive).toBe(false);
-      expect(prey._mass.massAtDeath).toBeCloseTo(preyMass);
-      expect(prey._mass.takenByPredator).toBeGreaterThan(0);
+      expect(prey._mass.massAtDeath).toBe(0);
+      expect(prey._mass.takenByPredator).toBeCloseTo(preyMass);
       expectBalanced(prey);
       expectBalanced(attacker);
       // of what it took, 60 % became mass and the rest went to the cloud
       const taken = prey._mass.takenByPredator;
       expect(attacker.waterFromPlants).toBeCloseTo(taken * 0.6);
       expect(attacker._mass.totalNotAssimilated).toBeCloseTo(taken * 0.4);
+    });
+
+    test("a prey that survives a bite stays balanced", () => {
+      const attacker = spawn("animal", [2, 2]);
+      const prey = spawn("plant", [3, 2]);
+      attacker._mass._mass = attacker._mass._maxMass - 0.3;
+      prey._mass.setStartMass(2);
+
+      attacker.attack(1, attacker.findPreyDirection());
+
+      expect(prey.isAlive).toBe(true);
+      expect(prey._mass.takenByPredator).toBeCloseTo(0.3 / 0.6);
+      expectBalanced(prey);
     });
 
     test("photosynthesis counts what it does not assimilate", () => {

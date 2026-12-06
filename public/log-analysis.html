@@ -598,8 +598,8 @@ const Report = (() => {
 
   // ---------- species ----------
 
-  // NotAssimilated and TakenByPredator are outside the sum, and missing in logs from before December 2026
-  const BALANCE = ["Start", "Photosynthesis", "FromPlants", "FromAnimals", "Basal", "Thinking", "Moving", "Attacking", "ReproductionCost", "GivenToChildren", "End", "NotAssimilated", "TakenByPredator"];
+  // TakenByPredator (the bites of predators) is a loss in the sum; NotAssimilated is outside it. Both are missing in logs from before December 2026
+  const BALANCE = ["Start", "Photosynthesis", "FromPlants", "FromAnimals", "Basal", "Thinking", "Moving", "Attacking", "ReproductionCost", "GivenToChildren", "TakenByPredator", "End", "NotAssimilated"];
   const COSTS = ["Basal", "Thinking", "Moving", "Attacking", "ReproductionCost"];
   const COST_LABEL = ["basal (genes)", "thinking (sensors and actions)", "moving", "attacking", "reproducing"];
   const DEATHS = ["Old", "BasalConsumption", "Attacked", "Health"];
@@ -639,7 +639,7 @@ const Report = (() => {
   }
 
   const LIVING_COLS = ["avgAge", "avgMass", "avgDistance", "avgStepsStopped", "pctCanMove", "pctCanReproduce"];
-  const PER_CREATURE_COLS = ["avgChildren", "avgPlantKills", "avgAnimalKills", "avgAttacks", "avgPhotosynthesis", "avgFromPlants", "avgFromAnimals", ...BALANCE.map((b) => `avgMass${b}`)];
+  const PER_CREATURE_COLS = ["avgChildren", "avgPlantBites", "avgAnimalBites", "avgPlantKills", "avgAnimalKills", "avgAttacks", "avgPhotosynthesis", "avgFromPlants", "avgFromAnimals", ...BALANCE.map((b) => `avgMass${b}`)];
 
   /** columns of older logs */
   function colValue(row, col) {
@@ -1473,7 +1473,7 @@ const Report = (() => {
         ...COSTS.map((c, i) => ({ label: COST_LABEL[i].replace(/ \(.*\)/, ""), value: m(c), color: `var(--c-${i + 1})` })),
         { label: "to children", value: m("GivenToChildren"), color: "var(--d-2)" },
         { label: "taken by predators", value: taken, color: "var(--large)" },
-        { label: "kept, or back to the cell", value: Math.max(0, m("End") - taken), color: "var(--fg)" },
+        { label: "kept, or back to the cell", value: m("End"), color: "var(--fg)" },
       ];
       return sankey(`${genusLabel(g)}: mass of the mean creature`, inputs, outputs, { label: "to the cloud", value: m("NotAssimilated"), color: "var(--lost)" });
     });
@@ -2391,15 +2391,16 @@ const Lab = (() => {
           const canEatMass = m >= d.minEat;
           if (rng) {
             if (rng() < x.patt) {
+              // a bite, up to its maximum mass, and then the cost of the attack
               const found = rng() < x.pprey;
+              if (found && canEatMass) { const e = eatCap(m); m += e; T.eaten += e; }
               const c3 = Math.min(m, d.atry); m -= c3; T.attack += c3;
               if (m <= 0) { death = s; cause = "starved"; mass[s] = 0; break; }
-              if (found && canEatMass) { const e = eatCap(m); m += e; T.eaten += e; }
             }
           } else {
+            if (canEatMass) { const e = x.patt * x.pprey * eatCap(m); m += e; T.eaten += e; }
             const c3 = Math.min(m, x.patt * d.atry); m -= c3; T.attack += c3;
             if (m <= 0) { death = s; cause = "starved"; mass[s] = 0; break; }
-            if (canEatMass) { const e = x.patt * x.pprey * eatCap(m); m += e; T.eaten += e; }
           }
         }
       }
@@ -2922,7 +2923,7 @@ const Lab = (() => {
       group("Body", [has("avgMass") ? field("Mass (average of the living)", mass("avgMass")) : "", field("Mass at birth (mean in the .sim)", s.massAtBirth == null ? "—" : fmt(s.massAtBirth, 3)),
         has("pctCanMove") ? field("Enough mass to move (of the living)", `${f2("pctCanMove", 0)}%`) : "", has("pctCanReproduce") ? field("Enough mass to reproduce (of the living)", `${f2("pctCanReproduce", 0)}%`) : ""]),
       has("avgDistance") ? group("Movement (average of the living)", [field("Distance index", f2("avgDistance", 1)), field("Steps stopped", f2("avgStepsStopped", 1))]) : "",
-      group("Activity (average per creature, dead or alive)", [field("Children", f2("avgChildren")), ...(eatsPrey ? [field("Attacks", f2("avgAttacks")), field("Kills of plants", f2("avgPlantKills")), field("Kills of animals", f2("avgAnimalKills"))] : [])]),
+      group("Activity (average per creature, dead or alive)", [field("Children", f2("avgChildren")), ...(eatsPrey ? [field("Attacks", f2("avgAttacks")), field("Bites (kills) of plants", `${f2("avgPlantBites")} (${f2("avgPlantKills")})`), field("Bites (kills) of animals", `${f2("avgAnimalBites")} (${f2("avgAnimalKills")})`)] : [])]),
       has("avgMassStart") ? group("Mass balance (average per creature, dead or alive)", [
         field("Mass at start", mass("avgMassStart")), field("+ Photosynthesis", mass("avgMassPhotosynthesis")),
         ...(eatsPrey ? [field("+ Eaten from plants", mass("avgMassFromPlants")), field("+ Eaten from animals", mass("avgMassFromAnimals"))] : []),
@@ -2931,8 +2932,8 @@ const Lab = (() => {
         sub("thinking", mass("avgMassThinking")), sub("moving", mass("avgMassMoving")), ...(eatsPrey ? [sub("attacking", mass("avgMassAttacking"))] : []),
         field("− Reproduction", fmt((v("avgMassReproductionCost") ?? 0) + (v("avgMassGivenToChildren") ?? 0), 3)),
         sub("cost", mass("avgMassReproductionCost")), sub("given to children", mass("avgMassGivenToChildren")),
-        field("= Mass now or at death", mass("avgMassEnd")), field("Not assimilated", mass("avgMassNotAssimilated")),
-        ...((v("avgMassTakenByPredator") ?? 0) > 0 ? [field("Taken by predator", mass("avgMassTakenByPredator"))] : [])]) : "",
+        ...((v("avgMassTakenByPredator") ?? 0) > 0 ? [field("− Bitten by predators", mass("avgMassTakenByPredator"))] : []),
+        field("= Mass now or at death", mass("avgMassEnd")), field("Not assimilated", mass("avgMassNotAssimilated"))]) : "",
       has("avgAgeAtDeath") ? group("Deaths", [field("Average age", f2("avgAgeAtDeath", 1)), ...DEATH_CAUSES.filter(([k]) => has(k)).map(([k, l]) => field(l, `${f2(k, 0)}%`))]) : "",
       group("Brain", [field("Genes", f2("genomeSize", 0)), field("Sensors used", esc((row.usedSensors || "—").replaceAll("|", ", "))), field("Actions used", esc((row.usedActions || "—").replaceAll("|", ", ")))]),
     ];
@@ -3344,7 +3345,7 @@ const Compare = (() => {
       ...L.COSTS.map((k, i) => ({ label: `  ${L.COST_LABEL[i]}`, value: (s) => balance(s, k), d: 2, sub: (s) => share(balance(s, k), costs(s)) === null ? "" : `${pct(share(balance(s, k), costs(s)))} of the costs` })),
       { label: "Given to children", value: (s) => balance(s, "GivenToChildren"), d: 2 },
       { label: "Not assimilated", value: (s) => balance(s, "NotAssimilated"), d: 2, better: "low", tip: "Taken from the cell or the prey but sent to the cloud" },
-      { label: "Taken by predators", value: (s) => balance(s, "TakenByPredator"), d: 2, better: "low" },
+      { label: "Bitten by predators", value: (s) => balance(s, "TakenByPredator"), d: 2, better: "low", tip: "Mass that predators took from it, in bites that killed it or not" },
       { label: "Net before reproducing", value: (s) => { const g = gains(s); return g === null ? null : g - sumOf(s, ["Basal", "Thinking", "Moving", "Attacking"]); }, d: 2, better: "high",
         tip: "Gained minus basal, thinking, moving and attacking: what is left to grow and reproduce" },
       { label: "Children per mass gained", value: (s) => { const g = gains(s), c = perCreature(s, "avgChildren"); return g > 0 && c !== null ? c / g : null; }, d: 3, better: "high",
@@ -3355,8 +3356,10 @@ const Compare = (() => {
       { label: "Steps stopped", value: (s) => living(s, "avgStepsStopped"), d: 1, tip: "Steps without moving since its last move" },
       { label: "Can move", value: (s) => living(s, "pctCanMove"), d: 0, unit: "%" },
       { label: "Attacks per creature", value: (s) => perCreature(s, "avgAttacks"), d: 2 },
-      { label: "Plants eaten per creature", value: (s) => perCreature(s, "avgPlantKills"), d: 2 },
-      { label: "Animals eaten per creature", value: (s) => perCreature(s, "avgAnimalKills"), d: 2 },
+      { label: "Plant bites per creature", value: (s) => perCreature(s, "avgPlantBites"), d: 2 },
+      { label: "Animal bites per creature", value: (s) => perCreature(s, "avgAnimalBites"), d: 2 },
+      { label: "Plants killed per creature", value: (s) => perCreature(s, "avgPlantKills"), d: 2 },
+      { label: "Animals killed per creature", value: (s) => perCreature(s, "avgAnimalKills"), d: 2 },
       { label: "Attacks that kill", value: (s) => { const a = perCreature(s, "avgAttacks"); return a > 0 ? (((perCreature(s, "avgPlantKills") ?? 0) + (perCreature(s, "avgAnimalKills") ?? 0)) / a) * 100 : null; }, d: 0, unit: "%", better: "high" },
     ] });
     if (stats) {

@@ -52,7 +52,7 @@ The report has these sections:
 - **Mutations that work**: each daughter species compared with its parent.
 - **Changes of the dominant species**.
 - **Complexity over time**: genes, connections left after pruning, internal neurons, share of environment and clock sensors, and number of distinct behaviours.
-- **Mass flows**: a Sankey for each trophic level, with the mean creature of every species weighted by its creatures. Left, what came in (mass at start, photosynthesis, eaten from plants and from animals); right, what went out (each cost, given to children, taken by predators, and the rest, still in the living or returned to the cell by the dead). Over the creature, what it took but did not assimilate, which goes straight to the cloud. Logs without `avgMassNotAssimilated` and `avgMassTakenByPredator` (before December 2026) show no such band, and what predators took stays in the last flow.
+- **Mass flows**: a Sankey for each trophic level, with the mean creature of every species weighted by its creatures. Left, what came in (mass at start, photosynthesis, eaten from plants and from animals); right, what went out (each cost, given to children, taken by predators, and the rest, still in the living or returned to the cell by the dead). Over the creature, what it took but did not assimilate, which goes straight to the cloud. Logs without `avgMassNotAssimilated` (before December 2026) show no such band. In logs from before bites, the last flow also holds what predators took.
 - **Mass balance** of the main species.
 - With the creatures file, **who eats whom** and the **variation within species**.
 
@@ -100,8 +100,8 @@ The comparison reads one run at a time, as the report splits them (**Run**); add
   - **Brain and genome**: genes, effective connections, internal neurons, share of environment and clock sensors, sensors and actions (in bold, the ones not every compared species uses), and the circuit.
   - **Demography**: born and died per generation, children per creature, age of the living and at death, turnover (deaths per creature-generation) and the share that can reproduce.
   - **Survival**: the causes of death, the main one and the share of each, and health.
-  - **Mass and energy**: the mass of the living, at start, gained (and from where) and spent (and on what), given to children, not assimilated, taken by predators, what is left before reproducing, and children per mass gained.
-  - **Behaviour**: distance covered, steps stopped, the share that can move, attacks, plants and animals eaten per creature and the share of attacks that kill.
+  - **Mass and energy**: the mass of the living, at start, gained (and from where) and spent (and on what), given to children, not assimilated, bitten by predators, what is left before reproducing, and children per mass gained.
+  - **Behaviour**: distance covered, steps stopped, the share that can move, attacks, bites and kills of plants and of animals per creature, and the share of attacks that kill.
   - **Creatures file**, with the creatures file: creatures in the file, the share that had children, the mass at birth and its variation, the age at death (median and the central 80%), the share eaten, by whom, and what it eats.
 
   Where a higher or lower value is better, the best is green and the worst red. **Reference**, under a species, shows the others as differences from it. A name with a dotted line explains itself on hover. **Download the comparison** saves the table as a CSV, with a column per species.

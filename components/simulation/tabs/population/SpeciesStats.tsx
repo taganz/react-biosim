@@ -97,8 +97,8 @@ export default function SpeciesStats({ species }: Props) {
             {eatsPrey && (
               <>
                 <Field label="Attacks">{perCreature.attacks.toFixed(2)}</Field>
-                <Field label="Kills of plants">{perCreature.plantKills.toFixed(2)}</Field>
-                <Field label="Kills of animals">{perCreature.animalKills.toFixed(2)}</Field>
+                <Field label="Bites (kills) of plants">{`${perCreature.plantBites.toFixed(2)} (${perCreature.plantKills.toFixed(2)})`}</Field>
+                <Field label="Bites (kills) of animals">{`${perCreature.animalBites.toFixed(2)} (${perCreature.animalKills.toFixed(2)})`}</Field>
               </>
             )}
           </Group>

@@ -16,12 +16,12 @@ export type MassBalance = {
   attacking: number;
   reproductionCost: number;
   givenToChildren: number;
-  /** start plus the gains minus the costs: its mass, or the mass it had when it died */
+  /** taken from it by the bites of predators: a loss, like the costs */
+  takenByPredator: number;
+  /** start plus the gains minus the costs and the bites: its mass, or the mass it had when it died */
   end: number;
   /** not part of the sum: taken from its cell or its prey but sent to the cloud, never through its mass */
   notAssimilated: number;
-  /** not part of the sum: of the mass it had when it died, what its predator took (the rest returned to its cell) */
-  takenByPredator: number;
 };
 
 /** the mass the balance must end at: its mass if alive, the mass it had when it died otherwise */
@@ -42,13 +42,13 @@ export function creatureMassBalance(creature: Creature): MassBalance {
     attacking: mass.totalAttacking,
     reproductionCost: mass.totalReproductionCost,
     givenToChildren: mass.totalGivenToChildren,
+    takenByPredator: mass.takenByPredator,
   };
   return {
     ...balance,
     end: balance.start + balance.photosynthesis + balance.fromPlants + balance.fromAnimals - balance.basal - balance.thinking
-      - balance.moving - balance.attacking - balance.reproductionCost - balance.givenToChildren,
+      - balance.moving - balance.attacking - balance.reproductionCost - balance.givenToChildren - balance.takenByPredator,
     notAssimilated: mass.totalNotAssimilated,
-    takenByPredator: mass.takenByPredator,
   };
 }
 
@@ -68,7 +68,7 @@ export type SpeciesStats = {
   } | null;
   /** averages of every known creature, dead or alive; null when there are none */
   perCreature: {
-    children: number; plantKills: number; animalKills: number; attacks: number; photosynthesis: number; fromPlants: number; fromAnimals: number;
+    children: number; plantBites: number; animalBites: number; plantKills: number; animalKills: number; attacks: number; photosynthesis: number; fromPlants: number; fromAnimals: number;
     /** the average of each line of the mass balance */
     balance: MassBalance;
   } | null;
@@ -209,6 +209,8 @@ export function speciesStatsOf(living: readonly Creature[], dead: readonly Creat
     } : null,
     perCreature: known.length > 0 ? {
       children: average(known, known.length, (creature) => creature.childrenCount),
+      plantBites: average(known, known.length, (creature) => creature.plantBiteCount),
+      animalBites: average(known, known.length, (creature) => creature.animalBiteCount),
       plantKills: average(known, known.length, (creature) => creature.plantKillCount),
       animalKills: average(known, known.length, (creature) => creature.animalKillCount),
       attacks: average(known, known.length, (creature) => creature.attackCount),

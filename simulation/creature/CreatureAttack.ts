@@ -50,39 +50,48 @@ export default class CreatureAttack {
         return neighbours4Direction[preyNeighbours[count === 1 ? 0 : randomInt(count)]];
     }
 
-    // returns preyMass or 0 if prey not killed
+    // a bite of the prey in the direction given, then the cost of the attack, paid after eating:
+    // a creature at its maximum mass takes nothing and only pays. Returns the mass gained
    attack(actionInputValue: number, targetDirection: Direction4) : number {
     const preyPosition = this.grid.cellOffsetDirection4(this.creature.position, targetDirection);
-    if (preyPosition != null) {
-        const prey = this.grid.cell(preyPosition[0], preyPosition[1]).creature;
-        // check before paying the cost: it could leave the attacker too light for the prey it found
-        const canEat = this.canEat(prey);
-        this.creature._mass.consumeForAttack(this.creature.massAtBirth * this.worldControllerData.ATTACK_COST_PER_MASS);
-        // a cost that uses up its mass kills it before it eats (Creature.attack records the death)
-        if (!canEat || !this.creature.isAlive) {
-            return 0;
-        }
-        return this.eat(prey!);
-    } else {
+    if (preyPosition == null) {
         console.log("attack preyPosition null", this.creature.position, targetDirection);
         return 0;
     }
-
+    const prey = this.grid.cell(preyPosition[0], preyPosition[1]).creature;
+    const gained = this.canEat(prey) ? this.eat(prey!) : 0;
+    // a cost that uses up its mass kills it (Creature.attack records the death)
+    this.creature._mass.consumeForAttack(this.creature.massAtBirth * this.worldControllerData.ATTACK_COST_PER_MASS);
+    return gained;
    }
 
-   // kills the prey and takes its mass; returns the mass the prey had
+   // bites the prey (CreatureMass.eat), and kills it if it is left without mass; returns the mass gained
    eat(prey: Creature) : number {
-        const preyMass = prey.mass;
-        const eaten = this.creature._mass.eat(prey._mass);
-        if (prey._genus === "plant") {
-            this.creature.waterFromPlants += eaten;
-            this.creature.plantKillCount++;
-        } else {
-            this.creature.waterFromAnimals += eaten;
-            this.creature.animalKillCount++;
+        const plant = prey._genus === "plant";
+        // without metabolism mass does not change: the prey dies at the first bite
+        if (!this.creature._mass._metabolismEnabled) {
+            this.countBite(plant, true);
+            prey.killedByAttack(this.creature.speciesId);
+            return 0;
         }
-        prey.killedByAttack(this.creature.speciesId);
-        return preyMass;
+        const gained = this.creature._mass.eat(prey._mass);
+        if (gained <= 0) return 0;
+        if (plant) this.creature.waterFromPlants += gained;
+        else this.creature.waterFromAnimals += gained;
+        const killed = prey.mass <= 0;
+        this.countBite(plant, killed);
+        if (killed) prey.killedByAttack(this.creature.speciesId);
+        return gained;
+   }
+
+   private countBite(plant: boolean, killed: boolean) {
+        if (plant) {
+            this.creature.plantBiteCount++;
+            if (killed) this.creature.plantKillCount++;
+        } else {
+            this.creature.animalBiteCount++;
+            if (killed) this.creature.animalKillCount++;
+        }
    }
 
 }
