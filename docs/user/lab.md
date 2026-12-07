@@ -1,8 +1,8 @@
 # Lab
 
-The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list is kept in this browser (localStorage), so it is still there after reloading the page or loading another scenario. Nothing in the lab changes the simulation until a species is sent to the scenario or placed on the world.
+The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list is kept in this browser (localStorage), so it is still there after reloading the page or loading another scenario. The species marked **Generation 1** are those generation 1 starts with in the *Default Species* strategy. Nothing else in the lab changes the simulation until a species is placed on the world.
 
-The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
+The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and [labGeneration1.ts](../../simulation/lab/labGeneration1.ts), and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
 
 ## Bringing species into the lab
 
@@ -10,11 +10,14 @@ The flask button sends a copy of a genome to the lab, where it is added at the e
 
 | Where | What it sends | Name in the lab |
 | --- | --- | --- |
-| Scenario → *Species of generation 1* | an entry of `POPULATION_DEFAULT_SPECIES` of the draft | its name |
 | Scenario → *Top species in the loaded file* | a species of the last loaded file | the file and its place in the list |
 | Population → the selected species | the genome of the species in the running world | `Species <id>` |
 
 The button shows a tick once it has sent the species; clicking it again sends another copy.
+
+**Import species from a .sim file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are) and lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved from *My scenarios*), its species of generation 1 with their names. When it has both, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest.
+
+Species also come in on their own: when a loaded file, or a config, has species of generation 1 that are not in the lab, they are added to it, marked (see [Generation 1](#generation-1)).
 
 ## Sensors, actions and Max neurons
 
@@ -26,10 +29,21 @@ Each species has its own **Max neurons**, taken from where it came from. Changin
 
 Each species shows its colour and genus as the scenario would give them, its number of genes, its Max neurons and where it came from. Click a species to edit it. Its buttons:
 
-- **→** sends a copy to the species of generation 1 (*Default Species* strategy, `POPULATION_DEFAULT_SPECIES` of the draft), with share 1 and the name it has in the lab. If the species uses sensors, actions or neurons the scenario does not enable, a box lists them first, and **Enable and send** enables them in the draft, raises **Max neurons** if needed and sends it. The species of generation 1 and the plant genes already in the draft are rewritten so they keep their brains. Like every change in the Scenario tab, it applies with **Restart**. The copy does not follow later edits in the lab.
 - **Place** (pin) starts [placing creatures](#placing-creatures-on-the-world) of the species on the world.
 - **Duplicate** adds a copy below it.
-- **Delete** removes it from the lab, after asking.
+- **Delete** removes it from the lab, after asking. A marked species also leaves generation 1.
+
+Under the buttons, the **Generation 1** box marks the species for generation 1; see below.
+
+## Generation 1
+
+The *Default Species* population strategy (Scenario → Generations) starts generation 1 from the species ticked **Generation 1** in the lab. A box at the top of the tab says how many are marked, and warns when the scenario uses another strategy (the marked species are then not used) or uses this one with none marked (generation 1 then gets random genomes).
+
+- Ticking **Generation 1** gives the species a **Share** of 1, with the number and percentage of creatures of generation 1 it gets next to it. Each marked species gets creatures in proportion to its share: 2 gets twice as many as 1, 0 gets none ([details](../reference/population-and-selection.md#default-species-defaultspeciespopulation)). Unticking it takes it out.
+- If the species uses sensors, actions or neurons the scenario does not enable, ticking it first shows a box that lists them, and **Enable and mark** enables them in the Scenario tab, raises **Max neurons** if needed and marks it. The marked species and the plant genes already there are rewritten so they keep their brains.
+- The Scenario tab keeps a copy of the marked species (`POPULATION_DEFAULT_SPECIES`), which is what is saved in `.sim` files and read by the headless runner. Edits in the lab go to it: the name, the genes and Max neurons. If an edit, or a change of the enabled sensors and actions in the Scenario tab, leaves the scenario without something a marked species uses, its generation 1 copy loses those genes and a box offers **Enable in the scenario**.
+- Like every change in the Scenario tab, marking, unmarking, a share or an edit of a marked species applies with **Restart**.
+- Loading a file links its species of generation 1 to the lab species with the same genes, and adds the others to the lab, marked. A file saved in this browser keeps its links as long as the lab species still have the genes of the file.
 
 ## Placing creatures on the world
 
@@ -68,7 +82,7 @@ Every change applies at once, is saved in the browser and redraws the brain. **U
 
 A genome always keeps at least one gene: a change that would delete all of them is refused with a message.
 
-**Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of `POPULATION_DEFAULT_SPECIES` (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted under *Constants* or in another app; genes of a sensor or action the scenario does not enable are left out.
+**Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of `POPULATION_DEFAULT_SPECIES` (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted in a config file of the [headless runner](headless-runner.md) or in another app; genes of a sensor or action the scenario does not enable are left out.
 
 ## Saving the lab in a .sim file
 

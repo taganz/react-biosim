@@ -5,7 +5,7 @@ import WorldController from "@/simulation/world/WorldController";
 import {WorldEvents} from "@/simulation/events/WorldEvents";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
-import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom} from "./store";
+import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom, labSpeciesAtom, syncGeneration1Atom} from "./store";
 import PlaceModeBar from "./PlaceModeBar";
 import { placeOnWorld } from "./placeOnWorld";
 import { showWaterAtom, showRadiationAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
@@ -43,6 +43,11 @@ export default function SimulationCanvas({ className }: Props) {
   const pulseIntensity = useAtomValue(radiationPulseIntensityAtom);
   const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
   const setPlaceMessage = useSetAtom(placeMessageAtom);
+  const labSpecies = useAtomValue(labSpeciesAtom);
+  const syncGeneration1 = useSetAtom(syncGeneration1Atom);
+
+  // the species of generation 1 of the draft are the species marked in the lab: keep them linked
+  useEffect(() => syncGeneration1(), [labSpecies, simulationData, syncGeneration1]);
 
   useEffect(
     function instantiateWorld() {

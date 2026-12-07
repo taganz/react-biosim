@@ -38,4 +38,13 @@ describe("getChangedSections", () => {
     expect(getChangedSections({ ...base, worldObjects: [...base.worldObjects] }, base).size).toBe(0);
     expect([...getChangedSections({ ...base, worldObjects: base.worldObjects.slice(1) }, base)]).toEqual(["world"]);
   });
+
+  it("puts the species of generation 1 in Generations and ignores their names and lab links", () => {
+    const withSpecies = (species: object[]): SimulationData =>
+      ({ ...base, constants: { ...base.constants, POPULATION_DEFAULT_SPECIES: species } } as SimulationData);
+    const applied = withSpecies([{ name: "A", genome: [1, 2] }]);
+    expect(getChangedSections(withSpecies([{ name: "Renamed", genome: [1, 2], labId: "lab-1" }]), applied).size).toBe(0);
+    expect([...getChangedSections(withSpecies([{ name: "A", genome: [1, 3] }]), applied)]).toEqual(["generations"]);
+    expect([...getChangedSections(withSpecies([{ name: "A", genome: [1, 2], share: 2 }]), applied)]).toEqual(["generations"]);
+  });
 });

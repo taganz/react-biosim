@@ -1,8 +1,10 @@
 import { atom } from "jotai";
 import { Gene } from "@/simulation/creature/brain/Genome";
-import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
+import { decodingFromData, GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
 import { LabSpecies, loadLab, saveLab, toLabSpecies } from "@/simulation/lab/labSpecies";
+import { Generation1Entry, linkGeneration1 } from "@/simulation/lab/labGeneration1";
 import { radiationToolAtom } from "./guiControlsAtoms";
+import { simulationDataAtom, worldControllerAtom } from "./worldAtoms";
 
 // The species of the Lab tab, kept in localStorage. They are read on first use, not on mount, so a
 // species sent to the lab before the tab was ever opened is added to the saved ones, not over them.
@@ -76,4 +78,25 @@ export const startPlaceModeAtom = atom(null, (_get, set, mode: PlaceMode) => {
   set(radiationToolAtom, false);
   set(placeMessageAtom, null);
   set(placeModeAtom, mode);
+});
+
+/**
+ * Links the species of generation 1 of the draft (POPULATION_DEFAULT_SPECIES) with the lab, where they
+ * are marked (see linkGeneration1): adds to the lab the ones it lacks and gives the others the name
+ * and genes of their lab species. Run after every change of either; it changes nothing when they agree.
+ */
+export const syncGeneration1Atom = atom(null, (get, set) => {
+  const lab = get(labSpeciesAtom);
+  const draft = get(simulationDataAtom);
+  const entries: Generation1Entry[] = draft.constants?.POPULATION_DEFAULT_SPECIES ?? [];
+  const result = linkGeneration1(lab, entries, decodingFromData(draft.worldGenerationsData), newLabId);
+  if (result.lab !== lab) set(labSpeciesAtom, result.lab.slice());
+  if (result.entries !== entries) {
+    const species = result.entries.slice();
+    // a draft that matched the running simulation still matches it when only names and links changed
+    const controller = get(worldControllerAtom);
+    const onlyLinks = species.every((entry, index) => entry.genome === entries[index].genome);
+    if (controller && controller.simData === draft && onlyLinks) set(simulationDataAtom, controller.setDefaultSpeciesLinks(species));
+    else set(simulationDataAtom, { ...draft, constants: { ...draft.constants, POPULATION_DEFAULT_SPECIES: species } });
+  }
 });

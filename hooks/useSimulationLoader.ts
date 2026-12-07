@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { labSpeciesAtom, loadedSpeciesAtom, newLabId, simulationDataAtom, worldControllerAtom } from "@/components/simulation/store";
 import { loadLab, mergeLab } from "@/simulation/lab/labSpecies";
+import { unlinkChanged } from "@/simulation/lab/labGeneration1";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
 import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
 import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
@@ -25,6 +26,7 @@ export default function useSimulationLoader() {
   const setSimulationData = useSetAtom(simulationDataAtom);
   const setLoadedSpecies = useSetAtom(loadedSpeciesAtom);
   const setLabSpecies = useSetAtom(labSpeciesAtom);
+  const store = useStore();
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
   // only the latest request may change the simulation, in case the user picks another file while one is loading
   const lastRequest = useRef(0);
@@ -47,14 +49,6 @@ export default function useSimulationLoader() {
           action === "startRun"
             ? loadSavedSimulationAndStartRun(worldController, text)
             : loadSavedWorldAndResumeRun(worldController, text);
-        setSimulationData(simulationData);
-        setLoadedSpecies({
-          sourceName,
-          summary: summarizeLoadedSpecies(simulationData),
-          firstGenerationSpecies: firstGenerationSpeciesNames(simulationData),
-          decoding: decodingFromData(simulationData.worldGenerationsData),
-        });
-
         // a file saved with "Include the lab species": they are added to the lab
         let labAdded = 0;
         if (text.includes('"lab"')) {
@@ -67,6 +61,22 @@ export default function useSimulationLoader() {
             });
           }
         }
+
+        // its species of generation 1 keep the link to a lab species only if it has their genes; the
+        // others are found in the lab by their genes or added to it (syncGeneration1Atom)
+        const decoding = decodingFromData(simulationData.worldGenerationsData);
+        const generation1 = simulationData.constants?.POPULATION_DEFAULT_SPECIES;
+        if (generation1?.length) {
+          simulationData.constants = { ...simulationData.constants, POPULATION_DEFAULT_SPECIES: unlinkChanged(store.get(labSpeciesAtom), generation1, decoding) };
+        }
+        setSimulationData(simulationData);
+        setLoadedSpecies({
+          sourceName,
+          summary: summarizeLoadedSpecies(simulationData),
+          firstGenerationSpecies: firstGenerationSpeciesNames(simulationData),
+          decoding,
+        });
+
         const labNote = labAdded > 0 ? ` ${labAdded} lab ${labAdded === 1 ? "species was" : "species were"} added to the Lab tab.` : "";
 
         setStatus({
@@ -82,7 +92,7 @@ export default function useSimulationLoader() {
         setStatus({ state: "error", message: `Could not load ${sourceName}: ${describeError(error)}` });
       }
     },
-    [worldController, setSimulationData, setLoadedSpecies, setLabSpecies]
+    [worldController, setSimulationData, setLoadedSpecies, setLabSpecies, store]
   );
 
   return { status, load };

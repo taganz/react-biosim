@@ -22,7 +22,7 @@ export const CONSTANTS_DEFAULT = {
   GREATEST_MASS_SELECTION_TOP_SURVIVORS : 0.05,
 
   // -- population strategy
-  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number }[],   // genomes of generation 1 in DefaultSpeciesPopulation; share (default 1) weighs how many creatures each gets
+  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, labId?: string }[],   // genomes of generation 1 in DefaultSpeciesPopulation; share (default 1) weighs how many creatures each gets; labId links it to its species of the Lab tab
   POPULATION_DEFAULT_GENUS : [] as GenusProbability[],   // used in RandomFixedGenePopulation, see DEFAULT_GENUS_PROBABILITIES
 
   SIM_CODE_LENGTH : 3,

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { FaArrowRight, FaCheck, FaClone, FaExclamationTriangle, FaTrash } from "react-icons/fa";
+import { FaCheck, FaClone, FaExclamationTriangle, FaTrash } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import TextInput from "@/components/global/inputs/TextInput";
@@ -25,6 +25,9 @@ import {
 } from "@/simulation/lab/labSpecies";
 import { GENUS_LABELS } from "../population/genusLabels";
 import { speciesColor } from "../scenario/speciesColor";
+import { Generation1Entry, entryOf } from "@/simulation/lab/labGeneration1";
+import { creaturesBySpecies, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
+import ImportSpecies from "./ImportSpecies";
 
 const MAX_NEURONS_LIMIT = 128;
 
@@ -36,8 +39,10 @@ function missingText(missing: MissingDecoding, maxNeuronsNow: number): string[] 
   ].filter((line): line is string => !!line);
 }
 
-// The Lab tab: species to edit, kept in the browser. They come from the species of generation 1, from
-// the top species of a loaded file and from the Population tab, and go to the species of generation 1.
+// The Lab tab: species to edit, kept in the browser. They come from the top species of a loaded file,
+// from a .sim file and from the Population tab. The species marked here are those of generation 1 in
+// the Default Species strategy: the scenario keeps a copy of them (POPULATION_DEFAULT_SPECIES, linked by
+// labId and kept up to date by syncGeneration1Atom).
 export default function LabPanel() {
   const [species, setSpecies] = useAtom(labSpeciesAtom);
   const [selectedId, setSelectedId] = useAtom(labSelectedIdAtom);
@@ -50,11 +55,14 @@ export default function LabPanel() {
   const worldController = useAtomValue(worldControllerAtom);
   const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
   const startPlaceMode = useSetAtom(startPlaceModeAtom);
-  // the species sent to generation 1 in this session, to show it
-  const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
   const { copied, copy } = useCopy();
 
   const draft = simulationData.worldGenerationsData;
+  const generation1: Generation1Entry[] = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
+  const usesGeneration1 = draft.populationStrategy.name === "DefaultSpeciesPopulation";
+  // the creatures of generation 1 of each marked species, with the rounding of the strategy
+  const counts = creaturesBySpecies(generation1, draft.initialPopulation);
+  const shareSum = generation1.reduce((sum, item) => sum + speciesShare(item), 0);
   const draftDecoding = useMemo(() => decodingFromData(draft), [draft]);
   const draftContext = useMemo(
     () => editorContext(draft, simulationData.worldControllerData),
@@ -73,11 +81,6 @@ export default function LabPanel() {
     lastTag.current[entry.id] = tag;
     if (!joinsLast) setUndo((prev) => ({ ...prev, [entry.id]: [...(prev[entry.id] ?? []), entry.genes] }));
     update(entry.id, (current) => ({ ...current, genes }));
-    setSent((prev) => {
-      const next = new Set(prev);
-      next.delete(entry.id);
-      return next;
-    });
   };
 
   const undoChange = (entry: LabSpecies) => {
@@ -105,34 +108,49 @@ export default function LabPanel() {
   };
 
   const remove = (entry: LabSpecies) => {
-    if (!window.confirm(`Delete "${entry.name}" from the lab? It cannot be undone.`)) return;
+    const marked = !!entryOf(generation1, entry.id);
+    const question = `Delete "${entry.name}" from the lab?${marked ? " It also leaves the species of generation 1." : ""} It cannot be undone.`;
+    if (!window.confirm(question)) return;
+    if (marked) unmark(entry);
     setSpecies((prev) => prev.filter((item) => item.id !== entry.id));
     if (pending?.id === entry.id) setPending(null);
     if (placeMode?.labId === entry.id) setPlaceMode(null);
   };
 
-  // a copy in the species of generation 1, with the sensors and actions of the draft
-  const sendToDefaultSpecies = (entry: LabSpecies, enable: MissingDecoding | null) => {
+  // marks a species for generation 1: the scenario gets a copy, with the sensors and actions of the draft
+  const mark = (entry: LabSpecies, enable: MissingDecoding | null) => {
     setSimulationData((prev) => {
       const next = enable ? draftWithMissingEnabled(prev, enable) : prev;
+      const list: Generation1Entry[] = next.constants?.POPULATION_DEFAULT_SPECIES ?? [];
+      if (entryOf(list, entry.id)) return next;
       const genes = fromLabSpecies(entry, decodingFromData(next.worldGenerationsData)).genes;
       return {
         ...next,
-        constants: {
-          ...next.constants,
-          POPULATION_DEFAULT_SPECIES: [...(next.constants?.POPULATION_DEFAULT_SPECIES ?? []), { name: entry.name, genome: genes, share: 1 }],
-        },
+        constants: { ...next.constants, POPULATION_DEFAULT_SPECIES: [...list, { name: entry.name, genome: genes, share: 1, labId: entry.id }] },
       };
     });
-    setSent((prev) => new Set(prev).add(entry.id));
     setPending(null);
   };
 
-  const requestSend = (entry: LabSpecies) => {
-    const missing = missingForLab([entry], draftDecoding);
-    if (lacksSomething(missing)) setPending({ id: entry.id, target: "scenario" });
-    else sendToDefaultSpecies(entry, null);
+  const setGeneration1 = (change: (list: Generation1Entry[]) => Generation1Entry[]) =>
+    setSimulationData((prev) => ({
+      ...prev,
+      constants: { ...prev.constants, POPULATION_DEFAULT_SPECIES: change(prev.constants?.POPULATION_DEFAULT_SPECIES ?? []) },
+    }));
+
+  const unmark = (entry: LabSpecies) => setGeneration1((list) => list.filter((item) => item.labId !== entry.id));
+
+  const setShare = (entry: LabSpecies, share: number) =>
+    setGeneration1((list) => list.map((item) => (item.labId === entry.id ? { ...item, share } : item)));
+
+  const toggleMark = (entry: LabSpecies) => {
+    if (entryOf(generation1, entry.id)) return unmark(entry);
+    if (lacksSomething(missingForLab([entry], draftDecoding))) setPending({ id: entry.id, target: "scenario" });
+    else mark(entry, null);
   };
+
+  // enables in the scenario what the marked species need to keep every gene
+  const enableInScenario = (missing: MissingDecoding) => setSimulationData((prev) => draftWithMissingEnabled(prev, missing));
 
   const placeModeOf = (entry: LabSpecies) => ({
     label: entry.name, genes: entry.genes.slice(), decoding: labDecoding(entry.maxNeurons), labId: entry.id,
@@ -178,12 +196,38 @@ export default function LabPanel() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
-        Species to edit, kept in this browser. Send species here with the lab buttons of Scenario → Species of
-        generation 1, Scenario → Top species in the loaded file and Population → the selected species. In the lab
-        a species can use any sensor and action: when it is sent to the scenario or placed on the world, what is
-        missing is enabled after asking, and the species already there keep their brains. The pin button places
+        Species to edit, kept in this browser. Send species here with the lab buttons of Scenario → Top species in
+        the loaded file and Population → the selected species, or import them from a .sim file at the bottom. In the
+        lab a species can use any sensor and action: when it is marked for generation 1 or placed on the world, what
+        is missing is enabled after asking, and the species already there keep their brains. The pin button places
         creatures of a species on the world, one per click on a cell; Esc stops.
       </p>
+
+      <div className="flex flex-col gap-1 rounded-md border border-grey-mid p-3 text-sm">
+        <h4 className="font-bold">Generation 1</h4>
+        <p className="text-xs">
+          Tick &quot;Generation 1&quot; on a species to start the Default Species strategy with it. Each marked species
+          gets a number of creatures in proportion to its Share (2 gets twice as many as 1, 0 gets none), copied
+          without mutation. The scenario keeps a copy of the marked species, saved in .sim files, and edits made here
+          go to it. Like any change in the Scenario tab, it applies with Restart.
+        </p>
+        <p className="text-xs tabular-nums">
+          {generation1.length === 0
+            ? "No species is marked."
+            : `${generation1.length} marked species, ${draft.initialPopulation} creatures in generation 1.`}
+        </p>
+        {!usesGeneration1 && generation1.length > 0 && (
+          <p className="bg-grey-mid p-2 text-xs">
+            The scenario uses another population strategy, so the marked species are not used. Choose Default Species
+            in Scenario → Generations to use them.
+          </p>
+        )}
+        {usesGeneration1 && generation1.length === 0 && (
+          <p className="bg-red p-2 text-xs">
+            The scenario uses the Default Species strategy and no species is marked, so generation 1 gets random genomes.
+          </p>
+        )}
+      </div>
 
       {species.length === 0 ? (
         <p className="bg-grey-mid p-2 text-sm">The lab is empty.</p>
@@ -197,6 +241,10 @@ export default function LabPanel() {
             const missing = target === "scenario" ? missingForLab([entry], draftDecoding)
               : target === "world" && worldController ? missingForLab([entry], worldController.generations.geneDecoding)
               : null;
+            const generationIndex = generation1.findIndex((item) => item.labId === entry.id);
+            const marked = generationIndex >= 0 ? generation1[generationIndex] : undefined;
+            // a marked species that uses what the scenario does not enable loses those genes in generation 1
+            const markedMissing = marked && !target ? missingForLab([entry], draftDecoding) : null;
             return (
               <li key={entry.id} className={classNames("flex flex-col gap-2 border p-2", isSelected ? "border-blue" : "border-grey-mid")}>
                 <div className="flex items-start gap-3">
@@ -218,14 +266,6 @@ export default function LabPanel() {
                       {entry.source && ` · from ${entry.source}`}
                     </span>
                   </button>
-                  <Button
-                    variant="dark"
-                    icon={sent.has(entry.id) ? <FaCheck className="inline-block" /> : <FaArrowRight className="inline-block" />}
-                    aria-label={`Send ${entry.name} to the species of generation 1`}
-                    title={sent.has(entry.id) ? "Sent to the species of generation 1 (click to send it again)" : "Send a copy to the species of generation 1 (Scenario tab)"}
-                    className="shrink-0"
-                    onClick={() => requestSend(entry)}
-                  />
                   <PlaceButton label={entry.name} onClick={() => requestPlace(entry)} />
                   <Button
                     variant="dark"
@@ -244,11 +284,53 @@ export default function LabPanel() {
                     onClick={() => remove(entry)}
                   />
                 </div>
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      aria-label={`${entry.name} in generation 1`}
+                      checked={!!marked || target === "scenario"}
+                      onChange={() => (target === "scenario" ? setPending(null) : toggleMark(entry))}
+                    />
+                    Generation 1
+                  </label>
+                  {marked && (
+                    <>
+                      <div className="w-20">
+                        <NumberInput
+                          label={<span className="sr-only">Share of {entry.name}</span>}
+                          value={speciesShare(marked)}
+                          onChange={(value) => setShare(entry, value)}
+                          step={1}
+                          min={0}
+                        />
+                      </div>
+                      <span className="text-xs tabular-nums">
+                        Share · {counts[generationIndex]} creatures
+                        {shareSum > 0 && ` (${(100 * speciesShare(marked) / shareSum).toFixed(1)}%)`}
+                      </span>
+                    </>
+                  )}
+                </div>
+                {markedMissing && lacksSomething(markedMissing) && (
+                  <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
+                    <p className="flex items-center gap-2 font-bold">
+                      <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
+                      Generation 1 gets it without some genes: the scenario lacks
+                    </p>
+                    <ul className="list-inside list-disc text-xs">
+                      {missingText(markedMissing, draft.maxNumberNeurons).map((line) => <li key={line}>{line}</li>)}
+                    </ul>
+                    <Button variant="primary" icon={<FaCheck className="inline-block" />} onClick={() => enableInScenario(markedMissing)}>
+                      Enable in the scenario
+                    </Button>
+                  </div>
+                )}
                 {missing && target && (
                   <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
                     <p className="flex items-center gap-2 font-bold">
                       <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
-                      {target === "scenario" ? "Sending it enables in the scenario" : "Placing it enables in the running simulation"}
+                      {target === "scenario" ? "Marking it enables in the scenario" : "Placing it enables in the running simulation"}
                     </p>
                     <ul className="list-inside list-disc text-xs">
                       {missingText(missing, target === "scenario" ? draft.maxNumberNeurons : worldController?.generations.maxNumberNeurons ?? 0)
@@ -256,16 +338,16 @@ export default function LabPanel() {
                     </ul>
                     <p className="text-xs">
                       {target === "scenario"
-                        ? "The species of generation 1 and the plant genes already in the scenario are rewritten, so they keep their brains. Like any change in the Scenario tab, it applies with Restart."
+                        ? "The marked species and the plant genes already in the scenario are rewritten, so they keep their brains. Like any change in the Scenario tab, it applies with Restart."
                         : "It is applied now, as Update simulation does: the living creatures are rewritten, so they keep their brains. The Scenario tab gets the same change; other changes waiting there are not applied."}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         variant="primary"
                         icon={<FaCheck className="inline-block" />}
-                        onClick={() => (target === "scenario" ? sendToDefaultSpecies(entry, missing) : requestPlace(entry, missing))}
+                        onClick={() => (target === "scenario" ? mark(entry, missing) : requestPlace(entry, missing))}
                       >
-                        {target === "scenario" ? "Enable and send" : "Enable and place"}
+                        {target === "scenario" ? "Enable and mark" : "Enable and place"}
                       </Button>
                       <Button variant="grey" onClick={() => setPending(null)}>Cancel</Button>
                     </div>
@@ -327,6 +409,10 @@ export default function LabPanel() {
           </p>
         </div>
       )}
+
+      <div className="border-t border-grey-mid pt-4">
+        <ImportSpecies />
+      </div>
     </div>
   );
 }

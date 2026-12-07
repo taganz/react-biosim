@@ -9,6 +9,7 @@ import ScenarioPanel from "@/components/simulation/tabs/scenario/ScenarioPanel";
 import SimulationPanel from "@/components/simulation/tabs/simulation/SimulationPanel";
 import PopulationPanel from "@/components/simulation/tabs/population/PopulationPanel";
 import LabPanel from "@/components/simulation/tabs/lab/LabPanel";
+import { LAB_TAB_INDEX } from "@/components/simulation/tabs/lab/labTab";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function Home() {
                   <Tab index={0}>Scenario</Tab>
                   <Tab index={1}>Simulation</Tab>
                   <Tab index={2}>Population</Tab>
-                  <Tab index={3}>Lab</Tab>
+                  <Tab index={LAB_TAB_INDEX}>Lab</Tab>
                   <Tab index={4}>Export</Tab>
                   <Tab index={5}>About</Tab>
                 </TabList>
@@ -51,7 +52,7 @@ export default function Home() {
                   <PopulationPanel />
                 </TabPanel>
 
-                <TabPanel index={3}>
+                <TabPanel index={LAB_TAB_INDEX}>
                   <LabPanel />
                 </TabPanel>
 

@@ -97,19 +97,6 @@ const parseColor = (text: string) => {
   return color !== "" && typeof CSS !== "undefined" && CSS.supports("color", color) ? color : undefined;
 };
 
-const parseSpecies = (text: string): Constants["POPULATION_DEFAULT_SPECIES"] | undefined => {
-  try {
-    const parsed = JSON.parse(text);
-    const isValid = Array.isArray(parsed) && parsed.every((item) =>
-      item && typeof item.name === "string" && Array.isArray(item.genome) &&
-      item.genome.every((gene: unknown) => Number.isInteger(gene)) &&
-      (item.share === undefined || (typeof item.share === "number" && Number.isFinite(item.share) && item.share >= 0)));
-    return isValid ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
 // [key, step, what it does]; all of them are numbers of at least 0
 const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] = [
   {
@@ -308,14 +295,6 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
                 />
               ))}
             </div>
-          </ConstantRow>
-          <ConstantRow name="POPULATION_DEFAULT_SPECIES" description="List of {name, genome, share} as JSON: the genomes of generation 1 in the Default Species strategy. share is optional (1 if missing) and weighs how many creatures each one gets.">
-            <ParsedTextInput
-              value={constants.POPULATION_DEFAULT_SPECIES}
-              format={(value) => JSON.stringify(value)}
-              parse={parseSpecies}
-              onChange={(value) => setConstant("POPULATION_DEFAULT_SPECIES", value)}
-            />
           </ConstantRow>
           <ConstantRow name="GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that Greatest Distance selects.">
             <NumberInput

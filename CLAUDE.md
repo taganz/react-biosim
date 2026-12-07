@@ -25,6 +25,7 @@ Browser evolution simulator (Next.js 16, React 19, TypeScript, Jotai, Tailwind 4
 - Population strategies, selection methods and map objects are saved by class `name`. Register new ones in `populationMap`, `selectionMap` and `objectFormatters` respectively.
 - Engine code draws random numbers only with `random()`, `randomInt()` and `shuffle()` from `simulation/helpers/random.ts`, never `Math.random()`, or seeded runs stop repeating.
 - Lab species (`simulation/lab/labSpecies.ts`) keep their genes with every sensor and action enabled; translate them with `fromLabSpecies()` / `toLabSpecies()` whenever they go to or come from the scenario or the running world.
+- The species of generation 1 (`POPULATION_DEFAULT_SPECIES`) are marked in the Lab. Each entry has the `labId` of its lab species, and `syncGeneration1Atom` (`simulation/lab/labGeneration1.ts`) rewrites linked entries from the lab. So write new entries through the lab, or without `labId`, and they are added to the lab.
 - Known bugs are listed in `docs/known-issues.md`. Check it before assuming something works.
 
 ## Documentation

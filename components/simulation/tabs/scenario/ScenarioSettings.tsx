@@ -34,7 +34,7 @@ import { getChangedSections, ScenarioSection as ScenarioSectionId } from "./scen
 import MapDesigner from "./map/MapDesigner";
 import ScenarioConstants from "./ScenarioConstants";
 import BrainChangeNotice from "./BrainChangeNotice";
-import DefaultSpeciesList from "./DefaultSpeciesList";
+import Generation1Summary from "./Generation1Summary";
 import { draftKeepingBrains } from "@/simulation/creature/importSpecies";
 import { SimulationData } from "@/simulation/SimulationData";
 import { DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
@@ -631,7 +631,7 @@ export default function ScenarioSettings() {
             onChange={handleGenusProbabilityChange}
           />
         )}
-        {worldGenerationsData.populationStrategy.name === "DefaultSpeciesPopulation" && <DefaultSpeciesList />}
+        {worldGenerationsData.populationStrategy.name === "DefaultSpeciesPopulation" && <Generation1Summary />}
         {continuousWarnings.length > 0 && (
           <div className="bg-red p-2 text-sm">
             <p>No creature can be born in this continuous run:</p>

@@ -1,50 +1,25 @@
 "use client";
 
 import { ChangeEvent, useMemo, useState } from "react";
-import { useAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import classNames from "classnames";
-import { FaCheck, FaExclamationTriangle, FaPlus } from "react-icons/fa";
+import { FaCheck, FaFlask } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import { ToggleGroup } from "@/components/global/ToggleGroup";
 import Toggle from "@/components/global/Toggle";
 import Genome from "@/simulation/creature/brain/Genome";
-import { simulationDataAtom } from "../../store";
-import { speciesColor } from "./speciesColor";
-import {
-  draftWithMissingEnabled,
-  importGenome,
-  missingInScenario,
-  readSpeciesFile,
-  sameGeneMeaning,
-  SpeciesFile,
-} from "@/simulation/creature/importSpecies";
-import { MissingDecoding } from "@/simulation/creature/brain/geneTranslation";
-import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
+import { sendToLabAtom, simulationDataAtom } from "../../store";
+import { speciesColor } from "../scenario/speciesColor";
+import { importGenome, readSpeciesFile, SpeciesFile } from "@/simulation/creature/importSpecies";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { GENUS_LABELS } from "../population/genusLabels";
-
-type SpeciesList = typeof CONSTANTS_DEFAULT["POPULATION_DEFAULT_SPECIES"];
 
 type Imported = { fileName: string; file: SpeciesFile };
 
 /** where the species of the file come from: its creatures or its species of generation 1 */
 type Source = "creatures" | "defaultSpecies";
 
-type Item = { name: string; genome: Genome; detail?: string; share?: number };
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
-
-// "Enable 2 sensors and 1 action", "Raise Max neurons to 30", or both
-function enableLabel(missing: MissingDecoding): string {
-  const lists = [
-    missing.sensors.length > 0 && plural(missing.sensors.length, "sensor"),
-    missing.actions.length > 0 && plural(missing.actions.length, "action"),
-  ].filter(Boolean);
-  const enable = lists.length > 0 ? `Enable ${lists.join(" and ")}` : "";
-  const raise = missing.maxNeurons !== null ? `raise Max neurons to ${missing.maxNeurons}` : "";
-  if (enable && raise) return `${enable} and ${raise}`;
-  return enable || raise.charAt(0).toUpperCase() + raise.slice(1);
-}
+type Item = { name: string; genome: Genome; detail?: string };
 
 function describeError(error: unknown): string {
   if (error instanceof SyntaxError) return "it is not a valid simulation file (invalid JSON).";
@@ -52,11 +27,12 @@ function describeError(error: unknown): string {
   return String(error);
 }
 
-// Reads the species of a .sim file, without loading it, to add them to POPULATION_DEFAULT_SPECIES:
-// those of its creatures, or its own species of generation 1 (what a setup has).
-// Their genes are rewritten for the sensors, actions and Max neurons of the scenario (the draft)
+// Reads the species of a .sim file, without loading it, to add them to the lab: those of its
+// creatures, or its own species of generation 1 (what a setup has). The lab keeps every sensor and
+// action, so their genes keep their brains whatever the scenario enables.
 export default function ImportSpecies() {
-  const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
+  const simulationData = useAtomValue(simulationDataAtom);
+  const sendToLab = useSetAtom(sendToLabAtom);
   const [imported, setImported] = useState<Imported | null>(null);
   const [source, setSource] = useState<Source>("creatures");
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +40,7 @@ export default function ImportSpecies() {
   const [added, setAdded] = useState<Set<string>>(() => new Set());
 
   const scenario = simulationData.worldGenerationsData;
-  // the genus of a species as it would be added: its genes rewritten for the scenario
+  // the colour and genus of a species as the scenario reads it, as the lab list shows them
   const context = useMemo(
     () => editorContext(scenario, simulationData.worldControllerData),
     [scenario, simulationData.worldControllerData]
@@ -103,24 +79,15 @@ export default function ImportSpecies() {
           genome,
           detail: `${percentage.toFixed(2)}% · ${creatures} creatures`,
         }))
-      : defaultSpecies.map(({ name, genome, share }) => ({ name, genome, share }));
+      : defaultSpecies.map(({ name, genome }) => ({ name, genome }));
 
   const key = (index: number) => `${source}:${index}`;
 
   const add = (indexes: number[]) => {
     if (!imported) return;
-    const entries = indexes.map((index) => ({
-      name: items[index].name,
-      genome: importGenome(items[index].genome, imported.file.decoding, scenario).genes,
-      ...(items[index].share !== undefined ? { share: items[index].share } : {}),
-    }));
-    setSimulationData((prev) => ({
-      ...prev,
-      constants: {
-        ...prev.constants,
-        POPULATION_DEFAULT_SPECIES: [...((prev.constants?.POPULATION_DEFAULT_SPECIES as SpeciesList) ?? []), ...entries],
-      },
-    }));
+    for (const index of indexes) {
+      sendToLab({ genes: items[index].genome.genes, decoding: imported.file.decoding, name: items[index].name, source: baseName });
+    }
     setAdded((prev) => {
       const next = new Set(prev);
       indexes.forEach((index) => next.add(key(index)));
@@ -129,15 +96,6 @@ export default function ImportSpecies() {
   };
 
   const notAdded = items.map((_, index) => index).filter((index) => !added.has(key(index)));
-  const translated = imported ? !sameGeneMeaning(imported.file.decoding, scenario) : false;
-  // what the scenario lacks for the listed species to keep every gene and neuron
-  const missing = imported && translated ? missingInScenario(items.map((item) => item.genome), imported.file.decoding, scenario) : null;
-  const lacksSomething = !!missing && (missing.sensors.length > 0 || missing.actions.length > 0 || missing.maxNeurons !== null);
-
-  const enableMissing = () => {
-    if (!missing) return;
-    setSimulationData((prev) => draftWithMissingEnabled(prev, missing));
-  };
 
   const description = () => {
     if (!imported || !summary) return "";
@@ -185,46 +143,16 @@ export default function ImportSpecies() {
             </ToggleGroup>
           )}
           <p className="text-xs">{description()}</p>
-          {translated && items.length > 0 && !lacksSomething && (
-            <p className="text-xs">
-              The file has other sensors, actions or Max neurons than this scenario, so the genes are rewritten to
-              keep their connections.
-            </p>
-          )}
-          {lacksSomething && missing && (
-            <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
-              <p className="flex items-center gap-2 font-bold">
-                <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
-                These species need what this scenario lacks
-              </p>
-              <ul className="list-inside list-disc text-xs">
-                {missing.sensors.length > 0 && <li>Sensors: {missing.sensors.join(", ")}</li>}
-                {missing.actions.length > 0 && <li>Actions: {missing.actions.join(", ")}</li>}
-                {missing.maxNeurons !== null && (
-                  <li>
-                    Max neurons {missing.maxNeurons} (here {scenario.maxNumberNeurons})
-                  </li>
-                )}
-              </ul>
-              <p className="text-xs">
-                Added now, they lose the genes that use a missing sensor or action, and those with a missing neuron
-                connect to another one. Enable them first: the species already in the list keep their brains.
-              </p>
-              <Button variant="primary" icon={<FaCheck className="inline-block" />} onClick={enableMissing}>
-                {enableLabel(missing)}
-              </Button>
-            </div>
-          )}
           {items.length > 0 && (
             <>
               <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto">
                 {items.map(({ name, genome, detail }, index) => {
-                  const { genes, removed, folded } = importGenome(genome, imported.file.decoding, scenario);
+                  // the genes as the scenario reads them, for the colour
+                  const genes = importGenome(genome, imported.file.decoding, scenario).genes;
                   const isAdded = added.has(key(index));
                   const genus = genusOfGenes(genes, context);
                   return (
                     <li key={key(index)} className="flex items-start gap-3 border border-grey-mid p-2">
-                      {/* the colour of the genome as it would be added, as the list above shows it */}
                       <span
                         className="mt-1 h-4 w-4 shrink-0 rounded-sm"
                         style={{ backgroundColor: speciesColor(genes, genus, scenario.phenotypeColorMode) }}
@@ -236,15 +164,13 @@ export default function ImportSpecies() {
                           {genus !== "unknown" && `${GENUS_LABELS[genus]} · `}
                           {detail && `${detail} · `}
                           {genome.genes.length} genes
-                          {removed > 0 && ` · ${removed} deleted`}
-                          {folded > 0 && ` · ${folded} to another neuron`}
                         </span>
                       </div>
                       <Button
                         variant="dark"
-                        icon={isAdded ? <FaCheck className="inline-block" /> : <FaPlus className="inline-block" />}
-                        aria-label={`Add ${name} to the species of generation 1`}
-                        title={isAdded ? "Added (click to add it again)" : "Add to the species of generation 1"}
+                        icon={isAdded ? <FaCheck className="inline-block" /> : <FaFlask className="inline-block" />}
+                        aria-label={`Add ${name} to the lab`}
+                        title={isAdded ? "Added to the lab (click to add it again)" : "Add to the lab"}
                         className="shrink-0"
                         onClick={() => add([index])}
                       />
@@ -263,8 +189,8 @@ export default function ImportSpecies() {
                   {notAdded.length === 0
                     ? "All added"
                     : notAdded.length === items.length
-                      ? "Add all"
-                      : `Add the other ${notAdded.length}`}
+                      ? "Add all to the lab"
+                      : `Add the other ${notAdded.length} to the lab`}
                 </Button>
               </div>
             </>
