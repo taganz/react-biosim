@@ -22,6 +22,7 @@ export default function useSetRunOptions() {
           ...prev.worldControllerData,
           simCode: updated.worldControllerData.simCode,
           seed: updated.worldControllerData.seed,
+          restartWhen: updated.worldControllerData.restartWhen,
         },
         worldGenerationsData: {
           ...prev.worldGenerationsData,

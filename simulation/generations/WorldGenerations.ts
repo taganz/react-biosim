@@ -395,9 +395,15 @@ export default class WorldGenerations {
   
   
 
+/** animals and large animals alive at the start of the last step (see step()) */
+public animalsAlive = 0;
+public largeAnimalsAlive = 0;
+
 public step(): number {
 
     let creaturesStillLive = 0;
+    let animalsAlive = 0;
+    let largeAnimalsAlive = 0;
     // the dead are set to null and taken out after the loop, keeping the order: splicing each
     // one moved the rest of the list. Nothing reads the list during the loop but newCreature,
     // which only pushes at the end, past the creatures the loop visits
@@ -407,6 +413,9 @@ public step(): number {
       const creature = creatures[i]!;
       if (creature.isAlive) {
         creaturesStillLive++;
+        const level = creature.trophicLevel;
+        if (level === "animal_small") animalsAlive++;
+        else if (level === "animal_large") { animalsAlive++; largeAnimalsAlive++; }
         /*
         // Effect of the areas the creature is in
         const point = this.grid.cell(creature.position[0], creature.position[1]);
@@ -439,6 +448,8 @@ public step(): number {
     }
     creatures.length = kept;
 
+    this.animalsAlive = animalsAlive;
+    this.largeAnimalsAlive = largeAnimalsAlive;
   return creaturesStillLive;
   
   }

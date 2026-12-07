@@ -6,6 +6,7 @@ import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import TextInput from "@/components/global/inputs/TextInput";
 import { PhenoTypeColorMode } from "@/simulation/creature/PhenoTypeColorMode";
 import useWorldValue from "@/hooks/useWorldValue";
+import { RestartCriterion } from "@/simulation/world/WorldControllerData";
 import { FIELDS_GRID } from "../Section";
 import CollapsibleSection from "../CollapsibleSection";
 import useSetRunOptions from "./useSetRunOptions";
@@ -30,6 +31,8 @@ export default function SimulationPanel() {
     "genome"
   );
   const showObjects = useWorldValue((world) => world.showObjects, true);
+  const autoRestarts = useWorldValue((world) => world.autoRestarts, 0);
+  const restartWhen = useWorldValue<RestartCriterion>((world) => world.restartWhen, "extinct");
   const isSeedFixed = seed !== undefined;
 
   return (
@@ -96,6 +99,33 @@ export default function SimulationPanel() {
                 )}
               </p>
             )}
+          </div>
+        </div>
+        <div className={FIELDS_GRID}>
+          <div className="flex flex-col gap-1">
+            <SelectInput
+              label="Restart when"
+              value={restartWhen}
+              onChange={(value: string) => setRunOptions({ restartWhen: value as RestartCriterion })}
+            >
+              <option value="extinct">No creatures are alive</option>
+              <option value="noAnimals">No animals are alive</option>
+              <option value="noLargeAnimals">No large animals are alive</option>
+            </SelectInput>
+            <p className="text-sm">
+              <b>Automatic restarts:</b> <span className="tabular-nums">{autoRestarts}</span>
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="text-xs">
+              When this happens during a step, the simulation waits one second and starts again from
+              generation 1, as after an extinction. It always restarts when no creature is alive.
+              <b> No animals are alive</b> restarts when the last animal dies (only plants are left), and
+              <b> No large animals are alive</b> when the last large animal dies (only plants and small animals
+              are left); each one only once the run has had such animals, so a run without them is not
+              restarted. A change applies at once. <b>Automatic restarts</b> counts the restarts the simulation
+              made by itself since you last pressed Restart or loaded a simulation.
+            </p>
           </div>
         </div>
         <div className={FIELDS_GRID}>

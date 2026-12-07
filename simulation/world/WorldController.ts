@@ -2,7 +2,7 @@ import { WorldEvents } from "../events/WorldEvents";
 import { GenerationRegistry } from "./stats/GenerationRegistry";
 import {Grid} from "./grid/Grid"
 import WorldObject from "./objects/WorldObject";
-import WorldControllerData from "./WorldControllerData";
+import WorldControllerData, { RestartCriterion } from "./WorldControllerData";
 import WorldGenerations, { PlaceResult } from "../generations/WorldGenerations";
 import Creature from "../creature/Creature"
 import SimulationLog, { LogOptions } from "../log/SimulationLog";
@@ -33,6 +33,7 @@ export interface RunOptions {
   phenotypeColorMode?: PhenoTypeColorMode;
   /** whether the world canvas draws the objects; a view option, not saved */
   showObjects?: boolean;
+  restartWhen?: RestartCriterion;
 }
 
 export default class WorldController {
@@ -67,6 +68,13 @@ export default class WorldController {
   pauseBetweenSteps: number = 0;
   immediateSteps: number = 1;    // number of steps to run without redrawing
   pauseBetweenGenerations: number = 0;
+  /** when the run starts again from generation 1 (worldControllerData.restartWhen) */
+  restartWhen: RestartCriterion = "extinct";
+  // whether the run has had animals (large ones) alive, so that losing them restarts it
+  private _hadAnimals = false;
+  private _hadLargeAnimals = false;
+  /** restarts the run made by itself (extinction or restartWhen) since the user last started or loaded one */
+  autoRestarts = 0;
   
   // state values
   currentGen: number = 1;
@@ -141,6 +149,7 @@ export default class WorldController {
     this.simData = sim;
     this.runStartSimData = sim;
     this.loadWorldControllerInitialAndUserData(sim.worldControllerData);
+    this.resetRestartTracking();
     this.objects = sim.worldObjects; 
     // a restart that repeats the run gets the running code, which stays random
     this.isSimCodeRandom = simCode === undefined || (simCode === this.simCode && this.isSimCodeRandom);
@@ -199,6 +208,7 @@ export default class WorldController {
     this.simData = sim;
     this.runStartSimData = sim;
     this.loadWorldControllerInitialAndUserData(sim.worldControllerData);
+    this.resetRestartTracking();
     this.objects = sim.worldObjects;
     this.grid = new Grid(this.size, this.objects, sim.waterData.waterCellCapacity);
     this.worldWater = new WorldWater(this.size, sim.waterData);
@@ -256,6 +266,7 @@ export default class WorldController {
     if (!creatures) {
       this.restoreRandom(sim.worldControllerData);
       this.runStartSimData = sim;
+      this.resetRestartTracking();
     }
     this.simData = sim;
     this.loadWorldControllerInitialAndUserData(sim.worldControllerData);
@@ -322,6 +333,27 @@ export default class WorldController {
     this.startLoop(keepPause, !creatures);
   }
 
+  // a new run (or a loaded one) has not had animals yet, nor restarted by itself; a hot change goes on with the run
+  private resetRestartTracking() : void {
+    this._hadAnimals = false;
+    this._hadLargeAnimals = false;
+    this.autoRestarts = 0;
+  }
+
+  /**
+   * Why the run must start again after a step with this many creatures alive at its start,
+   * following restartWhen, or undefined to go on. Animals count once the run has had them.
+   */
+  private restartReason(survivors: number): string | undefined {
+    if (survivors === 0) return "All creatures dead";
+    const { animalsAlive, largeAnimalsAlive } = this.generations;
+    if (animalsAlive > 0) this._hadAnimals = true;
+    if (largeAnimalsAlive > 0) this._hadLargeAnimals = true;
+    if (this.restartWhen === "noAnimals" && this._hadAnimals && animalsAlive === 0) return "No animals alive";
+    if (this.restartWhen === "noLargeAnimals" && this._hadLargeAnimals && largeAnimalsAlive === 0) return "No large animals alive";
+    return undefined;
+  }
+
   // a saved run goes on from its saved random state; older files get a new seed
   private restoreRandom(worldControllerData: WorldControllerData) : void {
     if (worldControllerData.rngState !== undefined) {
@@ -342,6 +374,7 @@ export default class WorldController {
     this.immediateSteps = worldControllerData.immediateSteps;
     this._immediateStepsCounter = this.immediateSteps;
     this.pauseBetweenGenerations = worldControllerData.pauseBetweenGenerations;
+    this.restartWhen = worldControllerData.restartWhen ?? "extinct";
 
   }
 
@@ -503,9 +536,10 @@ export default class WorldController {
     
     this.sendRedrawEventEveryImmediateSteps();
     
-    // RD if everybody is dead, wait and restart
-    if (numberOfSurvivorsThisStep == 0) {
-      console.log("All creatures dead. Restarting at step ",this.currentStep )
+    // RD if everybody is dead (or what restartWhen asks for has died out), wait and restart
+    const restartReason = this.restartReason(numberOfSurvivorsThisStep);
+    if (restartReason) {
+      console.log(`${restartReason}. Restarting at generation ${this.currentGen}, step ${this.currentStep}`);
       // the last rows of the run, with the species that died out
       this.simulationLog.onExtinction();
       // Small pause
@@ -515,7 +549,11 @@ export default class WorldController {
       if (runId === this._runId) {
         // not reseeded: with a fixed seed it would die out the same way again.
         // Paused during the wait, it stays paused
+        const autoRestarts = this.autoRestarts;
         this.startRun(this.simData, this.restartSimCode(this.simData), false, true);
+        // startRun() starts the count again, as for a restart by the user
+        this.autoRestarts = autoRestarts + 1;
+        this.notifyStateChange();
       }
       this.endWait(wait);
       return "restarted";
@@ -712,14 +750,27 @@ export default class WorldController {
   }
 
   /**
+   * Replaces POPULATION_DEFAULT_SPECIES of the running simulation with the same species linked to
+   * the Lab (their labId and lab name), so a draft that matched it still matches it. Names and links
+   * do not change the run; the genomes and shares must be the same. Returns the new simData.
+   */
+  setDefaultSpeciesLinks(species: { name: string; genome: number[]; share?: number; labId?: string }[]) : SimulationData {
+    const isRunStart = this.simData === this.runStartSimData;
+    this.simData = {...this.simData, constants: {...this.simData.constants, POPULATION_DEFAULT_SPECIES: species}};
+    if (isRunStart) this.runStartSimData = this.simData;
+    this.notifyStateChange();
+    return this.simData;
+  }
+
+  /**
    * Changes the run options of the Simulation tab, which apply at once: the simulation
    * code (renames the running simulation, and later restarts keep it), the seed (used by
-   * the next restart; null makes it random), the phenotype color mode and whether the
+   * the next restart; null makes it random), the restart criterion, the phenotype color mode and whether the
    * objects are drawn (a view option, kept in the controller and not in simData).
    * simData is replaced, not mutated, like in setLogOptions(). Returns the new simData.
    */
   setRunOptions(options: RunOptions) : SimulationData {
-    const { simCode, seed, phenotypeColorMode, showObjects } = options;
+    const { simCode, seed, phenotypeColorMode, showObjects, restartWhen } = options;
     if (showObjects !== undefined) this.showObjects = showObjects;
     const worldControllerData = { ...this.simData.worldControllerData };
     const worldGenerationsData = { ...this.simData.worldGenerationsData };
@@ -731,6 +782,10 @@ export default class WorldController {
     if (seed !== undefined) {
       if (seed === null) delete worldControllerData.seed;
       else worldControllerData.seed = seed;
+    }
+    if (restartWhen !== undefined) {
+      this.restartWhen = restartWhen;
+      worldControllerData.restartWhen = restartWhen;
     }
     if (phenotypeColorMode !== undefined) {
       this.generations.phenotypeColorMode = phenotypeColorMode;

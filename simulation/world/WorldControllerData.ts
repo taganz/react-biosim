@@ -2,6 +2,17 @@ import type { SensorName } from "../creature/brain/CreatureSensors";
 import type { ActionName } from "../creature/brain/CreatureActions";
 import type { KnownTrophicLevel } from "../creature/genus";
 
+/**
+ * When the run starts again from generation 1. Every criterion includes the extinction.
+ * - extinct: no creature is alive.
+ * - noAnimals: no animal is alive (only plants, or unknown creatures, are left).
+ * - noLargeAnimals: no large animal is alive (only plants and small animals are left).
+ * The last two apply only once the run has had animals (large ones), so that a run
+ * without them is not restarted at its first step.
+ */
+export type RestartCriterion = "extinct" | "noAnimals" | "noLargeAnimals";
+export const RESTART_CRITERIA: readonly RestartCriterion[] = ["extinct", "noAnimals", "noLargeAnimals"];
+
 /** share of what a creature takes that becomes its own mass: from its cell by photosynthesis, or from its prey */
 export type AssimilationEfficiency = { photosynthesis?: number, prey?: number };
 
@@ -79,6 +90,8 @@ export default interface WorldControllerData {
 
     /** seed of the random generator: set it to repeat a run. Missing: a new random seed for every run */
     seed?: number;
+    /** when the run starts again from generation 1. Missing: "extinct" */
+    restartWhen?: RestartCriterion;
     /** seed the saved run used, and the generator state when it was saved (missing in older files) */
     runSeed?: number;
     rngState?: number;

@@ -33,7 +33,7 @@ It uses the same code as the app: the base goes through the same deserializer as
 | `--set <path>=<value>` | none | Change one setting. Can be repeated. The value is read as JSON (`500`, `true`, `"text"`, `[1,2]`), otherwise as text. |
 | `--seed <n>` | the base's `seed`, or a random one | Seed of the random generator. The same seed, base and overrides repeat the run exactly. With `--resume` it replaces the random state saved in the file. |
 | `--log` | off | Record the [log](../reference/log-file.md) from the first generation, at the end of every generation, and write `log-settings.csv`, `log-species.csv` and `log-world.csv` (and `log-creatures.csv` with `--set constants.LOG_CREATURES=true`), and `log.zip` with them |
-| `--max-restarts <n>` | 5 | Stop when the population has died out more than `n` times |
+| `--max-restarts <n>` | 5 | Stop when the population has died out more than `n` times. With `--set worldControllerData.restartWhen=noAnimals` (or `noLargeAnimals`) a restart also comes when the animals (the large ones) die out, and counts here |
 | `--max-seconds <s>` | no limit | Stop after `s` seconds |
 | `--progress <n>` | 10 | Print a line every `n` generations; 0 prints none |
 | `--help` | | Print the options |

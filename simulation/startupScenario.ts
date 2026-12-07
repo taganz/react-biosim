@@ -110,6 +110,8 @@ const startupScenarioWorldControllerData : WorldControllerData = {
         pauseBetweenSteps: 10,
         immediateSteps: 1,
         pauseBetweenGenerations: 0,
+        // start again from generation 1 when no creature is alive
+        restartWhen: "extinct",
         
         // state values
         simCode: "SC1",
