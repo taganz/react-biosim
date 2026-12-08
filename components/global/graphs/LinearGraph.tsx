@@ -36,7 +36,13 @@ interface Props extends React.ComponentPropsWithoutRef<"canvas"> {
   drawLinesToCursor?: boolean;
   xLabelFormatter?: (value: number) => string;
   yLabelFormatter?: (value: number) => string;
+  /** the values written at the ends of the axes */
+  tickFormatter?: (value: number) => string;
 }
+
+// whole numbers as they are, others with one decimal
+const defaultTickFormatter = (value: number) =>
+  Number.isInteger(value) ? value.toString() : value.toFixed(1);
 
 export default function LinearGraph({
   data,
@@ -54,6 +60,7 @@ export default function LinearGraph({
   drawLinesToCursor = true,
   xLabelFormatter = (value) => value.toString(),
   yLabelFormatter = (value) => value.toString(),
+  tickFormatter = defaultTickFormatter,
   ...rest
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -294,11 +301,9 @@ export default function LinearGraph({
       canvas.width = width;
       canvas.height = height;
 
-      // the series have their own colours, so their axes are grey
-      const hasSeries = series !== undefined;
-
+      // grey axes, so they are not taken for lines of data
       // Draw X axis
-      context.strokeStyle = hasSeries ? "#999" : "red";
+      context.strokeStyle = "#999";
       context.beginPath();
       const y = height - margins.bottom;
       context.moveTo(margins.left, y);
@@ -306,7 +311,6 @@ export default function LinearGraph({
       context.stroke();
 
       // Draw Y axis
-      context.strokeStyle = hasSeries ? "#999" : "green";
       context.beginPath();
       const x = width - margins.right;
       context.moveTo(x, margins.top);
@@ -345,6 +349,22 @@ export default function LinearGraph({
           }
           context.restore();
         }
+
+        // the values at the ends of each axis, so the scale can be read without hovering
+        context.save();
+        context.font = "11px arial";
+        context.fillStyle = "#555";
+        context.textBaseline = "top";
+        const xTicksY = height - margins.bottom + 4;
+        context.textAlign = "left";
+        context.fillText(tickFormatter(bounds.minX), margins.left, xTicksY);
+        context.textAlign = "right";
+        context.fillText(tickFormatter(bounds.maxX), width - margins.right, xTicksY);
+        context.textAlign = "left";
+        context.textBaseline = "middle";
+        context.fillText(tickFormatter(bounds.maxY), width - margins.right + 4, margins.top);
+        context.fillText(tickFormatter(bounds.minY), width - margins.right + 4, height - margins.bottom);
+        context.restore();
 
         filteredLines.forEach(({ points }, lineIndex) => {
           context.strokeStyle = lines[lineIndex].color;
@@ -434,8 +454,8 @@ export default function LinearGraph({
       getInterpolatedPointAt,
       isMouseInsideCanvas,
       lines,
-      series,
       markers,
+      tickFormatter,
       margins.bottom,
       margins.left,
       margins.right,

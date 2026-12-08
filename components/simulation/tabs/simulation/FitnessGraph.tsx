@@ -189,7 +189,8 @@ export default function FitnessGraph() {
   );
 
   return (
-    <CollapsibleSection title={fitnessValueName}>
+    // open at first: it is the quickest way to see whether the population is evolving
+    <CollapsibleSection title={fitnessValueName} defaultOpen>
       {showsOnlySamples ? (
         <>
           {samplesSummary}
@@ -200,8 +201,13 @@ export default function FitnessGraph() {
           {isContinuous ? (
             <p>{`At the end of the last generation: ${lastFitnessMaxValue} creatures, ${lastBirths} births and ${lastDeaths} deaths during it.`}</p>
           ) : (
-            <p>{`maxFitnessValue: ${maxFitnessFormatter(lastFitnessMaxValue)}`}</p>
+            <p>
+              Last generation: <b>{currentGen > 1 ? maxFitnessFormatter(lastFitnessMaxValue) : "-"}</b>
+            </p>
           )}
+          <p className="text-xs">
+            {`Horizontal axis: generation. Vertical axis: ${isContinuous ? "creatures alive at the end of the generation" : fitnessValueName}. Hover the chart to read a generation, and scroll on it to zoom.`}
+          </p>
           <LinearGraph
             data={data}
             getter={getter}

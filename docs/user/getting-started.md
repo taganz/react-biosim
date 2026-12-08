@@ -7,7 +7,7 @@ react-biosim runs in the browser. Open the [live demo](https://biosim.rdalmau.co
 The screen has three parts:
 
 - **The control bar** (top). Shows progress and holds the speed controls, Restart and Play / Pause. It stays at the top of the screen when you scroll.
-- **The world** (left). Each coloured square is a creature. Shaded rectangles are areas: blue for reproduction, yellow for spawn, green or red for health. Dark grey rectangles are obstacles. The top-left corner shows the current generation. On a wide screen it stays in view while you scroll the tabs, and it is never taller than the window.
+- **The world** (left). Each coloured square is a creature. Shaded rectangles are areas: blue for reproduction, yellow for spawn, green or red for health. Dark grey rectangles are obstacles. The top-left corner shows the current generation. Below the world, a legend gives the **goal** of the run (what the selection method rewards) and the colours of the areas and obstacles on the map. On a wide screen the world and its legend stay in view while you scroll the tabs, and they are never taller than the window.
 - **The tabs** (right). Use them to load scenarios, inspect creatures, read the fitness chart, change settings, edit the map and save your work. The row of tab names stays under the control bar when you scroll, so you can switch tabs from anywhere.
 
 ## 1. Load a scenario
@@ -25,7 +25,7 @@ Each **generation** lasts a fixed number of steps (300 by default). At every ste
 1. The creatures that reached the goal survive. In most scenarios, the goal is to stand inside a blue reproduction area.
 2. A new generation is created from copies of the survivors' genomes. A few copies mutate.
 
-In the first generations creatures move almost at random. After tens or hundreds of generations, most of them head for the goal. Open **Survival rate (%)** in the **Simulation** tab to watch it climb (see [Scenario, simulation and tools](settings-and-stats.md)).
+In the first generations creatures move almost at random. After tens or hundreds of generations, most of them head for the goal. The **Survival rate (%)** chart in the **Simulation** tab, open from the start, shows it climb (see [Scenario, simulation and tools](settings-and-stats.md)).
 
 ## 3. Control the speed
 
@@ -38,7 +38,7 @@ In the first generations creatures move almost at random. After tens or hundreds
 | Pause between steps (ms) | Slows the simulation down. Use 50 or 200 to follow individual creatures. |
 | Pause between generations (ms) | Holds the last step of each generation on screen so you can see who survived. |
 | Immediate steps | Steps computed before the world is redrawn. **200 runs at full speed.** Choosing 20 or 200 sets both pauses to 0. |
-| Restart | Starts again from generation 1 straight away, without asking: all evolution so far is lost, so save it first in the Export tab if you want to keep it. If the simulation was paused, it stays paused with the new creatures on the map until you press Play. |
+| Restart | Starts again from generation 1: all evolution so far is lost, so save it first in the Export tab if you want to keep it. From generation 10 on it asks first; before that it restarts straight away. If the simulation was paused, it stays paused with the new creatures on the map until you press Play. |
 | Play / Pause | Stops and resumes the simulation. |
 
 The speed controls open from the **Speed** button, in a panel over the page. Click anywhere else to close it. Survivors (or the fitness) is shown on screens at least 1024 px wide. On phones the Speed and Restart buttons show only their icons.

@@ -7,6 +7,7 @@ import { useAtom, useSetAtom, useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom, labSpeciesAtom, syncGeneration1Atom} from "./store";
 import PlaceModeBar from "./PlaceModeBar";
+import WorldLegend from "./WorldLegend";
 import { placeOnWorld } from "./placeOnWorld";
 import { showWaterAtom, showRadiationAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
 import { Species } from "@/simulation/creature/Species";
@@ -290,6 +291,7 @@ export default function SimulationCanvas({ className }: Props) {
         className="pointer-events-none absolute left-0 top-0"
       ></canvas>
       <PlaceModeBar />
+      <WorldLegend />
     </div>
   );
 }

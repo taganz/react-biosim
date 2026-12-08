@@ -13,6 +13,16 @@ import { RadiationArea } from "@/simulation/world/areas/radiation/RadiationArea"
 import WorldObject from "@/simulation/world/objects/WorldObject";
 import { FaArrowDown, FaArrowUp, FaClone, FaTrash } from "react-icons/fa";
 
+// what the object does, by areaType (see WorldObject); without one it is a solid obstacle
+const AREA_LABELS = ["Reproduction area", "Rain area", "Spawn area", "Radiation area"];
+
+/** "Ellipse · Rain area" instead of the class name, which is only for saving */
+function objectTypeLabel(object: WorldObject): string {
+  const shape = object.name.startsWith("Ellipse") ? "Ellipse" : "Rectangle";
+  const kind = object.areaType === undefined ? "Obstacle" : AREA_LABELS[object.areaType] ?? "Area";
+  return `${shape} · ${kind}`;
+}
+
 export default function MapDesignerLayerProperties() {
   const [objects, setObjects] = useAtom(mapDesignerObjectsAtom);
   const [selectedObjectIndex, setSelectedObjectIndex] = useAtom(
@@ -127,7 +137,7 @@ export default function MapDesignerLayerProperties() {
       {selectedObject && (
         <>
           <h4>
-            <strong>Type:</strong> {selectedObject.name}
+            <strong>Type:</strong> {objectTypeLabel(selectedObject)}
           </h4>
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -50,7 +50,7 @@ The top of the panel shows what is selected: the species (colour code, genus, al
 | **Species stats** | a species is selected | yes |
 | **Creature #id** | a creature is selected | yes |
 | **Cell (x, y)** | an empty cell is selected | yes |
-| **Neuronal network** | a species is selected | yes |
+| **Neural network** | a species is selected | yes |
 | **What drives each action** | a species is selected | yes |
 | **Genome** | a species is selected | no |
 
@@ -109,11 +109,11 @@ Selecting a creature or a species box clears the cell. To clear it yourself, use
 ## Selected species
 
 - **Alive / percentage**: how many members of the species are alive now and their share of all the living creatures. Unlike the boxes, it is live, so it also counts species born during the generation (continuous runs). With **Immediate steps** at 20 or 200 it is recounted only when the world is redrawn, because counting compares the genes of every creature. If every member has died, it shows **Extinct**.
-- **Neuronal network**: the brain shared by every member of the species. With the Stamina action enabled, a line above the diagram gives the species' stamina and which gene sets it, or says that it has no Stamina gene and takes `STAMINA_DEFAULT`. With the BirthMass action enabled, another line gives the birth mass of one of its creatures, the factor of the gene over the birth mass of its genus (each creature also varies by ± `BIRTH_VARIATION`) and which gene sets it. Stamina and BirthMass genes are not connections, so the diagram does not draw them (see [Stamina](../reference/sensors-and-actions.md#stamina) and [BirthMass](../reference/sensors-and-actions.md#birthmass)).
+- **Neural network**: the brain shared by every member of the species. With the Stamina action enabled, a line above the diagram gives the species' stamina and which gene sets it, or says that it has no Stamina gene and takes `STAMINA_DEFAULT`. With the BirthMass action enabled, another line gives the birth mass of one of its creatures, the factor of the gene over the birth mass of its genus (each creature also varies by ± `BIRTH_VARIATION`) and which gene sets it. Stamina and BirthMass genes are not connections, so the diagram does not draw them (see [Stamina](../reference/sensors-and-actions.md#stamina) and [BirthMass](../reference/sensors-and-actions.md#birthmass)).
 - **What drives each action**: a summary of the network.
 - **Genome**: genome size, the stamina line (with the Stamina action enabled), the birth mass line (with the BirthMass action enabled) and the raw genes in hexadecimal and binary. Use the clipboard button to copy them.
 
-### Neuronal network: Structure view
+### Neural network: Structure view
 
 ![Network structure](images/population_network_structure.png)
 
@@ -127,7 +127,7 @@ The diagram reads from left to right:
 
 Hover over a node or a line to see its exact value.
 
-### Neuronal network: Live values view
+### Neural network: Live values view
 
 When a creature of the selected species is selected (clicking a species box selects one), a **Live values** / **Structure** switch appears. **Live values** shows what the brain of that creature is doing at the current step.
 

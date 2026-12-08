@@ -19,6 +19,8 @@
     --control-bar-height: 3.5rem;
     /* height of the sticky tab bar of the side panel, which sits under the control bar */
     --tab-bar-height: 2.75rem;
+    /* room kept under the world for its legend (goal and map areas), so both fit in the window */
+    --world-legend-height: 3.5rem;
 
     &.lock-scroll {
       @apply overflow-y-hidden;

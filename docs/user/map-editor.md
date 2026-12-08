@@ -21,6 +21,7 @@ Choose a type in **Add object** to create a 20% × 20% object in the top-left co
 - **Select** an object by clicking it on the canvas. A white outline marks it, and its properties appear on the right. Where objects overlap, the click selects the one on top; click again on the same spot to select the one below it, and so on. Clicking an empty spot clears the selection.
 - **Move** an object by dragging it on the canvas. Dragging an object that is not selected selects it first.
 - **Resize** the selected object by dragging the handles at its corners and edges.
+- **Type** above the fields says its shape and what it is, for example *Ellipse · Rain area*.
 - **Fine-tune** it with **X**, **Y**, **Width** and **Height** on the right. Values are fractions of the world size: 0 is the top or left edge and 1 is the bottom or right edge. Positions snap to whole cells.
 - **Clone** duplicates the selected object. **Delete**, or the Delete key, removes it.
 - **To front** and **To back** change the drawing order: the object is drawn on top of, or below, all the others. New objects are drawn on top. Spawn areas are numbered in this order, and each lineage remembers the number of its area. Reordering or deleting spawn areas and pressing **Update simulation** moves lineages to the area that now has their number.

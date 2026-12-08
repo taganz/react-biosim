@@ -143,7 +143,7 @@ export default function NetworkDiagram({ network, sensorLabels, actionLabels, ac
       viewBox={`0 0 ${WIDTH} ${height}`}
       className="h-auto w-full"
       role="img"
-      aria-label={`Neuronal network with ${sensors.length} sensors, ${neurons.length} internal neurons and ${actions.length} actions`}
+      aria-label={`Neural network with ${sensors.length} sensors, ${neurons.length} internal neurons and ${actions.length} actions`}
     >
       <defs>
         {(["positive", "negative"] as const).map((sign) => (

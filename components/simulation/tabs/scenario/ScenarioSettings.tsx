@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue } from "jotai";
 import classNames from "classnames";
 import {
@@ -216,6 +216,16 @@ export default function ScenarioSettings() {
   const appliedSimulationData = useWorldValue((world) => world.simData, null);
   const hasPendingChanges =
     appliedSimulationData !== null && appliedSimulationData !== simulationData;
+  // the height of the sticky banner, which changes with its messages and the width
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const [bannerHeight, setBannerHeight] = useState(0);
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner || !hasPendingChanges) return;
+    const observer = new ResizeObserver(() => setBannerHeight(banner.offsetHeight));
+    observer.observe(banner);
+    return () => observer.disconnect();
+  }, [hasPendingChanges]);
   const changedSections = useMemo(
     () => (appliedSimulationData ? getChangedSections(simulationData, appliedSimulationData) : new Set<ScenarioSectionId>()),
     [simulationData, appliedSimulationData]
@@ -385,12 +395,20 @@ export default function ScenarioSettings() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    // while the banner is sticky, fields scrolled into view stop below it (see TabPanel)
+    <div
+      className="flex flex-col gap-4"
+      style={{ "--panel-sticky-height": `${hasPendingChanges ? bannerHeight : 0}px` } as CSSProperties}
+    >
       {/* === APPLY CHANGES === */}
+      {/* sticky only with changes to apply, so its buttons stay at hand; otherwise it is only a note */}
       <div
+        ref={bannerRef}
         className={classNames(
-          "sticky top-[calc(var(--control-bar-height)+var(--tab-bar-height))] z-10 flex flex-col gap-2 rounded-md p-3",
-          hasPendingChanges ? "bg-grey-mid" : "border border-grey-mid bg-grey-dark"
+          "flex flex-col gap-2 rounded-md p-3",
+          hasPendingChanges
+            ? "sticky top-[calc(var(--control-bar-height)+var(--tab-bar-height))] z-10 bg-grey-mid"
+            : "border border-grey-mid bg-grey-dark"
         )}
       >
         <p className="font-bold">
@@ -643,7 +661,7 @@ export default function ScenarioSettings() {
       </ScenarioSection>
 
       {/* === NEURONAL NETWORKS === */}
-      <ScenarioSection id="networks" changed={changedSections} title="Neuronal networks">
+      <ScenarioSection id="networks" changed={changedSections} title="Neural networks">
         <div className={FIELDS_GRID}>
           <NumberInput
             label="Initial genome size"

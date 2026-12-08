@@ -92,7 +92,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
         </p>
         <p>
           Click one of the boxes to see more information about that species
-          (genes, neuronal network, etc). Click a creature on the world to see
+          (genes, neural network, etc.). Click a creature on the world to see
           its own state, or an empty cell to see its water and map objects.
         </p>
       </div>
@@ -198,7 +198,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
 
       {selectedSpecies && brainView && (
         <>
-          <CollapsibleSection title="Neuronal network" defaultOpen>
+          <CollapsibleSection title="Neural network" defaultOpen>
             {liveCreature ? (
               <ToggleGroup
                 role="group"

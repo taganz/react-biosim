@@ -6,6 +6,9 @@ import { useAtomValue } from "jotai";
 import { simulationDataAtom, worldControllerAtom} from "./store";
 import { checkWaterSettings } from "@/simulation/water/checkWaterSettings";
 
+/** from this generation on, Restart asks before throwing the run away */
+export const RESTART_CONFIRM_FROM_GENERATION = 10;
+
 interface Props {
   // icon only on narrow screens, for the control bar
   compact?: boolean;
@@ -21,6 +24,17 @@ export default function RestartButton({ compact = false }: Props) {
   const handleClick = () => {
     if (!worldController) {
       console.warn("RestartButton worldController not found!");
+      return;
+    }
+    // a long run is easy to lose with a stray click: ask first. Short runs restart at once
+    const generation = worldController.currentGen;
+    if (
+      generation >= RESTART_CONFIRM_FROM_GENERATION &&
+      !window.confirm(
+        `Restart from generation 1? The evolution of this run (generation ${generation}) will be lost. ` +
+          "To keep it, cancel and save it first in the Export tab."
+      )
+    ) {
       return;
     }
     // keep the code if it was chosen in Settings or the restart repeats the run (fixed seed,
