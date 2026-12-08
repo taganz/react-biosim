@@ -50,6 +50,11 @@ export default class Creature {
   stepsStopped : number = 0;
   lastDirection : Direction = null;
   stepDirection : Direction = null;
+  // Goal Distance selection: the steps to the goal along free cells (see goalDistance.ts) from the
+  // birth cell, and the least of them reached so far. Both null when the selection method does
+  // not use them, the map has no goal, or the birth cell cannot reach it
+  goalDistanceAtBirth : number | null = null;
+  goalDistanceMin : number | null = null;
 
   // body and brain
   _mass : CreatureMass;
@@ -118,6 +123,8 @@ export default class Creature {
     this.lastPosition = [position[0], position[1]];
     this.urgeToMove = [0, 0];
     this.lastMovement = [0, 0];
+    this.goalDistanceAtBirth = generations.goalDistanceAt(position);
+    this.goalDistanceMin = this.goalDistanceAtBirth;
 
     if (!genome) {
       //1/6/24 remove adding plants genes if metabolism enabled, plants can be added from simulationdatadefaults
@@ -251,6 +258,7 @@ export default class Creature {
     }
 
     this.computeDistanceIndex();
+    this.updateGoalDistance();
 
     this.lastDirection = this.stepDirection;
 
@@ -318,6 +326,22 @@ export default class Creature {
 
   findPreyDirection(): Direction4 {
     return this._attack.findPreyDirection();
+  }
+
+  /**
+   * The fitness of Goal Distance selection: how many steps closer to the goal than its birth cell
+   * it has been, at the closest. 0 when the distance is not tracked
+   */
+  get goalProgress(): number {
+    return this.goalDistanceAtBirth === null || this.goalDistanceMin === null
+      ? 0 : this.goalDistanceAtBirth - this.goalDistanceMin;
+  }
+
+  private updateGoalDistance() {
+    // null when not tracked: a creature that can move reaches only cells connected to its own
+    if (this.goalDistanceMin === null || this.lastPosition[0] === this.position[0] && this.lastPosition[1] === this.position[1]) return;
+    const distance = this.generations.grid.goalDistanceAt(this.position[0], this.position[1]);
+    if (distance !== null && distance < this.goalDistanceMin) this.goalDistanceMin = distance;
   }
 
   private computeDistanceIndex(){

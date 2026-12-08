@@ -15,6 +15,8 @@ export default interface SelectionMethod {
   /** Title of the fitness chart in the Stats tab */
   fitnessValueName: string;
   shouldResetLastCreatureIdCreatedEveryGeneration : boolean;
+  /** If true, creatures record their distance to the goal (see Creature.goalProgress) */
+  tracksGoalDistance?: boolean;
   /** Called at the end of a generation; fitnessMaxValue is the value plotted in the Stats tab */
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number};
   //onDrawBeforeCreatures?(worldController: WorldController): void;

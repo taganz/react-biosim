@@ -67,10 +67,13 @@ Source: [simulation/generations/selection/](../../simulation/generations/selecti
 |---|---|---|---|
 | Inside Reproduction Area | `InsideReproductionAreaSelection` | Living creatures standing inside a **reproduction area** when the generation ends. | Survival rate: survivors ÷ initial population × 100 |
 | Greatest Distance *(in dev)* | `GreatestDistanceSelection` | The 5% of living creatures with the highest [distance index](../model/creatures.md#distance-index) (`GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS`), and at least one. Ties, such as the many creatures at 0 in the first generations, are broken at random. | Largest distance covered |
+| Goal Distance | `GoalDistanceSelection` | The 5% of living creatures with the most [progress to the goal](../model/creatures.md#progress-to-the-goal) (`GOAL_DISTANCE_SELECTION_TOP_SURVIVORS`), and at least one. The goal is the **reproduction areas**, and the distance is counted in steps along free cells, around the obstacles, so it measures the progress in a maze. Ties are broken at random. | Largest progress to the goal, in steps |
 | Greatest Mass *(in dev)* | `GreatestMassSelection` | Animals only, ranked by mass. The number kept is 5% of **all** creatures (`GREATEST_MASS_SELECTION_TOP_SURVIVORS`). With no animals left there are no survivors. | Largest mass |
 | Reproduction *(in dev)* | `ReproductionSelection` | Living creatures that were born during the generation. | Number of survivors |
 
 *Inside Reproduction Area* cannot be chosen with metabolism on. It ignores mass, and with the default metabolism constants most creatures starve before the last step, so the run keeps going extinct and restarting. Turning metabolism on while it is selected switches to *Reproduction*. A file loaded with both shows a warning under the selector.
+
+With Goal Distance, a creature that touches the goal and walks away keeps the progress it made: what counts is the closest it got, not where it ends. On a map without a reproduction area, or for creatures born where the goal cannot be reached, the progress is always 0 and the survivors are picked at random.
 
 With Reproduction, creatures reproduce during the generation with the **Reproduction** action, instead of only at the end, and the water is not reset between generations.
 
@@ -82,6 +85,7 @@ The old **Continuous** strategy and selection method were replaced by the *Conti
 |---|---|---|
 | Learn to reach a zone (as in the video) | Asexual Random or Asexual Zone | Inside Reproduction Area |
 | Learn to travel far | Asexual Random | Greatest Distance |
+| Learn to get through a maze | Asexual Zone (start in a spawn area) | Goal Distance, with a reproduction area at the exit |
 | Plants and animals | Plants and Animals | Greatest Mass |
 | Open-ended, no generations | Continuous simulation type, any strategy for generation 1 | — |
 

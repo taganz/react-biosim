@@ -127,6 +127,13 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           {/* the fitness of Greatest Distance selection, not the cells travelled */}
           <Field label="Distance index">{creature.distanceCovered}</Field>
           <Field label="Steps stopped">{creature.stepsStopped}</Field>
+          {/* only with Goal Distance selection, on a map whose goal its birth cell can reach */}
+          {creature.goalDistanceAtBirth !== null && creature.goalDistanceMin !== null && (
+            <Field label="Progress to the goal">
+              {creature.goalProgress} steps (from {creature.goalDistanceAtBirth}, closest {creature.goalDistanceMin}
+              {creature.goalDistanceMin === 0 ? ", reached" : ""})
+            </Field>
+          )}
           {cell && (
             <Field label="Water in its cell">
               <Meter

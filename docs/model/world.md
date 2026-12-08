@@ -26,7 +26,7 @@ The map is a list of objects ([WorldObject.ts](../../simulation/world/objects/Wo
 | Object | Area type | Solid | Effect |
 |---|---|---|---|
 | Rectangle, Ellipse | — | yes | Obstacle. Blocks movement. The touch sensors detect it. |
-| Reproduction area (rectangle or ellipse) | 0 | no | Used by the *Inside Reproduction Area* selection method. |
+| Reproduction area (rectangle or ellipse) | 0 | no | Used by the *Inside Reproduction Area* selection method, and as the goal of *Goal Distance*. |
 | Rain area (rectangle or ellipse) | 1 | no | Where it rains with the `rainTypeZones` rain type (see [Water](#water)), in proportion to its **Rain weight** (`rain`, 1 by default). It has no effect on creatures. Files saved before November 2026 have health areas instead, which load as rain areas with their health value as weight. |
 | Radiation area (rectangle or ellipse) | 3 | no | Where the mutation probabilities apply, multiplied by its **Radiation** weight (`radiation`, 1 by default). See [Radiation](#radiation). |
 | Spawn area (rectangle) | 2 | no | Used by the *Asexual Zone* and *Default Species* population strategies. With several, generation 1 is split among them by size, and children are placed in their parent's area. |

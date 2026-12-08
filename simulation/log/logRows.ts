@@ -87,6 +87,8 @@ export function creatureColumns(options: CreatureColumnOptions): Column<Creature
     { name: "lastDirection", value: (c) => c.lastDirection },
     { name: "distanceCovered", value: (c) => c.distanceCovered },
     { name: "stepsStopped", value: (c) => c.stepsStopped },
+    { name: "goalDistanceAtBirth", value: (c) => c.goalDistanceAtBirth },
+    { name: "goalDistanceMin", value: (c) => c.goalDistanceMin },
     { name: "canMove", value: (c) => c.isAlive && c.hasEnoughMassToMove() },
     { name: "canReproduce", value: (c) => c.isAlive && c.reproduction.hasEnoughtMassToReproduce },
     { name: "stamina", value: (c) => c.brain.stamina },

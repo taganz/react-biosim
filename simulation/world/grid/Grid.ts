@@ -5,6 +5,7 @@ import WorldObject from "../objects/WorldObject";
 import {Direction4} from '@/simulation/world/direction';
 import { random, randomInt, shuffle } from "@/simulation/helpers/random";
 import GridRadiation from "@/simulation/radiation/GridRadiation";
+import { computeGoalDistances, UNREACHABLE } from "./goalDistance";
 
 
 export type GridCell = {
@@ -106,6 +107,24 @@ export class Grid {
   
   get size() : number {
     return this._size;
+  }
+
+  // the distances to the goal of Goal Distance selection, computed the first time they are asked
+  // for: the objects of a grid do not change (a new map makes a new grid)
+  private _goalDistances : Int32Array | null | undefined = undefined;
+
+  /** see computeGoalDistances(); null on a map without a reproduction area */
+  get goalDistances() : Int32Array | null {
+    if (this._goalDistances === undefined) this._goalDistances = computeGoalDistances(this);
+    return this._goalDistances;
+  }
+
+  /** the steps from (x, y) to the goal, or null if there is no goal or it cannot be reached */
+  public goalDistanceAt(x: number, y: number) : number | null {
+    const distances = this.goalDistances;
+    if (distances === null || !this.isTileInsideWorld(x, y)) return null;
+    const distance = distances[y * this._size + x];
+    return distance === UNREACHABLE ? null : distance;
   }
   get objects() : WorldObject[] {
     return this._objects;

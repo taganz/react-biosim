@@ -20,6 +20,7 @@ export const CONSTANTS_DEFAULT = {
   LOG_MAX_ROWS : 1000000,   // a recording stops at this many rows
   GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
   GREATEST_MASS_SELECTION_TOP_SURVIVORS : 0.05,
+  GOAL_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
 
   // -- population strategy
   POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, labId?: string }[],   // genomes of generation 1 in DefaultSpeciesPopulation; share (default 1) weighs how many creatures each gets; labId links it to its species of the Lab tab

@@ -154,6 +154,16 @@ export default class WorldGenerations {
     return this.simulationType === "continuous";
   }
 
+  /** whether creatures record their distance to the goal: only for a selection method that uses it */
+  get tracksGoalDistance(): boolean {
+    return !this.isContinuous && this.selectionMethod.tracksGoalDistance === true;
+  }
+
+  /** the steps from a position to the goal, or null when not tracked, without a goal or out of its reach */
+  public goalDistanceAt(position: GridPosition): number | null {
+    return this.tracksGoalDistance ? this.grid.goalDistanceAt(position[0], position[1]) : null;
+  }
+
   public populate() {
       this.speciesRegistry.beginPlacing();
       this.populationStrategy.populate(this);
@@ -380,6 +390,12 @@ export default class WorldGenerations {
     creature.distanceCovered = source.distanceCovered;
     creature.stepsStopped = source.stepsStopped;
     creature.lastDirection = source.lastDirection;
+    // the constructor measured the distance from its cell on this grid. A creature that already
+    // had one keeps its distance at birth, and its least distance unless the new map brings it closer
+    if (creature.goalDistanceMin !== null && source.goalDistanceAtBirth !== null && source.goalDistanceMin !== null) {
+      creature.goalDistanceAtBirth = source.goalDistanceAtBirth;
+      creature.goalDistanceMin = Math.min(source.goalDistanceMin, creature.goalDistanceMin);
+    }
     creature.massAtBirth = source.massAtBirth;
     creature._mass._mass = source.mass;
     creature._mass.copyTotals(source._mass);

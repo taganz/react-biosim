@@ -46,6 +46,7 @@ Some changes behave differently depending on how you apply them:
 | How much does a single sense matter? | Disable Horizontal Position and restart. |
 | Reward travelling instead of a place | Selection method: Greatest Distance. |
 | Harder goal | Make the reproduction area smaller in the [Map editor](map-editor.md). |
+| Solve a maze | Draw the walls with obstacles, a spawn area at the entrance and a reproduction area at the exit, and choose Selection method: Goal Distance. |
 
 ## Simulation
 
@@ -69,6 +70,7 @@ The section title is the name of the fitness value, for example **Survival rate 
 |---|---|---|
 | Inside Reproduction Area | Survival rate (%) | Share of the population that survived |
 | Greatest Distance | Distance index | Longest distance covered |
+| Goal Distance | Progress to the goal (steps) | Most steps gained towards the goal, along free cells |
 | Greatest Mass | Greatest mass | Heaviest animal |
 | Reproduction | Reproduction | Number of survivors |
 | *(continuous runs)* | Population | Creatures alive at the end of the generation. The births and deaths of the last generation are shown above the chart. |

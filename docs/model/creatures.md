@@ -8,7 +8,7 @@ A creature has:
 - a **genome** and the **brain** built from it (see [Brain and genome](brain.md));
 - a **genus** derived from the genome, and the **trophic level** it belongs to;
 - **mass** (only changes with metabolism) and **health**;
-- an **id**, its birth step and its age, plus counters used by the selection methods (`distanceCovered`);
+- an **id**, its birth step and its age, plus counters used by the selection methods (`distanceCovered`, `goalDistanceAtBirth`, `goalDistanceMin`);
 - a **life history**, used only to show it in the Population tab (see [Life history](#life-history)).
 
 ## Birth
@@ -29,7 +29,7 @@ At every step, each living creature runs `computeStep()`, in this order:
 2. **Basal metabolism.** It spends `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` for each primary gene (the first gene that drives Reproduction and, in plants only, the first that drives Photosynthesis) and `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` for every other gene except the Stamina and BirthMass genes, so bigger genomes cost more. In the steps its brain runs (every step, unless the Stamina action is enabled) it also pays the thinking cost: the cost of each sensor its brain reads and each action it is connected to (`SENSOR_COSTS`, `ACTION_COSTS`; 0 for those without one).
 3. **Think and act.** It reads its sensors, runs its network and executes the actions (see [Brain and genome](brain.md)). Movement actions only add to an *urge to move*. Photosynthesis, Reproduction and Attack happen straight away. With the Stamina action enabled, the brain runs only in a share of the steps equal to the creature's stamina; in the other steps the creature keeps the urge to move of its last thought and does no other action (see [Stamina](../reference/sensors-and-actions.md#stamina)).
 4. **Move.** The urge to move is resolved (see [Movement](#movement)).
-5. **Distance index.** The `distanceCovered` counter is updated (see [Distance index](#distance-index)).
+5. **Distance index.** The `distanceCovered` counter is updated (see [Distance index](#distance-index)), and, with Goal Distance selection, the least distance to the goal (see [Progress to the goal](#progress-to-the-goal)).
 
 A creature that runs out of mass at any point dies, and the rest of its step is skipped.
 
@@ -60,6 +60,15 @@ A strong urge (an action output close to 1) makes movement almost certain. A wea
 - After 100 steps without moving, each further still step takes 1 from `distanceCovered` (down to 0).
 
 The 35, 120 and 100 thresholds are constants in `Creature.ts` and are not in the settings.
+
+## Progress to the goal
+
+The fitness of **Goal Distance** selection. The goal is the reproduction areas of the map. The distance of a cell to the goal is the least number of steps a creature needs to get there along free cells, moving as it really moves: to the 8 neighbours, and diagonally only when one of the two cells beside the diagonal is free. Only obstacles count, not other creatures. In a maze it is the length of the way through the corridors, not the straight line.
+
+- The distances of every cell are computed once for each map, with a breadth-first search from the goal (`simulation/world/grid/goalDistance.ts`), the first time a creature needs them.
+- At birth a creature records the distance of its cell (`goalDistanceAtBirth`). After each move it keeps the least distance it has reached (`goalDistanceMin`).
+- Its progress is `goalDistanceAtBirth − goalDistanceMin`: how many steps closer to the goal it has been. Moving away does not lower it. A creature that reached the goal has a progress equal to its distance at birth.
+- Both values are empty (`null`) with other selection methods, on a map without a reproduction area, and for creatures born in cells cut off from the goal; their progress is 0.
 
 ## Mass and metabolism
 

@@ -1,0 +1,21 @@
+{
+  "name": "maze-goal-distance",
+  "generations": 150,
+  "overrides": {
+    "worldControllerData": { "stepsPerGen": 400 },
+    "worldGenerationsData": {
+      "selectionMethod": "GoalDistanceSelection",
+      "populationStrategy": "AsexualZonePopulation",
+      "initialGenomeSize": 8,
+      "maxGenomeSize": 12,
+      "maxNumberNeurons": 2
+    },
+    "worldObjects": [
+      { "type": "RectangleObject", "data": { "x": 0.3, "y": 0, "width": 0.04, "height": 0.75, "relative": true } },
+      { "type": "RectangleObject", "data": { "x": 0.64, "y": 0.25, "width": 0.04, "height": 0.75, "relative": true } },
+      { "type": "RectangleSpawnArea", "data": { "x": 0, "y": 0, "width": 0.15, "height": 0.2, "relative": true } },
+      { "type": "RectangleReproductionArea", "data": { "x": 0.85, "y": 0.8, "width": 0.15, "height": 0.2, "relative": true } }
+    ]
+  },
+  "progressEvery": 10
+}

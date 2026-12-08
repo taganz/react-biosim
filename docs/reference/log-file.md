@@ -95,6 +95,7 @@ Rows are ordered by `alive`, the largest first.
 | `x`, `y` | Position |
 | `lastMoveX`, `lastMoveY`, `lastDirection` | Last move (−1, 0 or 1 on each axis) and its direction (`N`, `NE`…) |
 | `distanceCovered`, `stepsStopped` | Distance index of *Greatest Distance* and steps without moving since its last move (0 right after a move) |
+| `goalDistanceAtBirth`, `goalDistanceMin` | *Goal Distance* only: steps to the goal from its birth cell and the least it has reached; their difference is its [progress](../model/creatures.md#progress-to-the-goal). Empty with other selection methods or when the goal cannot be reached |
 | `canMove`, `canReproduce` | Enough mass to move or reproduce |
 | `stamina` | Share of the steps in which its brain runs |
 | `children`, `plantBites`, `animalBites`, `plantKills`, `animalKills`, `attacks`, `thinkCount` | Counters since birth; bites and kills are split by the genus of the prey. A kill is a bite that left the prey without mass |

@@ -4,6 +4,7 @@ import InsideReproductionAreaSelection from "@/simulation/generations/selection/
 import ReproductionSelection from "@/simulation/generations/selection/ReproductionSelection";
 import GreatestDistanceSelection from "@/simulation/generations/selection/GreatestDistanceSelection"
 import GreatestMassSelection from "@/simulation/generations/selection/GreatestMassSelection";
+import GoalDistanceSelection from "@/simulation/generations/selection/GoalDistanceSelection";
 
 export interface SelectionMethodOption extends Option {
   description: string;
@@ -16,6 +17,8 @@ export const selectionMethodOptions: SelectionMethodOption[] = [
     description: "Creatures alive inside a reproduction area at the last step of the generation survive. Not available with metabolism."},
   {value: "GreatestDistanceSelection", label: "Greatest Distance (in dev)",
     description: "The 5% of creatures with the highest distance index, which rewards long straight runs, survive."},
+  {value: "GoalDistanceSelection", label: "Goal Distance",
+    description: "The 5% of creatures that got closest to a reproduction area, counting the steps along free cells around the obstacles (a maze), survive."},
   {value: "GreatestMassSelection", label: "Greatest Mass (hervivores only)",
     description: "Only animals can survive: the heaviest ones, as many as 5% of all creatures."},
   {value: "ReproductionSelection", label: "Reproduction",
@@ -33,6 +36,7 @@ export function isSelectionAllowed(name: string, metabolismEnabled: boolean): bo
 export const selectionMap: { [key: string]: () => SelectionMethod } = {
   "InsideReproductionAreaSelection": () => new InsideReproductionAreaSelection(),
   "GreatestDistanceSelection": () => new GreatestDistanceSelection(),
+  "GoalDistanceSelection": () => new GoalDistanceSelection(),
   "GreatestMassSelection": () => new GreatestMassSelection(),
   "ReproductionSelection": () => new ReproductionSelection(),
 };

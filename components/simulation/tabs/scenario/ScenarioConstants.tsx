@@ -314,6 +314,15 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
               max={1}
             />
           </ConstantRow>
+          <ConstantRow name="GOAL_DISTANCE_SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that Goal Distance selects.">
+            <NumberInput
+              value={constants.GOAL_DISTANCE_SELECTION_TOP_SURVIVORS ?? CONSTANTS_DEFAULT.GOAL_DISTANCE_SELECTION_TOP_SURVIVORS}
+              onChange={(value) => setConstant("GOAL_DISTANCE_SELECTION_TOP_SURVIVORS", value)}
+              step={0.01}
+              min={0}
+              max={1}
+            />
+          </ConstantRow>
           <ConstantRow name="DETECT_RADIUS" description="Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect animals.">
             <NumberInput
               value={constants.DETECT_RADIUS}
