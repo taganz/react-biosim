@@ -96,14 +96,22 @@ export default function PopulationPanel() {
   const [sensorFilter, setSensorFilter] = useState("");
   const [actionFilter, setActionFilter] = useState("");
   const [order, setOrder] = useState<SpeciesOrderKey>("creatures");
-  // species is ordered by population and the sort is stable, so that breaks the ties of genome size
-  const orderedSpecies = useMemo(
-    () =>
-      order === "genomeSize"
-        ? [...species].sort((a, b) => b.genome.genes.length - a.genome.genes.length)
-        : species,
-    [species, order]
-  );
+  // species is ordered by population and the sort is stable, so that breaks the ties
+  const orderedSpecies = useMemo(() => {
+    if (order === "genomeSize") {
+      return [...species].sort((a, b) => b.genome.genes.length - a.genome.genes.length);
+    }
+    if (order === "distance" && worldController) {
+      // the distances of the last generation, computed once when it ended. A species that is new
+      // in this generation takes the distance of the species it came from
+      const last = worldController.generations.lastSpeciesDistances;
+      const distanceOf = (s: Species) =>
+        last.get(s.id) ?? (s.parentId !== null ? last.get(s.parentId) : undefined) ?? 0;
+      const distances = new Map(species.map((s) => [s.id, distanceOf(s)]));
+      return [...species].sort((a, b) => distances.get(b.id)! - distances.get(a.id)!);
+    }
+    return species;
+  }, [species, order, worldController]);
   const filteredSpecies = orderedSpecies.filter((s) => {
     const used = usedBySpecies.get(s.id)!;
     return (
@@ -150,7 +158,11 @@ export default function PopulationPanel() {
             ? `${filteredSpecies.length} of ${species.length} species match` +
               (filteredSpecies.length > renderedSpecies.length
                 ? `, showing the ${renderedSpecies.length} ` +
-                  (order === "genomeSize" ? "with the largest genomes." : "largest.")
+                  (order === "genomeSize"
+                    ? "with the largest genomes."
+                    : order === "distance"
+                      ? "that travelled farthest."
+                      : "largest.")
                 : ".")
             : ""
         }
@@ -187,3 +199,4 @@ export default function PopulationPanel() {
     </div>
   );
 }
+

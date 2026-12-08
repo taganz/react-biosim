@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-export type SpeciesOrderKey = "creatures" | "genomeSize";
+export type SpeciesOrderKey = "creatures" | "genomeSize" | "distance";
 
 interface Props {
   order: SpeciesOrderKey;
@@ -26,6 +26,7 @@ export default function SpeciesOrder({ order, onChange }: Props) {
       >
         <option value="creatures">Number of creatures</option>
         <option value="genomeSize">Genome size</option>
+        <option value="distance">Distance travelled</option>
       </select>
     </div>
   );

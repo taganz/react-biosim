@@ -83,6 +83,8 @@ export default class WorldGenerations {
   // animals that died of old age during the current generation, and the stats of the last one
   private animalOldAgeDeaths: AnimalOldAgeDeaths = new Map();
   lastAnimalGenomeStats: AnimalGenomeStats | null = null;
+  // average distance index of the living creatures of each species at the end of the last generation, by species id
+  lastSpeciesDistances: Map<string, number> = new Map();
   // genomes of the creatures placed at the start of the current generation, for "Save generation"
   startGenomes : Genome[] = [];
   
@@ -487,6 +489,21 @@ public endTimeWindow(): void {
 public closeAnimalGenomeStats(): void {
   this.lastAnimalGenomeStats = computeAnimalGenomeStats(this.currentGen, this.currentCreatures, this.animalOldAgeDeaths);
   this.animalOldAgeDeaths = new Map();
+}
+
+// called when the generation ends, while its creatures are still in the world
+public closeSpeciesDistances(): void {
+  const totals = new Map<string, {total: number, living: number}>();
+  for (const creature of this.currentCreatures) {
+    if (!creature.isAlive) continue;
+    const entry = totals.get(creature.speciesId) ?? {total: 0, living: 0};
+    entry.total += creature.distanceCovered;
+    entry.living++;
+    totals.set(creature.speciesId, entry);
+  }
+  this.lastSpeciesDistances = new Map(
+    Array.from(totals, ([speciesId, {total, living}]) => [speciesId, total / living])
+  );
 }
 
 private closeBirthAndDeathCounts(): void {
