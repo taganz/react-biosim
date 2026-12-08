@@ -174,26 +174,33 @@ export default function PopulationPanel() {
           <SelectedSpecies selectedSpecies={selectedSpecies} />
         </div>
 
-        <div
-          className={classNames(
-            "inline-grid shrink-0 overflow-y-auto pr-2 lg:grid-cols-2 2xl:grid-cols-3",
-            "h-fit max-h-[75vh] lg:max-h-[65vh]"
-          )}
-        >
-          {renderedSpecies.map((species) => {
-            const isSelected = selectedSpecies?.id === species.id;
+        <div className="flex shrink-0 flex-col gap-1">
+          <p id="species-list-heading" className="max-w-24 text-xs">
+            <b>Species</b>: the number is how many creatures it has
+          </p>
+          <div
+            role="group"
+            aria-labelledby="species-list-heading"
+            className={classNames(
+              "inline-grid shrink-0 overflow-y-auto pr-2 lg:grid-cols-2 2xl:grid-cols-3",
+              "h-fit max-h-[75vh] lg:max-h-[65vh]"
+            )}
+          >
+            {renderedSpecies.map((species) => {
+              const isSelected = selectedSpecies?.id === species.id;
 
-            return (
-              <SpeciesButton
-                key={species.id}
-                species={species}
-                isSelected={isSelected}
-                onClick={() =>
-                  isSelected ? clearSelection() : selectSpecies(species)
-                }
-              />
-            );
-          })}
+              return (
+                <SpeciesButton
+                  key={species.id}
+                  species={species}
+                  isSelected={isSelected}
+                  onClick={() =>
+                    isSelected ? clearSelection() : selectSpecies(species)
+                  }
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

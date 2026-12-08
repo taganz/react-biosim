@@ -25,6 +25,7 @@ import LogMarkButton from "../simulation/LogMarkButton";
 import SendToLabButton from "../lab/SendToLabButton";
 import PlaceButton from "../lab/PlaceButton";
 import { startPlaceModeAtom } from "../../store";
+import { speciesName } from "./speciesName";
 
 interface Props {
   selectedSpecies?: Species;
@@ -108,8 +109,9 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
             <span
               className="text-shadow-sm px-1 text-lg font-bold"
               style={{ backgroundColor: selectedSpecies.getColor() }}
+              title={`Colour ${selectedSpecies.genome.getHexColor()}, from its genome`}
             >
-              {selectedSpecies.genome.getHexColor()}
+              {speciesName(selectedSpecies.id)}
             </span>
             {genus !== "unknown" && <span>{GENUS_LABELS[genus]}</span>}
             {aliveCreatures > 0 ? (
@@ -128,17 +130,17 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
                 key={selectedSpecies.id}
                 genes={selectedSpecies.genome.genes}
                 decoding={worldController.generations.geneDecoding}
-                name={`Species ${selectedSpecies.id}`}
+                name={speciesName(selectedSpecies.id)}
                 source={`Population, generation ${worldController.currentGen}`}
               />
             )}
             {worldController && (
               <PlaceButton
-                label={`Species ${selectedSpecies.id}`}
+                label={speciesName(selectedSpecies.id)}
                 onClick={() => {
                   const { sensors, actions, maxNeurons } = worldController.generations.geneDecoding;
                   startPlaceMode({
-                    label: `Species ${selectedSpecies.id}`,
+                    label: speciesName(selectedSpecies.id),
                     genes: selectedSpecies.genome.genes.slice(),
                     decoding: { sensors: [...sensors], actions: [...actions], maxNeurons },
                   });
@@ -176,7 +178,8 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
       </div>
 
       {selectedSpecies && (
-        <CollapsibleSection title="Species stats" defaultOpen>
+        // folded while a creature is selected: its own card below repeats most of these values
+        <CollapsibleSection title="Species stats" defaultOpen={!selectedCreature}>
           <SpeciesLineage species={selectedSpecies} />
           <SpeciesStats species={selectedSpecies} />
         </CollapsibleSection>

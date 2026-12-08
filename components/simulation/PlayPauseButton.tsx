@@ -26,6 +26,8 @@ export default function PlayPauseButton() {
       className="min-w-28"
       icon={isPaused ? <FaPlay /> : <FaPause />}
       onClick={handleClick}
+      title={`${isPaused ? "Play" : "Pause"} (Space)`}
+      aria-keyshortcuts="Space"
     >
       {isPaused ? "Play" : "Pause"}
     </Button>

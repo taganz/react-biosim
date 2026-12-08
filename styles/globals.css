@@ -6,6 +6,8 @@
   --color-black: #000000;
   --color-transparent: transparent;
   --color-grey-light: #d1d1d1;
+  /* the empty world, as WorldCanvas paints it: the map editor and the legend use it too */
+  --color-world: rgb(200, 200, 200);
   --color-grey-mid: #696969;
   --color-grey-dark: #1a1a1a;
   --color-red: #ab2f2f;

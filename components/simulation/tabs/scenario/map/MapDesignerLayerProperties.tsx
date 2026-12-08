@@ -1,11 +1,12 @@
 "use client";
 
 import NumberInput from "@/components/global/inputs/NumberInput";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import {
   mapDesignerObjectsAtom,
   mapDesignerSelectedObjectIndexAtom,
 } from "../../../store/mapDesignerAtoms";
+import { simulationDataAtom } from "../../../store";
 import Button from "@/components/global/Button";
 import { useCallback, useEffect } from "react";
 import { RainArea } from "@/simulation/world/areas/rain/RainArea";
@@ -27,6 +28,14 @@ export default function MapDesignerLayerProperties() {
   const [objects, setObjects] = useAtom(mapDesignerObjectsAtom);
   const [selectedObjectIndex, setSelectedObjectIndex] = useAtom(
     mapDesignerSelectedObjectIndexAtom
+  );
+
+  // the fields are fractions of the world size: say how many cells of the draft world that is
+  const worldSize = useAtomValue(simulationDataAtom).worldControllerData.size;
+  const cellsLabel = (name: string, fraction: number) => (
+    <>
+      {name} <span className="text-xs">= {Math.round(fraction * worldSize)} cells</span>
+    </>
   );
 
   const selectedObject =
@@ -140,15 +149,19 @@ export default function MapDesignerLayerProperties() {
             <strong>Type:</strong> {objectTypeLabel(selectedObject)}
           </h4>
 
+          <p className="text-xs">
+            Fractions of the world size, from 0 (left or top edge) to 1 (right or bottom edge).
+          </p>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <NumberInput
-              label="X"
+              label={cellsLabel("X", selectedObject.x)}
               value={selectedObject.x}
               onChange={updateX}
               step={0.01}
             />
             <NumberInput
-              label="Y"
+              label={cellsLabel("Y", selectedObject.y)}
               value={selectedObject.y}
               onChange={updateY}
               step={0.01}
@@ -157,13 +170,13 @@ export default function MapDesignerLayerProperties() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <NumberInput
-              label="Width"
+              label={cellsLabel("Width", selectedObject.width)}
               value={selectedObject.width}
               onChange={updateWidth}
               step={0.01}
             />
             <NumberInput
-              label="Height"
+              label={cellsLabel("Height", selectedObject.height)}
               value={selectedObject.height}
               onChange={updateHeight}
               step={0.01}
@@ -201,11 +214,11 @@ export default function MapDesignerLayerProperties() {
             <Button variant="danger" onClick={handleDelete} icon={<FaTrash />}>
               Delete
             </Button>
-            <Button onClick={() => handleMove(true)} variant="grey" icon={<FaArrowUp />}>
-              To front
+            <Button onClick={() => handleMove(true)} variant="grey" icon={<FaArrowUp />} title="Bring to front: drawn over the other objects">
+              Front
             </Button>
-            <Button onClick={() => handleMove(false)} variant="grey" icon={<FaArrowDown />}>
-              To back
+            <Button onClick={() => handleMove(false)} variant="grey" icon={<FaArrowDown />} title="Send to back: drawn under the other objects">
+              Back
             </Button>
           </div>
         </>

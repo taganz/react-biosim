@@ -142,7 +142,7 @@ export default function GenomeEditor({
             variant="grey"
             icon={copied === `json:${copyKey}` ? <FaCheck className="inline-block" /> : <FaCode className="inline-block" />}
             onClick={onCopyJson}
-            title="Copy as a JSON entry of POPULATION_DEFAULT_SPECIES"
+            title="Copy as JSON: an entry of the species of generation 1, for a scenario file"
           >
             Copy JSON
           </Button>

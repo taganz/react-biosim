@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { speciesName } from "./speciesName";
 import Creature, { DeathCause, maxHealth } from "@/simulation/creature/Creature";
 import useWorldValue from "@/hooks/useWorldValue";
 import { getNetworkLabels } from "@/simulation/creature/brain/Helpers/networkLabels";
@@ -71,11 +72,11 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           <Field label="Id">#{creature.id}</Field>
           <Field label="Species">
             <span className="text-shadow-sm px-1" style={{ backgroundColor: creature.getColor() }}>
-              {creature.genomeColorCode}
+              {speciesName(creature.speciesId)}
             </span>{" "}
             <span className="font-mono text-xs">{creature.speciesId}</span>
           </Field>
-          <Field label="Genus">{GENUS_LABELS[genus]}</Field>
+          <Field label="Genus">{GENUS_LABELS[genus]}{genus === "unknown" && " (neither plant nor animal)"}</Field>
           <Field label="Parent">
             {creature.parentId !== null
               ? `#${creature.parentId}, born in generation ${creature.parentBirthGen}`
@@ -85,9 +86,12 @@ export default function SelectedCreatureInfo({ creature }: Props) {
 
         <Group title="Life">
           <Field label="Status">{isInWorld ? "Alive" : "Dead"}</Field>
-          <Field label="Health">
-            <Meter value={creature.health} max={maxHealth} text={`${Math.max(0, creature.health)} / ${maxHealth}`} />
-          </Field>
+          {/* nothing lowers health at present (docs/known-issues.md): shown only when it is not full */}
+          {creature.health < maxHealth && (
+            <Field label="Health">
+              <Meter value={creature.health} max={maxHealth} text={`${Math.max(0, creature.health)} / ${maxHealth}`} />
+            </Field>
+          )}
           <Field label="Age">
             <Meter value={creature._age} max={creature.maxAge} text={`${creature._age} / ${creature.maxAge} steps`} />
           </Field>

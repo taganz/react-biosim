@@ -60,7 +60,7 @@ export default function WorldLegend() {
       )}
       <ul className="flex flex-wrap gap-x-3 gap-y-1">
         <li className="flex items-center gap-1">
-          <span className="flex size-3 items-center justify-center bg-grey-light" aria-hidden="true">
+          <span className="flex size-3 items-center justify-center bg-world" aria-hidden="true">
             <span className="size-1.5 bg-[hsl(280,70%,50%)]" />
           </span>
           Creature
@@ -68,7 +68,7 @@ export default function WorldLegend() {
         {swatches.map(({ color, label }) => (
           <li key={label} className="flex items-center gap-1">
             {/* the areas are translucent: show them over the colour of the world */}
-            <span className="size-3 bg-grey-light" aria-hidden="true">
+            <span className="size-3 bg-world" aria-hidden="true">
               <span className="block size-full" style={{ background: color }} />
             </span>
             {label}

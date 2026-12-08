@@ -244,7 +244,7 @@ export default function MapDesignerCanvas() {
 
   return (
     <canvas
-      className="aspect-square w-full bg-white lg:col-span-2"
+      className="aspect-square w-full bg-world lg:col-span-2"
       ref={canvas}
       {...events}
     ></canvas>

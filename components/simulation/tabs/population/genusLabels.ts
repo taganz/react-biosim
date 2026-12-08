@@ -7,14 +7,15 @@ export const GENUS_LABELS: Record<Genus, string> = {
   animal_small_mobile: "Small mobile animal",
   animal_large_still: "Large still animal",
   animal_large_mobile: "Large mobile animal",
-  unknown: "Unknown",
+  // neither a plant nor an animal: its brain is not connected to Attack or Photosynthesis
+  unknown: "Unclassified",
 };
 
 export const TROPHIC_LEVEL_LABELS: Record<TrophicLevel, string> = {
   plant: "Plant",
   animal_small: "Small animal",
   animal_large: "Large animal",
-  unknown: "Unknown",
+  unknown: "Unclassified",
 };
 
 // a short code for the species boxes, where there is no room for the name: the trophic

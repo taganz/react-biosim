@@ -3,14 +3,17 @@
 import { useRef, useState } from "react";
 import { useClickAway } from "react-use";
 import { FaSlidersH } from "react-icons/fa";
-import RestartButton from "../RestartButton";
+import RestartButton, { useRestart } from "../RestartButton";
 import PlayPauseButton from "../PlayPauseButton";
 import Button from "@/components/global/Button";
 import { SpeedControls, useSpeedSync } from "./SpeedControls";
 import useWorldValue from "@/hooks/useWorldValue";
+import useKeyboardShortcuts from "./useKeyboardShortcuts";
 
 export default function ControlBar() {
   useSpeedSync();
+  // Space plays or pauses, R restarts
+  useKeyboardShortcuts(useRestart().restart);
 
   // the speed controls open in a panel that floats over the page
   const [speedOpen, setSpeedOpen] = useState(false);

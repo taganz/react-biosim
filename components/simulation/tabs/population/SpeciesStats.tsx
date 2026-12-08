@@ -60,7 +60,8 @@ export default function SpeciesStats({ species }: Props) {
 
       {living && (
         <Group title="Life (average of the living)">
-          <Field label="Health">{living.health.toFixed(1)} / {maxHealth}</Field>
+          {/* nothing lowers health at present (docs/known-issues.md): shown only when it is not full */}
+          {living.health < maxHealth && <Field label="Health">{living.health.toFixed(1)} / {maxHealth}</Field>}
           <Field label="Age">{living.age.toFixed(1)} steps</Field>
         </Group>
       )}

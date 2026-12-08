@@ -11,9 +11,11 @@ The flask button sends a copy of a genome to the lab, where it is added at the e
 | Where | What it sends | Name in the lab |
 | --- | --- | --- |
 | Scenario → *Top species in the loaded file* | a species of the last loaded file | the file and its place in the list |
-| Population → the selected species | the genome of the species in the running world | `Species <id>` |
+| Population → the selected species | the genome of the species in the running world | the species name, such as *Swift Heron* |
 
 The button shows a tick once it has sent the species; clicking it again sends another copy.
+
+While the lab is empty, it offers a button instead of the list: **Add *name*, selected in Population** when a species is selected in the Population tab, or **Choose a species in Population**, which opens that tab.
 
 **Import species from a .sim file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are) and lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved from *My scenarios*), its species of generation 1 with their names. When it has both, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest.
 
@@ -84,7 +86,7 @@ Every change applies at once, is saved in the browser and redraws the brain. **U
 
 A genome always keeps at least one gene: a change that would delete all of them is refused with a message.
 
-**Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of `POPULATION_DEFAULT_SPECIES` (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted in a config file of the [headless runner](headless-runner.md) or in another app; genes of a sensor or action the scenario does not enable are left out.
+**Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of the species of generation 1 (`POPULATION_DEFAULT_SPECIES`) (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted in a config file of the [headless runner](headless-runner.md) or in another app; genes of a sensor or action the scenario does not enable are left out.
 
 ## Saving the lab in a .sim file
 

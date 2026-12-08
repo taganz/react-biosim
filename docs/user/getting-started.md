@@ -41,6 +41,8 @@ In the first generations creatures move almost at random. After tens or hundreds
 | Restart | Starts again from generation 1: all evolution so far is lost, so save it first in the Export tab if you want to keep it. From generation 10 on it asks first; before that it restarts straight away. If the simulation was paused, it stays paused with the new creatures on the map until you press Play. |
 | Play / Pause | Stops and resumes the simulation. |
 
+**Keyboard:** Space plays or pauses the simulation and R restarts it, when the focus is not on a field or a button.
+
 The speed controls open from the **Speed** button, in a panel over the page. Click anywhere else to close it. Survivors (or the fitness) is shown on screens at least 1024 px wide. On phones the Speed and Restart buttons show only their icons.
 
 The time spent running the simulation is shown under the fitness chart in the **Simulation** tab.

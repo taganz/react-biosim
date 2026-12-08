@@ -9,23 +9,22 @@ import { checkWaterSettings } from "@/simulation/water/checkWaterSettings";
 /** from this generation on, Restart asks before throwing the run away */
 export const RESTART_CONFIRM_FROM_GENERATION = 10;
 
-interface Props {
-  // icon only on narrow screens, for the control bar
-  compact?: boolean;
-}
-
-export default function RestartButton({ compact = false }: Props) {
-  //const restart = useSetAtom(restartAtom);
+/**
+ * Restarts from generation 1 with the Scenario draft, as the Restart buttons and the R key do.
+ * error says why it cannot restart (the water settings), and then restart does nothing
+ */
+export function useRestart(): { restart: () => void; error: string | undefined } {
   const worldController = useAtomValue(worldControllerAtom);
   const simulationData = useAtomValue(simulationDataAtom);
   // Scenario → World → Water says why
-  const waterError = checkWaterSettings(simulationData).errors[0];
+  const error = checkWaterSettings(simulationData).errors[0];
 
-  const handleClick = () => {
+  const restart = () => {
     if (!worldController) {
       console.warn("RestartButton worldController not found!");
       return;
     }
+    if (error) return;
     // a long run is easy to lose with a stray click: ask first. Short runs restart at once
     const generation = worldController.currentGen;
     if (
@@ -42,9 +41,20 @@ export default function RestartButton({ compact = false }: Props) {
     worldController.startRun(simulationData, worldController.restartSimCode(simulationData), true, true);
   };
 
+  return { restart, error };
+}
+
+interface Props {
+  // icon only on narrow screens, for the control bar
+  compact?: boolean;
+}
+
+export default function RestartButton({ compact = false }: Props) {
+  const { restart, error } = useRestart();
+
   return (
-    <Button variant="danger" icon={<FaRedo />} aria-label="Restart" title={waterError ? `Cannot restart: ${waterError}` : "Restart"}
-      disabled={waterError !== undefined} onClick={handleClick}>
+    <Button variant="danger" icon={<FaRedo />} aria-label="Restart" title={error ? `Cannot restart: ${error}` : "Restart (R)"}
+      aria-keyshortcuts="R" disabled={error !== undefined} onClick={restart}>
       {compact ? <span className="hidden sm:inline">Restart</span> : "Restart"}
     </Button>
   );

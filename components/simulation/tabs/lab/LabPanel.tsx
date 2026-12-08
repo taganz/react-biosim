@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { FaCheck, FaClone, FaExclamationTriangle, FaTrash } from "react-icons/fa";
+import { FaCheck, FaClone, FaExclamationTriangle, FaFlask, FaTrash, FaUsers } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import TextInput from "@/components/global/inputs/TextInput";
 import GenomeEditor from "./GenomeEditor";
 import useCopy from "./useCopy";
 import {
-  labSelectedIdAtom, labSpeciesAtom, labUndoAtom, newLabId, placeModeAtom, simulationDataAtom, startPlaceModeAtom, worldControllerAtom,
+  labSelectedIdAtom, labSpeciesAtom, labUndoAtom, newLabId, placeModeAtom, selectedSpeciesAtom, sendToLabAtom, simulationDataAtom,
+  startPlaceModeAtom, worldControllerAtom,
 } from "../../store";
+import { tabsContext } from "@/components/global/tabs/Tabs";
+import { speciesName } from "../population/speciesName";
 import worldControllerSimDataHotChange from "@/simulation/world/worldControllerSimDataHotChange";
 import PlaceButton from "./PlaceButton";
 import { getChangedSections } from "../scenario/scenarioSectionChanges";
@@ -28,6 +31,9 @@ import { speciesColor } from "../scenario/speciesColor";
 import { Generation1Entry, entryOf } from "@/simulation/lab/labGeneration1";
 import { creaturesBySpecies, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import ImportSpecies from "./ImportSpecies";
+
+// the position of the Population tab (app/page.tsx), for the button of the empty lab
+const POPULATION_TAB_INDEX = 2;
 
 const MAX_NEURONS_LIMIT = 128;
 
@@ -258,7 +264,7 @@ export default function LabPanel() {
       </div>
 
       {species.length === 0 ? (
-        <p className="bg-grey-mid p-2 text-sm">The lab is empty.</p>
+        <EmptyLab />
       ) : (
         <>
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -474,6 +480,46 @@ export default function LabPanel() {
       <div className="border-t border-grey-mid pt-4">
         <ImportSpecies />
       </div>
+    </div>
+  );
+}
+
+// What to do with an empty lab, with buttons instead of directions to other tabs
+function EmptyLab() {
+  const worldController = useAtomValue(worldControllerAtom);
+  const selectedSpecies = useAtomValue(selectedSpeciesAtom);
+  const sendToLab = useSetAtom(sendToLabAtom);
+  const { setCurrentIndex } = useContext(tabsContext);
+  // a species selected in Population that is still in the running world
+  const canAddSelected = worldController !== null && worldController !== undefined && selectedSpecies !== undefined;
+
+  return (
+    <div className="flex flex-col gap-2 bg-grey-mid p-3 text-sm">
+      <p className="font-bold">The lab is empty.</p>
+      <p>Bring a species here to edit it:</p>
+      <div className="flex flex-wrap gap-2">
+        {canAddSelected ? (
+          <Button
+            variant="dark"
+            icon={<FaFlask className="inline-block" />}
+            onClick={() =>
+              sendToLab({
+                genes: selectedSpecies.genome.genes,
+                decoding: worldController.generations.geneDecoding,
+                name: speciesName(selectedSpecies.id),
+                source: `Population, generation ${worldController.currentGen}`,
+              })
+            }
+          >
+            Add {speciesName(selectedSpecies.id)}, selected in Population
+          </Button>
+        ) : (
+          <Button variant="dark" icon={<FaUsers className="inline-block" />} onClick={() => setCurrentIndex(POPULATION_TAB_INDEX)}>
+            Choose a species in Population
+          </Button>
+        )}
+      </div>
+      <p className="text-xs">Or import species from a .sim file below.</p>
     </div>
   );
 }

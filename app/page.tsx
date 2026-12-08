@@ -76,7 +76,7 @@ export default function Home() {
                   <p>How to use:</p>
                   <ul className="list-disc pl-6">
                     <li>Start by using one of the simulations based on the video in the &apos;Scenario&apos;&nbsp;panel.</li>
-                    <li>Adjust simulation speed and restart in the control bar at the top.</li>
+                    <li>Adjust simulation speed and restart in the control bar at the top. Keyboard: Space plays or pauses, R restarts.</li>
                     <li>See fitness evolution in &apos;Simulation&apos;&nbsp;panel.</li>
                     <li>Modify scenario parameters in &apos;Scenario&apos;&nbsp;panel, and run options such as the seed in &apos;Simulation&apos;&nbsp;panel.</li>
                     <li>Edit the map in &apos;Scenario&apos;&nbsp;panel.</li>

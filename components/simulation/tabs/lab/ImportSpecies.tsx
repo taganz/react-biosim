@@ -2,9 +2,9 @@
 
 import { ChangeEvent, useMemo, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import classNames from "classnames";
 import { FaCheck, FaFlask } from "react-icons/fa";
 import Button from "@/components/global/Button";
+import FileInput from "@/components/global/inputs/FileInput";
 import { ToggleGroup } from "@/components/global/ToggleGroup";
 import Toggle from "@/components/global/Toggle";
 import Genome from "@/simulation/creature/brain/Genome";
@@ -114,16 +114,10 @@ export default function ImportSpecies() {
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor="import-species-file" className="text-sm">
-        Import species from a .sim file
-      </label>
-      <input
+      <FileInput
         id="import-species-file"
-        className={classNames(
-          "text-sm file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-grey-mid",
-          "file:px-3 file:py-1 file:text-sm file:text-white hover:file:brightness-90"
-        )}
-        type="file"
+        label="Import species from a .sim file"
+        labelClassName="text-sm"
         accept=".sim,.txt,.json"
         onChange={handleFile}
       />

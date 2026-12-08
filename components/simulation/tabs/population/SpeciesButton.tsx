@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { Species } from "../../../../simulation/creature/Species";
 import { GENUS_INITIALS, GENUS_LABELS } from "./genusLabels";
+import { speciesName } from "./speciesName";
 
 interface Props {
   species: Species;
@@ -13,7 +14,7 @@ export default function SpeciesButton({ species, isSelected, onClick }: Props) {
   // every member shares the genome, so they all have the same genus
   const genus = creatures[0]?.genus ?? "unknown";
   const description = [
-    species.genome.getHexColor(),
+    speciesName(species.id),
     genus !== "unknown" && GENUS_LABELS[genus],
     `${creatures.length} creature${creatures.length === 1 ? "" : "s"}`,
     `${species.genome.genes.length} gene${species.genome.genes.length === 1 ? "" : "s"}`,
