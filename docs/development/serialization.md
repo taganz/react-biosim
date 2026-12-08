@@ -81,11 +81,11 @@ When a run resumes, every saved creature is rebuilt for the new world (see [Arch
 
 ## User scenarios
 
-**My scenarios** in the Export tab writes the same format, through two other serializers in [simulationDataSerialization.ts](../../simulation/serialization/formatters/simulationDataSerialization.ts):
+**My scenarios** in the Export tab writes the same format, through two other serializers (**Save → Setup only** uses `serializeSetup` too) in [simulationDataSerialization.ts](../../simulation/serialization/formatters/simulationDataSerialization.ts):
 
 | Serializer | Content | Loaded with |
 |---|---|---|
-| `serializeSetup` | Settings and map; no `species`, `stats` or `startGenomes`; run state at generation 1 | `loadSavedSimulationAndStartRun` → `startRun()` |
+| `serializeSetup` | Settings and map; no `species`, `stats` or `startGenomes`; run state at generation 1 | `loadSavedSimulationAndStartRun` → `startRun()`; `loadSavedWorldAndResumeRun` (Load .sim file) also calls `startRun()` for a file with neither `species` nor `startGenomes` |
 | `serializeGenerationStart` | Settings, map, `startGenomes`, and `stats` if asked; `currentStep` is 1 | `loadSavedWorldAndResumeRun` → `startGeneration()` |
 
 `serializeSetup` takes the full file and drops what belongs to the run with `setupOf()` ([setupData.ts](../../simulation/serialization/setupData.ts)).

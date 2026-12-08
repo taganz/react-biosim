@@ -20,6 +20,7 @@ Scenarios are stored in the browser's IndexedDB. They are lost if you clear the 
 
 
 - **Save to file** downloads the whole simulation as `sim <code> generation <n>.sim`: settings, map, creatures, species and stats. It does not show the file's content.
+- **Setup only** (off by default) saves only the settings and the map, as `sim <code> setup.sim`: no creatures, water or stats, like **Save setup** in My scenarios. Loading it starts a new run from generation 1 with the simulation code of the file.
 - **Show JSON to copy** shows the same content as text, so you can paste it into a message or an issue. It cannot be loaded back by pasting: save it as a `.sim` file first.
 - **Include the stats history** (off by default) adds the fitness history of every generation. It has one short row per generation, about 70 KB for 500 generations, while the genomes usually take far more: in a save with about 5,000 creatures it was 4% of the file. Without it the fitness chart starts empty when you load the file.
 
@@ -32,7 +33,7 @@ A saved file is plain JSON. You can open it in a text editor to change values th
 Loading is in the **Scenario** tab, under **Load scenario**:
 
 - **Demo scenarios** loads one of the [scenarios](scenarios.md) that come with the app.
-- **Load .sim file** loads a `.sim`, `.txt` or `.json` file saved with **Save to file** or **Export .sim**. Files from older versions of the app, such as those in `_scenarios/`, may not load: if one fails, the message explains why.
+- **Load .sim file** loads a `.sim`, `.txt` or `.json` file saved with **Save to file** or **Export .sim**. A setup starts a new run from generation 1. Files from older versions of the app, such as those in `_scenarios/`, may not load: if one fails, the message explains why.
 - **Load saved scenario** loads one of [My scenarios](#my-scenarios).
 
 To edit the brains of species, send them to the [Lab](lab.md). **Include the lab species** adds the species of the Lab to the saved file, and loading the file adds them to the Lab again ([details](lab.md#saving-the-lab-in-a-sim-file)).

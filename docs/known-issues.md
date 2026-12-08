@@ -68,6 +68,7 @@ These items were on the old list, or found while writing these docs, and are now
 - Saving a simulation without its creatures: **My scenarios** in the Export tab saves the setup, or the genomes at the start of a generation.
 - **Update simulation** after loading a file set the stats history back to the one in the file. Loading a file without stats kept the history of the previous run.
 - **Save to file** can leave out the stats history.
+- **Save** can save only the setup (settings and map). A setup loaded with **Load .sim file**, such as one from **Export .sim**, was resumed with no creatures; it now starts a new run from generation 1.
 - **Save to file** also put the whole file, prettified, in the JSON box, which could freeze the page in a long run. It now only says the file was saved.
 - Saving during the pause between generations wrote a generation that had already ended, so loading it ran its last step again; saving during the wait after an extinction wrote no creatures. Both buttons now wait until the next generation has started.
 - **Save to file** wrote the generation, step and simulation code from load time instead of the current ones. It also saved each creature's position from the previous step, and loading ignored the saved mass.

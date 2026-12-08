@@ -11,8 +11,11 @@ export function loadSavedWorldAndResumeRun(worldController: WorldController, dat
                : SimulationData {
   const parsed : SavedSimulationData = JSON.parse(data);
   const simulationData : SimulationData = deserializeSimulationData(worldController, parsed);
+  // a setup has no creatures: it starts a new run, like a demo scenario
+  if (!simulationData.species && !simulationData.startGenomes) {
+    startRunKeepingCode(worldController, simulationData);
   // a file saved at the start of a generation has genomes instead of creatures
-  if (simulationData.startGenomes) {
+  } else if (simulationData.startGenomes) {
     worldController.startGeneration(simulationData, true);
   } else {
     worldController.resumeRun(simulationData, undefined, true);
@@ -24,9 +27,13 @@ export function loadSavedSimulationAndStartRun(worldController: WorldController,
               : SimulationData {
   const parsed = JSON.parse(data) as SavedSimulationData;
   const simulationData : SimulationData = deserializeSimulationData(worldController, parsed);
-  // the run keeps the code of the file (a new random one if it has none),
-  // and like any loaded code it is replaced at the next restart
+  startRunKeepingCode(worldController, simulationData);
+  return simulationData;
+}
+
+// the run keeps the code of the file (a new random one if it has none),
+// and like any loaded code it is replaced at the next restart
+function startRunKeepingCode(worldController: WorldController, simulationData: SimulationData): void {
   worldController.startRun(simulationData, simulationData.worldControllerData.simCode || undefined, true, true);
   worldController.isSimCodeRandom = true;
-  return simulationData;
 }

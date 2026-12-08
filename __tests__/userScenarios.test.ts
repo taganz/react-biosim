@@ -139,6 +139,17 @@ describe("user scenarios", () => {
     expect(other.simData.worldControllerData.simCode).toBe(worldController.simCode);
   });
 
+  test("a setup loaded as a .sim file (Load .sim file) also starts a new run from generation 1", async () => {
+    await endGeneration(worldController);
+    const other = newController();
+    loadSavedWorldAndResumeRun(other, JSON.stringify(serializeSetup(worldController)));
+    other.pause();
+
+    expect(other.currentGen).toBe(1);
+    expect(other.generations.currentCreatures).toHaveLength(10);
+    expect(other.simCode).toBe(worldController.simCode);
+  });
+
   test("loading keeps the play / pause state", async () => {
     await endGeneration(worldController);
     const files = [

@@ -13,7 +13,7 @@ import { useState } from "react";
 import { saveAs } from "file-saver";
 import CanvasToGIF from "./CanvasToGif";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
-import { serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
+import { serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -24,12 +24,16 @@ export default function SavePanel() {
   const worldController = useAtomValue(worldControllerAtom);
   const [dataSavedWorld, setDataSavedWorld] = useState("");
   const [includeStats, setIncludeStats] = useState(false);
+  // only the settings and the map: loading it starts a new run from generation 1
+  const [setupOnly, setSetupOnly] = useState(false);
   const labSpecies = useAtomValue(labSpeciesAtom);
   const [includeLab, setIncludeLab] = useState(false);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
 
   const toJson = (worldController: WorldController, prettify: boolean) => {
-    const savedWorld : SavedSimulationData = serializeSimulationData(worldController, includeStats);
+    const savedWorld : SavedSimulationData = setupOnly
+      ? serializeSetup(worldController)
+      : serializeSimulationData(worldController, includeStats);
     if (includeLab && labSpecies.length > 0) savedWorld.lab = saveLab(labSpecies);
     return prettify ? JSON.stringify(savedWorld, null, 2) : JSON.stringify(savedWorld);
   };
@@ -62,7 +66,9 @@ export default function SavePanel() {
       // the file is not shown: a long run is several MB, and any JSON shown before is now out of date
       setDataSavedWorld("");
 
-      const fileName = `sim ${worldController.simCode} generation ${worldController.currentGen.toString()}.sim`;
+      const fileName = setupOnly
+        ? `sim ${worldController.simCode} setup.sim`
+        : `sim ${worldController.simCode} generation ${worldController.currentGen.toString()}.sim`;
       const blob = new Blob([jsonSavedWorld], { type: "application/json;charset=utf-8" });
       saveAs(blob, fileName);
       setStatus({ state: "success", message: `Saved "${fileName}".` });
@@ -75,15 +81,23 @@ export default function SavePanel() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <p>
-          Save the current simulation state to load it later with &quot;Load&quot; below,
+          Save the current simulation state, or only its setup, to load it later in Scenario &rarr; Load scenario,
           or show it as JSON code to copy somewhere else.
         </p>
         <CheckboxInput
-          id="save-include-stats"
-          checked={includeStats}
-          onChange={setIncludeStats}
-          label="Include the stats history (one short row per generation)"
+          id="save-setup-only"
+          checked={setupOnly}
+          onChange={setSetupOnly}
+          label="Setup only: the settings and the map, without creatures or history. Loading it starts a new run from generation 1"
         />
+        {!setupOnly && (
+          <CheckboxInput
+            id="save-include-stats"
+            checked={includeStats}
+            onChange={setIncludeStats}
+            label="Include the stats history (one short row per generation)"
+          />
+        )}
         <CheckboxInput
           id="save-include-lab"
           checked={includeLab}
