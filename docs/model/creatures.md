@@ -57,9 +57,9 @@ A strong urge (an action output close to 1) makes movement almost certain. A wea
 
 - When the creature keeps moving in the same direction, a run counter grows, and stops growing at 120. Once the run is longer than 35 steps, each further step adds 1 to `distanceCovered`, also after the counter has reached 120.
 - Changing direction resets the run counter.
-- After 100 steps without moving, each further still step takes 1 from `distanceCovered` (down to 0).
+- Standing still does not take points away: a creature stopped at a wall keeps what it has scored.
 
-The 35, 120 and 100 thresholds are constants in `Creature.ts` and are not in the settings.
+The 35 and 120 thresholds are constants in `Creature.ts` and are not in the settings.
 
 ## Progress to the goal
 

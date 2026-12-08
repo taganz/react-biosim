@@ -52,6 +52,7 @@ export default function LabPanel() {
   // the species waiting for the user to confirm what sending or placing it enables: in the
   // scenario (the draft) or in the running simulation (and the draft)
   const [pending, setPending] = useState<{ id: string; target: "scenario" | "world" } | null>(null);
+  const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const worldController = useAtomValue(worldControllerAtom);
   const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
   const startPlaceMode = useSetAtom(startPlaceModeAtom);
@@ -107,14 +108,41 @@ export default function LabPanel() {
     setSelectedId(copyOf.id);
   };
 
+  const removeIds = (ids: Set<string>) => {
+    setGeneration1((list) => list.filter((item) => !item.labId || !ids.has(item.labId)));
+    setSpecies((prev) => prev.filter((item) => !ids.has(item.id)));
+    setChecked((prev) => new Set([...prev].filter((id) => !ids.has(id))));
+    if (pending && ids.has(pending.id)) setPending(null);
+    if (placeMode?.labId && ids.has(placeMode.labId)) setPlaceMode(null);
+  };
+
   const remove = (entry: LabSpecies) => {
     const marked = !!entryOf(generation1, entry.id);
     const question = `Delete "${entry.name}" from the lab?${marked ? " It also leaves the species of generation 1." : ""} It cannot be undone.`;
     if (!window.confirm(question)) return;
-    if (marked) unmark(entry);
-    setSpecies((prev) => prev.filter((item) => item.id !== entry.id));
-    if (pending?.id === entry.id) setPending(null);
-    if (placeMode?.labId === entry.id) setPlaceMode(null);
+    removeIds(new Set([entry.id]));
+  };
+
+  // the species ticked for deletion, kept only while they are in the lab
+  const checkedEntries = species.filter((entry) => checked.has(entry.id));
+  const allChecked = species.length > 0 && checkedEntries.length === species.length;
+
+  const toggleChecked = (id: string) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const removeChecked = () => {
+    if (checkedEntries.length === 0) return;
+    const markedCount = checkedEntries.filter((entry) => entryOf(generation1, entry.id)).length;
+    const leaves = markedCount === 0 ? ""
+      : markedCount === 1 ? " One of them is marked and also leaves the species of generation 1."
+      : ` ${markedCount} of them are marked and also leave the species of generation 1.`;
+    if (!window.confirm(`Delete ${checkedEntries.length} selected species from the lab?${leaves} It cannot be undone.`)) return;
+    removeIds(new Set(checkedEntries.map((entry) => entry.id)));
   };
 
   // marks a species for generation 1: the scenario gets a copy, with the sensors and actions of the draft
@@ -232,6 +260,30 @@ export default function LabPanel() {
       {species.length === 0 ? (
         <p className="bg-grey-mid p-2 text-sm">The lab is empty.</p>
       ) : (
+        <>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              aria-label="Select all species"
+              checked={allChecked}
+              ref={(input) => {
+                if (input) input.indeterminate = checkedEntries.length > 0 && !allChecked;
+              }}
+              onChange={() => setChecked(allChecked ? new Set() : new Set(species.map((entry) => entry.id)))}
+            />
+            Select all
+          </label>
+          <span className="text-xs tabular-nums">{checkedEntries.length} selected</span>
+          <Button
+            variant="dark"
+            icon={<FaTrash className="inline-block" />}
+            disabled={checkedEntries.length === 0}
+            onClick={removeChecked}
+          >
+            Delete selected
+          </Button>
+        </div>
         <ol className="flex flex-col gap-2" aria-label="Lab species">
           {species.map((entry) => {
             const genes = forDraft(entry);
@@ -248,6 +300,14 @@ export default function LabPanel() {
             return (
               <li key={entry.id} className={classNames("flex flex-col gap-2 border p-2", isSelected ? "border-blue" : "border-grey-mid")}>
                 <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1 shrink-0"
+                    aria-label={`Select ${entry.name}`}
+                    title="Select for Delete selected"
+                    checked={checked.has(entry.id)}
+                    onChange={() => toggleChecked(entry.id)}
+                  />
                   <span
                     className="mt-1 h-4 w-4 shrink-0 rounded-sm"
                     style={{ backgroundColor: speciesColor(genes, genus, colorMode) }}
@@ -357,6 +417,7 @@ export default function LabPanel() {
             );
           })}
         </ol>
+        </>
       )}
 
       {selected && (

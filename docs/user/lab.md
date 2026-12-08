@@ -35,6 +35,8 @@ Each species shows its colour and genus as the scenario would give them, its num
 
 Under the buttons, the **Generation 1** box marks the species for generation 1; see below.
 
+To delete several species at once, tick the box at the left of each one (or **Select all** above the list) and press **Delete selected**. It asks first and says how many of them are marked for generation 1; those also leave it.
+
 ## Generation 1
 
 The *Default Species* population strategy (Scenario → Generations) starts generation 1 from the species ticked **Generation 1** in the lab. A box at the top of the tab says how many are marked, and warns when the scenario uses another strategy (the marked species are then not used) or uses this one with none marked (generation 1 then gets random genomes).

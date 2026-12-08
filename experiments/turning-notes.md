@@ -37,7 +37,7 @@ Configs `turning-baseline.json`, `turning-genome.json` (genome 8 to 12 genes, 2 
 
 `turning-variants.ts` patches Creature at run time, the engine is unchanged:
 - **fix**: a failed move sets `lastMovement` to 0, so MoveForward stops pushing into a wall or a neighbour (part of the engine since November 2026, so the flag no longer changes anything);
-- **no penalty**: standing still does not take points away.
+- **no penalty**: standing still does not take points away (part of the engine since December 2026, so this flag no longer changes anything either).
 
 200 generations, seeds 1 to 3. Turning seeds: survivors with reversals in the last 50 generations.
 Survivor index is the mean of the survivors over the last 50 generations.

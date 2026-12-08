@@ -44,12 +44,11 @@ describe("distance index", () => {
     expect(creature.distanceCovered).toEqual(300 - 1 - 35);
   });
 
-  test("standing still more than 100 steps takes points away, down to 0", () => {
+  test("standing still keeps the points scored", () => {
     const creature = newProbe();
     for (let i = 0; i < 100; i++) step(creature, true);
-    for (let i = 0; i < 110; i++) step(creature, false);
-    expect(creature.distanceCovered).toEqual(64 - 10);
-    for (let i = 0; i < 100; i++) step(creature, false);
-    expect(creature.distanceCovered).toEqual(0);
+    for (let i = 0; i < 300; i++) step(creature, false);
+    expect(creature.distanceCovered).toEqual(64);
+    expect(creature.stepsStopped).toEqual(300);
   });
 });

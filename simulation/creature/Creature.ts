@@ -25,7 +25,6 @@ export type DeathCause = "old" | "basalConsumption" | "attacked" | "health" | "r
 
 const distanceStraightMin = 35;   // <--- ajustar, passar a parametres de la simulacio?
 const distanceStraightMax = 120;   // <--- ajustar, passar a parametres de la simulacio?  - treure?
-const stepsStoppedPenalization = 100;
 
   
 
@@ -348,12 +347,8 @@ export default class Creature {
       // Increment distance covered
       if (this.lastPosition[0] == this.position[0] && this.lastPosition[1] == this.position[1]) 
       {
-        // has not moved
+        // has not moved: no points lost, a creature stuck at a wall keeps what it scored
         this.stepsStopped+= 1;
-        if (this.stepsStopped > stepsStoppedPenalization) {
-          this.distanceCovered-= 1;
-          this.distanceCovered = this.distanceCovered < 0 ? 0 : this.distanceCovered;
-        }
       }
       else {
         // has moved
