@@ -33,7 +33,7 @@ startRun ──▶ populate generation 1
 This page describes **generational** runs, the default. The **Simulation type** setting switches to [continuous runs](#continuous-runs), where the end of a generation does not touch the creatures.
 
 - Generations are numbered from 1, and steps from 1 to *Steps per generation*.
-- **Extinction:** if every creature dies during a step, the simulation waits one second and starts again from generation 1, with a new random simulation code. If you pause during that second, the new generation 1 waits paused. In the classic model creatures do not die, so this only happens with metabolism or attacks. **Restart when** in *Simulation → Run* (`worldControllerData.restartWhen`) can also restart the run the same way when only plants, or only plants and small animals, are left ([details](../reference/parameters.md#run)).
+- **Extinction:** if every creature dies during a step, the simulation waits one second and starts again from generation 1, with a new random simulation code. If you pause during that second, the new generation 1 waits paused. In the classic model creatures do not die, so this only happens with metabolism or attacks. **Restart when** in the *Simulation* tab (`worldControllerData.restartWhen`) can also restart the run the same way when only plants, or only plants and small animals, are left ([details](../reference/parameters.md#run)).
 - **Stats:** after every generation, the [GenerationRegistry](../../simulation/world/stats/GenerationRegistry.ts) records the generation number, the number of survivors, the fitness value, and the births and deaths during the generation. The fitness chart in the Simulation tab plots the fitness value, and all of it is saved with the simulation.
 
 ## Timing and speed
@@ -74,7 +74,7 @@ With **Simulation type** set to **Continuous** (*Scenario → Generations*), the
 - **Deaths:** creatures die of hunger, of attacks, or of old age when they are older than their own maximum age (**Maximum age** ± up to `BIRTH_VARIATION`, 20%, drawn at birth).
 - **Water** is never reset. The rain of a generation is spread over its steps: each step rains `1 ÷ steps per generation` of **Rain max per cell** (see [World → Water](world.md#water)).
 - **The Age sensor** is the age of the creature divided by **Maximum age**, instead of the time since the start of the generation.
-- **Stats:** the plotted value is the population at the end of each window. The fitness chart in the Simulation tab also shows the births and deaths of the last window.
+- **Stats:** the plotted value is the population at the end of each window. The fitness chart (Simulation tab, *Evolution*) also shows the births and deaths of the last window.
 - If every creature dies, the simulation restarts from generation 1, as in generational runs.
 
 Files saved with the old *Continuous* population strategy or selection method load as continuous runs, with Random Fixed Genera as the strategy for generation 1.

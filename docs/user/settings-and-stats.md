@@ -52,21 +52,33 @@ Some changes behave differently depending on how you apply them:
 
 The options of the running simulation. They have no draft: a change applies at once, also while paused, and never shows as a pending change in the Scenario tab. **Update simulation** and **Restart** keep them.
 
-There are three collapsible sections, closed at first (click a title to open it): **Run** has the simulation code, the seed, the restart criterion, the phenotype mode and whether objects are shown, and the other two show how the run is going.
+The tab is a list of lines: the name of the option, its field, one sentence about it and, when it needs more, a **?** that shows the full explanation while the mouse is over it (or it has the focus). From top to bottom: the run options (simulation code, fixed seed, restart criterion), the chart, the view options (objects, water, phenotype mode), and two collapsible sections, **Radiation** and **Log**, closed at first.
 
 - **Simulation code:** a name for the run, used in the names of saved files, images, GIFs and logs. Changing it renames the running simulation straight away. **Restart**, and the automatic restart after an extinction, keep a code you chose. They also keep the code when the seed is fixed and the scenario has not changed, because the restart repeats the same simulation. Otherwise they pick a new random one.
-- **Fixed seed:** off, every **Restart** picks a new random seed. On, every **Restart** repeats the same simulation (same settings and map); change the number to get another one. Turning it on fills in the seed of the running simulation, and **Fix this seed** does the same later, so you can repeat a run you liked. The seed only takes effect at the next **Restart**: the running simulation keeps its random sequence.
-- **Restart when:** when the simulation starts again from generation 1, as it does after an extinction (it waits one second first). *No creatures are alive* is the classic behaviour. *No animals are alive* also restarts when the last animal dies (only plants are left), and *No large animals are alive* when the last large animal dies (only plants and small animals are left), which is useful to keep trying until predators survive. Those two only act once the run has had such animals, so a run that never had them is not restarted. It always restarts when no creature is alive. A change applies at once, and it is saved with the simulation. **Automatic restarts**, under it, counts the restarts the simulation made by itself, after an extinction or by this criterion, since you last pressed **Restart** or loaded a simulation. **Update simulation** keeps the count.
-- **Phenotype mode** only changes how creatures are coloured: by genome, so each species has its own colour; by trophic level (green plants, blue small animals, red large animals); with green plants, where plants are shades of green and every other species has its own colour that is not green; or by mobility, where plants are green, animals that cannot move are orange and animals that can move are blue (an animal can move when its brain is connected to a movement action), and each species has its own shade of that colour; or by genus, with one colour for each genus (green plants; orange still and blue mobile small animals; purple still and red mobile large animals), again with a shade for each species. The creatures are recoloured straight away.
+- **Fixed seed:** off, every **Restart** picks a new random seed. On, every **Restart** repeats the same simulation (same settings and map); change the number to get another one. Turning it on fills in the seed of the running simulation. The sentence next to it shows the seed of the running simulation, and **fix it** fixes that seed later, so you can repeat a run you liked. The seed only takes effect at the next **Restart**: the running simulation keeps its random sequence.
+- **Restart when:** when the simulation starts again from generation 1, as it does after an extinction (it waits one second first). *No creatures are alive* is the classic behaviour. *No animals are alive* also restarts when the last animal dies (only plants are left), and *No large animals are alive* when the last large animal dies (only plants and small animals are left), which is useful to keep trying until predators survive. Those two only act once the run has had such animals, so a run that never had them is not restarted. It always restarts when no creature is alive. A change applies at once, and it is saved with the simulation. **Automatic restarts**, in the sentence next to it, counts the restarts the simulation made by itself, after an extinction or by this criterion, since you last pressed **Restart** or loaded a simulation. **Update simulation** keeps the count.
+- **Chart:** what the chart shows. For now there is one kind, **Evolution**, and the **Evolution** line under it chooses which evolution chart (see [Evolution chart](#evolution-chart)). Under the chart are the run times.
 - **Show objects:** draws the objects of the map on the world. Turn it off to see the creatures under them. Hidden objects still act as usual (obstacles still block creatures), and saved images and GIFs leave them out too. It is a view option: it is not saved with the simulation, and it is on again when the page is reloaded.
+- **Show water:** paints every empty cell of the world from grey (no water) to blue (full), by its water as a percentage of the cell's capacity. It is a viewer option: it is off when the app opens, it is not saved with the simulation, and it redraws the world at once, also while paused. Because it is drawn on the world canvas, GIFs recorded while it is on show the water too.
+- **Phenotype mode** only changes how creatures are coloured: by genome, so each species has its own colour; by trophic level (green plants, blue small animals, red large animals); with green plants, where plants are shades of green and every other species has its own colour that is not green; or by mobility, where plants are green, animals that cannot move are orange and animals that can move are blue (an animal can move when its brain is connected to a movement action), and each species has its own shade of that colour; or by genus, with one colour for each genus (green plants; orange still and blue mobile small animals; purple still and red mobile large animals), again with a shade for each species. The creatures are recoloured straight away.
 
-### Fitness chart
+### Evolution chart
 
 ![Fitness chart](images/tab_stats.png)
 
-The section title is the name of the fitness value, for example **Survival rate (%)**. The chart plots the **fitness value** of every generation. The selection method defines what fitness means, and the chart title changes with it:
+**Evolution** chooses one of three charts:
 
-| Selection method | Chart title | Meaning |
+- **Fitness**, followed by the name of the fitness value, for example *Fitness (Survival rate (%))*; in continuous runs it is *Population per generation*. It plots the fitness value of every generation.
+- **Population**: the creatures alive, counted every few steps. Only runs with metabolism count them.
+- **Water**: the water in the cloud, the cells, the plants and the animals, counted with the population. Only runs with metabolism count it.
+
+Until you choose one, the chart is **Population** in continuous runs with metabolism and **Fitness** otherwise. The choice is a viewer option: it is not saved, and it lasts until the page is reloaded. Choosing **Population** or **Water** in a run without metabolism shows a note instead of a chart.
+
+#### Fitness
+
+The chart plots the **fitness value** of every generation. The selection method defines what fitness means, and the name in the list changes with it:
+
+| Selection method | Fitness value | Meaning |
 |---|---|---|
 | Inside Reproduction Area | Survival rate (%) | Share of the population that survived |
 | Greatest Distance | Distance index | Longest distance covered |
@@ -74,11 +86,8 @@ The section title is the name of the fitness value, for example **Survival rate 
 | Greatest Mass | Greatest mass | Heaviest animal |
 | Reproduction | Reproduction | Number of survivors |
 | *(continuous runs)* | Population | Creatures alive at the end of the generation. The births and deaths of the last generation are shown above the chart. |
-| *(continuous runs with metabolism)* | Population | Creatures alive by trophic level, counted every *x* steps, where *x* is a tenth of the shorter of **Maximum age** and **Steps per generation** (at least 1). The x axis is the step since the run started, across generations; the last count and the births and deaths of the last generation are shown above the chart. Generational runs with metabolism show this chart too, under **Population** below the chart of their selection method. **Show** chooses how the creatures are split: **Trophic levels**, the default, draws plants (green), small animals (blue) and large animals (red); **Plants and animals** draws plants (green) and every other creature (red); and **Genus** one line for each [genus](../reference/sensors-and-actions.md#genus), in the colours of the *Genus* phenotype mode: plants green, small still animals orange, small mobile ones blue, large still ones purple and large mobile ones red. In *Trophic levels* and *Genus*, unknown creatures are a grey line, shown only once there have been some. **Show** is a viewer option that is not saved, and it is missing for files saved before the genera were counted, which only have plants and animals and always show *Plants and animals*. The counts are saved with the stats. |
 
-The section is open when the page loads. **Last generation** above the chart is the value of the last generation (the same as `maxFitnessValue` in the logs and the headless runner). The horizontal axis is the generation and the vertical axis the fitness value; the values at both ends of each axis give the scale, and hovering the chart reads one generation. The curve is smoothed, except the population chart of runs with metabolism, which shows every count.
-
-Below the chart, **Total time** is the time spent running the simulation, **Last generation duration** is how long the last generation took to compute, and **Steps per second** is how many steps were computed during the last second. Use it to compare the speed controls: the step counter of the control bar is redrawn at most once per frame, so it looks the same at very different speeds.
+**Last generation**, above the chart, is the value of the last generation (the same as `maxFitnessValue` in the logs and the headless runner). The horizontal axis is the generation and the vertical axis the fitness value; the values at both ends of each axis give the scale, and hovering the chart reads one generation. The curve is smoothed.
 
 Typical shapes:
 
@@ -86,9 +95,17 @@ Typical shapes:
 - **A plateau below 100%.** The current brains have hit their limit. More genes or neurons, or more time, may help.
 - **A sudden drop.** A change to the settings or the map made the old strategy useless.
 
-### Water
+#### Population
 
-Shows how the world's water is split between the cloud, the cells and the creatures, with the share of each. It only changes when metabolism is enabled. With metabolism, a chart shows the water in the cloud, in the cells, in the plants and in the animals over time. It is counted every few steps, with the plants and animals of the population chart, and saved with the stats; files saved before it have no water to show. In generational runs, a vertical line marks each rain, between generations; a dashed red line marks a rain that did not happen because the cloud had too little water for it. Continuous runs rain a little every step, so each rain has no mark: above the chart is how much it rained in the last interval, and a dashed red line marks the counts with steps in which it did not rain because the cloud had too little water. **Show water in cells** paints every empty cell of the world from grey (no water) to blue (full), by its water as a percentage of the cell's capacity. It is a viewer option: it is off when the app opens, it is not saved with the simulation, and it redraws the world at once, also while paused. Because it is drawn on the world canvas, GIFs recorded while it is on show the water too.
+Creatures alive by trophic level, counted every *x* steps, where *x* is a tenth of the shorter of **Maximum age** and **Steps per generation** (at least 1), in runs with metabolism (generational or continuous). The x axis is the step since the run started, across generations; the last count, and in continuous runs the births and deaths of the last generation, are shown above the chart. Every count is shown, without smoothing. **Show** chooses how the creatures are split: **Trophic levels**, the default, draws plants (green), small animals (blue) and large animals (red); **Plants and animals** draws plants (green) and every other creature (red); and **Genus** one line for each [genus](../reference/sensors-and-actions.md#genus), in the colours of the *Genus* phenotype mode: plants green, small still animals orange, small mobile ones blue, large still ones purple and large mobile ones red. In *Trophic levels* and *Genus*, unknown creatures are a grey line, shown only once there have been some. **Show** is a viewer option that is not saved, and it is missing for files saved before the genera were counted, which only have plants and animals and always show *Plants and animals*. The counts are saved with the stats.
+
+#### Water
+
+The water in the cloud, in the cells, in the plants and in the animals over time. It is counted with the population and saved with the stats; files saved before it have no water to show. In generational runs, a vertical line marks each rain, between generations; a dashed red line marks a rain that did not happen because the cloud had too little water for it. Continuous runs rain a little every step, so each rain has no mark: above the chart is how much it rained in the last interval, and a dashed red line marks the counts with steps in which it did not rain because the cloud had too little water.
+
+#### Run times
+
+Below the chart, **Total time** is the time spent running the simulation, **Last generation duration** is how long the last generation took to compute, and **Steps per second** is how many steps were computed during the last second. Use it to compare the speed controls: the step counter of the control bar is redrawn at most once per frame, so it looks the same at very different speeds.
 
 ### Radiation
 

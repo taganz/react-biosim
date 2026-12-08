@@ -5,6 +5,8 @@ interface Props {
   value: string;
   onChange: (value: string) => void;
   label?: ReactNode;
+  /** the id of the field, for a label outside it */
+  id?: string;
   maxLength?: number;
   // characters that match are removed while typing
   disallowed?: RegExp;
@@ -12,8 +14,9 @@ interface Props {
 
 // Like NumberInput: while the field has focus the typed text is kept locally,
 // so it can be empty for a moment; only non-empty values are passed to onChange
-export default function TextInput({ value, onChange, label, maxLength, disallowed }: Props) {
-  const id = useId();
+export default function TextInput({ value, onChange, label, id: idProp, maxLength, disallowed }: Props) {
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
   const [text, setText] = useState(value);
   const [isEditing, setIsEditing] = useState(false);
 

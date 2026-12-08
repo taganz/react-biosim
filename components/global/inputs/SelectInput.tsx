@@ -6,6 +6,8 @@ interface Props extends React.PropsWithChildren {
   onChange?: (value: any) => void;
   atom?: PrimitiveAtom<any>;
   label?: ReactNode;
+  /** the id of the field, for a label outside it */
+  id?: string;
 }
 
 export default function SelectInput({
@@ -13,9 +15,11 @@ export default function SelectInput({
   onChange,
   atom,
   label,
+  id: idProp,
   children,
 }: Props) {
-  const id = useId();
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
   const [defaultAtom] = useState(() => newAtom<any>(0));
   const [currentValue, setCurrentValue] = useAtom(atom ?? defaultAtom);
 

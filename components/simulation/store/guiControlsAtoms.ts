@@ -4,7 +4,7 @@ import { RADIATION_PULSE_INTENSITY_DEFAULT, RADIATION_PULSE_RADIUS_DEFAULT } fro
 export const pauseBetweenStepsAtom = atom(0);
 export const pauseBetweenGenerationsAtom = atom(0);
 export const immediateStepsAtom = atom(1);
-// paint the water of the empty cells on the world canvas (Simulation → Water)
+// paint the water of the empty cells on the world canvas (Simulation → Show water)
 export const showWaterAtom = atom(false);
 // paint the radiation of the cells on the world canvas (Simulation → Radiation)
 export const showRadiationAtom = atom(false);
@@ -20,3 +20,9 @@ export const radiationPulseIntensityAtom = atom(RADIATION_PULSE_INTENSITY_DEFAUL
 
 
 
+// the chart of the Simulation tab; more kinds of chart will come after "evolution"
+export type SimulationChart = "evolution";
+export const simulationChartAtom = atom<SimulationChart>("evolution");
+// the evolution chart of the Simulation tab; null chooses it from the run (see EvolutionChart)
+export type EvolutionChartKind = "fitness" | "population" | "water";
+export const evolutionChartAtom = atom<EvolutionChartKind | null>(null);

@@ -5,6 +5,8 @@ interface Props {
   value: number;
   onChange: (value: number) => void;
   label?: ReactNode;
+  /** the id of the field, for a label outside it */
+  id?: string;
   step?: number;
   min?: number;
   max?: number;
@@ -17,12 +19,14 @@ export default function NumberInput({
   value,
   onChange,
   label,
+  id: idProp,
   step,
   min,
   max,
   integer = false,
 }: Props) {
-  const id = useId();
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
   const errorId = `${id}-error`;
   const [text, setText] = useState(String(value));
   const [isEditing, setIsEditing] = useState(false);
