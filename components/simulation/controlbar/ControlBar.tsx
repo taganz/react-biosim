@@ -28,6 +28,22 @@ export default function ControlBar() {
     (worldController) => worldController.generations.lastSurvivalRate,
     0
   );
+  // methods that keep a fixed share of the creatures show their fitness instead of the survivors,
+  // whose rate would always be that share. Continuous runs have no selection method
+  const fitnessLabel = useWorldValue(
+    (worldController) => worldController.generations.isContinuous
+      ? null
+      : worldController.generations.selectionMethod.controlBarFitness?.label ?? null,
+    null
+  );
+  const fitnessUnit = useWorldValue(
+    (worldController) => worldController.generations.selectionMethod.controlBarFitness?.unit ?? "",
+    ""
+  );
+  const lastFitness = useWorldValue(
+    (worldController) => worldController.generations.lastFitnessMaxValue,
+    0
+  );
   // the generation and the step keep a fixed width, so the counters after them do not shift
   // while the numbers grow. "ch" is the width of a digit, and the digits are tabular.
   // The survivors are last, so their width does not move anything
@@ -55,12 +71,23 @@ export default function ControlBar() {
               /{stepsPerGeneration}
             </strong>
           </span>
-          <span className="hidden lg:inline">
-            Survivors{" "}
-            <strong>
-              {lastSurvivorCount ? `${(lastSurvivalRate * 100).toFixed(1)}%` : "-"}
-            </strong>
-          </span>
+          {fitnessLabel !== null ? (
+            <span className="hidden lg:inline">
+              {fitnessLabel}{" "}
+              <strong>
+                {currentGeneration > 1
+                  ? `${Number.isInteger(lastFitness) ? lastFitness : lastFitness.toFixed(1)}${fitnessUnit ? ` ${fitnessUnit}` : ""}`
+                  : "-"}
+              </strong>
+            </span>
+          ) : (
+            <span className="hidden lg:inline">
+              Survivors{" "}
+              <strong>
+                {lastSurvivorCount ? `${(lastSurvivalRate * 100).toFixed(1)}%` : "-"}
+              </strong>
+            </span>
+          )}
         </p>
 
         <div className="ml-auto flex items-center gap-2">

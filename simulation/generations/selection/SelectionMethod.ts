@@ -14,6 +14,11 @@ export default interface SelectionMethod {
   isContinuous: boolean;
   /** Title of the fitness chart in the Stats tab */
   fitnessValueName: string;
+  /**
+   * The fitness shown in the control bar instead of the survivors, for methods that keep a fixed
+   * share of the creatures, where the survival rate says nothing. unit follows the value
+   */
+  controlBarFitness?: {label: string, unit?: string};
   shouldResetLastCreatureIdCreatedEveryGeneration : boolean;
   /** If true, creatures record their distance to the goal (see Creature.goalProgress) */
   tracksGoalDistance?: boolean;

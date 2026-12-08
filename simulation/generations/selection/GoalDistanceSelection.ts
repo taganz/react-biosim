@@ -17,6 +17,7 @@ export default class GoalDistanceSelection
   fitnessValueName = "Progress to the goal (steps)";
   shouldResetLastCreatureIdCreatedEveryGeneration = true;
   tracksGoalDistance = true;
+  controlBarFitness = {label: "Progress to goal", unit: "steps"};
 
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
     // older files have no value

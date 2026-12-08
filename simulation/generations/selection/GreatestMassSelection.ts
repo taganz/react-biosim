@@ -19,6 +19,7 @@ export default class GreatestMassSelection
   prettyName = "GreatestMass (animals)";  //TODO update when changed
   isContinuous = false;
   fitnessValueName = "Greatest mass";
+  controlBarFitness = {label: "Greatest mass"};
   shouldResetLastCreatureIdCreatedEveryGeneration = true;
 
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {

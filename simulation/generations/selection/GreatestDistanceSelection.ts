@@ -11,6 +11,7 @@ export default class GreatestDistanceSelection
   prettyName = "GreatestDistanceSelection";
   isContinuous = false;
   fitnessValueName = "Distance index";
+  controlBarFitness = {label: "Distance index"};
   shouldResetLastCreatureIdCreatedEveryGeneration = true;
 
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
