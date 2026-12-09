@@ -37,7 +37,7 @@ None known.
   - Genus evolution graph
   - Fitness values for continuous simulation
 - Documentation
-  - Retake the screenshots that predate the tab redesign, and name them after the current tabs: `tab_files.png` and `tab_files_scenarios.png` (Export tab; the first still shows the old Load section), `tab_start.png` (Scenario → Load scenario), `tab_settings.png` (Scenario settings) and `tab_stats.png` (fitness chart in the Simulation tab). They are in `docs/user/images/`.
+  - Retake the screenshots that predate the tab redesign, and name them after the current tabs: `tab_files.png` (Files tab; it still shows the old Export tab), `tab_start.png` (the demo scenarios list, now in the Files tab), `tab_settings.png` (Scenario settings) and `tab_stats.png` (fitness chart in the Simulation tab). They are in `docs/user/images/`.
 - Other
   - Remove the Google Analytics and Clarity tags
 
@@ -63,10 +63,10 @@ These items were on the old list, or found while writing these docs, and are now
 
 - Loading a setup or a scenario from Start gave the run a new random simulation code instead of the one in the file.
 - A simulation code applied with **Update simulation** was replaced by a random one at the next **Restart** or restart after an extinction.
-- Saving a simulation without its creatures: **My scenarios** in the Export tab saves the setup, or the genomes at the start of a generation.
+- Saving a simulation without its creatures: **Save → Setup only** saves the setup.
 - **Update simulation** after loading a file set the stats history back to the one in the file. Loading a file without stats kept the history of the previous run.
 - **Save to file** can leave out the stats history.
-- **Save** can save only the setup (settings and map). A setup loaded with **Load .sim file**, such as one from **Export .sim**, was resumed with no creatures; it now starts a new run from generation 1.
+- **Save** can save only the setup (settings and map). A setup loaded with **Load .sim file**, was resumed with no creatures; it now starts a new run from generation 1.
 - **Save to file** also put the whole file, prettified, in the JSON box, which could freeze the page in a long run. It now only says the file was saved.
 - Saving during the pause between generations wrote a generation that had already ended, so loading it ran its last step again; saving during the wait after an extinction wrote no creatures. Both buttons now wait until the next generation has started.
 - **Save to file** wrote the generation, step and simulation code from load time instead of the current ones. It also saved each creature's position from the previous step, and loading ignored the saved mass.

@@ -1,6 +1,6 @@
 # Save format
 
-**Save to file** in the Export tab writes one JSON document, which [serializeSimulationData](../../simulation/serialization/formatters/simulationDataSerialization.ts) builds from the running controller. Its type is [SavedSimulationData](../../simulation/serialization/data/SavedSimulationData.ts). The `.sim` extension is only a convention.
+**Save to file** in the Files tab writes one JSON document, which [serializeSimulationData](../../simulation/serialization/formatters/simulationDataSerialization.ts) builds from the running controller. Its type is [SavedSimulationData](../../simulation/serialization/data/SavedSimulationData.ts). The `.sim` extension is only a convention.
 
 ## Structure
 
@@ -58,9 +58,9 @@ Notes:
 - **`cellWater`** is saved with the creatures, so a resumed run continues with the water the cells had. Files without it (older files, setups, generation starts) give the cells the first rain. Resuming checks that it fits the world (same number of cells, and no more water than the total): otherwise it also falls back to the first rain.
 - **`cellRadiation`** is the radiation the [pulses](../model/world.md#radiation) added and has not decayed, saved only while some is left. Resuming adds it to the normal levels of the file's map; a file of another size ignores it. Setups and generation starts drop it.
 - `stats` is left out when **Include the stats history** is unchecked (`serializeSimulationData(worldController, false)`).
-- **`lab`** holds the species of the [Lab tab](../user/lab.md) when *Export → Save* ticks **Include the lab species**. It does not change the simulation: `useSimulationLoader` reads it apart and adds the species to the lab (`loadLab()` and `mergeLab()` in [labSpecies.ts](../../simulation/lab/labSpecies.ts)). Their genes are read with every sensor and action of the tables, listed in `sensors` and `actions` in table order, so a file saved before a sensor was added is still read right. The migration keeps the field as it is.
+- **`lab`** holds the species of the [Lab tab](../user/lab.md) when *Files → Save* ticks **Include the lab species**. It does not change the simulation: `useSimulationLoader` reads it apart and adds the species to the lab (`loadLab()` and `mergeLab()` in [labSpecies.ts](../../simulation/lab/labSpecies.ts)). Their genes are read with every sensor and action of the tables, listed in `sensors` and `actions` in table order, so a file saved before a sensor was added is still read right. The migration keeps the field as it is.
 - The run state in `worldControllerData` (`simCode`, `currentGen`, `currentStep`, times and speed) is read from the controller when saving, so a file records where the run is now.
-- **Random generator.** `seed` is a setting: the seed to start every run with, or missing for a random one. `runSeed` is the seed the saved run used, and `rngState` the [generator](../../simulation/helpers/random.ts) state at save time. Resuming a file (or a generation start) restores `rngState`, so loading the same file twice gives the same simulation. It is not the same as never having stopped: creatures are restored species by species, so they act in a different order and draw the random numbers in a different order. A setup (**My scenarios**) keeps `seed` and drops `runSeed` and `rngState`. Files without `rngState` (older ones) get a new seed on resume. **Update simulation** keeps the generator running.
+- **Random generator.** `seed` is a setting: the seed to start every run with, or missing for a random one. `runSeed` is the seed the saved run used, and `rngState` the [generator](../../simulation/helpers/random.ts) state at save time. Resuming a file (or a generation start) restores `rngState`, so loading the same file twice gives the same simulation. It is not the same as never having stopped: creatures are restored species by species, so they act in a different order and draw the random numbers in a different order. A setup (**Setup only**) keeps `seed` and drops `runSeed` and `rngState`. Files without `rngState` (older ones) get a new seed on resume. **Update simulation** keeps the generator running.
 - `constants` is copied as is, so a file keeps its own `LOG_*`, `DETECT_RADIUS` and other constants.
 - Indentation is controlled by `PRETTIFY_OUTPUT_TO_FILE` and `PRETTIFY_OUTPUT_TO_COPY`.
 
@@ -79,14 +79,14 @@ Notes:
 
 When a run resumes, every saved creature is rebuilt for the new world (see [Architecture](architecture.md#ui--engine-applying-settings)). A creature whose cell is outside the world, an obstacle or already taken is dropped.
 
-## User scenarios
+## Setup and generation start
 
-**My scenarios** in the Export tab writes the same format, through two other serializers (**Save → Setup only** uses `serializeSetup` too) in [simulationDataSerialization.ts](../../simulation/serialization/formatters/simulationDataSerialization.ts):
+Two other serializers write the same format, in [simulationDataSerialization.ts](../../simulation/serialization/formatters/simulationDataSerialization.ts):
 
 | Serializer | Content | Loaded with |
 |---|---|---|
-| `serializeSetup` | Settings and map; no `species`, `stats` or `startGenomes`; run state at generation 1 | `loadSavedSimulationAndStartRun` → `startRun()`; `loadSavedWorldAndResumeRun` (Load .sim file) also calls `startRun()` for a file with neither `species` nor `startGenomes` |
-| `serializeGenerationStart` | Settings, map, `startGenomes`, and `stats` if asked; `currentStep` is 1 | `loadSavedWorldAndResumeRun` → `startGeneration()` |
+| `serializeSetup` (**Save → Setup only**) | Settings and map; no `species`, `stats` or `startGenomes`; run state at generation 1 | `loadSavedSimulationAndStartRun` → `startRun()`; `loadSavedWorldAndResumeRun` (Load .sim file) also calls `startRun()` for a file with neither `species` nor `startGenomes` |
+| `serializeGenerationStart` (not in the UI; tests and scripts) | Settings, map, `startGenomes`, and `stats` if asked; `currentStep` is 1 | `loadSavedWorldAndResumeRun` → `startGeneration()` |
 
 `serializeSetup` takes the full file and drops what belongs to the run with `setupOf()` ([setupData.ts](../../simulation/serialization/setupData.ts)).
 
@@ -94,7 +94,7 @@ When a run resumes, every saved creature is rebuilt for the new world (see [Arch
 
 `WorldController.startGeneration(sim)` builds the world like `startRun`, keeps `simCode` and `currentGen` from the file, copies `stats` if present, and calls `WorldGenerations.populateWithGenomes()`. That places one creature per genome, without mutation, split among the spawn areas by size if there are any and at random otherwise, the same way the first generation of *Asexual Zone* does. The population strategy is not called, so a strategy with its own placement rules (plants and animals, for example) is not followed for that one generation.
 
-The JSON is stored in the browser's IndexedDB by [helpers/userScenarios.ts](../../helpers/userScenarios.ts): database `biosim`, store `userScenarios` for the list (name, kind, generation, date, size) and `userScenarioData` for the JSON, both keyed by the scenario id.
+The **My scenarios** list, which stored these in the browser's IndexedDB, was removed with the Export tab. Scenarios saved there are left in the `biosim` database but the app no longer reads them.
 
 ## Compatibility
 

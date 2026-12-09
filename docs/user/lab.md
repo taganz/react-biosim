@@ -17,7 +17,7 @@ The button shows a tick once it has sent the species; clicking it again sends an
 
 While the lab is empty, it offers a button instead of the list: **Add *name*, selected in Population** when a species is selected in the Population tab, or **Choose a species in Population**, which opens that tab.
 
-**Import species from a .sim file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are) and lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved from *My scenarios*), its species of generation 1 with their names. When it has both, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest.
+**Import species from a .sim file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are) and lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved with **Setup only**), its species of generation 1 with their names. When it has both, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest.
 
 Species also come in on their own: when a loaded file, or a config, has species of generation 1 that are not in the lab, they are added to it, marked (see [Generation 1](#generation-1)).
 
@@ -90,4 +90,4 @@ A genome always keeps at least one gene: a change that would delete all of them 
 
 ## Saving the lab in a .sim file
 
-The lab is kept in this browser. To take it to another browser or keep it with a simulation, tick **Include the lab species** in *Export → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Scenario tab or *My scenarios*) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.
+The lab is kept in this browser. To take it to another browser or keep it with a simulation, tick **Include the lab species** in *Files → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Files tab) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.

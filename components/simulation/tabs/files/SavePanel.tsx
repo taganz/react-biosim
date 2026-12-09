@@ -9,11 +9,12 @@ import type WorldController from "@/simulation/world/WorldController";
 import CopyToClipboardTextarea from "@/components/global/inputs/CopyToClipboardTextarea";
 import StatusMessage from "@/components/global/StatusMessage";
 import { LoadStatus } from "@/hooks/useSimulationLoader";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { saveAs } from "file-saver";
-import CanvasToGIF from "./CanvasToGif";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import { serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
+
+const noSubscription = () => () => {};
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -28,6 +29,8 @@ export default function SavePanel() {
   const [setupOnly, setSetupOnly] = useState(false);
   const labSpecies = useAtomValue(labSpeciesAtom);
   const [includeLab, setIncludeLab] = useState(false);
+  // the lab is read from localStorage, which the server render does not have: the count shows after hydration
+  const isClient = useSyncExternalStore(noSubscription, () => true, () => false);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
 
   const toJson = (worldController: WorldController, prettify: boolean) => {
@@ -78,51 +81,44 @@ export default function SavePanel() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p>
-          Save the current simulation state, or only its setup, to load it later in Scenario &rarr; Load scenario,
-          or show it as JSON code to copy somewhere else.
-        </p>
+    <div className="flex flex-col gap-2">
+      <p>
+        Save the current simulation state, or only its setup, to load it later with Load .sim file,
+        or show it as JSON code to copy somewhere else.
+      </p>
+      <CheckboxInput
+        id="save-setup-only"
+        checked={setupOnly}
+        onChange={setSetupOnly}
+        label="Setup only: the settings and the map, without creatures or history. Loading it starts a new run from generation 1"
+      />
+      {!setupOnly && (
         <CheckboxInput
-          id="save-setup-only"
-          checked={setupOnly}
-          onChange={setSetupOnly}
-          label="Setup only: the settings and the map, without creatures or history. Loading it starts a new run from generation 1"
+          id="save-include-stats"
+          checked={includeStats}
+          onChange={setIncludeStats}
+          label="Include the stats history (one short row per generation)"
         />
-        {!setupOnly && (
-          <CheckboxInput
-            id="save-include-stats"
-            checked={includeStats}
-            onChange={setIncludeStats}
-            label="Include the stats history (one short row per generation)"
-          />
-        )}
-        <CheckboxInput
-          id="save-include-lab"
-          checked={includeLab}
-          onChange={setIncludeLab}
-          label={`Include the lab species (${labSpecies.length}): loading the file adds them to the Lab tab`}
+      )}
+      <CheckboxInput
+        id="save-include-lab"
+        checked={includeLab}
+        onChange={setIncludeLab}
+        label={`Include the lab species${isClient ? ` (${labSpecies.length})` : ""}: loading the file adds them to the Lab tab`}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={handleSaveToFile}>Save to file</Button>
+        <Button onClick={handleSave}>Show JSON to copy</Button>
+      </div>
+      <StatusMessage status={status} />
+      {dataSavedWorld && (
+        <CopyToClipboardTextarea
+          value={dataSavedWorld}
+          maxRows={20}
+          minRows={5}
+          withScrollbar
         />
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={handleSaveToFile}>Save to file</Button>
-          <Button onClick={handleSave}>Show JSON to copy</Button>
-        </div>
-        <StatusMessage status={status} />
-        {dataSavedWorld && (
-          <CopyToClipboardTextarea
-            value={dataSavedWorld}
-            maxRows={20}
-            minRows={5}
-            withScrollbar
-          />
-        )}
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <h3 className="text-xl font-bold">Images and GIFs</h3>
-        <CanvasToGIF></CanvasToGIF>
-      </div>
+      )}
     </div>
   );
 }

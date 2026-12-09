@@ -8,7 +8,7 @@ How to use the app.
 2. [Population and brains](user/population-and-brains.md): species, selecting creatures, reading neural networks
 3. [Scenario, simulation and tools](user/settings-and-stats.md): changing the rules, applying changes, run options, reading the fitness chart, the log
 4. [Map editor](user/map-editor.md): obstacles and areas
-5. [Export](user/export.md): your own scenarios, save, load, PNG and GIF export
+5. [Files](user/files.md): load demo scenarios and `.sim` files, save, PNG and GIF export
 6. [Scenarios](user/scenarios.md): what each included scenario shows
 7. [Headless runner](user/headless-runner.md): run simulations from the command line or from Claude, without the browser
 8. [Log analysis](user/log-analysis.md): the report, species tree, species comparison and energy lab of a log

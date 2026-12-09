@@ -46,7 +46,7 @@ components/
     SimulationCanvas.tsx   Creates the WorldController and draws the world
     controlbar/            Top bar: generation counter, survivors, speed controls, Restart, Play / Pause
     store/                 Jotai atoms
-    tabs/                  One folder per tab: scenario, simulation, export, tools, population, save, lab
+    tabs/                  One folder per tab: files, scenario, simulation, population, lab
                            (LabPanel, GenomeEditor: the diagram and genes of a species)
 hooks/                   useWorldValue, useSimulationLoader, mouse and scroll helpers
 helpers/                 Coordinates, map-object geometry, random strings, user scenario storage

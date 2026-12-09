@@ -199,6 +199,11 @@ const CanvasToGIF: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-2">
+      <div>
+        <Button onClick={handleSaveImage}>
+          Save PNG image
+        </Button>
+      </div>
       <p role="status">
         {stateInitial && 'Press "Record GIF" to record the next generation.'}
         {stateStartPending && "Recording will start at the next generation…"}
@@ -211,9 +216,6 @@ const CanvasToGIF: React.FC = () => {
         </Button>
         <Button onClick={downloadGIF} disabled={!stateSavePending}>
           Download GIF
-        </Button>
-        <Button onClick={handleSaveImage}>
-          Save PNG image
         </Button>
       </div>
     </div>

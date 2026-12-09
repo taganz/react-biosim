@@ -4,12 +4,12 @@ import TabPanel from "@/components/global/tabs/TabPanel";
 import Tabs from "@/components/global/tabs/Tabs";
 import ControlBar from "@/components/simulation/controlbar/ControlBar";
 import SimulationCanvas from "@/components/simulation/SimulationCanvas";
-import ExportPanel from "@/components/simulation/tabs/export/ExportPanel";
+import FilesPanel from "@/components/simulation/tabs/files/FilesPanel";
 import ScenarioPanel from "@/components/simulation/tabs/scenario/ScenarioPanel";
 import SimulationPanel from "@/components/simulation/tabs/simulation/SimulationPanel";
 import PopulationPanel from "@/components/simulation/tabs/population/PopulationPanel";
 import LabPanel from "@/components/simulation/tabs/lab/LabPanel";
-import { LAB_TAB_INDEX } from "@/components/simulation/tabs/lab/labTab";
+import { LAB_TAB_INDEX, POPULATION_TAB_INDEX } from "@/components/simulation/tabs/lab/labTab";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -33,32 +33,32 @@ export default function Home() {
             <div>
               <Tabs>
                 <TabList label="Simulation panels">
-                  <Tab index={0}>Scenario</Tab>
-                  <Tab index={1}>Simulation</Tab>
-                  <Tab index={2}>Population</Tab>
+                  <Tab index={0}>Files</Tab>
+                  <Tab index={1}>Scenario</Tab>
+                  <Tab index={2}>Simulation</Tab>
+                  <Tab index={POPULATION_TAB_INDEX}>Population</Tab>
                   <Tab index={LAB_TAB_INDEX}>Lab</Tab>
-                  <Tab index={4}>Export</Tab>
                   <Tab index={5}>About</Tab>
                 </TabList>
 
                 <TabPanel index={0}>
-                  <ScenarioPanel />
+                  <FilesPanel />
                 </TabPanel>
 
                 <TabPanel index={1}>
-                  <SimulationPanel />
+                  <ScenarioPanel />
                 </TabPanel>
 
                 <TabPanel index={2}>
+                  <SimulationPanel />
+                </TabPanel>
+
+                <TabPanel index={POPULATION_TAB_INDEX}>
                   <PopulationPanel />
                 </TabPanel>
 
                 <TabPanel index={LAB_TAB_INDEX}>
                   <LabPanel />
-                </TabPanel>
-
-                <TabPanel index={4}>
-                  <ExportPanel />
                 </TabPanel>
 
                 <TabPanel index={5}>
@@ -75,13 +75,13 @@ export default function Home() {
                   <br/>
                   <p>How to use:</p>
                   <ul className="list-disc pl-6">
-                    <li>Start by using one of the simulations based on the video in the &apos;Scenario&apos;&nbsp;panel.</li>
+                    <li>Start by loading one of the demo scenarios based on the video in the &apos;Files&apos;&nbsp;panel.</li>
                     <li>Adjust simulation speed and restart in the control bar at the top. Keyboard: Space plays or pauses, R restarts.</li>
                     <li>See fitness evolution in &apos;Simulation&apos;&nbsp;panel.</li>
                     <li>Modify scenario parameters in &apos;Scenario&apos;&nbsp;panel, and run options such as the seed in &apos;Simulation&apos;&nbsp;panel.</li>
                     <li>Edit the map in &apos;Scenario&apos;&nbsp;panel.</li>
-                    <li>Create a gif or save an image of current generation in &apos;Export&apos;&nbsp;panel.</li>
-                    <li>Save a copy of current simulation in &apos;Export&apos;&nbsp;panel and load it again in &apos;Scenario&apos;&nbsp;panel.</li>
+                    <li>Create a gif or save an image of current generation in &apos;Files&apos;&nbsp;panel.</li>
+                    <li>Save a copy of current simulation to a file and load it again in &apos;Files&apos;&nbsp;panel.</li>
                   </ul>
                   <br/>
                   Source code:&nbsp;{" "}

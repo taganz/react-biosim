@@ -4,7 +4,7 @@ import {
   DEMO_SCENARIOS_INDEX,
   demoScenarioUrl,
   parseDemoScenarioIndex,
-} from "@/components/simulation/tabs/scenario/demoScenarios";
+} from "@/components/simulation/tabs/files/demoScenarios";
 
 const folder = path.join(__dirname, "..", "public", "demo-scenarios");
 

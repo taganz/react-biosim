@@ -6,14 +6,14 @@ import { ScenarioSection as SectionId } from "./scenarioSectionChanges";
 // and marked when its fields hold changes that are not applied yet. The species of a loaded
 // file are the result of loading it: that section opens after each load and is not remembered.
 export default function ScenarioSection({ id, changed, title, description, defaultOpen, children }: {
-  id: SectionId | "load" | "species";
+  id: SectionId | "species";
   changed?: Set<SectionId>;
   title: string;
   description?: ReactNode;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const isChanged = id !== "load" && id !== "species" && Boolean(changed?.has(id));
+  const isChanged = id !== "species" && Boolean(changed?.has(id));
   return (
     <CollapsibleSection
       title={title}

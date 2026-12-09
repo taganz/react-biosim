@@ -31,7 +31,7 @@ export function useRestart(): { restart: () => void; error: string | undefined }
       generation >= RESTART_CONFIRM_FROM_GENERATION &&
       !window.confirm(
         `Restart from generation 1? The evolution of this run (generation ${generation}) will be lost. ` +
-          "To keep it, cancel and save it first in the Export tab."
+          "To keep it, cancel and save it first in the Files tab."
       )
     ) {
       return;

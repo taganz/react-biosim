@@ -12,9 +12,9 @@ The screen has three parts:
 
 ## 1. Load a scenario
 
-The app opens with a simple scenario already running: creatures must reach the darker area on the right. To try another one, open the **Scenario** tab, click **Load scenario** to open that section and pick it from the **Demo scenarios** list. A message confirms when it has loaded.
+The app opens with a simple scenario already running: creatures must reach the darker area on the right. To try another one, open the **Files** tab and pick it from the **Demo scenarios** list. A message confirms when it has loaded.
 
-![Scenario tab](images/tab_start.png)
+![Files tab](images/tab_start.png)
 
 Some scenarios start from generation 1. Others resume a long run that has already evolved, so you can see the result straight away. [Scenarios](scenarios.md) describes each one.
 
@@ -38,7 +38,7 @@ In the first generations creatures move almost at random. After tens or hundreds
 | Pause between steps (ms) | Slows the simulation down. Use 50 or 200 to follow individual creatures. |
 | Pause between generations (ms) | Holds the last step of each generation on screen so you can see who survived. |
 | Immediate steps | Steps computed before the world is redrawn. **200 runs at full speed.** Choosing 20 or 200 sets both pauses to 0. |
-| Restart | Starts again from generation 1: all evolution so far is lost, so save it first in the Export tab if you want to keep it. From generation 10 on it asks first; before that it restarts straight away. If the simulation was paused, it stays paused with the new creatures on the map until you press Play. |
+| Restart | Starts again from generation 1: all evolution so far is lost, so save it first in the Files tab if you want to keep it. From generation 10 on it asks first; before that it restarts straight away. If the simulation was paused, it stays paused with the new creatures on the map until you press Play. |
 | Play / Pause | Stops and resumes the simulation. |
 
 **Keyboard:** Space plays or pauses the simulation and R restarts it, when the focus is not on a field or a button.
@@ -57,5 +57,5 @@ Click any creature in the world. A ring marks it, and the **Population** tab sho
 - [Scenario, simulation and tools](settings-and-stats.md): change the rules and measure the results
 - [Map editor](map-editor.md): draw your own world
 - [Lab](lab.md): edit species and send them to the scenario
-- [Export](export.md): your own scenarios, save, load, export images and GIFs
+- [Files](files.md): load scenarios and files, save, export images and GIFs
 - [Scenarios](scenarios.md): what each included scenario shows

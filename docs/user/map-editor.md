@@ -29,7 +29,7 @@ Choose a type in **Add object** to create a 20% × 20% object in the top-left co
 
 ## Applying the map
 
-The editor shows the map of the Scenario draft, drawn at the draft's world size. When you load a scenario, a file or one of **My scenarios**, it shows that map.
+The editor shows the map of the Scenario draft, drawn at the draft's world size. When you load a scenario or a file, it shows that map.
 
 Your edits are part of the draft, like the other Scenario settings: the bar at the top of the tab says that there are changes not applied yet, and you apply them with its buttons (see [Applying changes](settings-and-stats.md#applying-changes)):
 
@@ -42,4 +42,4 @@ Two buttons above the map work on the map only:
 - **Reset map** throws away your map edits and goes back to the map of the running simulation. Other draft changes are kept.
 - **Clear map** removes every object.
 
-To keep a map, apply it and then save the simulation or the scenario from the [Export](export.md) tab: they save the running simulation, not the draft.
+To keep a map, apply it and then save the simulation from the [Files](files.md) tab: it saves the running simulation, not the draft.

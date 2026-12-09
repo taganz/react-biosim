@@ -31,9 +31,9 @@ import { speciesColor } from "../scenario/speciesColor";
 import { Generation1Entry, entryOf } from "@/simulation/lab/labGeneration1";
 import { creaturesBySpecies, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import ImportSpecies from "./ImportSpecies";
+import { POPULATION_TAB_INDEX } from "./labTab";
 
 // the position of the Population tab (app/page.tsx), for the button of the empty lab
-const POPULATION_TAB_INDEX = 2;
 
 const MAX_NEURONS_LIMIT = 128;
 
