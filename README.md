@@ -79,7 +79,7 @@ Project layout:
 | `simulation/` | The simulation engine, written in plain TypeScript with no React |
 | `hooks/` | React hooks |
 | `__tests__/` | Unit tests for the engine |
-| `public/` | Demo scenario files loaded by the Scenario tab |
+| `public/demo-scenarios/` | Demo scenario files loaded by the Scenario tab, listed in `scenarios.json` |
 
 Built with TypeScript, React, Next.js, Jotai, Tailwind CSS, Chart.js and D3.
 

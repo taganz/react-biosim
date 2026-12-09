@@ -105,7 +105,7 @@ With `--log`, the recording starts with the run (generation 1, or the saved gene
 Claude Code can run the runner, read `summary.json` and `generations.csv`, and compare runs. Ask in plain words, for example:
 
 - "Run 300 generations of the startup scenario with mutation probability 0.01 and 0.05, and compare the survivors."
-- "Continue `public/turn right generation 5574.sim` for 100 generations and tell me if survival improves."
+- "Continue `public/demo-scenarios/turn right generation 5574.sim` for 100 generations and tell me if survival improves."
 - "Find the smallest initial population at which the animals do not die out."
 
 - "Repeat the last run with seeds 1 to 5 and give me the average survivors."

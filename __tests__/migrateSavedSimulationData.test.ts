@@ -113,7 +113,7 @@ describe("save format migration", () => {
   });
 
   test("an old .sim file runs with the water uptake it was saved with", () => {
-    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/carlos.sim"), "utf8"));
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/demo-scenarios/carlos.sim"), "utf8"));
     expect(migrateSavedSimulationData(file).worldControllerData.PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP).toBe(0.3);
   });
 
@@ -288,7 +288,11 @@ describe("save format migration", () => {
   const publicDir = path.join(__dirname, "..", "public");
   // see docs/known-issues.md: its creatures carry more mass than the world has water
   const notLoading = ["sim W19 generation 16_herbivores.sim"];
-  const samples = fs.readdirSync(publicDir).filter((name) => name.endsWith(".sim") && !notLoading.includes(name));
+  const samples = ["", "demo-scenarios/"].flatMap((folder) =>
+    fs.readdirSync(path.join(publicDir, folder))
+      .filter((name) => name.endsWith(".sim") && !notLoading.includes(name))
+      .map((name) => folder + name)
+  );
 
   test.each(samples)("public/%s loads", (name) => {
     jest.spyOn(console, "warn").mockImplementation(() => {});

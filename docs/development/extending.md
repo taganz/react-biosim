@@ -76,12 +76,12 @@ Useful helpers:
 ## Add a scenario
 
 1. Set the scenario up in the app, then save it with **Export → Save to file**.
-2. Put the file in [public/](../../public/).
-3. Add an entry to [scenarioObjects.tsx](../../components/simulation/tabs/scenario/scenarioObjects.tsx):
-   ```ts
-   scenarioObjects.push({ name: "My scenario", filename: "my scenario.sim", action: "startRun" });
+2. Put the file in [public/demo-scenarios/](../../public/demo-scenarios/).
+3. Add an entry to [scenarios.json](../../public/demo-scenarios/scenarios.json) in the same folder. The menu lists the descriptions in the order of the file:
+   ```json
+   { "file": "my scenario.sim", "description": "My scenario", "action": "resumeRun" }
    ```
-   Use `startRun` to start from generation 1 with the file's settings, or `resumeRun` to show an evolved population.
+   `action` is optional. Leave it out (or use `startRun`) to start from generation 1 with the file's settings, or use `resumeRun` to show an evolved population. No code changes or rebuild are needed: the app reads the list when the Scenario tab opens. [demoScenarios.ts](../../components/simulation/tabs/scenario/demoScenarios.ts) checks it, and a test checks that every listed file exists.
 4. Describe it in [scenarios.md](../user/scenarios.md).
 
 ## Change the startup scenario
