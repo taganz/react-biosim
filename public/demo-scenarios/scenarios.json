@@ -9,5 +9,6 @@
   { "file": "turn right 3SF generation 1013.sim", "description": "Turn right 3SF generation 1013", "action": "resumeRun" },
   { "file": "turn right generation 5574.sim", "description": "Turn right generation 5574", "action": "resumeRun" },
   { "file": "carlos.sim", "description": "Carlos' original" },
-  { "file": "sim NW7 generation 13780.sim", "description": "NW7 generation 13780", "action": "resumeRun" }
+  { "file": "sim NW7 generation 13780.sim", "description": "NW7 generation 13780", "action": "resumeRun" },
+  { "file": "sim FR2 generation 81 equilibri llarg 3T.sim", "description": "Prey predator long run (FR2)", "action": "resumeRun"}
 ]

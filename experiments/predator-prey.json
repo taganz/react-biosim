@@ -1,0 +1,97 @@
+{
+  "name": "predator-prey",
+  "base": "startup",
+  "generations": 100,
+  "maxRestarts": 0,
+  "maxSeconds": 3600,
+  "progressEvery": 10,
+  "overrides": {
+    "constants": {
+      "POPULATION_DEFAULT_SPECIES": [
+        {
+          "name": "Planta",
+          "share": 12,
+          "genome": [
+            -2088378368,
+            -2088312832
+          ]
+        },
+        {
+          "name": "Herbivoro",
+          "share": 3,
+          "genome": [
+            -2071396352,
+            -2071527424,
+            -2088460288,
+            -2105098240,
+            -2088075264
+          ]
+        },
+        {
+          "name": "Carnivoro",
+          "share": 1,
+          "genome": [
+            -2071396352,
+            -2071527424,
+            -2088460288,
+            -2105098240,
+            -2088057242
+          ]
+        }
+      ]
+    },
+    "worldControllerData": {
+      "size": 60,
+      "stepsPerGen": 300,
+      "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP": 0.25,
+      "MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE": 0.005,
+      "MOVE_COST_PER_MASS": 0.04,
+      "ATTACK_MIN_PREY_MASS_FACTOR": 0.5,
+      "ASSIMILATION_EFFICIENCY": {
+        "plant": {
+          "photosynthesis": 1
+        },
+        "animal_small": {
+          "photosynthesis": 0,
+          "prey": 1
+        },
+        "animal_large": {
+          "photosynthesis": 0,
+          "prey": 1
+        }
+      }
+    },
+    "worldGenerationsData": {
+      "simulationType": "continuous",
+      "metabolismEnabled": true,
+      "maxAge": 1000,
+      "populationStrategy": "DefaultSpeciesPopulation",
+      "initialPopulation": 900,
+      "initialGenomeSize": 4,
+      "maxGenomeSize": 8,
+      "maxNumberNeurons": 1,
+      "mutationProbability": 0,
+      "geneInsertionDeletionProbability": 0,
+      "enabledSensors": [
+        "HorizontalPosition",
+        "VerticalPosition",
+        "Oscillator",
+        "Random",
+        "Threat"
+      ],
+      "enabledActions": [
+        "MoveNorth",
+        "MoveSouth",
+        "MoveEast",
+        "MoveWest",
+        "RandomMove",
+        "Photosynthesis",
+        "Reproduction",
+        "Attack",
+        "MoveToPrey",
+        "FleeOrChase",
+        "BirthMass"
+      ]
+    }
+  }
+}

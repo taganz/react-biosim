@@ -14,10 +14,11 @@ const PLANT_COLOR = "green";
 const ANIMAL_COLOR = "red";
 
 /** how the population chart splits the creatures */
-type SampleView = "plantsAnimals" | "trophic" | "genus";
+type SampleView = "plantsAnimals" | "trophic" | "trophicNormalized" | "genus";
 
 const SAMPLE_VIEWS: { value: SampleView; label: string }[] = [
   { value: "trophic", label: "Trophic levels" },
+  { value: "trophicNormalized", label: "Trophic levels normalized" },
   { value: "plantsAnimals", label: "Plants and animals" },
   { value: "genus", label: "Genus" },
 ];
@@ -57,8 +58,18 @@ const SERIES: Record<SampleView, NamedSeries[]> = {
     namedSeries("large animals", GENUS_COLORS.animal_large_mobile, sumOf("animal_large_still", "animal_large_mobile")),
     namedSeries("unknown", GENUS_COLORS.unknown, sumOf("unknown")),
   ],
+  // filled in by normalized(), which needs the samples
+  trophicNormalized: [],
   genus: GENERA.map((genus) => namedSeries(genus === "unknown" ? "unknown" : `${GENUS_LABELS[genus].toLowerCase()}s`, GENUS_COLORS[genus], sumOf(genus))),
 };
+
+// the trophic lines, each divided by its own maximum over the run, so their rises and falls compare on one scale
+function normalized(samples: PopulationSample[]): NamedSeries[] {
+  return SERIES.trophic.map((line) => {
+    const max = samples.reduce((top, sample) => Math.max(top, line.count(sample)), 0);
+    return { ...line, getter: (sample: PopulationSample) => [sample.step, max > 0 ? line.count(sample) / max : 0] };
+  });
+}
 
 // The creatures alive, counted every few steps in runs with metabolism
 export default function PopulationChart() {
@@ -74,6 +85,7 @@ export default function PopulationChart() {
   const lastDeaths = useWorldValue((world) => world.generations.lastDeaths, 0);
   const stepFormatter = useStepFormatter();
   const countFormatter = useCallback((value: number) => Math.round(value).toString(), []);
+  const shareFormatter = useCallback((value: number) => `${Math.round(value * 100)}% of max`, []);
 
   const lastSample = sampleCount > 0 ? samples[sampleCount - 1] : undefined;
   // a viewer option, not saved: files saved before the genera were counted only have plants and animals
@@ -86,10 +98,12 @@ export default function PopulationChart() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- samples grows in place: sampleCount tracks it
     [view, samples, sampleCount]
   );
-  // a stable list, so the chart only redraws when it changes or a sample arrives
+  // a list rebuilt when the view changes or a sample arrives (the normalized lines need the new maximum)
   const shownSeries = useMemo(
-    () => SERIES[view].filter((line) => line.label !== "unknown" || hasUnknown),
-    [view, hasUnknown]
+    () => (view === "trophicNormalized" ? normalized(samples) : SERIES[view])
+      .filter((line) => line.label !== "unknown" || hasUnknown),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- samples grows in place: sampleCount tracks it
+    [view, hasUnknown, samples, sampleCount]
   );
 
   return (
@@ -130,7 +144,7 @@ export default function PopulationChart() {
         updateKey={sampleCount}
         preSmooth={false}
         xLabelFormatter={stepFormatter}
-        yLabelFormatter={countFormatter}
+        yLabelFormatter={view === "trophicNormalized" ? shareFormatter : countFormatter}
         className="aspect-[2/1] w-full bg-white"
       />
     </>
