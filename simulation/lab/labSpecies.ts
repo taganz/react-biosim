@@ -90,7 +90,7 @@ export function withMaxNeurons(species: LabSpecies, maxNeurons: number): LabSpec
 }
 
 /*
-Saved form (localStorage, and .sim files when they include the lab): the species with the sensor and
+Saved form (.sim files when they include the lab): the species with the sensor and
 action lists their genes were written with. Read again with other tables (a sensor added since),
 the genes are rewritten for the current ones.
 */

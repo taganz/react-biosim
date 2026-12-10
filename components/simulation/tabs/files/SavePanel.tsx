@@ -9,12 +9,10 @@ import type WorldController from "@/simulation/world/WorldController";
 import CopyToClipboardTextarea from "@/components/global/inputs/CopyToClipboardTextarea";
 import StatusMessage from "@/components/global/StatusMessage";
 import { LoadStatus } from "@/hooks/useSimulationLoader";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { saveAs } from "file-saver";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import { serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
-
-const noSubscription = () => () => {};
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -29,8 +27,6 @@ export default function SavePanel() {
   const [setupOnly, setSetupOnly] = useState(false);
   const labSpecies = useAtomValue(labSpeciesAtom);
   const [includeLab, setIncludeLab] = useState(false);
-  // the lab is read from localStorage, which the server render does not have: the count shows after hydration
-  const isClient = useSyncExternalStore(noSubscription, () => true, () => false);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
 
   const toJson = (worldController: WorldController, prettify: boolean) => {
@@ -104,7 +100,7 @@ export default function SavePanel() {
         id="save-include-lab"
         checked={includeLab}
         onChange={setIncludeLab}
-        label={`Include the lab species${isClient ? ` (${labSpecies.length})` : ""}: loading the file adds them to the Lab tab`}
+        label={`Include the lab species (${labSpecies.length}): loading the file adds them to the Lab tab`}
       />
       <div className="flex flex-wrap gap-2">
         <Button onClick={handleSaveToFile}>Save to file</Button>

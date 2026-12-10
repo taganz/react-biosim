@@ -1,6 +1,6 @@
 # Lab
 
-The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list is kept in this browser (localStorage), so it is still there after reloading the page or loading another scenario. The species marked **Generation 1** are those generation 1 starts with in the *Default Species* strategy. Nothing else in the lab changes the simulation until a species is placed on the world.
+The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list stays when another scenario is loaded, but it lives only in the page: reloading the page empties it (see [Saving the lab in a .sim file](#saving-the-lab-in-a-sim-file)). The species marked **Generation 1** are those generation 1 starts with in the *Default Species* strategy. Nothing else in the lab changes the simulation until a species is placed on the world.
 
 The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and [labGeneration1.ts](../../simulation/lab/labGeneration1.ts), and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
 
@@ -47,7 +47,7 @@ The *Default Species* population strategy (Scenario → Generations) starts gene
 - If the species uses sensors, actions or neurons the scenario does not enable, ticking it first shows a box that lists them, and **Enable and mark** enables them in the Scenario tab, raises **Max neurons** if needed and marks it. The marked species and the plant genes already there are rewritten so they keep their brains.
 - The Scenario tab keeps a copy of the marked species (`POPULATION_DEFAULT_SPECIES`), which is what is saved in `.sim` files and read by the headless runner. Edits in the lab go to it: the name, the genes and Max neurons. If an edit, or a change of the enabled sensors and actions in the Scenario tab, leaves the scenario without something a marked species uses, its generation 1 copy loses those genes and a box offers **Enable in the scenario**.
 - Like every change in the Scenario tab, marking, unmarking, a share or an edit of a marked species applies with **Restart**.
-- Loading a file links its species of generation 1 to the lab species with the same genes, and adds the others to the lab, marked. A file saved in this browser keeps its links as long as the lab species still have the genes of the file.
+- Loading a file links its species of generation 1 to the lab species with the same genes, and adds the others to the lab, marked. A file saved in this page keeps its links as long as the lab species still have the genes of the file.
 
 ## Placing creatures on the world
 
@@ -75,7 +75,7 @@ Under the diagram, **What drives each action** is the same table as in the Popul
 
 ### Changing the genes
 
-Every change applies at once, is saved in the browser and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change); the undo steps last until the page is reloaded. **Revert** goes back to the genes the species had when it came into the lab.
+Every change applies at once and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change); the undo steps last until the page is reloaded. **Revert** goes back to the genes the species had when it came into the lab.
 
 - **Parts** lists every sensor, neuron and action that some gene uses, also the pruned ones. The × of a part deletes every gene that connects it.
 - **Genes** is one row per gene: where it comes from (a sensor or a neuron), where it goes (a neuron or an action), its weight, its role, and the gene in hexadecimal. Change the source and target in the lists, and the weight with the slider or the number field (from −4 to almost +4, kept in steps of 1/8192, as genes store it). The trash button deletes the gene. The role is *used*, *pruned* (the brain leaves it out), *stamina* or *birth mass*. A Stamina gene only has a weight: it gives the share of steps in which the brain runs, and only the first one counts. A genome without a Stamina gene gets a new one when its creatures are born. A BirthMass gene is the same, but its weight gives the birth mass (weight 0: the birth mass of the genus; see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
@@ -90,4 +90,4 @@ A genome always keeps at least one gene: a change that would delete all of them 
 
 ## Saving the lab in a .sim file
 
-The lab is kept in this browser. To take it to another browser or keep it with a simulation, tick **Include the lab species** in *Files → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Files tab) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.
+The lab is not saved in the browser: reloading the page empties it, and the lab starts again with the species of generation 1 of the scenario the page loads. To keep it, take it to another browser or keep it with a simulation, tick **Include the lab species** in *Files → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Files tab) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.

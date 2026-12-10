@@ -12,7 +12,7 @@ How to use the app.
 6. [Scenarios](user/scenarios.md): what each included scenario shows
 7. [Headless runner](user/headless-runner.md): run simulations from the command line or from Claude, without the browser
 8. [Log analysis](user/log-analysis.md): the report, species tree, species comparison and energy lab of a log
-9. [Lab](user/lab.md): keep species in the browser, edit their brains with any sensor or action, send them to the species of generation 1, and place creatures on the world with a click
+9. [Lab](user/lab.md): keep species while the page is open, edit their brains with any sensor or action, send them to the species of generation 1, and place creatures on the world with a click
 
 ## Simulation model
 

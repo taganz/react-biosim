@@ -6,7 +6,7 @@ import { LabSpecies, fromLabSpecies, toLabSpecies } from "./labSpecies";
 /*
 The species of generation 1 of the Default Species strategy are marked in the lab. The scenario keeps
 a copy of them in constants.POPULATION_DEFAULT_SPECIES, because that is what .sim files, config files
-and the headless runner read, while the lab lives in the browser. Each entry of the copy has the id of
+and the headless runner read, while the lab lives in the page. Each entry of the copy has the id of
 its lab species (labId), and the lab is the source: the name and genes of a linked entry are those of
 its lab species, rewritten for the sensors and actions the scenario enables. Its share stays in the
 entry. A lab species is marked when an entry links to it.

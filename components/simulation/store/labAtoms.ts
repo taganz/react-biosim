@@ -1,46 +1,14 @@
 import { atom } from "jotai";
 import { Gene } from "@/simulation/creature/brain/Genome";
 import { decodingFromData, GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
-import { LabSpecies, loadLab, saveLab, toLabSpecies } from "@/simulation/lab/labSpecies";
+import { LabSpecies, toLabSpecies } from "@/simulation/lab/labSpecies";
 import { Generation1Entry, linkGeneration1 } from "@/simulation/lab/labGeneration1";
 import { radiationToolAtom } from "./guiControlsAtoms";
 import { simulationDataAtom, worldControllerAtom } from "./worldAtoms";
 
-// The species of the Lab tab, kept in localStorage. They are read on first use, not on mount, so a
-// species sent to the lab before the tab was ever opened is added to the saved ones, not over them.
-const STORAGE_KEY = "biosim.lab";
-
-function readStorage(): LabSpecies[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? loadLab(JSON.parse(raw)) : [];
-  } catch (error) {
-    console.error("Could not read the lab species:", error);
-    return [];
-  }
-}
-
-function writeStorage(species: LabSpecies[]) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saveLab(species)));
-  } catch (error) {
-    console.error("Could not save the lab species:", error);
-  }
-}
-
-// null until read from localStorage
-const storedLabAtom = atom<LabSpecies[] | null>(null);
-
-export const labSpeciesAtom = atom(
-  (get) => get(storedLabAtom) ?? readStorage(),
-  (get, set, update: LabSpecies[] | ((prev: LabSpecies[]) => LabSpecies[])) => {
-    const prev = get(storedLabAtom) ?? readStorage();
-    const next = typeof update === "function" ? update(prev) : update;
-    set(storedLabAtom, next);
-    writeStorage(next);
-  }
-);
+// The species of the Lab tab. They live in memory only and are lost when the page is reloaded: to
+// keep them, save a .sim file with "Include the lab species".
+export const labSpeciesAtom = atom<LabSpecies[]>([]);
 
 /** the earlier genes of each lab species, to undo; kept while the tab is closed, not saved */
 export const labUndoAtom = atom<Record<string, Gene[][]>>({});
