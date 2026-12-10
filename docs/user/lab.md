@@ -1,6 +1,6 @@
 # Lab
 
-The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list stays when another scenario is loaded, but it lives only in the page: reloading the page empties it (see [Saving the lab in a .sim file](#saving-the-lab-in-a-sim-file)). The species marked **Generation 1** are those generation 1 starts with in the *Default Species* strategy. Nothing else in the lab changes the simulation until a species is placed on the world.
+The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. The list stays when another scenario is loaded, but it lives only in the page: reloading the page empties it (see [Saving the lab in a .sim file](#saving-the-lab-in-a-sim-file)). The species marked **Default species · generation 1** are those generation 1 starts with in the *Default Species* strategy, and those marked **Fixed species · all generations** are in every generation of any strategy. Nothing else in the lab changes the simulation until a species is placed on the world.
 
 The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and [labGeneration1.ts](../../simulation/lab/labGeneration1.ts), and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
 
@@ -17,9 +17,11 @@ The button shows a tick once it has sent the species; clicking it again sends an
 
 While the lab is empty, it offers a button instead of the list: **Add *name*, selected in Population** when a species is selected in the Population tab, or **Choose a species in Population**, which opens that tab.
 
+**New basic plant**, above the list, adds a plant made from scratch and selects it: 1 neuron, with N0 → Photosynthesis and N0 → Reproduction (weight 1; a neuron with no inputs keeps an output of 0.5, so both actions always run) and a Stamina gene of 0.2. Marking it or placing it enables Photosynthesis, Reproduction and Stamina if the scenario lacks them, after asking.
+
 **Import species from a .sim file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are) and lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved with **Setup only**), its species of generation 1 with their names. When it has both, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest.
 
-Species also come in on their own: when a loaded file, or a config, has species of generation 1 that are not in the lab, they are added to it, marked (see [Generation 1](#generation-1)).
+Species also come in on their own: when a loaded file, or a config, has species of generation 1 that are not in the lab, they are added to it, marked (see [Species of the scenario](#species-of-the-scenario)).
 
 ## Sensors, actions and Max neurons
 
@@ -37,17 +39,22 @@ Each species shows its colour and genus as the scenario would give them, its num
 
 Under the buttons, the **Generation 1** box marks the species for generation 1; see below.
 
-To delete several species at once, tick the box at the left of each one (or **Select all** above the list) and press **Delete selected**. It asks first and says how many of them are marked for generation 1; those also leave it.
+To delete several species at once, tick the box at the left of each one (or **Select all** above the list) and press **Delete selected**. It asks first and says how many of them are marked; those also leave the species of the scenario.
 
-## Generation 1
+## Species of the scenario
 
-The *Default Species* population strategy (Scenario → Generations) starts generation 1 from the species ticked **Generation 1** in the lab. A box at the top of the tab says how many are marked, and warns when the scenario uses another strategy (the marked species are then not used) or uses this one with none marked (generation 1 then gets random genomes).
+Each lab species has two marks, ticked on their own:
 
-- Ticking **Generation 1** gives the species a **Share** of 1, with the number and percentage of creatures of generation 1 it gets next to it. Each marked species gets creatures in proportion to its share: 2 gets twice as many as 1, 0 gets none ([details](../reference/population-and-selection.md#default-species-defaultspeciespopulation)). Unticking it takes it out.
-- If the species uses sensors, actions or neurons the scenario does not enable, ticking it first shows a box that lists them, and **Enable and mark** enables them in the Scenario tab, raises **Max neurons** if needed and marks it. The marked species and the plant genes already there are rewritten so they keep their brains.
-- The Scenario tab keeps a copy of the marked species (`POPULATION_DEFAULT_SPECIES`), which is what is saved in `.sim` files and read by the headless runner. Edits in the lab go to it: the name, the genes and Max neurons. If an edit, or a change of the enabled sensors and actions in the Scenario tab, leaves the scenario without something a marked species uses, its generation 1 copy loses those genes and a box offers **Enable in the scenario**.
-- Like every change in the Scenario tab, marking, unmarking, a share or an edit of a marked species applies with **Restart**.
-- Loading a file links its species of generation 1 to the lab species with the same genes, and adds the others to the lab, marked. A file saved in this page keeps its links as long as the lab species still have the genes of the file.
+- **Default species · generation 1**: the *Default Species* population strategy (Scenario → Generations) starts generation 1 with it. Ticking it gives the species a **Share** of 1, with the number and percentage of creatures of generation 1 it gets next to it. Each species with this mark gets creatures in proportion to its share: 2 gets twice as many as 1, 0 gets none ([details](../reference/population-and-selection.md#default-species-defaultspeciespopulation)). With another strategy this mark is not used.
+- **Fixed species · all generations**: with any population strategy, every generation, the first one included, has a percentage of the population (10% when ticked) as copies of the species, without mutation, whatever the selection method keeps. The strategy makes the rest. The number of creatures it gives is shown next to the percentage ([details](../reference/population-and-selection.md#fixed-species-every-strategy)).
+
+A box at the top of the tab says how many species have each mark and, with fixed species, how many fixed copies and creatures of the strategy each generation has. It warns when the fixed percentages add up to more than 100 (every generation is then only fixed copies and nothing evolves), when the scenario uses another strategy than Default Species and some species are marked for generation 1 (that mark is then not used), and when it uses Default Species with none marked for generation 1 (generation 1 then gets random genomes, besides the fixed copies).
+
+- Unticking both marks takes the species out of the scenario.
+- If the species uses sensors, actions or neurons the scenario does not enable, ticking its first mark shows a box that lists them, and **Enable and mark** enables them in the Scenario tab, raises **Max neurons** if needed and marks it. The marked species and the plant genes already there are rewritten so they keep their brains.
+- The Scenario tab keeps a copy of the marked species (`POPULATION_DEFAULT_SPECIES`), which is what is saved in `.sim` files and read by the headless runner. Edits in the lab go to it: the name, the genes and Max neurons. If an edit, or a change of the enabled sensors and actions in the Scenario tab, leaves the scenario without something a marked species uses, its copy loses those genes and a box offers **Enable in the scenario**.
+- Like every change in the Scenario tab, marking, unmarking, a share, a percentage or an edit of a marked species applies with **Restart**.
+- Loading a file links its species to the lab species with the same genes, and adds the others to the lab, marked. A file saved in this page keeps its links as long as the lab species still have the genes of the file. Species of files saved before the two marks existed are marked for generation 1.
 
 ## Placing creatures on the world
 

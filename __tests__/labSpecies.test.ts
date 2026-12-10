@@ -2,7 +2,7 @@ import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
 import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
 import {
-  allGeneLists, fromLabSpecies, labDecoding, loadLab, mergeLab, missingForLab, saveLab, toLabSpecies, withMaxNeurons,
+  allGeneLists, basicPlant, fromLabSpecies, labDecoding, loadLab, mergeLab, missingForLab, saveLab, toLabSpecies, withMaxNeurons,
 } from "@/simulation/lab/labSpecies";
 import migrateSavedSimulationData from "@/simulation/serialization/migrateSavedSimulationData";
 
@@ -81,5 +81,16 @@ describe("lab species", () => {
     const lab = saveLab([toLabSpecies([sensorToAction(1, 1)], labDecoding(2), { id: "a", name: "A", source: "" })]);
     const file = { version: 1, constants: {}, worldGenerationsData: { enabledSensors: [], enabledActions: [], plantGenes: [] }, worldControllerData: {}, worldObjects: [], lab };
     expect(migrateSavedSimulationData(JSON.parse(JSON.stringify(file))).lab).toEqual(lab);
+  });
+
+  test("a basic plant is N0 to Photosynthesis and Reproduction with stamina 0.2", () => {
+    const plant = basicPlant({ id: "p", name: "Basic plant", source: "test" });
+    const decoding = labDecoding(1);
+    expect(plant.maxNeurons).toBe(1);
+    expect(plant.genes.slice(0, 2).map((g) => describe2(g, decoding))).toEqual(["N0>Photosynthesis", "N0>Reproduction"]);
+    const stamina = decodeGene(plant.genes[2], { sensorCount: decoding.sensors.length, actionCount: decoding.actions.length, maxNeurons: 1 });
+    expect(decoding.actions[stamina.sinkId]).toBe("Stamina");
+    // stamina = (weight + 4) / 8, with weight = bits / 8192 - 4
+    expect((plant.genes[2] & 65535) / 8192 / 8).toBeCloseTo(0.2, 4);
   });
 });

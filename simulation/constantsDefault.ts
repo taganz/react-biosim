@@ -23,7 +23,7 @@ export const CONSTANTS_DEFAULT = {
   GOAL_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
 
   // -- population strategy
-  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, labId?: string }[],   // genomes of generation 1 in DefaultSpeciesPopulation; share (default 1) weighs how many creatures each gets; labId links it to its species of the Lab tab
+  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, generation1?: boolean, fixed?: number, labId?: string }[],   // species of the scenario: with generation1 (default true) DefaultSpeciesPopulation starts generation 1 with it, share (default 1) weighing how many creatures each gets; with fixed (0-100) every generation of any strategy has that % as copies of it; labId links it to its species of the Lab tab
   POPULATION_DEFAULT_GENUS : [] as GenusProbability[],   // used in RandomFixedGenePopulation, see DEFAULT_GENUS_PROBABILITIES
 
   SIM_CODE_LENGTH : 3,

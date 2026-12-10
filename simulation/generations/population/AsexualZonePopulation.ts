@@ -25,7 +25,7 @@ export default class AsexualZonePopulation implements PopulationStrategy {
     // First generation
     if (generations.isFirstGeneration) {
       if (areas.length === 0) {
-        for (let i = 0; i < generations.initialPopulation; i++) {
+        for (let i = 0; i < generations.strategyPopulation; i++) {
           const position = grid.getRandomAvailablePosition();
           if (position != null) {
             generations.newCreature(position, true, this.firstGenerationGenome(generations, i));
@@ -36,7 +36,7 @@ export default class AsexualZonePopulation implements PopulationStrategy {
         }
         return;
       }
-      const counts = countsByArea(areas, generations.initialPopulation);
+      const counts = countsByArea(areas, generations.strategyPopulation);
       let index = 0;
       for (let zone = 0; zone < areas.length; zone++) {
         for (let i = 0; i < counts[zone]; i++) {
@@ -47,7 +47,7 @@ export default class AsexualZonePopulation implements PopulationStrategy {
       }
 
     } else if (parents) {
-      const childParents = AsexualZonePopulation.parentOfEachChild(generations.initialPopulation, parents);
+      const childParents = AsexualZonePopulation.parentOfEachChild(generations.strategyPopulation, parents);
 
       if (areas.length === 0) {
         for (const parent of childParents) {
@@ -77,6 +77,7 @@ export default class AsexualZonePopulation implements PopulationStrategy {
    * child; with more survivors than initialPopulation, only the first initialPopulation of the shuffle have one.
    */
   static parentOfEachChild(initialPopulation: number, parents: Creature[]): Creature[] {
+    if (initialPopulation <= 0 || parents.length === 0) return [];
     const shuffledParents = shuffle(parents);
     if (parents.length > initialPopulation) {
       return shuffledParents.slice(0, initialPopulation);

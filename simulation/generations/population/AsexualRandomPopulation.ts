@@ -13,7 +13,7 @@ export default class AsexualRandomPopulation implements PopulationStrategy {
 
     // First generation
     if (worldGenerations.currentGen === 1) {
-      for (let i = 0; i < worldGenerations.initialPopulation; i++) {
+      for (let i = 0; i < worldGenerations.strategyPopulation; i++) {
         
         // Generate the creature
         let position : GridPosition | null = worldGenerations.grid.getRandomAvailablePosition();
@@ -33,10 +33,10 @@ export default class AsexualRandomPopulation implements PopulationStrategy {
 
       // Determine how many children per parent are needed
       const childrenPerParent = Math.max(
-        Math.ceil(worldGenerations.initialPopulation / parents.length),
+        Math.ceil(worldGenerations.strategyPopulation / parents.length),
         1
       );
-      let totalNeededCreatures = worldGenerations.initialPopulation - parents.length;
+      let totalNeededCreatures = worldGenerations.strategyPopulation - parents.length;
       
       // Add extra creatures to achieve the target population, but
       // we want all survivors to have at least one children
@@ -45,7 +45,7 @@ export default class AsexualRandomPopulation implements PopulationStrategy {
       //===================================================
       //TODO RD 23/4/25 - PROVES LIMITAR A INITIAL POPULATION
       if (totalNeededCreatures < 0 ) {
-        for (let parentIdx = 0; parentIdx < worldGenerations.initialPopulation; parentIdx++) {
+        for (let parentIdx = 0; parentIdx < worldGenerations.strategyPopulation; parentIdx++) {
           const parent = shuffledParents[parentIdx];
           let position : GridPosition | null = worldGenerations.grid.getRandomAvailablePosition();
           if (position != null) {

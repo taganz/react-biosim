@@ -23,8 +23,8 @@ const WORLD_CONTROLLER_KEYS: Record<string, ScenarioSection> = {
 
 // the species of generation 1 as the run reads them: their names and lab links do not change it
 const generation1 = (data: SimulationData) =>
-  ((data.constants?.POPULATION_DEFAULT_SPECIES ?? []) as { genome: number[]; share?: number }[])
-    .map(({ genome, share }) => ({ genome, share }));
+  ((data.constants?.POPULATION_DEFAULT_SPECIES ?? []) as { genome: number[]; share?: number; generation1?: boolean; fixed?: number }[])
+    .map(({ genome, share, generation1, fixed }) => ({ genome, share, generation1, fixed }));
 
 /**
  * The sections of the Scenario tab whose fields differ between the draft and the running

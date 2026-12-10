@@ -1,0 +1,87 @@
+import WorldGenerations from "../WorldGenerations";
+import Genome from "../../creature/brain/Genome";
+import { GridPosition } from "../../world/grid/Grid";
+import { countsByWeight, interleave } from "./shares";
+import { countsByArea, positionInArea, spawnAreas } from "./spawnZones";
+
+/*
+The species of the scenario (constants.POPULATION_DEFAULT_SPECIES, marked in the Lab) have two marks:
+- generation1 (true when missing, as in files saved before the mark): the Default Species strategy
+  starts generation 1 with it, in proportion to its share;
+- fixed (a percentage from 0 to 100, unmarked when missing): with any population strategy, every
+  generation, the first one included, has that part of the population as copies of the species,
+  without mutation. The strategy makes the rest (WorldGenerations.strategyPopulation).
+*/
+
+export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown };
+
+/** whether the Default Species strategy starts generation 1 with the species */
+export const isGeneration1 = (species: { generation1?: unknown }) => species.generation1 !== false;
+
+/** whether the species is fixed in every generation */
+export const isFixed = (species: { fixed?: unknown }) => typeof species.fixed === "number";
+
+/** The fixed percentage of a species: its `fixed` from 0 to 100 when it is marked fixed, otherwise 0 */
+export function speciesFixed(species: { fixed?: unknown }): number {
+  const fixed = species.fixed;
+  return typeof fixed === "number" && Number.isFinite(fixed) && fixed > 0 ? Math.min(100, fixed) : 0;
+}
+
+/**
+ * How many of `total` creatures of each generation are fixed copies of each species: fixed% of total,
+ * rounded. If the percentages add up to more than 100, they share the whole population in proportion
+ * to them. The rounding goes to the largest remainders, ties to the species higher in the list.
+ */
+export function fixedCreaturesBySpecies(species: readonly { fixed?: unknown }[], total: number): number[] {
+  const percents = species.map(speciesFixed);
+  const sum = percents.reduce((a, b) => a + b, 0);
+  if (sum <= 0 || total <= 0) return species.map(() => 0);
+  const fixedTotal = Math.min(total, Math.round(total * sum / 100));
+  return countsByWeight(percents, fixedTotal);
+}
+
+/** the species of the scenario */
+export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number }[] {
+  return generations.worldController.simData.constants.POPULATION_DEFAULT_SPECIES ?? [];
+}
+
+/** how many fixed copies each generation has */
+export function fixedTotal(generations: WorldGenerations): number {
+  return fixedCreaturesBySpecies(scenarioSpecies(generations), generations.initialPopulation).reduce((a, b) => a + b, 0);
+}
+
+/**
+ * Adds the fixed copies of the generation: born like generation 1 (without mutation, a root species),
+ * mixed in the order they are created and placed in the spawn areas by size, or at random without any.
+ */
+export function addFixedCreatures(generations: WorldGenerations): void {
+  const species = scenarioSpecies(generations);
+  const order = interleave(fixedCreaturesBySpecies(species, generations.initialPopulation));
+  if (order.length === 0) return;
+  const grid = generations.grid;
+  const areas = spawnAreas(grid);
+  const zoneCounts = countsByArea(areas, order.length);
+  // how many creatures each area must hold: its share of the whole generation
+  const zoneSizes = countsByArea(areas, generations.initialPopulation);
+  let zone = 0;
+  let placedInZone = 0;
+  for (const index of order) {
+    let position: GridPosition | null;
+    if (areas.length > 0) {
+      while (placedInZone >= zoneCounts[zone]) {
+        zone++;
+        placedInZone = 0;
+      }
+      placedInZone++;
+      position = positionInArea(grid, areas[zone], zoneSizes[zone]);
+    } else {
+      position = grid.getRandomAvailablePosition();
+    }
+    if (position == null) {
+      console.warn("no position for a fixed creature");
+      continue;
+    }
+    const creature = generations.newCreature(position, true, new Genome(species[index].genome.slice()));
+    if (areas.length > 0) creature.spawnZone = zone;
+  }
+}

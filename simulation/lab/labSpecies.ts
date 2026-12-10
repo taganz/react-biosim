@@ -1,4 +1,6 @@
 import { Gene } from "@/simulation/creature/brain/Genome";
+import { NeuronType } from "@/simulation/creature/brain/Neuron";
+import { encodeGene } from "@/simulation/creature/brain/genomeEditing";
 import CreatureSensors, { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import CreatureActions, { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import {
@@ -87,6 +89,27 @@ export function withMaxNeurons(species: LabSpecies, maxNeurons: number): LabSpec
     originalGenes: translateGenome(species.originalGenes, from, to).genes,
     maxNeurons,
   };
+}
+
+/** the stamina of a basic plant */
+export const BASIC_PLANT_STAMINA = 0.2;
+
+/**
+ * A basic plant for the lab, with 1 neuron: N0 → Photosynthesis and N0 → Reproduction (weight 1; a
+ * neuron with no inputs keeps its output of 0.5, so both actions always run) and a Stamina gene of 0.2
+ * (stamina = (weight + 4) / 8).
+ */
+export function basicPlant(fields: { id: string; name: string; source: string }): LabSpecies {
+  const { actions } = allGeneLists();
+  const action = (name: ActionName) => actions.indexOf(name);
+  const fromNeuron = (sinkId: number, weight: number) =>
+    encodeGene({ sourceType: NeuronType.NEURON, sourceId: 0, sinkType: NeuronType.ACTION, sinkId, weight });
+  const stamina = encodeGene({
+    sourceType: NeuronType.SENSOR, sourceId: 0, sinkType: NeuronType.ACTION, sinkId: action("Stamina"),
+    weight: BASIC_PLANT_STAMINA * 8 - 4,
+  });
+  const genes = [fromNeuron(action("Photosynthesis"), 1), fromNeuron(action("Reproduction"), 1), stamina];
+  return { ...fields, genes, originalGenes: genes.slice(), maxNeurons: 1 };
 }
 
 /*

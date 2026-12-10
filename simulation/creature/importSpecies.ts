@@ -90,7 +90,7 @@ export function enableMissing<T extends ScenarioDecoding>(scenario: T, missing: 
 }
 
 type DraftWithSpecies = {
-  constants?: { POPULATION_DEFAULT_SPECIES?: { name: string; genome: number[]; share?: number }[] } & Record<string, unknown>;
+  constants?: { POPULATION_DEFAULT_SPECIES?: { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number }[] } & Record<string, unknown>;
   worldGenerationsData: ScenarioDecoding & { plantGenes?: number[] };
 };
 

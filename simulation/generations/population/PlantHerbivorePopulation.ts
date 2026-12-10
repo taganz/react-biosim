@@ -23,8 +23,8 @@ export default class PlantHerbivorePopulation implements PopulationStrategy {
   populate(worldGenerations: WorldGenerations, attackPlantParents?: Creature[]): void {
 
     if (worldGenerations.currentGen === 1) {
-        addCreaturesFromGenus(worldGenerations, "animal_small", worldGenerations.initialPopulation*ANIMALS_PROPORTION );
-        addCreaturesFromGenus(worldGenerations, "plant", worldGenerations.initialPopulation*(1-ANIMALS_PROPORTION) );
+        addCreaturesFromGenus(worldGenerations, "animal_small", worldGenerations.strategyPopulation*ANIMALS_PROPORTION );
+        addCreaturesFromGenus(worldGenerations, "plant", worldGenerations.strategyPopulation*(1-ANIMALS_PROPORTION) );
     } 
     else {
       if (!attackPlantParents) {throw new Error ("generations > 0 should have parents");}
@@ -36,11 +36,11 @@ export default class PlantHerbivorePopulation implements PopulationStrategy {
         console.warn(`PlantHerbivorePopulation ignored ${attackPlantParents.length - parents.length} survivors that are not animals`);
       }
 
-      let totalNeededCreatures = worldGenerations.initialPopulation*ANIMALS_PROPORTION - parents.length;
+      let totalNeededCreatures = worldGenerations.strategyPopulation*ANIMALS_PROPORTION - parents.length;
       
       // more parents that needed creatures?
       if (totalNeededCreatures < 0 ) {
-        for (let parentIdx = 0; parentIdx < worldGenerations.initialPopulation*ANIMALS_PROPORTION; parentIdx++) {
+        for (let parentIdx = 0; parentIdx < worldGenerations.strategyPopulation*ANIMALS_PROPORTION; parentIdx++) {
           addCreaturesFromParent(worldGenerations, parents[parentIdx], 1);
         }
       }
@@ -49,7 +49,7 @@ export default class PlantHerbivorePopulation implements PopulationStrategy {
         // we want all survivors to have at least one children
         let shuffledParents = shuffle(parents);
         const childrenPerParent = Math.max(
-          Math.ceil(worldGenerations.initialPopulation * ANIMALS_PROPORTION / parents.length),
+          Math.ceil(worldGenerations.strategyPopulation * ANIMALS_PROPORTION / parents.length),
           1
         );
 
@@ -67,7 +67,7 @@ export default class PlantHerbivorePopulation implements PopulationStrategy {
       }
 
       // now add plants to complete population, also when there were more parents than needed
-      addCreaturesFromGenus(worldGenerations, "plant", worldGenerations.initialPopulation*(1-ANIMALS_PROPORTION) );
+      addCreaturesFromGenus(worldGenerations, "plant", worldGenerations.strategyPopulation*(1-ANIMALS_PROPORTION) );
     }
 
   }

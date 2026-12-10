@@ -28,7 +28,7 @@ export function sameBrainGenes(a: readonly Gene[], b: readonly Gene[], decoding:
   });
 }
 
-export type Generation1Entry = { name: string; genome: Gene[]; share?: number; labId?: string };
+export type Generation1Entry = { name: string; genome: Gene[]; share?: number; generation1?: boolean; fixed?: number; labId?: string };
 
 /**
  * The entries with each one linked to a lab species, and the lab with the species that were missing:

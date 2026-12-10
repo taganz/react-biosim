@@ -34,8 +34,10 @@ export function summarizeLoadedSpecies(simulationData: SimulationData, limit = 1
  */
 export function firstGenerationSpeciesNames(simulationData: SimulationData): string[] | null {
   if (simulationData.worldGenerationsData.populationStrategy?.name !== "DefaultSpeciesPopulation") return null;
-  const species: { name?: string }[] = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
-  return species.length > 0 ? species.map((entry, index) => entry.name || `Species ${index + 1}`) : null;
+  const species: { name?: string; generation1?: boolean }[] = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
+  const names = species.map((entry, index) => ({ entry, name: entry.name || `Species ${index + 1}` }))
+    .filter(({ entry }) => entry.generation1 !== false).map(({ name }) => name);
+  return names.length > 0 ? names : null;
 }
 
 // Joins the entries with the same genome and keeps the most numerous ones

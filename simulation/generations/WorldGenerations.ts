@@ -25,6 +25,7 @@ import { GeneDecoding } from "../creature/brain/geneTranslation";
 import { addAnimalOldAgeDeath, computeAnimalGenomeStats, AnimalGenomeStats, AnimalOldAgeDeaths } from "./creatureQueries";
 import { countsByArea, positionInArea, spawnAreas } from "./population/spawnZones";
 import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
+import { addFixedCreatures, fixedTotal } from "./population/fixedSpecies";
 
 
 // doesn't know currentStep nor currentGeneration, uses worldController
@@ -168,7 +169,7 @@ export default class WorldGenerations {
 
   public populate() {
       this.speciesRegistry.beginPlacing();
-      this.populationStrategy.populate(this);
+      this.populateWithFixed();
       this.speciesRegistry.endPlacing();
       this.lastCreatureCount = this.currentCreatures.length;
       // the initial population are not births
@@ -535,7 +536,7 @@ public selectionAndRepopulate(): void {
 
   // Repopulate with survivors
   this.speciesRegistry.beginPlacing();
-  this.populationStrategy.populate(this, survivors);
+  this.populateWithFixed(survivors);
   this.speciesRegistry.endPlacing();
   // the new generation are not births
   this.birthsThisGeneration = 0;
@@ -551,6 +552,17 @@ public selectionAndRepopulate(): void {
 }
 
 
+
+/** the creatures the population strategy makes: initialPopulation without the fixed copies (population/fixedSpecies.ts) */
+get strategyPopulation(): number {
+  return this.initialPopulation - fixedTotal(this);
+}
+
+// the population strategy makes the generation without the fixed copies, which are added after it
+private populateWithFixed(survivors?: Creature[]): void {
+  this.populationStrategy.populate(this, survivors);
+  addFixedCreatures(this);
+}
 
 get isFirstGeneration() {
   return this.worldController.currentGen == 1;

@@ -3,6 +3,9 @@ import Genome from "../../creature/brain/Genome";
 import Creature from "../../creature/Creature";
 import AsexualZonePopulation from "./AsexualZonePopulation";
 import { countsByWeight, interleave } from "./shares";
+import { isGeneration1, scenarioSpecies } from "./fixedSpecies";
+
+export { fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed } from "./fixedSpecies";
 
 /** The share of a species: its `share` if it is a number of at least 0, otherwise 1 */
 export function speciesShare(species: { share?: unknown }): number {
@@ -10,17 +13,25 @@ export function speciesShare(species: { share?: unknown }): number {
   return typeof share === "number" && Number.isFinite(share) && share >= 0 ? share : 1;
 }
 
-/** How many of `total` creatures of generation 1 each species gets, in proportion to its share */
-export function creaturesBySpecies(species: readonly { share?: unknown }[], total: number): number[] {
-  return countsByWeight(species.map(speciesShare), total);
+/**
+ * How many of `total` creatures of generation 1 each species gets, in proportion to its share. Species
+ * not marked for generation 1 get none; if every marked one has share 0, they count as equal.
+ */
+export function creaturesBySpecies(species: readonly { share?: unknown; generation1?: unknown }[], total: number): number[] {
+  const marked = species.map((entry, index) => ({ entry, index })).filter(({ entry }) => isGeneration1(entry));
+  const counts = species.map(() => 0);
+  countsByWeight(marked.map(({ entry }) => speciesShare(entry)), total)
+    .forEach((count, i) => { counts[marked[i].index] = count; });
+  return counts;
 }
 
 /**
  * Like AsexualZonePopulation, but generation 1 is made of the genomes in
- * constants.POPULATION_DEFAULT_SPECIES, in proportion to the share of each one (1 if it has none).
- * The species are spread evenly in creation order, so they mix in the spawn areas: with equal
- * shares the i-th creature gets species i mod n. They are copied without mutation.
- * With an empty list, generation 1 has random genomes.
+ * constants.POPULATION_DEFAULT_SPECIES marked for generation 1, in proportion to the share of each one
+ * (1 if it has none). The species are spread evenly in creation order, so they mix in the spawn areas:
+ * with equal shares the i-th creature gets species i mod n. They are copied without mutation.
+ * Without any marked species, generation 1 has random genomes. The fixed copies (fixedSpecies.ts) are
+ * added by WorldGenerations, as with every strategy: this one fills the rest.
  */
 export default class DefaultSpeciesPopulation extends AsexualZonePopulation {
   name = "DefaultSpeciesPopulation";
@@ -30,18 +41,19 @@ export default class DefaultSpeciesPopulation extends AsexualZonePopulation {
 
   populate(generations: WorldGenerations, parents?: Creature[]): void {
     if (generations.isFirstGeneration) {
-      const species = generations.worldController.simData.constants.POPULATION_DEFAULT_SPECIES ?? [];
-      this.order = interleave(creaturesBySpecies(species, generations.initialPopulation));
+      this.order = interleave(creaturesBySpecies(scenarioSpecies(generations), generations.strategyPopulation));
     }
     super.populate(generations, parents);
   }
 
   protected firstGenerationGenome(generations: WorldGenerations, index: number): Genome | undefined {
-    const species = generations.worldController.simData.constants.POPULATION_DEFAULT_SPECIES ?? [];
-    if (species.length === 0) {
-      if (index === 0) console.warn("DefaultSpeciesPopulation: POPULATION_DEFAULT_SPECIES is empty, generation 1 has random genomes");
+    const species = scenarioSpecies(generations);
+    const marked = species.filter(isGeneration1);
+    if (marked.length === 0) {
+      if (index === 0) console.warn("DefaultSpeciesPopulation: no species of generation 1, generation 1 has random genomes");
       return undefined;
     }
-    return new Genome(species[this.order[index] ?? index % species.length].genome.slice());
+    const entry = this.order[index] !== undefined ? species[this.order[index]] : marked[index % marked.length];
+    return new Genome(entry.genome.slice());
   }
 }

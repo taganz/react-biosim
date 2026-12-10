@@ -1,7 +1,7 @@
 import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
-import DefaultSpeciesPopulation from "@/simulation/generations/population/DefaultSpeciesPopulation";
+import DefaultSpeciesPopulation, { creaturesBySpecies, fixedCreaturesBySpecies } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import { populationStrategyFormatter } from "@/simulation/generations/population/populationStrategyFormatter";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";
 import Genome from "@/simulation/creature/brain/Genome";
@@ -17,7 +17,7 @@ const SPECIES = [
   { name: "c", genome: [gene(3, 1, 2), gene(0, 1, 1), gene(1, 0, -2)] },
 ];
 
-function newWorld(species: { name: string; genome: number[]; share?: number }[], withAreas = false, initialPopulation = 10): WorldController {
+function newWorld(species: { name: string; genome: number[]; share?: number; fixed?: number }[], withAreas = false, initialPopulation = 10): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
     constants: { ...TEST_SIMULATION_DATA.constants, POPULATION_DEFAULT_SPECIES: species },
@@ -97,5 +97,17 @@ describe('DefaultSpeciesPopulation', () => {
     );
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+
+  test('fixed percentages give counts of the whole population, scaled down above 100%', () => {
+    expect(fixedCreaturesBySpecies([{ fixed: 20 }, {}, { fixed: 10 }], 10)).toEqual([2, 0, 1]);
+    expect(fixedCreaturesBySpecies([{ fixed: 25 }, { fixed: -5 }], 10)).toEqual([3, 0]);
+    expect(fixedCreaturesBySpecies([{ fixed: 90 }, { fixed: 90 }], 10)).toEqual([5, 5]);
+    expect(fixedCreaturesBySpecies([{}, {}], 10)).toEqual([0, 0]);
+  });
+
+  test('species not marked for generation 1 get no creatures of generation 1', () => {
+    expect(creaturesBySpecies([{ share: 1 }, { generation1: false, share: 5 }, { share: 1 }], 10)).toEqual([5, 0, 5]);
+    expect(creaturesBySpecies([{ generation1: false }], 10)).toEqual([0]);
   });
 });

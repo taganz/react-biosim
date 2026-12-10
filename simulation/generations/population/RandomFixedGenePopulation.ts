@@ -16,7 +16,7 @@ export default class RandomFixedGenePopulation implements PopulationStrategy {
 
     if (worldGenerations.currentGen === 1) {
       // First generation: fill up to initial population with creatures from available genus list, with a given probabilty, in a random free cell
-      for (let i = 0; i < worldGenerations.initialPopulation; i++) {
+      for (let i = 0; i < worldGenerations.strategyPopulation; i++) {
         
         //TODO fer servir addCreatureForGenus per omplir fins a probabilitat * initialPopulaiton
         //la resta posar-ho amb random genes
@@ -43,7 +43,7 @@ export default class RandomFixedGenePopulation implements PopulationStrategy {
       // we want all survivors to have at least one children
       
       const neededChildrenPerParent = 
-        Math.max(Math.ceil(worldGenerations.initialPopulation / parents.length),1);
+        Math.max(Math.ceil(worldGenerations.strategyPopulation / parents.length),1);
     
       for (let parentIdx = 0; parentIdx < parents.length; parentIdx++) {
         const parent = parents[parentIdx];
