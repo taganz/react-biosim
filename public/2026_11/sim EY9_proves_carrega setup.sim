@@ -1,0 +1,212 @@
+{
+  "version": 5,
+  "constants": {
+    "PRETTIFY_OUTPUT_TO_COPY": true,
+    "PRETTIFY_OUTPUT_TO_FILE": true,
+    "LOG_SPECIES": true,
+    "LOG_CREATURES": false,
+    "LOG_INCLUDE_DEAD": true,
+    "LOG_EVERY_N_STEPS": 10,
+    "LOG_CREATURE_GENOME": false,
+    "LOG_SPECIES_CREATURE_LIST": false,
+    "LOG_LOCALE_STRING": "es-ES",
+    "LOG_MAX_ROWS": 1000000,
+    "GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
+    "GREATEST_MASS_SELECTION_TOP_SURVIVORS": 0.05,
+    "POPULATION_DEFAULT_SPECIES": [
+      {
+        "name": "planta stamina 0.2 (oscillator)",
+        "genome": [
+          8757248,
+          -2138405356,
+          -2138557727,
+          -2088329216
+        ],
+        "share": 500,
+        "labId": "lab-mxgila9s-10"
+      }
+    ],
+    "POPULATION_DEFAULT_GENUS": [],
+    "SIM_CODE_LENGTH": 3,
+    "colors": {
+      "reproduction": "rgba(0,0,255,0.1)",
+      "obstacle": "rgb(60, 60, 60)",
+      "rain": "rgba(0, 200, 255, 0.15)",
+      "spawn": "rgba(255, 255, 0, 0.1)"
+    },
+    "DETECT_RADIUS": 8,
+    "DETECT_RADIUS_PLANTS": 3
+  },
+  "worldGenerationsData": {
+    "simulationType": "continuous",
+    "maxAge": 5000,
+    "populationStrategy": "DefaultSpeciesPopulation",
+    "selectionMethod": "InsideReproductionAreaSelection",
+    "initialPopulation": 1000,
+    "initialGenomeSize": 4,
+    "maxGenomeSize": 8,
+    "maxNumberNeurons": 3,
+    "mutationMode": "wholeGene",
+    "mutationProbability": 0.01,
+    "deletionRatio": 0,
+    "geneInsertionDeletionProbability": 0.002,
+    "radiationHalfLife": 100,
+    "enabledSensors": [
+      "HorizontalPosition",
+      "VerticalPosition",
+      "Age",
+      "Oscillator",
+      "Random",
+      "Mass",
+      "PreyProximity",
+      "Threat"
+    ],
+    "enabledActions": [
+      "MoveNorth",
+      "MoveSouth",
+      "MoveEast",
+      "MoveWest",
+      "RandomMove",
+      "Photosynthesis",
+      "Reproduction",
+      "Attack",
+      "Stamina",
+      "FleeOrChase",
+      "BirthMass"
+    ],
+    "metabolismEnabled": true,
+    "phenotypeColorMode": "genus",
+    "plantGenes": [
+      -2021212160,
+      -2021154816
+    ],
+    "lastCreatureIdCreated": 70528,
+    "lastCreatureCount": 3699,
+    "lastSurvivorsCount": 3699,
+    "lastFitnessMaxValue": 3699,
+    "lastSurvivalRate": 0.9726531685511438
+  },
+  "worldControllerData": {
+    "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP": 1,
+    "size": 75,
+    "stepsPerGen": 300,
+    "MASS_AT_BIRTH_PLANT": 1,
+    "MASS_AT_BIRTH_ATTACK_PLANT": 3,
+    "MASS_MAX_MULTIPLE_MASS_AT_BIRT": 5,
+    "MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE": 0.00005,
+    "MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY": 0.0001,
+    "SENSOR_COSTS": {},
+    "ACTION_COSTS": {},
+    "STAMINA_DEFAULT": 1,
+    "STAMINA_MIN": 0.05,
+    "STAMINA_MUTATION_STEP": 0.05,
+    "REPRODUCTION_COST_PER_MASS_TRY": 0.1,
+    "REPRODUCTION_COST_PER_MASS_DO": 0.55,
+    "REPRODUCTION_MULTIPLE_MASS_AT_BIRTH": 4.2,
+    "REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT": 4,
+    "ACTION_ATTACK_OFFSET": 0.6,
+    "MOVE_COST_PER_MASS": 0,
+    "MOVE_MULTIPLE_MASS_AT_BIRTH": 0,
+    "ATTACK_COST_PER_MASS": 0.02,
+    "ATTACK_MIN_PREY_MASS_FACTOR": 1,
+    "ASSIMILATION_EFFICIENCY": {
+      "animal_small": {
+        "photosynthesis": 0,
+        "prey": 0.2
+      },
+      "animal_large": {
+        "photosynthesis": 0,
+        "prey": 0.7
+      },
+      "plant": {
+        "photosynthesis": 0.15
+      }
+    },
+    "pauseBetweenSteps": 0,
+    "immediateSteps": 1,
+    "pauseBetweenGenerations": 0,
+    "simCode": "EY9_proves_carrega",
+    "currentGen": 1,
+    "currentStep": 1,
+    "lastGenerationDuration": 0,
+    "totalTime": 0,
+    "restartWhen": "extinct",
+    "seed": 2037880879
+  },
+  "waterData": {
+    "waterFirstRainPerCell": 5,
+    "waterCellCapacity": 20,
+    "waterRainMaxPerCell": 5,
+    "waterTotalPerCell": 3,
+    "waterEvaporationPerCellPerGeneration": 4,
+    "rainType": "rainTypeUniform"
+  },
+  "worldObjects": [
+    {
+      "data": {
+        "x": 0,
+        "y": 0.9,
+        "width": 0.01,
+        "height": 0.01,
+        "relative": true,
+        "color": "rgb(60, 60, 60)"
+      },
+      "type": "RectangleObject"
+    },
+    {
+      "data": {
+        "x": 0.09333333333333334,
+        "y": 0.08,
+        "width": 0.84,
+        "height": 0.8133333333333334,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.13333333333333333,
+        "y": 0.12,
+        "width": 0.3600000000000001,
+        "height": 0.30666666666666675,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.6,
+        "y": 0.56,
+        "width": 0.29333333333333333,
+        "height": 0.29333333333333333,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.2,
+        "y": 0.18666666666666668,
+        "width": 0.2,
+        "height": 0.2,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.6533333333333333,
+        "y": 0.6133333333333333,
+        "width": 0.2,
+        "height": 0.2,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "RectangleRainArea"
+    }
+  ]
+}
