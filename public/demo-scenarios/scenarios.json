@@ -11,5 +11,6 @@
   { "file": "carlos.sim", "description": "Carlos' original" },
   { "file": "sim NW7 generation 13780.sim", "description": "NW7 generation 13780", "action": "resumeRun" },
   { "file": "sim FR2 generation 81 equilibri llarg 3T.sim", "description": "Prey predator long run (FR2)", "action": "resumeRun"},
-  { "file": "sim 8DN setup.sim", "description": "Basic predator (8DN)"}
+  { "file": "sim 8DN setup.sim", "description": "Basic predator (8DN)"},
+  { "file": "sim KB5 setup.sim", "description": "Selección de herbívoros (KB5)"}
 ]
