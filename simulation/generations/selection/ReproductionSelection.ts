@@ -15,7 +15,7 @@ export default class ReproductionSelection
     
     const parents = [];
     
-    for (const creature of generations.currentCreatures) {
+    for (const creature of generations.selectableCreatures) {
       
       if (creature.isAlive && creature.stepBirth > 1) {
         parents.push(creature);

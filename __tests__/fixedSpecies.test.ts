@@ -2,6 +2,7 @@ import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 import { selectPopulationStrategy } from "@/simulation/generations/population/populationStrategyOptions";
+import { selectSelectionMethod } from "@/simulation/generations/selection/selectionMethodOptions";
 import { fixedCreaturesBySpecies } from "@/simulation/generations/population/fixedSpecies";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";
 import Genome from "@/simulation/creature/brain/Genome";
@@ -9,6 +10,7 @@ import Creature from "@/simulation/creature/Creature";
 import SelectionMethod from "@/simulation/generations/selection/SelectionMethod";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { setSeed } from "@/simulation/helpers/random";
+import serializeSpecies, { deserializeSpecies } from "@/simulation/serialization/formatters/speciesSerialization";
 
 /* The fixed species of the scenario: every generation of every strategy has its share of copies of them */
 
@@ -64,6 +66,17 @@ describe("fixed species", () => {
 
   afterEach(() => jest.restoreAllMocks());
 
+  // ends the generation with these survivors, whatever selection method the scenario has
+  const nextGeneration = (worldController: WorldController, survivors: Creature[]) => {
+    const generations = worldController.generations;
+    generations.selectionMethod = {
+      name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+      getSurvivors: () => ({ survivors, fitnessMaxValue: 0 }),
+    } as unknown as SelectionMethod;
+    worldController.currentGen++;
+    generations.selectionAndRepopulate();
+  };
+
   test("percentages give counts of the whole population, scaled down above 100%", () => {
     expect(fixedCreaturesBySpecies([{ fixed: 20 }, {}, { fixed: 10 }], 10)).toEqual([2, 0, 1]);
     expect(fixedCreaturesBySpecies([{ fixed: 25 }, { fixed: -5 }], 10)).toEqual([3, 0]);
@@ -115,5 +128,68 @@ describe("fixed species", () => {
     expect(creatures.filter((creature) => startsWith(creature.brain.genome.genes, GEN1)).length).toBe(9);
     expect(creatures.filter((creature) => startsWith(creature.brain.genome.genes, FIXED_B)).length).toBe(31);
     expect(creatures.filter((creature) => startsWith(creature.brain.genome.genes, FIXED_A)).length).toBe(10);
+  });
+
+  test("fixed copies are marked, are not parents and are left out of the survival rate", () => {
+    const worldController = newWorld("AsexualZonePopulation", false);
+    const generations = worldController.generations;
+    generations.populate();
+    const creatures = generations.currentCreatures;
+    expect(creatures.filter((creature) => creature.fixedCopy).length).toBe(15);
+    expect(generations.lastCreatureCount).toBe(35);
+
+    const fixedSurvivor = creatures.find((creature) => creature.fixedCopy)!;
+    const survivors = creatures.filter((creature) => !creature.fixedCopy).slice(0, 7);
+    nextGeneration(worldController, [fixedSurvivor, ...survivors]);
+    expect(generations.lastSurvivorsCount).toBe(7);
+    expect(generations.lastCreatureCount).toBe(35);
+    expect(generations.lastSurvivalRate).toBeCloseTo(7 / 35);
+    expect(generations.currentCreatures.some((creature) => creature.parentId === fixedSurvivor.id)).toBe(false);
+    expect(generations.currentCreatures.filter((creature) => creature.fixedCopy).length).toBe(15);
+    expect(generations.currentCreatures.length).toBe(50);
+  });
+
+  test("when only fixed copies survive, the generation is empty, as after an extinction", () => {
+    const worldController = newWorld("AsexualZonePopulation", false);
+    const generations = worldController.generations;
+    generations.populate();
+    nextGeneration(worldController, generations.currentCreatures.filter((creature) => creature.fixedCopy));
+    expect(generations.currentCreatures.length).toBe(0);
+    expect(generations.lastSurvivorsCount).toBe(0);
+    expect(generations.lastSurvivalRate).toBe(0);
+  });
+
+  test("with fixed species for the whole population, every generation is only fixed copies", () => {
+    const worldController = newWorld("AsexualZonePopulation", false);
+    worldController.simData.constants.POPULATION_DEFAULT_SPECIES[0].fixed = 100;
+    const generations = worldController.generations;
+    generations.populate();
+    expect(generations.strategyPopulation).toBe(0);
+    nextGeneration(worldController, []);
+    expect(generations.currentCreatures.length).toBe(50);
+    expect(generations.currentCreatures.every((creature) => creature.fixedCopy)).toBe(true);
+    expect(generations.lastSurvivalRate).toBe(0);
+  });
+
+  test("the mark of the fixed copies is saved", () => {
+    const worldController = newWorld("AsexualZonePopulation", false);
+    worldController.generations.populate();
+    const saved = serializeSpecies(worldController);
+    const loaded = deserializeSpecies(worldController, saved).flatMap((species) => species.creatures);
+    expect(loaded.filter((creature) => creature.fixedCopy).length).toBe(15);
+    expect(loaded.length).toBe(50);
+  });
+
+  test("selection methods never keep fixed copies, and the survival rate of the area leaves them out", () => {
+    const worldController = newWorld("AsexualZonePopulation", false);
+    const generations = worldController.generations;
+    generations.populate();
+    expect(generations.selectableCreatures.length).toBe(35);
+    // every creature inside a reproduction area: the rate is 100% of those made by the strategy
+    jest.spyOn(generations.grid, "cell").mockReturnValue({ objects: [{ areaType: 0 }] } as any);
+    const result = selectSelectionMethod("InsideReproductionAreaSelection").getSurvivors(generations);
+    expect(result.survivors.length).toBe(35);
+    expect(result.survivors.some((creature) => creature.fixedCopy)).toBe(false);
+    expect(result.fitnessMaxValue).toBe(100);
   });
 });

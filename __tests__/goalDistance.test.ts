@@ -107,7 +107,7 @@ describe("goal progress of a creature", () => {
 describe("GoalDistanceSelection", () => {
   const generationsWith = (progress: number[], alive = true, constants: object = { GOAL_DISTANCE_SELECTION_TOP_SURVIVORS: 0.05 }) => ({
     worldController: { simData: { constants } },
-    currentCreatures: progress.map((goalProgress, id) => ({ id, goalProgress, isAlive: alive })),
+    selectableCreatures: progress.map((goalProgress, id) => ({ id, goalProgress, isAlive: alive })),
   } as any);
 
   test("keeps the share of living creatures that got closest to the goal", () => {

@@ -71,6 +71,9 @@ export default class WorldGenerations {
   lastCreatureIdCreated : number = 0;   
   // .. read by GenerationRegistry      //TODO passar com a parametre?
   lastCreatureCount: number = 0;      
+  // the creatures, without the fixed copies, the current generation started with; lastCreatureCount
+  // gets it when the generation ends, for the survival rate and the stats of that generation
+  startCount: number = 0;
   lastSurvivorsCount: number = 0;
   lastFitnessMaxValue : number = 0;
   // set by selectSurvivors() at the end of a generation, used by selectionAndRepopulate()
@@ -145,6 +148,8 @@ export default class WorldGenerations {
       // state values
       this.lastCreatureIdCreated = worldGenerationsData.lastCreatureIdCreated; 
       this.lastCreatureCount = worldGenerationsData.lastCreatureCount;
+      // older files: the count of the last generation that ended is the closest
+      this.startCount = worldGenerationsData.startCreatureCount ?? worldGenerationsData.lastCreatureCount;
       this.lastSurvivorsCount = worldGenerationsData.lastSurvivorsCount;
       this.lastFitnessMaxValue = worldGenerationsData.lastFitnessMaxValue;
       this.lastSurvivalRate = worldGenerationsData.lastSurvivalRate;
@@ -171,7 +176,8 @@ export default class WorldGenerations {
       this.speciesRegistry.beginPlacing();
       this.populateWithFixed();
       this.speciesRegistry.endPlacing();
-      this.lastCreatureCount = this.currentCreatures.length;
+      this.lastCreatureCount = this.countWithoutFixed();
+      this.startCount = this.lastCreatureCount;
       // the initial population are not births
       this.birthsThisGeneration = 0;
       this.recordStartGenomes();
@@ -209,7 +215,8 @@ export default class WorldGenerations {
       }
     }
     this.speciesRegistry.endPlacing();
-    this.lastCreatureCount = this.currentCreatures.length;
+    this.lastCreatureCount = this.countWithoutFixed();
+    this.startCount = this.lastCreatureCount;
     // the initial population are not births
     this.birthsThisGeneration = 0;
     this.recordStartGenomes();
@@ -522,8 +529,11 @@ public selectSurvivors(): number {
 
 public selectionAndRepopulate(): void {
 
-  const {survivors, fitnessMaxValue} = this.selection ?? this.selectionMethod.getSurvivors(this);
+  const selection = this.selection ?? this.selectionMethod.getSurvivors(this);
   this.selection = null;
+  // the fixed copies are never parents: their species comes back every generation anyway
+  const survivors = selection.survivors.filter((creature) => !creature.fixedCopy);
+  const fitnessMaxValue = selection.fitnessMaxValue;
 
   this.grid.clearCreatures();
   this.currentCreatures = [];
@@ -538,13 +548,17 @@ public selectionAndRepopulate(): void {
   this.speciesRegistry.beginPlacing();
   this.populateWithFixed(survivors);
   this.speciesRegistry.endPlacing();
+  // the generation that ended started with startCount creatures; the new one starts with these
+  this.lastCreatureCount = this.startCount;
+  this.startCount = this.countWithoutFixed();
   // the new generation are not births
   this.birthsThisGeneration = 0;
   this.recordStartGenomes();
 
   // update generation stats
+  // the survival rate leaves the fixed copies out, on both sides
   this.lastSurvivorsCount = survivors.length;
-  this.lastSurvivalRate = this.lastSurvivorsCount / this.lastCreatureCount;
+  this.lastSurvivalRate = this.lastCreatureCount > 0 ? this.lastSurvivorsCount / this.lastCreatureCount : 0;
   this.lastFitnessMaxValue = fitnessMaxValue;
 
 
@@ -558,10 +572,24 @@ get strategyPopulation(): number {
   return this.initialPopulation - fixedTotal(this);
 }
 
-// the population strategy makes the generation without the fixed copies, which are added after it
+// the population strategy makes the generation without the fixed copies, which are added after it.
+// When the strategy makes nobody from the survivors (none, or only fixed copies, survived), the
+// generation stays empty, so the run restarts as after an extinction, as without fixed species; unless
+// the fixed species are the whole population
 private populateWithFixed(survivors?: Creature[]): void {
   this.populationStrategy.populate(this, survivors);
+  if (survivors && this.currentCreatures.length === 0 && this.strategyPopulation > 0) return;
   addFixedCreatures(this);
+}
+
+/** the creatures a selection method chooses the survivors among: all but the fixed copies */
+get selectableCreatures(): Creature[] {
+  return this.currentCreatures.filter((creature) => !creature.fixedCopy);
+}
+
+// the creatures of the generation that are not fixed copies
+private countWithoutFixed(): number {
+  return this.currentCreatures.reduce((count, creature) => count + (creature.fixedCopy ? 0 : 1), 0);
 }
 
 get isFirstGeneration() {

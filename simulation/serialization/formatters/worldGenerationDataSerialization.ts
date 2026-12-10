@@ -42,6 +42,7 @@ export function serializeWorldGenerationData(worldController: WorldController)
     // state values 
     lastCreatureIdCreated: wg.lastCreatureIdCreated,  
     lastCreatureCount: wg.lastCreatureCount,
+    startCreatureCount: wg.startCount,
     lastSurvivorsCount: wg.lastSurvivorsCount,
     lastFitnessMaxValue: wg.lastFitnessMaxValue,
     lastSurvivalRate: wg.lastSurvivalRate,

@@ -67,7 +67,13 @@ Any population strategy can have **fixed species**: species of `constants.POPULA
 - mixed in the order they are created and placed in the spawn areas by size, or at random without any, whatever the strategy;
 - counted with the rounding of `share`; if the percentages add up to more than 100, the whole population is fixed copies, shared in proportion to them, and nothing evolves.
 
-A species can be fixed and in generation 1 of Default Species at the same time: in generation 1 it then gets its fixed copies plus its share of the rest. In a continuous run only generation 1 is created, so the fixed copies are only in it. Without survivors (an extinction) the run restarts as usual.
+The fixed copies are marked (`Creature.fixedCopy`, saved in `.sim` files) and stay out of the evolution:
+
+- **Never survivors, never parents.** Selection methods choose among `WorldGenerations.selectableCreatures`, which leaves them out, so they take no place in a top share either. Their species comes back every generation anyway.
+- **Left out of the survival rate.** The survivors of the control bar, the stats of each generation (`survivorCount`, `startingPopulation`) and the fitness of Inside Reproduction Area count only the creatures the strategy made.
+- **Not enough to go on.** If no creature made by the strategy survives (only fixed copies, or nobody), the strategy makes nobody and the next generation is left empty, so the run restarts as after an extinction, as without fixed species. The exception is fixed species that take the whole population: then every generation is only fixed copies.
+
+A species can be fixed and in generation 1 of Default Species at the same time: in generation 1 it then gets its fixed copies plus its share of the rest. In a continuous run only generation 1 is created, so the fixed copies are only in it; their children are ordinary creatures.
 
 ## Selection methods
 
@@ -75,7 +81,7 @@ Source: [simulation/generations/selection/](../../simulation/generations/selecti
 
 | UI label | Class | Who survives | Fitness value (fitness chart) |
 |---|---|---|---|
-| Inside Reproduction Area | `InsideReproductionAreaSelection` | Living creatures standing inside a **reproduction area** when the generation ends. | Survival rate: survivors ÷ initial population × 100 |
+| Inside Reproduction Area | `InsideReproductionAreaSelection` | Living creatures standing inside a **reproduction area** when the generation ends. | Survival rate: survivors ÷ creatures the generation started with × 100, both without [fixed copies](#fixed-species-every-strategy) |
 | Greatest Distance *(in dev)* | `GreatestDistanceSelection` | The 5% of living creatures with the highest [distance index](../model/creatures.md#distance-index) (`GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS`), and at least one. Ties, such as the many creatures at 0 in the first generations, are broken at random. | Largest distance covered |
 | Goal Distance | `GoalDistanceSelection` | The 5% of living creatures with the most [progress to the goal](../model/creatures.md#progress-to-the-goal) (`GOAL_DISTANCE_SELECTION_TOP_SURVIVORS`), and at least one. The goal is the **reproduction areas**, and the distance is counted in steps along free cells, around the obstacles, so it measures the progress in a maze. Ties are broken at random. | Largest progress to the goal, in steps |
 | Greatest Mass *(in dev)* | `GreatestMassSelection` | Animals only, ranked by mass. The number kept is 5% of **all** creatures (`GREATEST_MASS_SELECTION_TOP_SURVIVORS`). With no animals left there are no survivors. | Largest mass |

@@ -12,6 +12,7 @@ export default function worldControllerSimDataHotChange(worldController: WorldCo
         // worldGenerationsData state values 
         simulationData.worldGenerationsData.lastCreatureIdCreated = worldController.generations.lastCreatureIdCreated;
         simulationData.worldGenerationsData.lastCreatureCount = worldController.generations.lastCreatureCount;
+        simulationData.worldGenerationsData.startCreatureCount = worldController.generations.startCount;
         simulationData.worldGenerationsData.lastSurvivorsCount = worldController.generations.lastSurvivorsCount;
         simulationData.worldGenerationsData.lastFitnessMaxValue = worldController.generations.lastFitnessMaxValue;
         simulationData.worldGenerationsData.lastSurvivalRate = worldController.generations.lastSurvivalRate;

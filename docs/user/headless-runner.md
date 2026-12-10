@@ -93,7 +93,7 @@ npm run sim -- experiments/example.json --generations 50
 |---|---|
 | `run` | 0, then one more after every extinction: the engine restarts from generation 1 with the same settings |
 | `generation` | Generation number |
-| `startingPopulation`, `survivorCount`, `births`, `deaths`, `maxFitnessValue` | The generation's stats, as in the fitness chart of the Simulation tab |
+| `startingPopulation`, `survivorCount`, `births`, `deaths`, `maxFitnessValue` | The generation's stats, as in the fitness chart of the Simulation tab. `startingPopulation` and `survivorCount` leave out the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy) |
 | `durationMs` | Time the generation took |
 | `nextPopulation` | Population at the start of the next generation |
 | `nextPlants`, `nextAnimalsSmall`, `nextAnimalsLarge`, `nextUnknown` | The same population by [trophic level](../model/creatures.md#genus-and-trophic-level) |

@@ -34,6 +34,8 @@ export default interface WorldGenerationsData {
     // state values 
     lastCreatureIdCreated: number;
     lastCreatureCount: number;
+    /** the creatures, without fixed copies, the current generation started with; older files do not have it */
+    startCreatureCount?: number;
     lastSurvivorsCount: number;
     lastFitnessMaxValue: number;
     lastSurvivalRate: number;

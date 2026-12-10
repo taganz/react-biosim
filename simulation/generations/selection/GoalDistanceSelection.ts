@@ -24,7 +24,7 @@ export default class GoalDistanceSelection
     const topPercentSelected = generations.worldController.simData.constants.GOAL_DISTANCE_SELECTION_TOP_SURVIVORS
       ?? CONSTANTS_DEFAULT.GOAL_DISTANCE_SELECTION_TOP_SURVIVORS;
     // a creature killed in the last step can still be in the list
-    const living = generations.currentCreatures.filter((creature) => creature.isAlive);
+    const living = generations.selectableCreatures.filter((creature) => creature.isAlive);
     if (living.length === 0) return {survivors: [], fitnessMaxValue: 0};
 
     // shuffled first so that ties, such as the many creatures at 0 in the first generations,

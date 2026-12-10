@@ -11,6 +11,8 @@ The species of the scenario (constants.POPULATION_DEFAULT_SPECIES, marked in the
 - fixed (a percentage from 0 to 100, unmarked when missing): with any population strategy, every
   generation, the first one included, has that part of the population as copies of the species,
   without mutation. The strategy makes the rest (WorldGenerations.strategyPopulation).
+The copies are marked (Creature.fixedCopy): they are left out of the survival rate and are never
+parents, since their species comes back every generation anyway.
 */
 
 export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown };
@@ -82,6 +84,7 @@ export function addFixedCreatures(generations: WorldGenerations): void {
       continue;
     }
     const creature = generations.newCreature(position, true, new Genome(species[index].genome.slice()));
+    creature.fixedCopy = true;
     if (areas.length > 0) creature.spawnZone = zone;
   }
 }

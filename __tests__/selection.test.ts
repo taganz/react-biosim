@@ -45,7 +45,7 @@ describe('selection methods', () => {
         describe('GreatestDistanceSelection', () => {
                 const generationsWith = (creatures: { id: number, distanceCovered: number, isAlive: boolean }[], share = 0.05) => ({
                         worldController: { simData: { constants: { GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS: share } } },
-                        currentCreatures: creatures,
+                        selectableCreatures: creatures,
                 } as any);
                 const creaturesWith = (distances: number[], alive = true) =>
                         distances.map((distanceCovered, id) => ({ id, distanceCovered, isAlive: alive }));
@@ -84,7 +84,7 @@ describe('selection methods', () => {
         test('GreatestMassSelection returns no survivors when there are no herbivores', () => {
                 const generations = {
                         worldController: { simData: { constants: { GREATEST_MASS_SELECTION_TOP_SURVIVORS: 0.05 } } },
-                        currentCreatures: [...new Array(40)].map(() => ({ _genus: "plant", mass: 1 })),
+                        selectableCreatures: [...new Array(40)].map(() => ({ _genus: "plant", mass: 1 })),
                         currentGen: 2,
                 } as any;
                 const result = new GreatestMassSelection().getSurvivors(generations);

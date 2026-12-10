@@ -80,7 +80,7 @@ The chart plots the **fitness value** of every generation. The selection method 
 
 | Selection method | Fitness value | Meaning |
 |---|---|---|
-| Inside Reproduction Area | Survival rate (%) | Share of the population that survived |
+| Inside Reproduction Area | Survival rate (%) | Share of the population that survived, without the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy) |
 | Greatest Distance | Distance index | Longest distance covered |
 | Goal Distance | Progress to the goal (steps) | Most steps gained towards the goal, along free cells |
 | Greatest Mass | Greatest mass | Heaviest animal |

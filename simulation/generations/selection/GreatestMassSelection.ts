@@ -25,11 +25,11 @@ export default class GreatestMassSelection
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
     const topPercentSelected = generations.worldController.simData.constants.GREATEST_MASS_SELECTION_TOP_SURVIVORS;  
    
-    const creaturesPreSelection = generations.currentCreatures.filter(item => isAnimal(item._genus));
+    const creaturesPreSelection = generations.selectableCreatures.filter(item => isAnimal(item._genus));
     console.warn("greatest mass selction only selecting animals");
 
     const massSorted : Creature [] = creaturesPreSelection.sort((a, b) =>{ return b.mass - a.mass});
-    const top = Math.floor(generations.currentCreatures.length * topPercentSelected);   
+    const top = Math.floor(generations.selectableCreatures.length * topPercentSelected);   
     const fitMax = massSorted[0]?.mass ?? 0;
     //console.log(worldController.currentGen, worldController.currentStep, " max value: ", fitMax, " cut value: ", distanceValuesSorted[top]?.distanceCovered);
     const parents = massSorted.slice(0, top)

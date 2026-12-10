@@ -14,7 +14,7 @@ export default class InsideReproductionAreaSelection
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
     const parents = [];
 
-    for (const creature of generations.currentCreatures) {
+    for (const creature of generations.selectableCreatures) {
       const gridPoint = generations.grid.cell(creature.position[0], creature.position[1]);
 
       if (
@@ -25,7 +25,8 @@ export default class InsideReproductionAreaSelection
       }
     }
 
-    const fit = Number((parents.length/generations.initialPopulation*100).toFixed(1));
+    // of the creatures the generation started with, without the fixed copies
+    const fit = generations.startCount > 0 ? Number((parents.length/generations.startCount*100).toFixed(1)) : 0;
 
     return {survivors: parents, fitnessMaxValue: fit};
   }

@@ -14,4 +14,6 @@ export default interface SavedCreature {
    *  last one (inertia). Older files do not have them */
   thinkCharge?: number
   urgeToMove?: [number, number]
+  /** a copy of a fixed species (Creature.fixedCopy); missing for any other creature */
+  fixedCopy?: true
 }

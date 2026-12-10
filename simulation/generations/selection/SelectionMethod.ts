@@ -22,7 +22,10 @@ export default interface SelectionMethod {
   shouldResetLastCreatureIdCreatedEveryGeneration : boolean;
   /** If true, creatures record their distance to the goal (see Creature.goalProgress) */
   tracksGoalDistance?: boolean;
-  /** Called at the end of a generation; fitnessMaxValue is the value plotted in the Stats tab */
+  /**
+   * Called at the end of a generation; fitnessMaxValue is the value plotted in the Stats tab. Choose among
+   * generations.selectableCreatures: the fixed copies (fixedSpecies.ts) are never survivors
+   */
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number};
   //onDrawBeforeCreatures?(worldController: WorldController): void;
   //onDrawAfterCreatures?(worldController: WorldController): void;

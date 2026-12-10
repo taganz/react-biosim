@@ -175,7 +175,7 @@ A seed repeats a run only with the same version of the engine. Versions from bef
 
 The simulation writes these values itself so that a saved file can resume where it stopped. Do not edit them by hand.
 
-`currentGen`, `currentStep`, `lastGenerationDuration`, `totalTime`, `runSeed` (the seed the run used), `rngState` (the random generator state), `lastCreatureIdCreated`, `lastCreatureCount`, `lastSurvivorsCount`, `lastFitnessMaxValue`, `lastSurvivalRate`.
+`currentGen`, `currentStep`, `lastGenerationDuration`, `totalTime`, `runSeed` (the seed the run used), `rngState` (the random generator state), `lastCreatureIdCreated`, `lastCreatureCount`, `startCreatureCount`, `lastSurvivorsCount`, `lastFitnessMaxValue`, `lastSurvivalRate`. The counts and the rate leave out the copies of [fixed species](population-and-selection.md#fixed-species-every-strategy): `lastCreatureCount` is the creatures the last generation that ended started with, `startCreatureCount` those the current one started with (older files do not have it).
 
 ### Other constants (`constants`)
 
