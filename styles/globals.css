@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Scan only the UI for class names. Automatic detection also reads public/ and the
+   other large data folders, and on Vercel that ran the build out of memory. */
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
 
 @theme {
   --color-*: initial;

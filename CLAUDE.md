@@ -26,6 +26,7 @@ Browser evolution simulator (Next.js 16, React 19, TypeScript, Jotai, Tailwind 4
 - Engine code draws random numbers only with `random()`, `randomInt()` and `shuffle()` from `simulation/helpers/random.ts`, never `Math.random()`, or seeded runs stop repeating.
 - Lab species (`simulation/lab/labSpecies.ts`) keep their genes with every sensor and action enabled; translate them with `fromLabSpecies()` / `toLabSpecies()` whenever they go to or come from the scenario or the running world.
 - The species of generation 1 (`POPULATION_DEFAULT_SPECIES`) are marked in the Lab. Each entry has the `labId` of its lab species, and `syncGeneration1Atom` (`simulation/lab/labGeneration1.ts`) rewrites linked entries from the lab. So write new entries through the lab, or without `labId`, and they are added to the lab.
+- Tailwind only scans `app/` and `components/` for class names (`@source` in `styles/globals.css`). Scanning the whole repo, with its large data files in `public/`, ran the Vercel build out of memory. Add an `@source` line if classes ever live elsewhere.
 - Known bugs are listed in `docs/known-issues.md`. Check it before assuming something works.
 
 ## Documentation
