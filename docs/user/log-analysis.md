@@ -97,7 +97,7 @@ The comparison reads one run at a time, as the report splits them (**Run**); add
 - **Parameters**: a table with one column per species. It has these groups:
   - **Identity and lineage**: trophic level, genus, genome colour, the generation it appeared and its last one, how it ended, the species it came from and how many ancestors it has.
   - **Success**: duration, creature-generations, most at once and when, largest share of the population, clade, descendant species and daughter species.
-  - **Brain and genome**: genes, effective connections, internal neurons, share of environment and clock sensors, sensors and actions (in bold, the ones not every compared species uses), and the circuit.
+  - **Brain and genome**: genes, effective connections, internal neurons, share of environment and clock sensors, sensors and actions (in bold, the ones not every compared species uses), stamina and birth mass factor (from the first Stamina or BirthMass gene, shown only when that action is enabled), and the circuit.
   - **Demography**: born and died per generation, children per creature, age of the living and at death, turnover (deaths per creature-generation) and the share that can reproduce.
   - **Survival**: the causes of death, the main one and the share of each, and health.
   - **Mass and energy**: the mass of the living, at start, gained (and from where) and spent (and on what), given to children, not assimilated, bitten by predators, what is left before reproducing, and children per mass gained.

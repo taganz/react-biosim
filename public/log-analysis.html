@@ -524,13 +524,17 @@ const Report = (() => {
     const maxNeurons = settings.get("maxNumberNeurons") ?? 1;
     if (!genomeHex || sensorCount === 0 || actionCount === 0) return null;
     const staminaId = settings.actions.indexOf("Stamina");
+    const birthId = settings.actions.indexOf("BirthMass");
+    // the genes of trait actions (Stamina, BirthMass) are not connections: the weight of the first one gives the trait
+    let staminaW = null, staminaGenes = 0, birthW = null, birthGenes = 0;
     const conns = [];
     for (const hex of genomeHex.trim().split(/\s+/)) {
       const gene = parseInt(hex, 16) | 0;
       const c = { sourceType: (gene >> 31) & 1, sourceId: (gene >> 24) & 127, sinkType: (gene >> 23) & 1, sinkId: (gene >> 16) & 127, weight: (gene & 65535) / 8192 - 4 };
       c.sourceId %= c.sourceType === 1 ? sensorCount : maxNeurons;
       c.sinkId %= c.sinkType === 1 ? actionCount : maxNeurons;
-      if (c.sinkType === 1 && c.sinkId === staminaId) continue;   // Stamina genes are not connections
+      if (c.sinkType === 1 && c.sinkId === staminaId) { staminaGenes++; if (staminaW === null) staminaW = c.weight; continue; }
+      if (c.sinkType === 1 && c.sinkId === birthId) { birthGenes++; if (birthW === null) birthW = c.weight; continue; }
       conns.push(c);
     }
     // prune the neurons without outputs (or that only feed themselves), as the engine does
@@ -586,8 +590,13 @@ const Report = (() => {
     }
     // actions driven only by neurons without inputs (a constant output)
     for (const a of actions) if (!pairs.some((p) => p.endsWith(`→${a}`))) pairs.push(`·→${a}`);
+    // CreatureBrain.staminaFromWeight and birthMassFactorFromWeight, with the constants of the settings file
+    const staminaMin = Math.min(1, Math.max(0.001, settings.get("STAMINA_MIN") ?? 0.05));
+    const stamina = staminaId < 0 ? 1 : Math.min(1, Math.max(staminaMin, staminaW === null ? (settings.get("STAMINA_DEFAULT") ?? 1) : (staminaW + 4) / 8));
+    const birthFactor = birthId < 0 || birthW === null ? 1 : Math.pow(Math.max(1, settings.get("MASS_AT_BIRTH_GENE_RANGE") ?? 4), birthW / 4);
     const circuit = {
       links, neurons: nodes.size, sensors, actions,
+      stamina, staminaGenes, staminaEnabled: staminaId >= 0, birthFactor, birthGenes, birthEnabled: birthId >= 0,
       envSensors: sensors.filter((s) => sensorKind(s) === "env").length,
       clockSensors: sensors.filter((s) => sensorKind(s) === "clock").length,
       envToMove,
@@ -3318,6 +3327,12 @@ const Compare = (() => {
       { label: "Clock sensors", value: (s) => (s.circuit && s.circuit.sensors.length ? (s.circuit.clockSensors / s.circuit.sensors.length) * 100 : null), d: 0, unit: "%", tip: "Age, Oscillator and Random" },
       { label: "Sensors", kind: "html", value: (s) => chips(sensorsOf(s), commonSensors), csv: (s) => sensorsOf(s).join("|"), tip: "In bold, the ones that not every compared species uses" },
       { label: "Actions", kind: "html", value: (s) => chips(actionsOf(s), commonActions), csv: (s) => actionsOf(s).join("|"), tip: "In bold, the ones that not every compared species uses" },
+      { label: "Stamina", value: (s) => s.circuit?.stamina ?? null, d: 2, hide: !S.some((s) => s.circuit?.staminaEnabled),
+        sub: (s) => (!s.circuit ? "" : s.circuit.staminaGenes ? (s.circuit.staminaGenes > 1 ? `${s.circuit.staminaGenes} Stamina genes, the first counts` : "") : "no Stamina gene: STAMINA_DEFAULT"),
+        tip: "Share of the steps in which its brain runs, from the first Stamina gene (STAMINA_MIN to 1). Needs the settings file" },
+      { label: "Birth mass factor", value: (s) => s.circuit?.birthFactor ?? null, d: 2, hide: !S.some((s) => s.circuit?.birthEnabled),
+        sub: (s) => (s.circuit && !s.circuit.birthGenes ? "no BirthMass gene" : ""),
+        tip: "Multiplies the mass at birth, from the first BirthMass gene (1/MASS_AT_BIRTH_GENE_RANGE to MASS_AT_BIRTH_GENE_RANGE). Needs the settings file" },
       { label: "Circuit", kind: "html", value: (s) => `<span class="circuit">${esc(s.circuit?.text || "—")}</span>`, csv: (s) => s.circuit?.text ?? "",
         tip: "The genome decoded and pruned: sensor → action (weight); N0, N1… are the internal neurons. Needs the settings file" },
     ] });
