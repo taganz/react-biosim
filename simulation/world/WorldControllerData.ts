@@ -32,8 +32,8 @@ export default interface WorldControllerData {
      *  each between 1 - this and 1 + this (0 to 0.9). Missing: 0.2 */
     BIRTH_VARIATION? : number,
     
-    MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE : number, 
-    MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY : number,
+    /** share of its mass (0 to 1) a creature spends in every step, whether its brain runs or not. Missing: 0 */
+    MASS_BASAL_CONSUMPTION_PER_MASS? : number,
     /** mass spent in every step the brain runs, by name, for each sensor it reads and each action it is
      *  connected to. Missing: 0 */
     SENSOR_COSTS? : Partial<Record<SensorName, number>>,

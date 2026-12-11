@@ -26,8 +26,7 @@ function simulationData(extraActions: ActionName[], metabolismEnabled = false): 
       MASS_AT_BIRTH_ATTACK_PLANT: 3,
       MASS_AT_BIRTH_GENE_RANGE: 4,
       MASS_AT_BIRTH_MUTATION_STEP: 0.1,
-      MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: 0.01,
-      MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0.04,
+      THINK_COST_PER_CONNECTION: 0.01,
     },
     worldGenerationsData: {
       ...TEST_SIMULATION_DATA.worldGenerationsData,
@@ -167,8 +166,10 @@ describe("BirthMass", () => {
     const world = makeWorld(["BirthMass"], true);
     const creature = world.generations.newCreature([1, 1], true, new Genome([
       geneTo(world, "Reproduction", 1), geneTo(world, "MoveEast", 1), geneTo(world, "BirthMass", 1)]));
-    expect(creature._mass.genes).toEqual({ primary: 1, stamina: 0, birthMass: 1, detectRadius: 0, other: 1 });
-    expect(creature._mass._basalConsumption).toBeCloseTo(0.01 + 0.04);
+    // two connections; the BirthMass gene is not one
+    expect(creature.brain.birthMassGeneIndexes.length).toBe(1);
+    expect(creature.brain.brain.connections.length).toBe(2);
+    expect(creature.brain.thinkCost).toBeCloseTo(0.02);
   });
 
   test("the water check counts the largest birth mass the gene can give", () => {

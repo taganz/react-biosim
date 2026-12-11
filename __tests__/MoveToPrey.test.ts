@@ -196,7 +196,6 @@ describe("DetectRadius gene", () => {
     expect(herbivore.brain.detectRadiusGeneIndexes.length).toBe(1);
     expect(herbivore.brain.detectRadius).toBe(7);
     expect(herbivore.brain.brain.connections.length).toBe(2);
-    expect(herbivore._mass.genes.detectRadius).toBe(1);
   });
 
   test("mutations keep exactly one gene and move the radius a little", () => {

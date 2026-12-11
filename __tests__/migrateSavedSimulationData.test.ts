@@ -89,11 +89,20 @@ describe("save format migration", () => {
     expect(data.ACTION_ATTACK_OFFSET).toBe(0.8);
   });
 
-  test("version 1 files without MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY take MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", () => {
-    const data = migrateSavedSimulationData(version1({ worldControllerData: {
-      MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: undefined, MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0.07,
-    } })).worldControllerData;
-    expect(data.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY).toBe(0.07);
+  test("the basal consumption per gene becomes the share of mass that costs a half-grown plant the same", () => {
+    const version5 = (controller: object) => migrateSavedSimulationData({ ...current, version: 5,
+      worldGenerationsData: { ...current.worldGenerationsData, initialGenomeSize: 4 },
+      worldControllerData: { ...current.worldControllerData, MASS_BASAL_CONSUMPTION_PER_MASS: undefined,
+        MASS_AT_BIRTH_PLANT: 1, MASS_MAX_MULTIPLE_MASS_AT_BIRT: 5, ...controller } }).worldControllerData as any;
+    // two primary genes and two others: 2 × 0.01 + 2 × 0.04 = 0.1, for a plant of mass (1 + 5) / 2 = 3
+    const paid = version5({ MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0.04, MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: 0.01 });
+    expect(paid.MASS_BASAL_CONSUMPTION_PER_MASS).toBeCloseTo(0.1 / 3);
+    expect(paid.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE).toBeUndefined();
+    expect(paid.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY).toBeUndefined();
+    const free = version5({ MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0, MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: 0 });
+    expect(free.MASS_BASAL_CONSUMPTION_PER_MASS).toBe(0);
+    // a file that already has the share keeps it
+    expect(version5({ MASS_BASAL_CONSUMPTION_PER_MASS: 0.02, MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0.04 }).MASS_BASAL_CONSUMPTION_PER_MASS).toBe(0.02);
   });
 
   test("DETECT_RADIUS_PLANTS joins DETECT_RADIUS, which keeps the larger of the two", () => {

@@ -49,12 +49,14 @@ export function YesNo({ value }: { value: boolean }) {
 export const formatMass = (value: number) => value.toFixed(2);
 const formatSigned = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}`;
 
-// What the genes and brain of a creature cost; the same for every member of its species
+// What the body and brain of a creature cost
 export function CostFields({ creature }: { creature: Creature }) {
   const massData = creature._mass;
   return (
     <>
-      <Field label="Basal consumption">{formatMass(massData._basalConsumption)} per step</Field>
+      <Field label="Basal consumption">
+        {`${formatMass(massData.basalConsumption)} per step (${formatPercent(massData._basalRate)} of its mass)`}
+      </Field>
       <Field label="Thinking cost">
         {creature.brain.stamina < 1
           ? `${formatMass(massData._thinkCost)} in each step it thinks`
@@ -64,29 +66,18 @@ export function CostFields({ creature }: { creature: Creature }) {
   );
 }
 
-// The genes split by what they cost every step; the same for every member of its species
+const formatPercent = (share: number) => `${Number((share * 100).toPrecision(3))}%`;
+
+// The genes, and those of the trait actions; the same for every member of its species
 export function GeneFields({ creature }: { creature: Creature }) {
-  const massData = creature._mass;
-  const metabolismEnabled = massData._metabolismEnabled;
-  const data = creature.generations.worldController.simData.worldControllerData;
+  const brain = creature.brain;
+  const actions = brain.actions.data;
   return (
     <>
-      <Field label="Genes">{creature.brain.genome.genes.length}</Field>
-      <Field label="Genes primary">
-        {massData.genes.primary}
-        {metabolismEnabled && ` (${formatMass(massData.genes.primary * data.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY)} per step)`}
-      </Field>
-      <Field label="Genes stamina">{massData.genes.stamina}{metabolismEnabled && " (free)"}</Field>
-      {creature.brain.actions.data.BirthMass.enabled && (
-        <Field label="Genes birth mass">{massData.genes.birthMass}{metabolismEnabled && " (free)"}</Field>
-      )}
-      {creature.brain.actions.data.DetectRadius.enabled && (
-        <Field label="Genes detect radius">{massData.genes.detectRadius}{metabolismEnabled && " (free)"}</Field>
-      )}
-      <Field label="Genes other">
-        {massData.genes.other}
-        {metabolismEnabled && ` (${formatMass(massData.genes.other * data.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE)} per step)`}
-      </Field>
+      <Field label="Genes">{brain.genome.genes.length}</Field>
+      {actions.Stamina.enabled && <Field label="Genes stamina">{brain.staminaGeneIndexes.length}</Field>}
+      {actions.BirthMass.enabled && <Field label="Genes birth mass">{brain.birthMassGeneIndexes.length}</Field>}
+      {actions.DetectRadius.enabled && <Field label="Genes detect radius">{brain.detectRadiusGeneIndexes.length}</Field>}
     </>
   );
 }
@@ -116,7 +107,7 @@ export function MassBalanceFields({ balance, eatsPrey, endLabel, realMass }: Mas
           </Field>
         </>
       )}
-      <Field label="− Basal (genes)">{formatMass(balance.basal)}</Field>
+      <Field label="− Basal">{formatMass(balance.basal)}</Field>
       <Field label="− Actions">
         {`${formatMass(actions)} (thinking ${formatMass(balance.thinking)}, moving ${formatMass(balance.moving)}${eatsPrey ? `, attacking ${formatMass(balance.attacking)}` : ""})`}
       </Field>

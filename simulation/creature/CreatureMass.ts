@@ -1,23 +1,16 @@
 import Creature from "./Creature";
 import WorldWater from "../water/WorldWater";
 import { GridCell } from "../world/grid/Grid";
-import WorldGenerations from "../generations/WorldGenerations";
-import Genome, { Gene } from "./brain/Genome";
-import { NeuronType } from "./brain/Neuron";
-import { ActionName } from "./brain/CreatureActions";
-import { Genus, isAnimal } from "./genus";
+import { isAnimal } from "./genus";
 import { birthVariation, birthVariationFactor } from "./birthVariation";
-
-// primary: the first Reproduction gene and, in plants, the first Photosynthesis gene.
-// stamina, birthMass, detectRadius: the genes of those trait actions. They cost nothing
-export interface GeneCounts { primary: number; stamina: number; birthMass: number; detectRadius: number; other: number }
 
 export default class CreatureMass {
     //_massAtBirth : number;
     _mass : number = 0;
-    _basalConsumption : number;   // every step: the genes
-    _thinkCost : number;          // also in the steps the brain runs: its sensors and actions
-    private _basalConsumptionThinking : number;
+    // every step, whether it thinks or not: this share of its mass (MASS_BASAL_CONSUMPTION_PER_MASS)
+    _basalRate : number;
+    // also in the steps the brain runs: its sensors, actions and connections
+    _thinkCost : number;
     _metabolismEnabled : boolean;
     _massAtBirth : number; 
     _maxMass : number;
@@ -27,7 +20,7 @@ export default class CreatureMass {
     _worldWater: WorldWater;
     _creature : Creature;
     // mass spent over the creature's life, shown in the creature panel
-    totalBasal : number = 0;            // the genes (basal consumption)
+    totalBasal : number = 0;            // basal consumption, a share of its mass every step
     totalThinking : number = 0;         // the sensors, actions, connections and searches of the brain, in the steps it thinks
     totalMoving : number = 0;           // moving
     totalAttacking : number = 0;        // attacking (the mass eaten is Creature.waterFromPlants and waterFromAnimals)
@@ -41,7 +34,6 @@ export default class CreatureMass {
     // taken from it by the bites of predators, a loss of its balance
     takenByPredator : number = 0;
     startMass : number;                // the mass it got at birth, or had when it was loaded from a file
-    genes : GeneCounts;                 // the genes by how much they cost
     
     constructor(creature: Creature, firstGeneration: boolean) {
 
@@ -63,10 +55,8 @@ export default class CreatureMass {
             this._worldWater.getWaterFromCloud(this.massAtBirth);
         }
 
-        this.genes = CreatureMass.geneCounts(creature.generations, creature.brain.genome.genes, creature._genus);
-        this._basalConsumption = CreatureMass.basalFromCounts(creature.generations, this.genes);
+        this._basalRate = CreatureMass.basalRate(creature.generations.worldController.simData.worldControllerData.MASS_BASAL_CONSUMPTION_PER_MASS);
         this._thinkCost = creature.brain.thinkCost;
-        this._basalConsumptionThinking = this._basalConsumption + this._thinkCost;
         this._metabolismEnabled = creature.generations.metabolismEnabled;
         this._maxMass = this._massAtBirth 
                 * creature.generations.worldController.simData.worldControllerData.MASS_MAX_MULTIPLE_MASS_AT_BIRT;
@@ -81,37 +71,14 @@ export default class CreatureMass {
         return typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
     }
 
-    // the first gene that drives Reproduction and, in plants only, the first that drives Photosynthesis cost
-    // MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY; every other gene costs MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE
-    // Paid every step. Stamina, BirthMass and DetectRadius genes cost nothing: with those actions every genome has one
-    static basalConsumption(generations: WorldGenerations, genes: Gene[], genus: Genus): number {
-        return CreatureMass.basalFromCounts(generations, CreatureMass.geneCounts(generations, genes, genus));
+    // missing or not a number: 0, no basal consumption; kept between 0 and 1
+    static basalRate(value: number | undefined): number {
+        return typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
     }
 
-    static basalFromCounts(generations: WorldGenerations, genes: GeneCounts): number {
-        const data = generations.worldController.simData.worldControllerData;
-        return data.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY * genes.primary
-            + data.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE * genes.other;
-    }
-
-    static geneCounts(generations: WorldGenerations, genes: Gene[], genus: Genus): GeneCounts {
-        const primaryActions: ActionName[] = genus === "plant" ? ["Photosynthesis", "Reproduction"] : ["Reproduction"];
-        const primaryFound = new Set<ActionName>();
-        let staminaGenes = 0;
-        let birthMassGenes = 0;
-        let detectRadiusGenes = 0;
-        for (const gene of genes) {
-            const connection = Genome.geneToConnection(gene, generations);
-            if (connection.sinkType !== NeuronType.ACTION) continue;
-            const action = generations.enabledActions[connection.sinkId];
-            if (primaryActions.includes(action)) primaryFound.add(action);
-            if (action === "Stamina") staminaGenes++;
-            if (action === "BirthMass") birthMassGenes++;
-            if (action === "DetectRadius") detectRadiusGenes++;
-        }
-        const primary = primaryFound.size;
-        return { primary, stamina: staminaGenes, birthMass: birthMassGenes, detectRadius: detectRadiusGenes,
-            other: genes.length - primary - staminaGenes - birthMassGenes - detectRadiusGenes };
+    // the basal consumption of this step: a share of its mass now
+    get basalConsumption(): number {
+        return this._basalRate * this._mass;
     }
 
     get isAlive() {
@@ -133,14 +100,14 @@ export default class CreatureMass {
     }
 
 
-    // the genes every step, and the sensors and actions of the brain when it runs (see stamina)
+    // a share of its mass every step, and the sensors, actions and connections of the brain in
+    // the steps it runs (see stamina). The basal share is taken first, then the thinking cost
     basalMetabolism(thinks: boolean = true) : number {
-        const consumed = this.consume(thinks ? this._basalConsumptionThinking : this._basalConsumption);
-        // the genes are paid first
-        const basal = Math.min(consumed, this._basalConsumption);
+        const basal = this.consume(this.basalConsumption);
         this.totalBasal += basal;
-        this.totalThinking += consumed - basal;
-        return consumed;
+        const thinking = thinks ? this.consume(this._thinkCost) : 0;
+        this.totalThinking += thinking;
+        return basal + thinking;
     }
 
     // the cost of the searches of the brain (cells read): part of thinking

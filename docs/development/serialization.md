@@ -6,7 +6,7 @@
 
 ```jsonc
 {
-  "version": 4,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
+  "version": 6,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
   "constants": { ... },              // SimulationData.constants, as is
   "worldGenerationsData": {          // SavedWorldGenerationData
     "simulationType": "generational", "maxAge": 1000,
@@ -104,7 +104,7 @@ Version 1 files are changed like this:
 
 - `plantGenes` is parsed from its JSON string. Files older than the setting get none.
 - Files without `simulationType` or `maxAge` load as generational runs with a maximum age of 1000. A file with the removed `ContinuousPopulation` or `ContinuousSelection` loads as a continuous run, with *Random Fixed Genera* and *Inside Reproduction Area* in their place.
-- The removed `ATTACK_MULTIPLE_MASS_AT_BIRTH` and `MASS_COST_PER_EXECUTE_ACTION` are dropped. A missing `ACTION_ATTACK_OFFSET` takes `ACTION_REPRODUCTION_OFFSET`, and a missing `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` takes `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE`.
+- The removed `ATTACK_MULTIPLE_MASS_AT_BIRTH` and `MASS_COST_PER_EXECUTE_ACTION` are dropped. A missing `ACTION_ATTACK_OFFSET` takes `ACTION_REPRODUCTION_OFFSET`.
 - The constants of the old event logger (`LOG_ENABLED`, `LOG_LEVEL`, `LOG_CREATURE_ID`, `LOG_STEP_TOTALS`, `LOG_EVENTLOGGER_MAX_EVENTS`, `LOG_ALLOWED_EVENTS`) are dropped from files of any version (see `migrateLogConstants`).
 - `DETECT_RADIUS_PLANTS`, the old radius for plants, is dropped from files of any version, and `DETECT_RADIUS` keeps the larger of the two (see `withOneDetectRadius`). The headless runner does the same with its base file and its overrides.
 - The oldest files, from before metabolism and water, have no `constants` and no `waterData`, and keep `worldObjects` (and `waterFirstRainPerCell`) inside `worldControllerData`. Those are moved to their place, and any missing `constants`, water or `worldControllerData` setting takes the startup value.
@@ -127,10 +127,14 @@ Version 4 files are changed like this (older files go through every earlier step
 - The genus `attack_plant` is split into small and large animals (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)). Its entry in `ASSIMILATION_EFFICIENCY` becomes the entry of both `animal_small` and `animal_large`, and in `POPULATION_DEFAULT_GENUS` it becomes `animal_small`.
 - `ATTACK_SAME_GENUS` is dropped: animals of the same trophic level never eat each other now.
 
+Version 5 files are changed like this (older files go through every earlier step first):
+
+- The basal consumption per gene, `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` and `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` (for the primary genes; missing, it took the other), is dropped. The basal consumption is now a share of the creature's mass, `MASS_BASAL_CONSUMPTION_PER_MASS`, and there is no exact equivalent: the file gets the share that makes a plant of `initialGenomeSize` genes, two of them primary, pay what it paid before when its mass is halfway between its birth mass and its maximum mass (`MASS_AT_BIRTH_PLANT × (1 + MASS_MAX_MULTIPLE_MASS_AT_BIRT) / 2`). Lighter creatures now pay less and heavier ones more, and the genes no longer matter, so these files do not continue exactly as before. With both costs at 0 the share is 0. See `basalShareFromGeneCosts`.
+
 Fields are read by name, so:
 
 - **Adding** a field to `SimulationData`: older files leave it `undefined`. Give it a default in the migration, or make it optional.
-- **Changing the format** of a saved field: increase `SAVE_FORMAT_VERSION` and add a step to the migration (`fromVersion5`, and so on) that converts the files of the previous version. Add a test to [migrateSavedSimulationData.test.ts](../../__tests__/migrateSavedSimulationData.test.ts).
+- **Changing the format** of a saved field: increase `SAVE_FORMAT_VERSION` and add a step to the migration (`fromVersion6`, and so on) that converts the files of the previous version. Add a test to [migrateSavedSimulationData.test.ts](../../__tests__/migrateSavedSimulationData.test.ts).
 - **Renaming** a sensor, action, strategy, method or object class breaks every file that uses the old name.
 - **Reordering** sensors or actions does not change what saved genes mean, because a gene points to a position in the *enabled* list (see [gene encoding](../reference/sensors-and-actions.md#gene-encoding)). The enabled list follows the order of the `data` table in `CreatureSensors` and `CreatureActions`. So reordering that table *does* change what every saved genome means.
 

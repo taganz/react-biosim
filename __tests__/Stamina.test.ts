@@ -26,8 +26,7 @@ function makeWorld(staminaEnabled: boolean, metabolismEnabled = false): WorldCon
       size: 10,
       STAMINA_DEFAULT: 0.8,
       STAMINA_MIN: 0.1,
-      MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: 0.01,
-      MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0.04,
+      MASS_BASAL_CONSUMPTION_PER_MASS: 0.01,
     },
     worldGenerationsData: {
       ...TEST_SIMULATION_DATA.worldGenerationsData,
@@ -198,7 +197,7 @@ describe("stamina", () => {
     expect(creature.urgeToMove).toEqual([0.7, 0]);
   });
 
-  test("the genes cost every step, the sensors and actions of the brain only in the steps it thinks", () => {
+  test("the basal share of mass costs every step, the sensors and actions of the brain only in the steps it thinks", () => {
     const world = makeWorld(true, true);
     const data = world.simData.worldControllerData;
     data.SENSOR_COSTS = { HorizontalPosition: 0.002, VerticalPosition: 0.02 };
@@ -213,15 +212,18 @@ describe("stamina", () => {
     // each sensor and action once: 0.002 + 0.02 + 0.003 + 0.03; the Stamina gene is neither
     expect(creature.brain.thinkCost).toBeCloseTo(0.055);
     const mass = creature._mass;
-    // primary 0.01 + two genes 0.04 each; the Stamina gene costs nothing
-    expect(mass._basalConsumption).toBeCloseTo(0.09);
     expect(mass._thinkCost).toBeCloseTo(0.055);
 
+    // 1% of its mass every step, thinking or not
     const start = mass.mass;
     mass.basalMetabolism(false);
-    expect(start - mass.mass).toBeCloseTo(0.09);
+    const afterRest = start * 0.99;
+    expect(mass.mass).toBeCloseTo(afterRest);
+    expect(mass.totalThinking).toBe(0);
     mass.basalMetabolism(true);
-    expect(start - mass.mass).toBeCloseTo(0.09 + 0.145);
+    expect(mass.mass).toBeCloseTo(afterRest * 0.99 - 0.055);
+    expect(mass.totalBasal).toBeCloseTo(start * 0.01 + afterRest * 0.01);
+    expect(mass.totalThinking).toBeCloseTo(0.055);
   });
 
   test("files saved without the thinking costs spend nothing for thinking", () => {
@@ -231,7 +233,10 @@ describe("stamina", () => {
     delete data.ACTION_COSTS;
     const creature = world.generations.newCreature([1, 1], true, new Genome([geneTo(world, "Reproduction", 1)]));
     expect(creature.brain.thinkCost).toBe(0);
-    expect(creature._mass._basalConsumption).toBeCloseTo(0.01);
+    const start = creature._mass.mass;
+    creature._mass.basalMetabolism(true);
+    expect(creature._mass.totalThinking).toBe(0);
+    expect(creature._mass.mass).toBeCloseTo(start * 0.99);
   });
 
   test("a save keeps the think charge and the urge to move of creatures with stamina below 1", () => {

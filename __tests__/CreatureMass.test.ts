@@ -35,7 +35,7 @@ describe('CreaturePhenotype', () => {
         simulationData.worldControllerData.size = 5;
         simulationData.worldGenerationsData.initialPopulation = 3;
         simulationData.worldGenerationsData.metabolismEnabled = true;
-        simulationData.worldControllerData.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE = 0.001;
+        simulationData.worldControllerData.MASS_BASAL_CONSUMPTION_PER_MASS = 0.01;
         
         simulationData.waterData.waterFirstRainPerCell = 2;     
         simulationData.waterData.waterCellCapacity = 1000;
@@ -90,31 +90,27 @@ describe('CreaturePhenotype', () => {
         
         mass.basalMetabolism();
         
-        expect(mass.mass).toBe(3 - mass._basalConsumption );
-        expect(mass._worldWater.totalWater).toBe(250);
-        expect(mass._worldWater.waterInCreatures).toBe(5 - mass._basalConsumption );
-        expect(mass._worldWater.waterInCloud).toBe(195 + mass._basalConsumption);
+        // 1% of its mass of 3
+        expect(mass.mass).toBeCloseTo(3 - 0.03);
+        expect(mass._worldWater.totalWater).toBeCloseTo(250);
+        expect(mass._worldWater.waterInCreatures).toBeCloseTo(5 - 0.03);
+        expect(mass._worldWater.waterInCloud).toBeCloseTo(195 + 0.03);
+        expect(mass.totalBasal).toBeCloseTo(0.03);
         expect(mass._worldWater.waterInCells).toBe(50);
     });
-    test('basalConsumption - in plants the first Photosynthesis and the first Reproduction gene cost PRIMARY, the rest PER_BRAIN_SIZE', ()=> {
-        const data = worldController.simData.worldControllerData;
-        data.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE = 0.04;
-        data.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY = 0.01;
-        const geneTo = (action: ActionName) => Genome.connectionToGene({
-            sourceType: NeuronType.SENSOR, sourceId: 0,
-            sinkType: NeuronType.ACTION, sinkId: generations.enabledActions.indexOf(action), weight: 1 });
-        const photosynthesis = geneTo("Photosynthesis");
-        const reproduction = geneTo("Reproduction");
-        const other = geneTo("Attack");
-
-        expect(CreatureMass.basalConsumption(generations, [photosynthesis, reproduction], "plant")).toBeCloseTo(0.02);
-        expect(CreatureMass.basalConsumption(generations, [photosynthesis, other, reproduction], "plant")).toBeCloseTo(0.06);
-        // a second Photosynthesis gene is not primary
-        expect(CreatureMass.basalConsumption(generations, [photosynthesis, photosynthesis], "plant")).toBeCloseTo(0.05);
-        expect(CreatureMass.basalConsumption(generations, [other, other], "plant")).toBeCloseTo(0.08);
-        // in the other genera only Reproduction is primary
-        expect(CreatureMass.basalConsumption(generations, [photosynthesis, other, reproduction], "animal_small_still")).toBeCloseTo(0.09);
-        expect(CreatureMass.basalConsumption(generations, [other, reproduction], "animal_small_still")).toBeCloseTo(0.05);
+    test('basalConsumption - a share of the mass it has now, whatever its genes', ()=> {
+        mass = joeAttacker._mass;
+        expect(mass.basalConsumption).toBeCloseTo(0.03);
+        mass.consume(1);
+        expect(mass.basalConsumption).toBeCloseTo(0.02);
+        expect(joePlant._mass.basalConsumption).toBeCloseTo(0.02);
+    });
+    test('basalRate - missing or not a number is 0, kept between 0 and 1', ()=> {
+        expect(CreatureMass.basalRate(undefined)).toBe(0);
+        expect(CreatureMass.basalRate(NaN)).toBe(0);
+        expect(CreatureMass.basalRate(-1)).toBe(0);
+        expect(CreatureMass.basalRate(2)).toBe(1);
+        expect(CreatureMass.basalRate(0.02)).toBe(0.02);
     });
     test('eat - move the prey mass to the attacker, the water stays in creatures', ()=> {
         mass = joeAttacker._mass;

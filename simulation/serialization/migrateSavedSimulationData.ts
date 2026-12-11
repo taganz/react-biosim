@@ -4,7 +4,7 @@ import { startUpScenarioSimulationData as startup } from "@/simulation/startupSc
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 
 /** Version written by the serializers. Files without a version are version 1 */
-export const SAVE_FORMAT_VERSION = 5;
+export const SAVE_FORMAT_VERSION = 6;
 
 // Older files had a Continuous population strategy and a Continuous selection method
 // instead of a simulation type. They load as a continuous run; Random Fixed Genera builds
@@ -30,7 +30,8 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version2 = version < 2 ? fromVersion1(renamed) : renamed;
   const version3 = version < 3 ? fromVersion2(version2) : version2;
   const version4 = version < 4 ? fromVersion3(version3) : version3;
-  const current = version < 5 ? fromVersion4(version4) : version4;
+  const version5 = version < 5 ? fromVersion4(version4) : version4;
+  const current = version < 6 ? fromVersion5(version5) : version5;
   // the constants of the event logger can be in files of any version
   const constants = withOneDetectRadius(migrateLogConstants(current.constants));
   return constants === current.constants ? current : { ...current, constants };
@@ -91,10 +92,8 @@ function fromVersion1(parsed: any): SavedSimulationData {
     },
     worldControllerData: {
       ...controller,
-      // attacks used ACTION_REPRODUCTION_OFFSET, and every gene cost MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE
+      // attacks used ACTION_REPRODUCTION_OFFSET
       ACTION_ATTACK_OFFSET: controller.ACTION_ATTACK_OFFSET ?? controller.ACTION_REPRODUCTION_OFFSET,
-      MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: controller.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY
-        ?? controller.MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE,
     },
   };
 }
@@ -222,7 +221,7 @@ function fromVersion4(parsed: any): SavedSimulationData {
   const genera = parsed.constants?.POPULATION_DEFAULT_GENUS;
   return {
     ...parsed,
-    version: SAVE_FORMAT_VERSION,
+    version: 5,
     constants: !Array.isArray(genera) ? parsed.constants : {
       ...parsed.constants,
       POPULATION_DEFAULT_GENUS: genera.map((item: { genus: string, probability: number }) =>
@@ -230,6 +229,40 @@ function fromVersion4(parsed: any): SavedSimulationData {
     },
     worldControllerData: controller,
   };
+}
+
+// version 5: the basal consumption was a cost per gene, MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE, and
+// MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY for the primary genes. It is now a share of the creature's
+// mass, MASS_BASAL_CONSUMPTION_PER_MASS. There is no exact equivalent: the share is the one that makes
+// a plant of initialGenomeSize genes (two of them primary), halfway between its birth mass and its
+// maximum mass, pay what it paid before
+function fromVersion5(parsed: any): SavedSimulationData {
+  const { MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE, MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY, ...controller } = parsed.worldControllerData;
+  if (controller.MASS_BASAL_CONSUMPTION_PER_MASS === undefined) {
+    controller.MASS_BASAL_CONSUMPTION_PER_MASS = basalShareFromGeneCosts(MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE,
+      MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY, parsed.worldGenerationsData.initialGenomeSize, controller);
+  }
+  return {
+    ...parsed,
+    version: SAVE_FORMAT_VERSION,
+    worldControllerData: controller,
+  };
+}
+
+const finiteOr = (value: unknown, fallback: number) => typeof value === "number" && Number.isFinite(value) ? value : fallback;
+
+export function basalShareFromGeneCosts(perGene: unknown, perPrimary: unknown, genomeSize: unknown,
+    controller: { MASS_AT_BIRTH_PLANT?: number, MASS_MAX_MULTIPLE_MASS_AT_BIRT?: number }): number {
+  const geneCost = Math.max(0, finiteOr(perGene, 0));
+  const primaryCost = Math.max(0, finiteOr(perPrimary, geneCost));
+  const genes = Math.max(0, Math.round(finiteOr(genomeSize, 0)));
+  const primary = Math.min(2, genes);
+  const perStep = primary * primaryCost + (genes - primary) * geneCost;
+  const mass = Math.max(0, finiteOr(controller.MASS_AT_BIRTH_PLANT, 0)) * (1 + Math.max(0, finiteOr(controller.MASS_MAX_MULTIPLE_MASS_AT_BIRT, 1))) / 2;
+  if (perStep === 0) return 0;
+  // without a mass to compare with: the startup share
+  if (mass <= 0) return startup.worldControllerData.MASS_BASAL_CONSUMPTION_PER_MASS ?? 0;
+  return Math.min(1, perStep / mass);
 }
 
 // the costs by name, with the general cost for every name in the list that has none
