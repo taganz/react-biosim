@@ -7,10 +7,6 @@ export const numberToBitString = (value: number) => {
   return (value >>> 0).toString(2);
 };
 
-export const numberToHexString = (value: number) => {
-  return (value >>> 0).toString(16);
-};
-
 // https://stackoverflow.com/questions/29851873/convert-a-number-between-1-and-16777215-to-a-colour-value
 export const numberToRGBComponents = (value: number) => {
   const r = value & 0xff;
@@ -56,16 +52,6 @@ export const rationalTanh = (x: number) => {
   else if (x > 3) return 1;
 
   return (x * (27 + x * x)) / (27 + 9 * x * x);
-};
-
-export const rationalTanh2 = (x: number) => {
-  return (x * (27 + x * x)) / (27 + 9 * x * x);
-};
-
-export const linearTanhActivation = (x: number) => {
-  if (x <= -1) return -1;
-  else if (x >= 1) return 1;
-  return x;
 };
 
 export const getRandomItem = <T>(a: Array<T>): T => {

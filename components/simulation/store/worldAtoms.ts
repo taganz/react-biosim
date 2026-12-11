@@ -43,17 +43,6 @@ export const userSelectCreatureAtom = atom(null, (get, set, creature: Creature |
 });
 
 export const simulationDataAtom = atom(startUpScenarioSimulationData);
-/*
-export const currentGenAtom = atom( (get) => {
-  const w = get(worldControllerAtom); 
-  if (w) {
-    return w.currentGen as unknown as number;
-  }
-  else {
-    return 0;
-  }
-});
-*/
 
 
 

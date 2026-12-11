@@ -33,8 +33,6 @@ export type KnownTrophicLevel = Exclude<TrophicLevel, "unknown">;
 export const GENERA: readonly Genus[] = [
   "plant", "animal_small_still", "animal_small_mobile", "animal_large_still", "animal_large_mobile", "unknown",
 ];
-export const TROPHIC_LEVELS: readonly KnownTrophicLevel[] = ["plant", "animal_small", "animal_large"];
-
 /** ANIMAL_LARGE_BIRTH_FACTOR of files saved without it */
 export const ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT = 2;
 
