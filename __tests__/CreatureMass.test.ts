@@ -105,6 +105,30 @@ describe('CreaturePhenotype', () => {
         expect(mass.basalConsumption).toBeCloseTo(0.02);
         expect(joePlant._mass.basalConsumption).toBeCloseTo(0.02);
     });
+    test('basalConsumption - with MASS_BASAL_EXPONENT, rate × mass ^ exponent', ()=> {
+        const data = worldController.simData.worldControllerData;
+        data.MASS_BASAL_EXPONENT = 0.75;
+        const animal = generations.newCreature([4, 4], false,
+            new Genome([CreatureGenus.mainGeneForGenus(generations, "animal")]))._mass;
+        animal.setStartMass(15);
+        // Kleiber's law: mass 15 pays about half of 1% of 15
+        expect(animal.basalConsumption).toBeCloseTo(0.01 * Math.pow(15, 0.75));
+        expect(animal.basalConsumption).toBeCloseTo(0.076, 3);
+        // mass 1 pays the same with any exponent
+        animal.setStartMass(1);
+        expect(animal.basalConsumption).toBeCloseTo(0.01);
+        // a creature born before the change keeps the exponent it was born with
+        expect(joeAttacker._mass._basalExponent).toBe(1);
+        expect(joeAttacker._mass.basalConsumption).toBeCloseTo(0.03);
+        delete data.MASS_BASAL_EXPONENT;
+    });
+    test('basalExponent - missing or not a number is 1, kept between 0 and 2', ()=> {
+        expect(CreatureMass.basalExponent(undefined)).toBe(1);
+        expect(CreatureMass.basalExponent(NaN)).toBe(1);
+        expect(CreatureMass.basalExponent(-1)).toBe(0);
+        expect(CreatureMass.basalExponent(3)).toBe(2);
+        expect(CreatureMass.basalExponent(0.75)).toBe(0.75);
+    });
     test('basalRate - missing or not a number is 0, kept between 0 and 1', ()=> {
         expect(CreatureMass.basalRate(undefined)).toBe(0);
         expect(CreatureMass.basalRate(NaN)).toBe(0);

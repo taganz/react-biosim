@@ -75,6 +75,7 @@ const startupScenarioWorldControllerData : WorldControllerData = {
           BIRTH_VARIATION : 0.2,   // each creature's maximum age and birth mass, ± up to 20 %
 
           MASS_BASAL_CONSUMPTION_PER_MASS : 0.01,   // share of its mass a creature spends every step, thinking or not
+          MASS_BASAL_EXPONENT : 1,   // basal = the share above × mass ^ this; 0.75: Kleiber's law
           SENSOR_COSTS : {},   // in every step the brain runs, for each sensor it reads
           ACTION_COSTS : {},   // and for each action it is connected to
           THINK_COST_PER_CONNECTION : 0.002,   // and for each connection of its network

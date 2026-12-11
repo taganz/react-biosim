@@ -34,6 +34,9 @@ export default interface WorldControllerData {
     
     /** share of its mass (0 to 1) a creature spends in every step, whether its brain runs or not. Missing: 0 */
     MASS_BASAL_CONSUMPTION_PER_MASS? : number,
+    /** exponent of the mass in the basal consumption: MASS_BASAL_CONSUMPTION_PER_MASS × mass ^ this (0 to 2).
+     *  1: proportional to mass; 0.75: Kleiber's law. Missing: 1 */
+    MASS_BASAL_EXPONENT? : number,
     /** mass spent in every step the brain runs, by name, for each sensor it reads and each action it is
      *  connected to. Missing: 0 */
     SENSOR_COSTS? : Partial<Record<SensorName, number>>,

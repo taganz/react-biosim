@@ -21,7 +21,7 @@ import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
 
 type Constants = typeof CONSTANTS_DEFAULT;
 // what the settings missing from older files are worth
-const MISSING_VALUES = { ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
+const MISSING_VALUES = { MASS_BASAL_EXPONENT: 1, ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
   BIRTH_VARIATION: BIRTH_VARIATION_MISSING };
 type MassConstant = {
   [K in keyof WorldControllerData]-?: K extends Uppercase<K> ? (NonNullable<WorldControllerData[K]> extends number ? K : never) : never;
@@ -107,7 +107,8 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["MASS_AT_BIRTH_ATTACK_PLANT", 0.1, "Birth mass of an animal."],
       ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 0.1, "Maximum mass, as a multiple of birth mass."],
       ["BIRTH_VARIATION", 0.05, "Each creature's own Maximum age and birth mass are the settings times factors drawn at birth, each between 1 - this and 1 + this, all equally likely (0.2: ±20%). 0: all equal. At most 0.9."],
-      ["MASS_BASAL_CONSUMPTION_PER_MASS", 0.001, "Share of its mass a creature spends in every step, whether its brain runs or not (0.01: 1% per step). At most 1."],
+      ["MASS_BASAL_CONSUMPTION_PER_MASS", 0.001, "Basal consumption: a creature spends this × mass ^ MASS_BASAL_EXPONENT in every step, whether its brain runs or not (exponent 1 and 0.01: 1% of its mass per step). At most 1."],
+      ["MASS_BASAL_EXPONENT", 0.05, "Exponent of the mass in the basal consumption. 1: proportional to mass; 0.75: Kleiber's law, heavier creatures spend less per unit of mass. From 0 to 2."],
       ["THINK_COST_PER_CONNECTION", 0.001, "Mass spent for each connection of the brain (after pruning), in every step the brain runs."],
       ["SEARCH_COST_PER_CELL", 0.0001, "Mass spent for each cell the searches read (prey sensors and MoveToPrey; Threat and FleeOrChase), in every step the brain runs. A search reads up to (2 × radius + 1)² - 1 cells, and stops at the first ring with a match."],
     ],

@@ -7,8 +7,10 @@ import { birthVariation, birthVariationFactor } from "./birthVariation";
 export default class CreatureMass {
     //_massAtBirth : number;
     _mass : number = 0;
-    // every step, whether it thinks or not: this share of its mass (MASS_BASAL_CONSUMPTION_PER_MASS)
+    // every step, whether it thinks or not: _basalRate × mass ^ _basalExponent
+    // (MASS_BASAL_CONSUMPTION_PER_MASS and MASS_BASAL_EXPONENT)
     _basalRate : number;
+    _basalExponent : number;
     // also in the steps the brain runs: its sensors, actions and connections
     _thinkCost : number;
     _metabolismEnabled : boolean;
@@ -55,7 +57,9 @@ export default class CreatureMass {
             this._worldWater.getWaterFromCloud(this.massAtBirth);
         }
 
-        this._basalRate = CreatureMass.basalRate(creature.generations.worldController.simData.worldControllerData.MASS_BASAL_CONSUMPTION_PER_MASS);
+        const data = creature.generations.worldController.simData.worldControllerData;
+        this._basalRate = CreatureMass.basalRate(data.MASS_BASAL_CONSUMPTION_PER_MASS);
+        this._basalExponent = CreatureMass.basalExponent(data.MASS_BASAL_EXPONENT);
         this._thinkCost = creature.brain.thinkCost;
         this._metabolismEnabled = creature.generations.metabolismEnabled;
         this._maxMass = this._massAtBirth 
@@ -76,9 +80,18 @@ export default class CreatureMass {
         return typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
     }
 
-    // the basal consumption of this step: a share of its mass now
+    // missing or not a number: 1, proportional to mass; kept between 0 and 2
+    static basalExponent(value: number | undefined): number {
+        return typeof value === "number" && Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : 1;
+    }
+
+    // the basal consumption of this step, from its mass now. With an exponent of 1 it is a share of
+    // the mass; below 1 (0.75: Kleiber's law) heavier creatures spend less per unit of mass
     get basalConsumption(): number {
-        return this._basalRate * this._mass;
+        if (this._basalRate === 0 || this._mass <= 0) return 0;
+        return this._basalExponent === 1
+            ? this._basalRate * this._mass
+            : this._basalRate * Math.pow(this._mass, this._basalExponent);
     }
 
     get isAlive() {

@@ -55,7 +55,7 @@ export function CostFields({ creature }: { creature: Creature }) {
   return (
     <>
       <Field label="Basal consumption">
-        {`${formatMass(massData.basalConsumption)} per step (${formatPercent(massData._basalRate)} of its mass)`}
+        {`${formatMass(massData.basalConsumption)} per step${massData.mass > 0 ? ` (${formatPercent(massData.basalConsumption / massData.mass)} of its mass now)` : ""}`}
       </Field>
       <Field label="Thinking cost">
         {creature.brain.stamina < 1
