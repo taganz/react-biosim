@@ -166,6 +166,34 @@ describe('WorldWater - rainTypeZones', () => {
         expect(worldWater.totalWater).toBeCloseTo(100, 6);
     });
 
+    test('the first rain is shared among the zones like the rain', () => {
+        const waterData: WaterData = {
+            ...TEST_SIMULATION_DATA.waterData,
+            waterFirstRainPerCell: 0.5, waterCellCapacity: 100, waterTotalPerCell: 1, rainType: "rainTypeZones",
+        };
+        const worldWater = new WorldWater(10, waterData);
+        const grid = new Grid(10, [
+            new RectangleRainArea(0, 0, 0.5, 1, true, 1),
+            new RectangleRainArea(0.5, 0, 0.5, 0.5, true, 3),
+        ], 100);
+        expect(worldWater.firstRain(grid)).toBeCloseTo(0.5 * 100, 6);
+        expect(grid.cell(2, 5).water).toBeCloseTo(50 / 125, 6);
+        expect(grid.cell(7, 2).water).toBeCloseTo(3 * 50 / 125, 6);
+        expect(grid.cell(7, 7).water).toBe(0);
+        expect(worldWater.waterInCloud).toBeCloseTo(50, 6);
+    });
+
+    test('without rain areas the first rain leaves the cells dry', () => {
+        const waterData: WaterData = {
+            ...TEST_SIMULATION_DATA.waterData,
+            waterFirstRainPerCell: 0.5, waterTotalPerCell: 1, rainType: "rainTypeZones",
+        };
+        const worldWater = new WorldWater(10, waterData);
+        const grid = new Grid(10, [], 100);
+        expect(worldWater.firstRain(grid)).toBe(0);
+        expect(worldWater.waterInCloud).toBeCloseTo(100, 6);
+    });
+
     test('overlapping zones add their weights', () => {
         const { worldWater, grid } = setup([
             new RectangleRainArea(0, 0, 1, 1, true, 1),

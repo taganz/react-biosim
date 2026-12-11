@@ -47,7 +47,8 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
                 + `${format(leftForCells / cells)} each.`);
         }
     }
-    if (waterFirstRainPerCell > waterCellCapacity) {
+    // with rainTypeZones the cells get more or less than that, by the weight of their rain areas
+    if (sim.waterData.rainType !== "rainTypeZones" && waterFirstRainPerCell > waterCellCapacity) {
         warnings.push(`Initial water per cell is above Cell water capacity: the cells will start with at most ${format(waterCellCapacity)}.`);
     }
     // a generational run rains a whole generation at once, and only when the cloud has it for every cell
@@ -56,7 +57,7 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
     }
     if (sim.waterData.rainType === "rainTypeZones"
         && !sim.worldObjects.some((obj) => obj.areaType === 1 && ((obj as { rain?: number }).rain ?? 0) > 0)) {
-        warnings.push("Rain type is rainTypeZones, but the map has no rain area with a weight above 0: it will never rain. "
+        warnings.push("Rain type is rainTypeZones, but the map has no rain area with a weight above 0: the cells start without water and it will never rain. "
             + "Add a Rectangle Rain or Ellipse Rain object to the map.");
     }
     return { errors, warnings };

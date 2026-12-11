@@ -41,7 +41,7 @@ The World section also holds the water settings and the map editor.
 | Cell water capacity | `waterData.waterCellCapacity` | 400 | Maximum water one cell can hold. |
 | Total water (per cell) | `waterData.waterTotalPerCell` | 130 | Total water in the world, expressed per cell. |
 | Rain max per cell | `waterData.waterRainMaxPerCell` | 50 | Maximum rain one cell receives in one generation. Continuous runs spread it over the steps of the generation. |
-| Initial water per cell | `waterData.waterFirstRainPerCell` | 50 | Water in each cell when the simulation starts. The creatures take their mass from the total first, so if less is left the cells get an equal share of it. |
+| Initial water per cell | `waterData.waterFirstRainPerCell` | 50 | Water in each cell when the simulation starts. The creatures take their mass from the total first, so if less is left the cells get an equal share of it. With the `rainTypeZones` rain type the total is shared among the rain areas by their weights, like the rain. |
 | Evaporation | `waterData.waterEvaporationPerCellPerGeneration` | 10 | Water lost by each cell in each generation. |
 | Rain type | `waterData.rainType` | `rainTypeUniform` | How rain is spread over the map: `rainTypeUniform` (shown as *Uniform*), `rainTypeUniformNE` (*North-east*), `rainTypeSinSin` (*Centre*) or `rainTypeZones` (*Zones*: only on the rain areas of the map, see [World](../model/world.md#water)). |
 

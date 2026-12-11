@@ -92,7 +92,9 @@ export default class WorldWater {
             throw new Error (`dissipateWater - waterInCreatures < 0: ${water.toFixed(2)}`);
         }
     }
-    // initialize grid water 
+    // initialize grid water: waterFirstRainPerCell on every cell, or with rainTypeZones the same total
+    // shared among the cells of the rain areas as rain() does (none without rain areas).
+    // What does not fit under a cell's capacity stays in the cloud
     // returns the water added to the cells
     firstRain(grid: Grid): number {
         let waterToAddPerCell = this.waterData.waterFirstRainPerCell;
@@ -104,9 +106,13 @@ export default class WorldWater {
             waterToAddTotal = this.waterInCloud; 
             console.warn("WorldWater not enought water for firstRain. Adjusting waterDefaultPerCell from ", this.waterData.waterFirstRainPerCell.toFixed(2), " to ", waterToAddPerCell.toFixed(2));
         }
-        for (let y = 0; y < grid._size; y++) {
-            for (let x = 0; x < grid._size; x++) {
-                waterAdded += grid.addWater([x, y], waterToAddPerCell); 
+        const shares = this.waterData.rainType === "rainTypeZones" ? this.rainShares(grid) : undefined;
+        if (shares !== null) {
+            for (let y = 0; y < grid._size; y++) {
+                for (let x = 0; x < grid._size; x++) {
+                    const share = shares === undefined ? 1 : shares[y * grid._size + x];
+                    if (share > 0) waterAdded += grid.addWater([x, y], waterToAddPerCell * share);
+                }
             }
         }
         this.waterInCloud -= waterAdded;

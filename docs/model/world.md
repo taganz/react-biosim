@@ -52,7 +52,7 @@ The total amount of water is fixed and is split between three stores ([WorldWate
 ```
 
 - **Total water** is `World size² × Total water (per cell)`. It all starts in the cloud.
-- **First rain:** at the start of a run, each cell receives **Initial water per cell**, as far as the cloud allows. A resumed run (a loaded file, or **Update simulation**) gets back the water each cell had instead; only files saved before October 2026 get a new first rain.
+- **First rain:** at the start of a run, each cell receives **Initial water per cell**, as far as the cloud allows. With the `rainTypeZones` rain type, that total (**Initial water per cell** × cells) is shared among the cells of the rain areas by their weights, as the rain is (see below), and the other cells start dry. A resumed run (a loaded file, or **Update simulation**) gets back the water each cell had instead; only files saved before October 2026 get a new first rain.
 - **Creatures of generation 1** take their birth mass from the cloud.
 - **Photosynthesis** moves water from the creature's cell into the creature.
 - **Spending mass** (moving, metabolism, reproducing…) sends that water back to the cloud.
@@ -62,7 +62,7 @@ The total amount of water is fixed and is split between three stores ([WorldWate
   - `rainTypeUniform`: the same amount everywhere.
   - `rainTypeUniformNE`: the full amount in the top-right quarter and half elsewhere.
   - `rainTypeSinSin`: most in the centre, falling to zero at the edges.
-  - `rainTypeZones`: only on the cells covered by rain areas. The water of a uniform rain (**Rain max per cell** × cells) is shared among those cells in proportion to the weight of the areas covering each one; the weights of overlapping areas add up, and a weight below 0 counts as 0. So a cell can get more than **Rain max per cell**; what does not fit under its capacity stays in the cloud. Without a rain area with a weight above 0 it never rains, and the Scenario tab and the headless runner warn about it.
+  - `rainTypeZones`: only on the cells covered by rain areas. The water of a uniform rain (**Rain max per cell** × cells) is shared among those cells in proportion to the weight of the areas covering each one; the weights of overlapping areas add up, and a weight below 0 counts as 0. So a cell can get more than **Rain max per cell**; what does not fit under its capacity stays in the cloud. Without a rain area with a weight above 0 it never rains and the cells start without water, and the Scenario tab and the headless runner warn about it.
 - **Evaporation**, at the end of every generation and before the rain, takes up to **Evaporation** units from each cell back to the cloud. (The call is hidden inside the end-of-generation logging function, `logEndGeneration`.)
 - In generational runs with the classic selection methods, all water is **reset** at the end of every generation, followed by a new first rain. Continuous runs, and the Reproduction selection method, carry water over between generations.
 
