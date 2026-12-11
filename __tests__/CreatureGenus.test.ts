@@ -57,7 +57,6 @@ describe('CreatureGenus', () => {
       "TouchEast",                    // 11
       "TouchSouth",                    // 12
       "TouchWest",                    // 13
-      "Pain",                     // 14
       "PopulationDensity",        // 15
       "Mass"                     // 16
       

@@ -39,6 +39,10 @@ export default class CreatureBrain {
     usesThreatSearch: boolean = false;
     // the closest prey or predator found at the start of the last thought (null: none, or no search)
     sensedThreat: ClassifiedCreature | null = null;
+    // whether a final connection reads a predator sensor: without one the predator search is skipped
+    usesPredatorSearch: boolean = false;
+    // the closest predator found at the start of the last thought (null: none, or no search)
+    sensedPredator: DetectedCreature | null = null;
     // whether a final connection reads the Random sensor: without one it draws no number
     usesRandomSensor: boolean = false;
     // the enabled ids of the sensors that the final connections read: only these are computed
@@ -89,8 +93,8 @@ export default class CreatureBrain {
 
         // each network keeps its own sensor values: the UI shows those of the selected creature
         const inputs = this.brain.inputs;
-        // one search for the prey sensors and MoveToPrey, before any action changes the grid
-        // and one for Threat and FleeOrChase
+        // one search for the prey sensors and MoveToPrey, before any action changes the grid,
+        // one for Threat and FleeOrChase and one for the predator sensors
         let cellsRead = 0;
         if (this.usesPreySearch) {
             this.sensedPrey = CreatureSensors.searchPrey(this.creature);
@@ -98,6 +102,10 @@ export default class CreatureBrain {
         }
         if (this.usesThreatSearch) {
             this.sensedThreat = CreatureSensors.searchThreat(this.creature);
+            cellsRead += lastSearch.cellsRead;
+        }
+        if (this.usesPredatorSearch) {
+            this.sensedPredator = CreatureSensors.searchPredator(this.creature);
             cellsRead += lastSearch.cellsRead;
         }
         // the searches cost what they read; without mass left the creature does not act (its
@@ -108,7 +116,8 @@ export default class CreatureBrain {
         }
         this.sensors.writeOutputs(this.creature, this.sensorIds, inputs,
             this.usesPreySearch ? this.sensedPrey : undefined,
-            this.usesThreatSearch ? this.sensedThreat : undefined);
+            this.usesThreatSearch ? this.sensedThreat : undefined,
+            this.usesPredatorSearch ? this.sensedPredator : undefined);
         const outputs = this.brain.feedForward(inputs);
         this.actions.executeActions(this.creature, outputs);
 
@@ -133,6 +142,7 @@ export default class CreatureBrain {
         const fleeOrChaseId = this.actions.data.FleeOrChase.enabled ? this.actions.actionNameToId("FleeOrChase") : -1;
         this.usesThreatSearch = this.sensors.readsThreatSensor(finalConnections) || finalConnections.some((connection) =>
             connection.sinkType === NeuronType.ACTION && connection.sinkId === fleeOrChaseId);
+        this.usesPredatorSearch = this.sensors.readsPredatorSensors(finalConnections);
         this.usesRandomSensor = this.sensors.readsRandomSensor(finalConnections);
         this.sensorIds = this.sensors.readSensorIds(finalConnections);
         this.thinkCost = this.computeThinkCost(finalConnections);
@@ -177,7 +187,7 @@ export default class CreatureBrain {
         return Math.min(1, Math.max(min, value));
     }
 
-    // the radius, in cells, of its searches (prey sensors, Threat, MoveToPrey, FleeOrChase): DETECT_RADIUS
+    // the radius, in cells, of its searches (prey and predator sensors, Threat, MoveToPrey, FleeOrChase): DETECT_RADIUS
     // without the DetectRadius action or without a gene; otherwise given by the weight of the first
     // DetectRadius gene, from 1 to DETECT_RADIUS. Read from the current DETECT_RADIUS, so a change of
     // the setting reaches the living creatures

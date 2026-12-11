@@ -6,7 +6,7 @@
 
 ```jsonc
 {
-  "version": 6,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
+  "version": 7,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
   "constants": { ... },              // SimulationData.constants, as is
   "worldGenerationsData": {          // SavedWorldGenerationData
     "simulationType": "generational", "maxAge": 1000,
@@ -131,10 +131,14 @@ Version 5 files are changed like this (older files go through every earlier step
 
 - The basal consumption per gene, `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE` and `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` (for the primary genes; missing, it took the other), is dropped. The basal consumption is now a share of the creature's mass, `MASS_BASAL_CONSUMPTION_PER_MASS`, and there is no exact equivalent: the file gets the share that makes a plant of `initialGenomeSize` genes, two of them primary, pay what it paid before when its mass is halfway between its birth mass and its maximum mass (`MASS_AT_BIRTH_PLANT × (1 + MASS_MAX_MULTIPLE_MASS_AT_BIRT) / 2`). Lighter creatures now pay less and heavier ones more, and the genes no longer matter, so these files do not continue exactly as before. With both costs at 0 the share is 0. See `basalShareFromGeneCosts`.
 
+Version 6 files are changed like this (older files go through every earlier step first):
+
+- The **Pain** sensor is gone: nothing lowered health, so it was always 0. So is **PredatorDirection**, which was never computed. **PredatorDistance**, never computed either, is now **PredatorProximity**, in the same place: `enabledSensors` and `SENSOR_COSTS` get the new name. Files that enabled Pain or PredatorDirection lose it from `enabledSensors` and from `SENSOR_COSTS`, and every gene in `species`, `startGenomes`, `plantGenes` and the genomes of `POPULATION_DEFAULT_SPECIES` is rewritten for the list without it (with `translateGenome`): genes that read a removed sensor are deleted and the others keep reading the same sensor. A brain that had a gene from Pain can change, since the neuron it fed loses an input. The species of the lab keep the sensor list they were saved with, and `loadLab` rewrites them the same way, with the renamed sensor (`RENAMED_SENSORS`) under its new name.
+
 Fields are read by name, so:
 
 - **Adding** a field to `SimulationData`: older files leave it `undefined`. Give it a default in the migration, or make it optional.
-- **Changing the format** of a saved field: increase `SAVE_FORMAT_VERSION` and add a step to the migration (`fromVersion6`, and so on) that converts the files of the previous version. Add a test to [migrateSavedSimulationData.test.ts](../../__tests__/migrateSavedSimulationData.test.ts).
+- **Changing the format** of a saved field: increase `SAVE_FORMAT_VERSION` and add a step to the migration (`fromVersion7`, and so on) that converts the files of the previous version. Add a test to [migrateSavedSimulationData.test.ts](../../__tests__/migrateSavedSimulationData.test.ts).
 - **Renaming** a sensor, action, strategy, method or object class breaks every file that uses the old name.
 - **Reordering** sensors or actions does not change what saved genes mean, because a gene points to a position in the *enabled* list (see [gene encoding](../reference/sensors-and-actions.md#gene-encoding)). The enabled list follows the order of the `data` table in `CreatureSensors` and `CreatureActions`. So reordering that table *does* change what every saved genome means.
 

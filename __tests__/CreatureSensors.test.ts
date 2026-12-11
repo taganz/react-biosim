@@ -37,7 +37,6 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
       , "TouchEast"                 // 11
       , "TouchSouth"                 // 12
       , "TouchWest"                 // 13
-      , "Pain"                  // 14
       , "PopulationDensity"     // 15
       , "Mass"                  // 16
       , "PreyDistance"          // 17
@@ -45,8 +44,7 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
       , "PreyEast"      // 19
       , "PreySouth"     // 20
       , "PreyWest"      // 21
-      , "PredatorDistance" // 22   
-      , "PredatorDirection"  // 23
+      , "PredatorProximity"   
     ];
 
     beforeEach(() => {
@@ -242,7 +240,6 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
         , "TouchEast"                 // 11
         , "TouchSouth"                 // 12
         , "TouchWest"                 // 13
-        , "Pain"                  // 14
         , "PopulationDensity"     // 15
         , "Mass"                  // 16
         , "PreyDistance"          // 17
@@ -250,8 +247,7 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
         , "PreyEast"      // 19
         , "PreySouth"     // 20
         , "PreyWest"      // 21
-        , "PredatorDistance" // 22   
-        , "PredatorDirection"  // 23
+        , "PredatorProximity"   
     ];
       cs.loadFromList(enabledSensors);
       //console.log("cs.enabledSensorsForFamily()\n\n", cs.enabledSensorsForFamily("attack"));
@@ -271,7 +267,6 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
           , "TouchEast"                 // 11
           , "TouchSouth"                 // 12
           , "TouchWest"                 // 13
-          , "Pain"                  // 14
           , "PopulationDensity"     // 15
           , "Mass"                  // 16
 
@@ -293,7 +288,6 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
             , "TouchEast"                 // 11
             , "TouchSouth"                 // 12
             , "TouchWest"                 // 13
-            , "Pain"                  // 14
             , "PopulationDensity"     // 15
             , "Mass"                  // 16
             , "PreyDistance"          // 17
@@ -301,8 +295,7 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
             , "PreyEast"      // 19
             , "PreySouth"     // 20
             , "PreyWest"      // 21
-            , "PredatorDistance"      // 19
-            , "PredatorDirection"     // 20
+            , "PredatorProximity"
            ]);  
     });
 

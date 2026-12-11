@@ -63,6 +63,15 @@ describe("lab species", () => {
     expect(describe2(loaded.genes[0], labDecoding(2))).toBe(`${all.sensors[4]}>${all.actions[2]}`);
   });
 
+  it("loads genes of a renamed sensor under its new name, and drops those of a removed one", () => {
+    const old = {
+      sensors: ["Mass", "PredatorDistance", "PredatorDirection"], actions: [all.actions[2]],
+      species: [{ id: "a", name: "A", source: "", maxNeurons: 1, genes: [sensorToAction(1, 0), sensorToAction(2, 0)] }],
+    };
+    const [loaded] = loadLab(old);
+    expect(loaded.genes.map((g) => describe2(g, labDecoding(1)))).toEqual([`PredatorProximity>${all.actions[2]}`]);
+  });
+
   it("ignores what it cannot read", () => {
     expect(loadLab(null)).toEqual([]);
     expect(loadLab({ sensors: [], actions: [], species: [{ name: "x", genes: "nope" }, null] })).toEqual([]);

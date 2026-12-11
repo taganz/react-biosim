@@ -2,9 +2,12 @@ import { SavedSimulationData } from "./data/SavedSimulationData";
 import migrateLogConstants from "@/simulation/log/migrateLogConstants";
 import { startUpScenarioSimulationData as startup } from "@/simulation/startupScenario";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
+import { RENAMED_SENSORS, SensorName } from "@/simulation/creature/brain/CreatureSensors";
+import CreatureActions from "@/simulation/creature/brain/CreatureActions";
+import { GeneDecoding, translateGenome } from "@/simulation/creature/brain/geneTranslation";
 
 /** Version written by the serializers. Files without a version are version 1 */
-export const SAVE_FORMAT_VERSION = 6;
+export const SAVE_FORMAT_VERSION = 7;
 
 // Older files had a Continuous population strategy and a Continuous selection method
 // instead of a simulation type. They load as a continuous run; Random Fixed Genera builds
@@ -31,7 +34,8 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version3 = version < 3 ? fromVersion2(version2) : version2;
   const version4 = version < 4 ? fromVersion3(version3) : version3;
   const version5 = version < 5 ? fromVersion4(version4) : version4;
-  const current = version < 6 ? fromVersion5(version5) : version5;
+  const version6 = version < 6 ? fromVersion5(version5) : version5;
+  const current = version < 7 ? fromVersion6(version6) : version6;
   // the constants of the event logger can be in files of any version
   const constants = withOneDetectRadius(migrateLogConstants(current.constants));
   return constants === current.constants ? current : { ...current, constants };
@@ -244,8 +248,61 @@ function fromVersion5(parsed: any): SavedSimulationData {
   }
   return {
     ...parsed,
-    version: SAVE_FORMAT_VERSION,
+    version: 6,
     worldControllerData: controller,
+  };
+}
+
+// the sensor table up to version 6. Genes address sensors by their position in the enabled list,
+// which follows this order
+const VERSION_6_SENSORS = ["HorizontalPosition", "VerticalPosition", "Age", "Oscillator", "Random",
+  "HorizontalSpeed", "VerticalSpeed", "HorizontalBorderDistance", "VerticalBorderDistance", "BorderDistance",
+  "TouchNorth", "TouchEast", "TouchSouth", "TouchWest", "Pain", "PopulationDensity", "Mass",
+  "PreyDistance", "PreyNorth", "PreyEast", "PreySouth", "PreyWest", "PredatorDistance", "PredatorDirection",
+  "PreyProximity", "Threat", "Radiation"];
+const VERSION_6_REMOVED_SENSORS = ["Pain", "PredatorDirection"];
+
+// version 6: the Pain sensor is gone (nothing lowered health, so it was always 0), and so is
+// PredatorDirection (never computed). PredatorDistance, never computed either, is now
+// PredatorProximity, in the same place. Genes address sensors by their position among the enabled
+// ones, so in files that enabled a removed sensor the genes are rewritten for the list without it:
+// genes that read it are deleted and the rest keep their sensor. The species of the lab (lab) keep
+// their own lists, and loadLab() rewrites them
+function fromVersion6(parsed: any): SavedSimulationData {
+  const generations = parsed.worldGenerationsData;
+  const saved: string[] = (generations.enabledSensors ?? []).map((name: string) => RENAMED_SENSORS[name] ?? name);
+  const controller = parsed.worldControllerData;
+  const costs = controller.SENSOR_COSTS === undefined ? undefined : Object.fromEntries(
+    Object.entries(controller.SENSOR_COSTS as Record<string, number>)
+      .filter(([name]) => !VERSION_6_REMOVED_SENSORS.includes(name))
+      .map(([name, cost]) => [RENAMED_SENSORS[name] ?? name, cost]));
+  const renamed = {
+    ...parsed,
+    version: SAVE_FORMAT_VERSION,
+    worldGenerationsData: { ...generations, enabledSensors: saved.filter((name) => !VERSION_6_REMOVED_SENSORS.includes(name)) },
+    worldControllerData: costs === undefined ? controller : { ...controller, SENSOR_COSTS: costs },
+  };
+  if (!saved.some((name) => VERSION_6_REMOVED_SENSORS.includes(name))) return renamed;
+
+  const actions = new CreatureActions(0);
+  actions.loadFromList(generations.enabledActions ?? []);
+  const oldSensors = VERSION_6_SENSORS.map((name) => RENAMED_SENSORS[name] ?? name)
+    .filter((name) => saved.includes(name)) as SensorName[];
+  const from: GeneDecoding = { sensors: oldSensors, actions: actions.enabledActions, maxNeurons: generations.maxNumberNeurons };
+  const to: GeneDecoding = { ...from, sensors: oldSensors.filter((name) => !VERSION_6_REMOVED_SENSORS.includes(name)) };
+  const migrateGenes = (genes: number[]) => translateGenome(genes, from, to).genes;
+
+  const species = parsed.constants?.POPULATION_DEFAULT_SPECIES;
+  return {
+    ...renamed,
+    constants: !Array.isArray(species) ? parsed.constants : {
+      ...parsed.constants,
+      POPULATION_DEFAULT_SPECIES: species.map((entry: any) =>
+        Array.isArray(entry?.genome) ? { ...entry, genome: migrateGenes(entry.genome) } : entry),
+    },
+    worldGenerationsData: { ...renamed.worldGenerationsData, plantGenes: migrateGenes(generations.plantGenes ?? []) },
+    species: parsed.species?.map((entry: any) => ({ ...entry, genes: migrateGenes(entry.genes) })),
+    startGenomes: parsed.startGenomes?.map((genome: any) => ({ ...genome, genes: migrateGenes(genome.genes) })),
   };
 }
 

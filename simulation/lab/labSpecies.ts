@@ -1,7 +1,7 @@
 import { Gene } from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { encodeGene } from "@/simulation/creature/brain/genomeEditing";
-import CreatureSensors, { SensorName } from "@/simulation/creature/brain/CreatureSensors";
+import CreatureSensors, { RENAMED_SENSORS, SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import CreatureActions, { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import {
   GeneDecoding, GenomeTranslation, MissingDecoding, missingForGenomes, translateGenome,
@@ -154,8 +154,10 @@ export function loadLab(saved: unknown): LabSpecies[] {
   const { sensors, actions, species } = saved as Partial<SavedLab>;
   if (!Array.isArray(species) || !Array.isArray(sensors) || !Array.isArray(actions)) return [];
   const current = allGeneLists();
-  // a name the tables no longer have cannot be enabled: its genes are deleted
-  const savedSensors = sensors.filter((name): name is SensorName => typeof name === "string");
+  // a name the tables no longer have cannot be enabled: its genes are deleted. A renamed sensor
+  // keeps its genes under its new name
+  const savedSensors = sensors.filter((name): name is string => typeof name === "string")
+    .map((name) => (RENAMED_SENSORS[name] ?? name) as SensorName);
   const savedActions = actions.filter((name): name is ActionName => typeof name === "string");
   const result: LabSpecies[] = [];
   const ids = new Set<string>();

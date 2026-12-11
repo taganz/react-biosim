@@ -1,7 +1,7 @@
 import { random } from "@/simulation/helpers/random";
-import { ClassifiedCreature, DetectedCreature, detectClosestClassified } from "@/simulation/world/grid/GridDetect";
+import { ClassifiedCreature, DetectedCreature, detectClosestClassified, lastSearch } from "@/simulation/world/grid/GridDetect";
 import Creature from "../Creature";
-import { Genus, GenusKind, eats, isAnimal } from "../genus";
+import { Genus, GenusKind, eats, hasPredators, isAnimal } from "../genus";
 import Connection from "./Connection";
 import { NeuronType } from "./Neuron";
 
@@ -9,18 +9,32 @@ const preySensorNames: SensorName[] = [
   "PreyDistance", "PreyNorth", "PreyEast", "PreySouth", "PreyWest", "PreyProximity",
 ];
 
+const predatorSensorNames: SensorName[] = [
+  "PredatorProximity", "PredatorNorth", "PredatorEast", "PredatorSouth", "PredatorWest",
+];
+
+/** sensors that were renamed, by their old name: files and saved labs may still use it */
+export const RENAMED_SENSORS: Readonly<Record<string, SensorName>> = {
+  PredatorDistance: "PredatorProximity",
+};
+
 // The sensors in the order of the data table, for the switch of writeOutputs
 const enum SensorCode {
   HorizontalPosition, VerticalPosition, Age, Oscillator, Random, HorizontalSpeed, VerticalSpeed,
   HorizontalBorderDistance, VerticalBorderDistance, BorderDistance,
-  TouchNorth, TouchEast, TouchSouth, TouchWest, Pain, PopulationDensity, Mass,
-  PreyDistance, PreyNorth, PreyEast, PreySouth, PreyWest, PredatorDistance, PredatorDirection,
-  PreyProximity, Threat, Radiation,
+  TouchNorth, TouchEast, TouchSouth, TouchWest, PopulationDensity, Mass,
+  PreyDistance, PreyNorth, PreyEast, PreySouth, PreyWest, PredatorProximity,
+  PreyProximity, Threat, Radiation, PredatorNorth, PredatorEast, PredatorSouth, PredatorWest,
 }
 
 // the sensors that read the closest prey, found by one search shared by all of them
 function isPreyCode(code: SensorCode): boolean {
   return (code >= SensorCode.PreyDistance && code <= SensorCode.PreyWest) || code === SensorCode.PreyProximity;
+}
+
+// the sensors that read the closest predator, found by one search shared by all of them
+function isPredatorCode(code: SensorCode): boolean {
+  return code === SensorCode.PredatorProximity || (code >= SensorCode.PredatorNorth && code <= SensorCode.PredatorWest);
 }
 
 const adjacentTilesLookup: [number, number][] = [
@@ -42,33 +56,35 @@ function touchValue(creature: Creature, x: number, y: number): number {
 }
 
 export type SensorName =
-  | "HorizontalPosition"    // 0
-  | "VerticalPosition"      // 1
-  | "Age"                   // 2
-  | "Oscillator"            // 3
-  | "Random"                // 4
-  | "HorizontalSpeed"       // 5
-  | "VerticalSpeed"         // 6
+  | "HorizontalPosition"        // 0
+  | "VerticalPosition"          // 1
+  | "Age"                       // 2
+  | "Oscillator"                // 3
+  | "Random"                    // 4
+  | "HorizontalSpeed"           // 5
+  | "VerticalSpeed"             // 6
   | "HorizontalBorderDistance"  // 7
-  | "VerticalBorderDistance"  // 8
-  | "BorderDistance"        // 9
-  | "TouchNorth"                 // 10
-  | "TouchEast"                // 11
-  | "TouchSouth"               // 12
-  | "TouchWest"                // 13
-  | "Pain"                  // 14
-  | "PopulationDensity"     // 15
-  | "Mass"                  // 16
-  | "PreyDistance"          // 17
-  | "PreyNorth"              // 18     
-  | "PreyEast"              // 19
-  | "PreySouth"              // 20
-  | "PreyWest"              // 21
-  | "PredatorDistance"      // 22
-  | "PredatorDirection"     // 23
-  | "PreyProximity"         // 24
-  | "Threat"                // 25
-  | "Radiation";            // 26
+  | "VerticalBorderDistance"    // 8
+  | "BorderDistance"            // 9
+  | "TouchNorth"                // 10
+  | "TouchEast"                 // 11
+  | "TouchSouth"                // 12
+  | "TouchWest"                 // 13
+  | "PopulationDensity"         // 14
+  | "Mass"                      // 15
+  | "PreyDistance"              // 16
+  | "PreyNorth"                 // 17
+  | "PreyEast"                  // 18
+  | "PreySouth"                 // 19
+  | "PreyWest"                  // 20
+  | "PredatorProximity"         // 21
+  | "PreyProximity"             // 22
+  | "Threat"                    // 23
+  | "Radiation"                 // 24
+  | "PredatorNorth"             // 25
+  | "PredatorEast"              // 26
+  | "PredatorSouth"             // 27
+  | "PredatorWest";             // 28
 
 export type Sensor = {
   name: SensorName;
@@ -184,13 +200,6 @@ export default class CreatureSensors {
       compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
-    Pain: {
-      name: "Pain",
-      enabled: false,
-      neuronCount: 1,
-      compatibleGenus: ["plant", "animal"],
-      mainGenus: null,
-    },
     PopulationDensity: {
       name: "PopulationDensity",
       enabled: false,
@@ -245,16 +254,10 @@ export default class CreatureSensors {
       mainGenus: null,
     },
 
-    PredatorDistance: {
-      name: "PredatorDistance",
-      enabled: false,   // not implemented yet: calculateOutputs pushes no value
-      neuronCount: 1,
-      compatibleGenus: ["animal"],
-      mainGenus: null,
-    },
-    PredatorDirection: {
-      name: "PredatorDirection",
-      enabled: false,   // not implemented yet: calculateOutputs pushes no value
+    // how close the closest predator is: 1 next to it, 0 without one (PredatorDistance until format 7)
+    PredatorProximity: {
+      name: "PredatorProximity",
+      enabled: false,
       neuronCount: 1,
       compatibleGenus: ["animal"],
       mainGenus: null,
@@ -280,6 +283,35 @@ export default class CreatureSensors {
       enabled: false,
       neuronCount: 1,
       compatibleGenus: ["plant", "animal"],
+      mainGenus: null,
+    },
+    // 1 if the closest predator is in that direction, as the prey direction sensors
+    PredatorNorth: {
+      name: "PredatorNorth",
+      enabled: false,
+      neuronCount: 1,
+      compatibleGenus: ["animal"],
+      mainGenus: null,
+    },
+    PredatorEast: {
+      name: "PredatorEast",
+      enabled: false,
+      neuronCount: 1,
+      compatibleGenus: ["animal"],
+      mainGenus: null,
+    },
+    PredatorSouth: {
+      name: "PredatorSouth",
+      enabled: false,
+      neuronCount: 1,
+      compatibleGenus: ["animal"],
+      mainGenus: null,
+    },
+    PredatorWest: {
+      name: "PredatorWest",
+      enabled: false,
+      neuronCount: 1,
+      compatibleGenus: ["animal"],
       mainGenus: null,
     },
   };
@@ -393,6 +425,11 @@ export default class CreatureSensors {
     return this.readsSensors(connections, preySensorNames);
   }
 
+  // whether one of the connections reads a predator sensor
+  readsPredatorSensors(connections: Connection[]): boolean {
+    return this.readsSensors(connections, predatorSensorNames);
+  }
+
   // whether one of the connections reads the Threat sensor
   readsThreatSensor(connections: Connection[]): boolean {
     return this.readsSensors(connections, ["Threat"]);
@@ -413,8 +450,8 @@ export default class CreatureSensors {
   }
 
   // The values of all the enabled sensors, one per enabled sensor in table order.
-  // needPrey false skips the prey search and needRandom false the draw of the Random sensor:
-  // those sensors are set to 0
+  // needPrey false skips the prey and predator searches and needRandom false the draw of the
+  // Random sensor: those sensors are set to 0
   calculateOutputs(creature: Creature, needPrey: boolean = true, needRandom: boolean = true): number[] {
     // not used by the step: it reads the flags again, which tests change directly
     this.updateCodes();
@@ -422,7 +459,7 @@ export default class CreatureSensors {
     for (let id = 0; id < this.enabledCodes.length; id++) {
       const code = this.enabledCodes[id];
       if (!needRandom && code === SensorCode.Random) continue;
-      if (!needPrey && isPreyCode(code)) continue;
+      if (!needPrey && (isPreyCode(code) || isPredatorCode(code))) continue;
       ids.push(id);
     }
     const values: number[] = Array(this.enabledCodes.length).fill(0);
@@ -455,6 +492,24 @@ export default class CreatureSensors {
       creature, CreatureSensors.classifyPrey);
   }
 
+  // 1 if candidate can eat creature now, 0 otherwise: the predator side of classifyThreat
+  static classifyPredator(creature: Creature, candidate: Creature): number {
+    return candidate._attack.canEat(creature) ? 1 : 0;
+  }
+
+  // the closest predator, or null: the search the predator sensors share. A predator is a creature
+  // that can eat this one now, with the Attack rules, as for the Threat sensor. Only animals eat, so
+  // it looks at animals only, within its own radius (brain.detectRadius); a creature whose trophic
+  // level nobody eats does not search
+  static searchPredator(creature: Creature): DetectedCreature | null {
+    if (!hasPredators(creature._trophicLevel)) {
+      lastSearch.cellsRead = 0;
+      return null;
+    }
+    return detectClosestClassified(creature.generations.grid, creature.position, 0, creature.brain.detectRadius,
+      creature, CreatureSensors.classifyPredator);
+  }
+
   // 1 if candidate can eat creature, -1 if creature can eat candidate, 0 otherwise. Both can be
   // true only with ATTACK_MIN_PREY_MASS_FACTOR below 2 (similar masses): the danger counts, so 1
   static classifyThreat(creature: Creature, candidate: Creature): number {
@@ -473,17 +528,21 @@ export default class CreatureSensors {
   }
 
   // Writes the value of the sensors in ids (enabled ids, ascending) at their id in values and
-  // leaves the other values as they are. Only Random draws a number and only the prey sensors
-  // search the prey (once for all of them), so a brain computes only the sensors it reads.
-  // sensedPrey is the result of a search already made in this step (null: no prey); undefined
-  // searches here if a prey sensor needs it. sensedThreat is the same for the Threat sensor
+  // leaves the other values as they are. Only Random draws a number, only the prey sensors
+  // search the prey and only the predator sensors the predator (once for all of them), so a brain
+  // computes only the sensors it reads. sensedPrey is the result of a search already made in this
+  // step (null: no prey); undefined searches here if a prey sensor needs it. sensedThreat and
+  // sensedPredator are the same for the Threat sensor and the predator sensors
   writeOutputs(creature: Creature, ids: number[], values: number[],
-      sensedPrey?: DetectedCreature | null, sensedThreat?: ClassifiedCreature | null): void {
+      sensedPrey?: DetectedCreature | null, sensedThreat?: ClassifiedCreature | null,
+      sensedPredator?: DetectedCreature | null): void {
     const codes = this.enabledCodes;
     const position = creature.position;
     const worldSize = creature.generations.grid.size;
     let preySearched = sensedPrey !== undefined;
     let prey: DetectedCreature | null = sensedPrey ?? null;
+    let predatorSearched = sensedPredator !== undefined;
+    let predator: DetectedCreature | null = sensedPredator ?? null;
 
     for (let k = 0; k < ids.length; k++) {
       const id = ids[k];
@@ -521,6 +580,37 @@ export default class CreatureSensors {
           }
           default:  // PreyWest
             value = prey && prey.position[0] < position[0] ? 1 : 0;
+        }
+        values[id] = value;
+        continue;
+      }
+
+      if (isPredatorCode(code)) {
+        if (!predatorSearched) {
+          predator = CreatureSensors.searchPredator(creature);
+          predatorSearched = true;
+        }
+        switch (code) {
+          case SensorCode.PredatorProximity:
+            // 1 for a neighbour, falling to 1 / DETECT_RADIUS at its edge; 0 without predator
+            if (predator) {
+              const radius = CreatureSensors.maxDetectRadius(creature);
+              value = (radius + 1 - predator.distance) / radius;
+            } else {
+              value = 0;
+            }
+            break;
+          case SensorCode.PredatorNorth:
+            value = predator && predator.position[1] < position[1] ? 1 : 0;
+            break;
+          case SensorCode.PredatorEast:
+            value = predator && predator.position[0] > position[0] ? 1 : 0;
+            break;
+          case SensorCode.PredatorSouth:
+            value = predator && predator.position[1] > position[1] ? 1 : 0;
+            break;
+          default:  // PredatorWest
+            value = predator && predator.position[0] < position[0] ? 1 : 0;
         }
         values[id] = value;
         continue;
@@ -576,9 +666,6 @@ export default class CreatureSensors {
         case SensorCode.TouchWest:
           value = position[0] - 1 >= 0 ? touchValue(creature, position[0] - 1, position[1]) : 1.0;
           break;
-        case SensorCode.Pain:
-          value = (100 - creature.health) / 100;
-          break;
         case SensorCode.PopulationDensity: {
           let populationCount = 0;
           for (let tileIndex = 0; tileIndex < adjacentTilesLookup.length; tileIndex++) {
@@ -613,8 +700,7 @@ export default class CreatureSensors {
           break;
         }
         default:
-          // PredatorDistance and PredatorDirection are not implemented: a connection that reads
-          // them gets no value and the brain computes NaN, as before (see docs/known-issues.md)
+          // every sensor has a case: a new one without it would read NaN
           value = NaN;
       }
       values[id] = value;

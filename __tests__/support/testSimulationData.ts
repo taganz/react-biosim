@@ -46,7 +46,7 @@ export const TEST_SIMULATION_DATA : SimulationData = {
     enabledSensors: [
       "HorizontalPosition", "VerticalPosition", "Age", "Oscillator", "Random",
       "HorizontalSpeed", "VerticalSpeed", "HorizontalBorderDistance", "VerticalBorderDistance", "BorderDistance",
-      "TouchNorth", "TouchEast", "TouchSouth", "TouchWest", "Pain", "PopulationDensity", "Mass",
+      "TouchNorth", "TouchEast", "TouchSouth", "TouchWest", "PopulationDensity", "Mass",
       "PreyDistance", "PreyNorth", "PreyEast", "PreySouth", "PreyWest",
       // PredatorDistance and PredatorDirection are not implemented yet
     ],

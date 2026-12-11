@@ -38,7 +38,6 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
       , "TouchEast"                 // 11
       , "TouchSouth"                 // 12
       , "TouchWest"                 // 13
-      , "Pain"                  // 14
       , "PopulationDensity"     // 15
       , "Mass"                  // 16
       , "PreyDistance"          // 17
@@ -46,8 +45,7 @@ describe('CreatureSensors - Prey and Predator sensors', () => {
       , "PreyEast"      // 19
       , "PreySouth"     // 20
       , "PreyWest"      // 21
-      , "PredatorDistance" // 22   
-      , "PredatorDirection"  // 23
+      , "PredatorProximity"   
     ];
 
     beforeEach(() => {

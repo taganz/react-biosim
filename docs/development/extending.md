@@ -27,7 +27,7 @@ Sensors live in [CreatureSensors.ts](../../simulation/creature/brain/CreatureSen
      break;
    ```
 
-`writeOutputs()` writes each sensor at its id, its position among the enabled sensors in the order of the `data` table, and computes only the sensors the brain reads (`CreatureBrain.sensorIds`). The network reads inputs by id, so `SensorCode` must follow the order of `data`. A sensor with no `case` gets `NaN`: this is the bug behind `PredatorDistance` and `PredatorDirection` (see [known issues](../reference/sensors-and-actions.md#known-issues)). A sensor that draws random numbers must draw them only in its `case`, so that brains that do not read it leave the random sequence alone.
+`writeOutputs()` writes each sensor at its id, its position among the enabled sensors in the order of the `data` table, and computes only the sensors the brain reads (`CreatureBrain.sensorIds`). The network reads inputs by id, so `SensorCode` must follow the order of `data`. A sensor with no `case` gets `NaN`, so every sensor needs one. A sensor that draws random numbers must draw them only in its `case`, so that brains that do not read it leave the random sequence alone.
 
 Add the sensor **at the end** of `data`. Inserting it in the middle changes the position of the sensors after it. Saved genomes then point to different sensors, but only in simulations where the new sensor is enabled.
 

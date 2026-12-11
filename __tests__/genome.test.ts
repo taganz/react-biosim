@@ -33,7 +33,6 @@ describe('genome test', () => {
     , "TouchEast"                 // 11
     , "TouchSouth"                 // 12
     , "TouchWest"                 // 13
-    , "Pain"                  // 14
     , "PopulationDensity"     // 15
     , "Mass"                  // 16
     , "PreyDistance"          // 17
@@ -41,8 +40,7 @@ describe('genome test', () => {
     , "PreyEast"      // 19
     , "PreySouth"     // 20
     , "PreyWest"      // 21
-    , "PredatorDistance" // 22   
-    , "PredatorDirection"  // 23
+    , "PredatorProximity"   
   ];
   const allActions : ActionName[] = [
     "MoveNorth",        // 0

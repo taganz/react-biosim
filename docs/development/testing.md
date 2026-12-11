@@ -17,7 +17,7 @@ Everything is in [__tests__/](../../__tests__/) and tests the engine. There are 
 | Area | Files |
 |---|---|
 | Genome and brain | `genome`, `brain`, `networkInfluence`, `genomeEditing` (the editor of the Lab), `labSpecies` (Lab species, saving them), `placeCreature` (placing creatures on the world) |
-| Creatures | `creature`, `CreatureActions`, `CreatureSensors`, `CreatureSensorsPreyPredator`, `CreatureGenus`, `CreatureMass`, `CreaturePhenotype` |
+| Creatures | `creature`, `CreatureActions`, `CreatureSensors`, `CreatureSensorsPreyPredator`, `PredatorSensors`, `CreatureGenus`, `CreatureMass`, `CreaturePhenotype` |
 | Generations | `population`, `selection`, `selectGenusBased` |
 | World | `grid`, `GridDetect`, `WorldWater`, `WorldControllerLoop` |
 | Save format | `serialization` |

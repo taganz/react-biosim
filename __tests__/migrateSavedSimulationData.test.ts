@@ -6,6 +6,8 @@ import deserializeSimulationData, { serializeSetup, serializeSimulationData } fr
 import { loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { encodeGene } from "@/simulation/creature/brain/genomeEditing";
+import { NeuronType } from "@/simulation/creature/brain/Neuron";
 
 /* files of every version load through migrateSavedSimulationData() */
 
@@ -294,6 +296,69 @@ describe("save format migration", () => {
     }).worldControllerData as any;
     expect(data.SENSOR_COSTS).toEqual({});
     expect(data.ACTION_COSTS).toEqual({});
+  });
+
+  test("version 6 files with Pain drop it and their genes keep reading the same sensors", () => {
+    const gene = (sourceId: number, weight: number) => encodeGene({
+      sourceType: NeuronType.SENSOR, sourceId, sinkType: NeuronType.ACTION, sinkId: 0, weight,
+    });
+    // enabled in the version 6 table order: Age 0, TouchWest 1, Pain 2, Mass 3
+    const sensors = ["Age", "TouchWest", "Pain", "Mass"];
+    const genes = [gene(0, 1), gene(2, 2), gene(3, 3), gene(13, -1)];
+    const file = {
+      ...current,
+      version: 6,
+      constants: { ...current.constants, POPULATION_DEFAULT_SPECIES: [{ name: "a", genome: genes }] },
+      worldGenerationsData: { ...current.worldGenerationsData, enabledSensors: sensors, plantGenes: genes },
+      worldControllerData: { ...current.worldControllerData, SENSOR_COSTS: { Pain: 1, Mass: 2 } },
+      startGenomes: [{ genes, count: 1 }],
+    } as unknown as SavedSimulationData;
+    const migrated = migrateSavedSimulationData(file);
+    // the Pain gene goes; Mass moves from 3 to 2; TouchWest at 13 still decodes to 1 of 3 and is kept
+    const expected = [gene(0, 1), gene(2, 3), gene(13, -1)];
+    expect(migrated.version).toBe(SAVE_FORMAT_VERSION);
+    expect(migrated.worldGenerationsData.enabledSensors).toEqual(["Age", "TouchWest", "Mass"]);
+    expect(migrated.worldGenerationsData.plantGenes).toEqual(expected);
+    expect(migrated.startGenomes?.[0].genes).toEqual(expected);
+    expect(migrated.constants.POPULATION_DEFAULT_SPECIES[0].genome).toEqual(expected);
+    expect(migrated.worldControllerData.SENSOR_COSTS).toEqual({ Mass: 2 });
+  });
+
+  test("version 6 files drop PredatorDirection and PredatorDistance becomes PredatorProximity", () => {
+    const gene = (sourceId: number, weight: number) => encodeGene({
+      sourceType: NeuronType.SENSOR, sourceId, sinkType: NeuronType.ACTION, sinkId: 0, weight,
+    });
+    // enabled in the version 6 table order: Mass 0, PredatorDistance 1, PredatorDirection 2, Threat 3
+    const sensors = ["Mass", "PredatorDistance", "PredatorDirection", "Threat"];
+    const genes = [gene(0, 1), gene(1, 2), gene(2, 3), gene(3, -1)];
+    const file = {
+      ...current,
+      version: 6,
+      worldGenerationsData: { ...current.worldGenerationsData, enabledSensors: sensors, plantGenes: genes },
+      worldControllerData: { ...current.worldControllerData, SENSOR_COSTS: { PredatorDistance: 1, PredatorDirection: 2 } },
+    } as unknown as SavedSimulationData;
+    const migrated = migrateSavedSimulationData(file);
+    expect(migrated.worldGenerationsData.enabledSensors).toEqual(["Mass", "PredatorProximity", "Threat"]);
+    expect(migrated.worldGenerationsData.plantGenes).toEqual([gene(0, 1), gene(1, 2), gene(2, -1)]);
+    expect(migrated.worldControllerData.SENSOR_COSTS).toEqual({ PredatorProximity: 1 });
+  });
+
+  test("version 6 files with PredatorDistance only keep their genes under the new name", () => {
+    const file = {
+      ...current,
+      version: 6,
+      worldGenerationsData: { ...current.worldGenerationsData, enabledSensors: ["Age", "PredatorDistance"] },
+    } as unknown as SavedSimulationData;
+    const migrated = migrateSavedSimulationData(file);
+    expect(migrated.worldGenerationsData.enabledSensors).toEqual(["Age", "PredatorProximity"]);
+    expect(migrated.worldGenerationsData.plantGenes).toEqual(current.worldGenerationsData.plantGenes);
+  });
+
+  test("version 6 files without Pain keep their genes", () => {
+    const file = { ...current, version: 6 } as SavedSimulationData;
+    const migrated = migrateSavedSimulationData(file);
+    expect(migrated.worldGenerationsData).toEqual(current.worldGenerationsData);
+    expect(migrated.version).toBe(SAVE_FORMAT_VERSION);
   });
 
   // the scenarios users see first
