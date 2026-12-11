@@ -106,6 +106,7 @@ Version 1 files are changed like this:
 - Files without `simulationType` or `maxAge` load as generational runs with a maximum age of 1000. A file with the removed `ContinuousPopulation` or `ContinuousSelection` loads as a continuous run, with *Random Fixed Genera* and *Inside Reproduction Area* in their place.
 - The removed `ATTACK_MULTIPLE_MASS_AT_BIRTH` and `MASS_COST_PER_EXECUTE_ACTION` are dropped. A missing `ACTION_ATTACK_OFFSET` takes `ACTION_REPRODUCTION_OFFSET`, and a missing `MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY` takes `MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE`.
 - The constants of the old event logger (`LOG_ENABLED`, `LOG_LEVEL`, `LOG_CREATURE_ID`, `LOG_STEP_TOTALS`, `LOG_EVENTLOGGER_MAX_EVENTS`, `LOG_ALLOWED_EVENTS`) are dropped from files of any version (see `migrateLogConstants`).
+- `DETECT_RADIUS_PLANTS`, the old radius for plants, is dropped from files of any version, and `DETECT_RADIUS` keeps the larger of the two (see `withOneDetectRadius`). The headless runner does the same with its base file and its overrides.
 - The oldest files, from before metabolism and water, have no `constants` and no `waterData`, and keep `worldObjects` (and `waterFirstRainPerCell`) inside `worldControllerData`. Those are moved to their place, and any missing `constants`, water or `worldControllerData` setting takes the startup value.
 
 Version 2 files are changed like this (version 1 files go through both steps):

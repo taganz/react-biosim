@@ -178,6 +178,9 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           <Field label="Stamina">
             {`${creature.brain.stamina.toFixed(2)} (thought in ${creature.thinkCount} of ${creature._age} steps)`}
           </Field>
+          <Field label="Detect radius">
+            {`${creature.brain.detectRadius} of ${creature.generations.worldController.simData.constants.DETECT_RADIUS} cells`}
+          </Field>
           <Field label="Strongest action">
             {strongestAction >= 0
               ? `${actionLabels[strongestAction] ?? `Action ${strongestAction}`} ${formatWeight(network.outputs[strongestAction])}`

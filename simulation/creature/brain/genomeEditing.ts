@@ -24,7 +24,7 @@ export type EditorContext = {
   sensors: CreatureSensors;
   actions: CreatureActions;
   counts: GeneCounts;
-  /** enabled ids of the trait actions (Stamina, BirthMass), -1 when not enabled */
+  /** enabled ids of the trait actions (Stamina, BirthMass, DetectRadius), -1 when not enabled */
   traitIds: TraitIds;
   sensorLabels: string[];
   actionLabels: string[];
@@ -62,8 +62,9 @@ export function editorContext(data: {
  * - pruned: the engine deletes it when it builds the brain (its neuron has no way to an action);
  * - stamina: it drives the Stamina action, which is not a connection. Only the first one counts.
  * - birthMass: it drives the BirthMass action, which is not a connection. Only the first one counts.
+ * - detectRadius: it drives the DetectRadius action, which is not a connection. Only the first one counts.
  */
-export type GeneRole = "connection" | "pruned" | "stamina" | "birthMass";
+export type GeneRole = "connection" | "pruned" | "stamina" | "birthMass" | "detectRadius";
 
 export type GeneRow = {
   index: number;
@@ -85,11 +86,13 @@ export function describeGenome(genes: readonly Gene[], context: EditorContext): 
   const kept = new Set(built.connectionGeneIndexes);
   const stamina = new Set(built.traits.Stamina.geneIndexes);
   const birthMass = new Set(built.traits.BirthMass.geneIndexes);
+  const detectRadius = new Set(built.traits.DetectRadius.geneIndexes);
   const rows = genes.map((gene, index) => ({
     index,
     gene,
     connection: decodeGene(gene, context.counts),
     role: (stamina.has(index) ? "stamina" : birthMass.has(index) ? "birthMass"
+      : detectRadius.has(index) ? "detectRadius"
       : kept.has(index) ? "connection" : "pruned") as GeneRole,
   }));
   return {
@@ -116,7 +119,8 @@ export function genusOfGenes(genes: readonly Gene[], context: EditorContext): Ge
 
 /** mass spent each step the brain runs, as CreatureBrain computes it */
 export function thinkCost(built: BuiltNetwork, context: EditorContext,
-    costs: { SENSOR_COSTS?: Record<string, number>; ACTION_COSTS?: Record<string, number> }): number {
+    costs: { SENSOR_COSTS?: Record<string, number>; ACTION_COSTS?: Record<string, number>;
+      THINK_COST_PER_CONNECTION?: number }): number {
   const sensorIds = new Set<number>();
   const actionIds = new Set<number>();
   for (const connection of built.network.connections) {
@@ -126,6 +130,7 @@ export function thinkCost(built: BuiltNetwork, context: EditorContext,
   let cost = 0;
   for (const id of sensorIds) cost += costs.SENSOR_COSTS?.[context.sensors.enabledSensors[id]] ?? 0;
   for (const id of actionIds) cost += costs.ACTION_COSTS?.[context.actions.enabledActions[id]] ?? 0;
+  cost += Math.max(0, costs.THINK_COST_PER_CONNECTION ?? 0) * built.network.connections.length;
   return cost;
 }
 
@@ -174,9 +179,9 @@ export function addGene(genes: readonly Gene[], connection: ConnectionType): Gen
 }
 
 /**
- * The genome with a gene of a trait action (Stamina, BirthMass) at the end, as the simulation adds
- * a missing one (from sensor 0, which is not used). Weight 0 by default: stamina 0.5, or the birth
- * mass of the genus. null when the action is not enabled or a gene already drives it.
+ * The genome with a gene of a trait action (Stamina, BirthMass, DetectRadius) at the end, as the
+ * simulation adds a missing one (from sensor 0, which is not used). Weight 0 by default: stamina 0.5,
+ * the birth mass of the genus, or a radius halfway between 1 and DETECT_RADIUS. null when the action is not enabled or a gene already drives it.
  */
 export function addTraitGene(genes: readonly Gene[], context: EditorContext, trait: TraitName, weight = 0): Gene[] | null {
   const id = context.traitIds[trait];

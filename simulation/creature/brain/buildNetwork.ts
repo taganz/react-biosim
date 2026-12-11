@@ -35,12 +35,12 @@ export function decodeGene(gene: Gene, counts: GeneCounts): ConnectionType {
  * Actions whose genes are not connections but traits read once at birth: the weight of the
  * first gene that drives one gives its value (see CreatureBrain). Always in this order
  */
-export type TraitName = "Stamina" | "BirthMass";
-export const TRAIT_NAMES: readonly TraitName[] = ["Stamina", "BirthMass"];
+export type TraitName = "Stamina" | "BirthMass" | "DetectRadius";
+export const TRAIT_NAMES: readonly TraitName[] = ["Stamina", "BirthMass", "DetectRadius"];
 export const isTraitAction = (name: string): boolean => (TRAIT_NAMES as readonly string[]).includes(name);
 /** the enabled id of each trait action, -1 when it is not enabled */
 export type TraitIds = Record<TraitName, number>;
-export const NO_TRAITS: TraitIds = { Stamina: -1, BirthMass: -1 };
+export const NO_TRAITS: TraitIds = { Stamina: -1, BirthMass: -1, DetectRadius: -1 };
 export type TraitGenes = {
   /** weight of the first gene that drives the trait, null if there is none */
   weight: number | null;
@@ -60,7 +60,7 @@ export type BuiltNetwork = {
 
 /**
  * The network a genome builds, as a creature builds its brain at birth: genes become
- * connections, the genes of trait actions (Stamina, BirthMass) are left out, neurons without
+ * connections, the genes of trait actions (Stamina, BirthMass, DetectRadius) are left out, neurons without
  * outputs (or that only feed themselves) are deleted with their inputs, and the neurons left
  * are renumbered from 0. traitIds are the enabled ids of the trait actions (-1: not enabled).
  */
@@ -72,12 +72,14 @@ export function buildNetworkFromGenes(genes: readonly Gene[], counts: GeneCounts
   const traits: Record<TraitName, TraitGenes> = {
     Stamina: { weight: null, geneIndexes: [] },
     BirthMass: { weight: null, geneIndexes: [] },
+    DetectRadius: { weight: null, geneIndexes: [] },
   };
   for (let geneIdx = 0; geneIdx < genes.length; geneIdx++) {
     const connection = decodeGene(genes[geneIdx], counts);
     if (connection.sinkType === NeuronType.ACTION) {
       const trait = connection.sinkId === traitIds.Stamina ? traits.Stamina
-        : connection.sinkId === traitIds.BirthMass ? traits.BirthMass : null;
+        : connection.sinkId === traitIds.BirthMass ? traits.BirthMass
+        : connection.sinkId === traitIds.DetectRadius ? traits.DetectRadius : null;
       if (trait) {
         if (trait.weight === null) trait.weight = connection.weight;
         trait.geneIndexes.push(geneIdx);

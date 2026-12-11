@@ -117,6 +117,11 @@ export function detectClosest(grid: Grid, origin: GridPosition, radius: number, 
     return null;
 }
 
+// what the last call of detectClosestClassified did: the cells it read, the measure of its work
+// (it grows with the square of the radius when nothing is found). Read right after the call; a
+// shared object instead of a field of the result, so that a search that finds nothing allocates nothing
+export const lastSearch = { cellsRead: 0 };
+
 export interface ClassifiedCreature extends DetectedCreature {
     // what classify returned for it, never 0
     value: number;
@@ -129,6 +134,7 @@ export interface ClassifiedCreature extends DetectedCreature {
 // need no closure per search
 export function detectClosestClassified(grid: Grid, origin: GridPosition, plantRadius: number, animalRadius: number,
         searcher: Creature, classify: (searcher: Creature, creature: Creature) => number): ClassifiedCreature | null {
+    lastSearch.cellsRead = 0;
     const absPlantRadius = Math.abs(plantRadius);
     const absAnimalRadius = Math.abs(animalRadius);
     const absRadius = Math.max(absPlantRadius, absAnimalRadius);
@@ -156,6 +162,7 @@ export function detectClosestClassified(grid: Grid, origin: GridPosition, plantR
             const step = side ? 1 : 2 * distance;
             for (let j = side ? fromY : y0 - distance; j <= toY; j += step) {
                 if (j < fromY) continue;
+                lastSearch.cellsRead++;
                 const creature = grid.cell(i, j).creature;
                 if (creature == null) continue;
                 if (!(plantsIn && animalsIn)) {

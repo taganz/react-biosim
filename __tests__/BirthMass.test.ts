@@ -167,7 +167,7 @@ describe("BirthMass", () => {
     const world = makeWorld(["BirthMass"], true);
     const creature = world.generations.newCreature([1, 1], true, new Genome([
       geneTo(world, "Reproduction", 1), geneTo(world, "MoveEast", 1), geneTo(world, "BirthMass", 1)]));
-    expect(creature._mass.genes).toEqual({ primary: 1, stamina: 0, birthMass: 1, other: 1 });
+    expect(creature._mass.genes).toEqual({ primary: 1, stamina: 0, birthMass: 1, detectRadius: 0, other: 1 });
     expect(creature._mass._basalConsumption).toBeCloseTo(0.01 + 0.04);
   });
 

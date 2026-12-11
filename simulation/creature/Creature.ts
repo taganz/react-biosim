@@ -236,8 +236,11 @@ export default class Creature {
       this.urgeToMove[1] = 0;
       this.brain.step();
       this.thinkCount++;
-      // an attack can leave it without mass
-      if (!this.isAlive) return;
+      // the searches or an attack can leave it without mass (die() keeps the cause of an attack)
+      if (!this.isAlive) {
+        this.die("basalConsumption");
+        return;
+      }
     }
 
     // Calculate probability of movement

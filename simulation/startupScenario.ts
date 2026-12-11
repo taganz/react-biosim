@@ -78,6 +78,9 @@ const startupScenarioWorldControllerData : WorldControllerData = {
           MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY : 0.01,   // the first Reproduction gene and, in plants, the first Photosynthesis gene
           SENSOR_COSTS : {},   // in every step the brain runs, for each sensor it reads
           ACTION_COSTS : {},   // and for each action it is connected to
+          THINK_COST_PER_CONNECTION : 0.002,   // and for each connection of its network
+          SEARCH_COST_PER_CELL : 0.0001,   // each cell its searches read: up to 440 with DETECT_RADIUS 10, about one gene
+          DETECT_RADIUS_MUTATION_STEP : 0.5,   // with the DetectRadius action: cells, before rounding
 
           STAMINA_DEFAULT : 1,   // a genome without a Stamina gene thinks every step
           STAMINA_MIN : 0.05,

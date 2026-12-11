@@ -96,11 +96,14 @@ describe("save format migration", () => {
     expect(data.MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY).toBe(0.07);
   });
 
-  test("files without DETECT_RADIUS_PLANTS detect plants within their DETECT_RADIUS", () => {
-    const { DETECT_RADIUS_PLANTS, ...constants } = { ...current.constants, DETECT_RADIUS: 4 };
-    expect(migrateSavedSimulationData({ ...current, constants }).constants.DETECT_RADIUS_PLANTS).toBe(4);
-    const withBoth = { ...current, constants: { ...constants, DETECT_RADIUS_PLANTS: 7 } };
-    expect(migrateSavedSimulationData(withBoth).constants.DETECT_RADIUS_PLANTS).toBe(7);
+  test("DETECT_RADIUS_PLANTS joins DETECT_RADIUS, which keeps the larger of the two", () => {
+    const constants = { ...current.constants, DETECT_RADIUS: 4 };
+    expect(migrateSavedSimulationData({ ...current, constants }).constants.DETECT_RADIUS).toBe(4);
+    const larger = migrateSavedSimulationData({ ...current, constants: { ...constants, DETECT_RADIUS_PLANTS: 7 } as any }).constants;
+    expect(larger.DETECT_RADIUS).toBe(7);
+    expect("DETECT_RADIUS_PLANTS" in larger).toBe(false);
+    const smaller = migrateSavedSimulationData({ ...current, constants: { ...constants, DETECT_RADIUS_PLANTS: 3 } as any }).constants;
+    expect(smaller.DETECT_RADIUS).toBe(4);
   });
 
   test("MASS_WATER_TO_MASS_PER_STEP loads as PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP", () => {

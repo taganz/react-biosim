@@ -33,6 +33,8 @@ interface Props {
   context: EditorContext;
   /** the settings stamina, birth mass and the think cost are read with */
   controller: SavedSimulationData["worldControllerData"];
+  /** DETECT_RADIUS, the largest radius a DetectRadius gene gives */
+  maxDetectRadius: number;
   maxGenomeSize?: number;
   /** what Revert goes back to */
   revertTitle?: string;
@@ -61,13 +63,17 @@ const ROLE_LABELS: Record<GeneRow["role"], { text: string; title: string }> = {
   pruned: { text: "pruned", title: "The engine deletes it when it builds the brain: its neuron has no way to an action" },
   stamina: { text: "stamina", title: "Drives the Stamina action: its weight gives the share of steps in which the brain runs" },
   birthMass: { text: "birth mass", title: "Drives the BirthMass action: its weight multiplies the birth mass of plants or animals, and makes an animal large from ANIMAL_LARGE_BIRTH_FACTOR" },
+  detectRadius: { text: "detect radius", title: "Drives the DetectRadius action: its weight gives the radius of the searches, from 1 cell to DETECT_RADIUS" },
 };
 
 // the genes of trait actions are not connections: they have no source and are only edited by their weight
-const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "birthMass";
+const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "birthMass" || role === "detectRadius";
+const TRAIT_ROLE_ACTIONS: Partial<Record<GeneRow["role"], string>> = {
+  stamina: "Stamina", birthMass: "BirthMass", detectRadius: "DetectRadius",
+};
 
 export default function GenomeEditor({
-  title, copyKey, creatures = 0, speciesId, genes, context, controller, maxGenomeSize,
+  title, copyKey, creatures = 0, speciesId, genes, context, controller, maxDetectRadius, maxGenomeSize,
   revertTitle = "Back to the first genes", pasteSource = "the scenario", translatePasted = (pasted) => pasted,
   edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson,
 }: Props) {
@@ -78,9 +84,9 @@ export default function GenomeEditor({
   const neuronIds = [...Array(counts.maxNeurons).keys()];
   const sensorOptions = sensorLabels.map((label, id) => ({ key: `s${id}`, label }));
   const neuronOptions = neuronIds.map((id) => ({ key: `n${id}`, label: `N${id}` }));
-  // Stamina and BirthMass are not connections: their genes are only edited by their weight
+  // Stamina, BirthMass and DetectRadius are not connections: their genes are only edited by their weight
   const actionOptions = actionLabels.map((label, id) => ({ key: `a${id}`, label }))
-    .filter((_, id) => id !== traitIds.Stamina && id !== traitIds.BirthMass);
+    .filter((_, id) => id !== traitIds.Stamina && id !== traitIds.BirthMass && id !== traitIds.DetectRadius);
   const canUseSensors = sensorOptions.length > 0;
   const canUseActions = actionOptions.length > 0;
 
@@ -117,6 +123,10 @@ export default function GenomeEditor({
   const birthMassRows = view.rows.filter((row) => row.role === "birthMass");
   const birthMassFactor = traitIds.BirthMass >= 0
     ? CreatureBrain.birthMassFactorFromWeight(view.built.traits.BirthMass.weight, controller)
+    : undefined;
+  const detectRadiusRows = view.rows.filter((row) => row.role === "detectRadius");
+  const detectRadius = traitIds.DetectRadius >= 0
+    ? CreatureBrain.detectRadiusFromWeight(view.built.traits.DetectRadius.weight, maxDetectRadius)
     : undefined;
   const genusBirthMass = isAnimal(view.genus) ? controller.MASS_AT_BIRTH_ATTACK_PLANT : controller.MASS_AT_BIRTH_PLANT;
   const pruned = view.rows.filter((row) => row.role === "pruned").length;
@@ -159,6 +169,7 @@ export default function GenomeEditor({
           {pruned > 0 && ` · ${pruned} pruned gene${pruned === 1 ? "" : "s"}`}
           {stamina !== undefined && ` · stamina ${stamina.toFixed(2)}`}
           {birthMassFactor !== undefined && ` · birth mass ${(genusBirthMass * birthMassFactor).toPrecision(3)} (×${birthMassFactor.toFixed(2)})`}
+          {detectRadius !== undefined && ` · detect radius ${detectRadius} of ${CreatureBrain.maxDetectRadius(maxDetectRadius)}`}
           {cost > 0 && ` · think cost ${cost.toPrecision(3)} per step`}
           {speciesId && <span className="ml-2 font-mono text-xs" title="Species id in the file">{speciesId}</span>}
         </p>
@@ -251,7 +262,7 @@ export default function GenomeEditor({
                     )}
                   </td>
                   <td className="p-1">
-                    {row.role === "stamina" ? "Stamina" : row.role === "birthMass" ? "BirthMass" : (
+                    {TRAIT_ROLE_ACTIONS[row.role] ?? (
                       <EndpointSelect
                         label={`To, gene ${row.index + 1}`}
                         value={sinkKey(row.connection)}
@@ -278,6 +289,7 @@ export default function GenomeEditor({
                       {ROLE_LABELS[row.role].text}
                       {row.role === "stamina" && staminaRows[0] !== row && " (ignored)"}
                       {row.role === "birthMass" && birthMassRows[0] !== row && " (ignored)"}
+                      {row.role === "detectRadius" && detectRadiusRows[0] !== row && " (ignored)"}
                     </span>
                   </td>
                   <td className="p-1 font-mono text-xs">{geneToHex(row.gene)}</td>
@@ -295,7 +307,8 @@ export default function GenomeEditor({
             </tbody>
           </table>
         </div>
-        {((traitIds.Stamina >= 0 && staminaRows.length === 0) || (traitIds.BirthMass >= 0 && birthMassRows.length === 0)) && (
+        {((traitIds.Stamina >= 0 && staminaRows.length === 0) || (traitIds.BirthMass >= 0 && birthMassRows.length === 0)
+            || (traitIds.DetectRadius >= 0 && detectRadiusRows.length === 0)) && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {traitIds.Stamina >= 0 && staminaRows.length === 0 && (
               <Button
@@ -313,6 +326,16 @@ export default function GenomeEditor({
                 onClick={() => change(addTraitGene(genes, context, "BirthMass"))}
               >
                 Add BirthMass gene
+              </Button>
+            )}
+            {traitIds.DetectRadius >= 0 && detectRadiusRows.length === 0 && (
+              <Button
+                variant="primary"
+                title="Add the DetectRadius gene with the radius DETECT_RADIUS, the one it has without the gene; then edit its weight in the table"
+                onClick={() => change(addTraitGene(genes, context, "DetectRadius",
+                  CreatureBrain.detectRadiusWeight(maxDetectRadius, maxDetectRadius)))}
+              >
+                Add DetectRadius gene
               </Button>
             )}
             <span className="text-xs">Without it, the simulation adds one when the creatures are born.</span>

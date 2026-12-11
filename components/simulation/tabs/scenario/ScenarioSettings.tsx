@@ -767,7 +767,7 @@ export default function ScenarioSettings() {
                 checked={enabledActions.includes(action.name)}
                 onChange={(checked) => handleActionChange(action.name, checked)}
               />
-              {/* the Stamina and BirthMass genes are not connections: they have no cost */}
+              {/* the Stamina, BirthMass and DetectRadius genes are not connections: they have no cost */}
               {enabledActions.includes(action.name) && !isTraitAction(action.name) && (
                 <CostInput
                   value={actionCost(action.name)}

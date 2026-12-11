@@ -9,7 +9,7 @@ import SelectInput from "@/components/global/inputs/SelectInput";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import WorldControllerData, { AssimilationEfficiency } from "@/simulation/world/WorldControllerData";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
-import { BIRTH_MASS_MISSING_VALUES, STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
+import { BIRTH_MASS_MISSING_VALUES, DETECT_RADIUS_MISSING_VALUES, STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
 import { OFFSPRING_MAX_DISTANCE_PERCENT_MISSING, offspringMaxDistance } from "@/simulation/creature/CreaturerReproduction";
 import { ObjectColors } from "@/simulation/world/objects/objectColor";
 import { ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT, KnownTrophicLevel } from "@/simulation/creature/genus";
@@ -21,7 +21,7 @@ import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
 
 type Constants = typeof CONSTANTS_DEFAULT;
 // what the settings missing from older files are worth
-const MISSING_VALUES = { ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
+const MISSING_VALUES = { ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
   BIRTH_VARIATION: BIRTH_VARIATION_MISSING };
 type MassConstant = {
   [K in keyof WorldControllerData]-?: K extends Uppercase<K> ? (NonNullable<WorldControllerData[K]> extends number ? K : never) : never;
@@ -107,8 +107,10 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["MASS_AT_BIRTH_ATTACK_PLANT", 0.1, "Birth mass of an animal."],
       ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 0.1, "Maximum mass, as a multiple of birth mass."],
       ["BIRTH_VARIATION", 0.05, "Each creature's own Maximum age and birth mass are the settings times factors drawn at birth, each between 1 - this and 1 + this, all equally likely (0.2: ±20%). 0: all equal. At most 0.9."],
-      ["MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", 0.01, "Mass spent per step for each gene, except the primary genes and the Stamina and BirthMass genes."],
+      ["MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE", 0.01, "Mass spent per step for each gene, except the primary genes and the Stamina, BirthMass and DetectRadius genes."],
       ["MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY", 0.01, "Mass spent per step for each primary gene (Reproduction, and Photosynthesis in plants)."],
+      ["THINK_COST_PER_CONNECTION", 0.001, "Mass spent for each connection of the brain (after pruning), in every step the brain runs."],
+      ["SEARCH_COST_PER_CELL", 0.0001, "Mass spent for each cell the searches read (prey sensors and MoveToPrey; Threat and FleeOrChase), in every step the brain runs. A search reads up to (2 × radius + 1)² - 1 cells, and stops at the first ring with a match."],
     ],
   },
   {
@@ -125,6 +127,12 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["MASS_AT_BIRTH_GENE_RANGE", 0.5, "With the BirthMass action enabled, the BirthMass gene multiplies the birth mass of plants or animals by a factor from 1 / this to this (weight 0: the birth mass above). 1: the gene changes nothing."],
       ["MASS_AT_BIRTH_MUTATION_STEP", 0.01, "With the BirthMass action enabled, one mutation of the BirthMass gene multiplies or divides the birth mass by up to 1 + this."],
       ["ANIMAL_LARGE_BIRTH_FACTOR", 0.1, "An animal whose BirthMass gene multiplies its birth mass by at least this much is large, otherwise small. Large animals eat only small animals; small ones eat plants. Without the BirthMass action every animal is small."],
+    ],
+  },
+  {
+    title: "Detect radius gene",
+    rows: [
+      ["DETECT_RADIUS_MUTATION_STEP", 0.1, "With the DetectRadius action enabled, the largest change of the radius, in cells before rounding, in one mutation of the DetectRadius gene."],
     ],
   },
   {
@@ -323,18 +331,10 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
               max={1}
             />
           </ConstantRow>
-          <ConstantRow name="DETECT_RADIUS" description="Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect animals.">
+          <ConstantRow name="DETECT_RADIUS" description="Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect creatures. With the DetectRadius action, the largest radius its gene can give.">
             <NumberInput
               value={constants.DETECT_RADIUS}
               onChange={(value) => setConstant("DETECT_RADIUS", value)}
-              integer
-              min={1}
-            />
-          </ConstantRow>
-          <ConstantRow name="DETECT_RADIUS_PLANTS" description="The same for plants.">
-            <NumberInput
-              value={constants.DETECT_RADIUS_PLANTS ?? constants.DETECT_RADIUS}
-              onChange={(value) => setConstant("DETECT_RADIUS_PLANTS", value)}
               integer
               min={1}
             />

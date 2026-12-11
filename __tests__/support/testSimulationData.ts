@@ -28,6 +28,8 @@ export const TEST_SIMULATION_DATA : SimulationData = {
     BIRTH_VARIATION: 0,   // exact birth masses; tests of the variation set it
     MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE: 0,
     MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY: 0,
+    THINK_COST_PER_CONNECTION: 0,
+    SEARCH_COST_PER_CELL: 0,
     MOVE_COST_PER_MASS: 0,
     MOVE_MULTIPLE_MASS_AT_BIRTH: 1,
     simCode: "XXX",

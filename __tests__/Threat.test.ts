@@ -18,7 +18,7 @@ const RADIUS = 5;
 function makeWorld(withBirthMass = false): WorldController {
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
-    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: RADIUS, DETECT_RADIUS_PLANTS: RADIUS },
+    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: RADIUS },
     worldObjects: [],
     worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
     worldGenerationsData: {

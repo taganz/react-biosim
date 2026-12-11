@@ -219,6 +219,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
             )}
             {speciesBrain && <StaminaNote brain={speciesBrain} />}
             {speciesBrain && <BirthMassNote brain={speciesBrain} />}
+            {speciesBrain && <DetectRadiusNote brain={speciesBrain} />}
             {showLive ? (
               <LiveNetworkDiagram
                 creature={liveCreature}
@@ -254,6 +255,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
           </div>
           {speciesBrain && <StaminaNote brain={speciesBrain} />}
           {speciesBrain && <BirthMassNote brain={speciesBrain} />}
+          {speciesBrain && <DetectRadiusNote brain={speciesBrain} />}
 
           <div>
             <strong>Hexadecimal genome:</strong>
@@ -286,6 +288,23 @@ function StaminaNote({ brain }: { brain: CreatureBrain }) {
           ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive Stamina and are ignored`
           : ""})`}
       . The brain runs in this share of the steps. Stamina genes are not part of the network.
+    </p>
+  );
+}
+
+// The DetectRadius gene is not a connection either. Nothing is shown when the DetectRadius action is disabled
+function DetectRadiusNote({ brain }: { brain: CreatureBrain }) {
+  if (!brain.actions.data.DetectRadius.enabled) return null;
+  const [first, ...ignored] = brain.detectRadiusGeneIndexes;
+  return (
+    <p className="text-xs">
+      <strong>Detect radius:</strong> {brain.detectRadius} of {brain.creature.generations.worldController.simData.constants.DETECT_RADIUS} cells (
+      {first === undefined
+        ? "no DetectRadius gene: DETECT_RADIUS"
+        : `gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
+          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive DetectRadius and are ignored`
+          : ""}`}
+      ). DetectRadius genes are not part of the network.
     </p>
   );
 }

@@ -11,7 +11,6 @@ import type { KnownTrophicLevel } from "../creature/genus";
  * without them is not restarted at its first step.
  */
 export type RestartCriterion = "extinct" | "noAnimals" | "noLargeAnimals";
-export const RESTART_CRITERIA: readonly RestartCriterion[] = ["extinct", "noAnimals", "noLargeAnimals"];
 
 /** share of what a creature takes that becomes its own mass: from its cell by photosynthesis, or from its prey */
 export type AssimilationEfficiency = { photosynthesis?: number, prey?: number };
@@ -39,6 +38,14 @@ export default interface WorldControllerData {
      *  connected to. Missing: 0 */
     SENSOR_COSTS? : Partial<Record<SensorName, number>>,
     ACTION_COSTS? : Partial<Record<ActionName, number>>,
+    /** mass spent in every step the brain runs for each connection of its final network. Missing: 0 */
+    THINK_COST_PER_CONNECTION? : number,
+    /** mass spent for each cell the searches of the brain read (prey sensors and MoveToPrey; Threat and
+     *  FleeOrChase), in the steps it runs. Missing: 0 */
+    SEARCH_COST_PER_CELL? : number,
+    /** with the DetectRadius action enabled: a mutation of the DetectRadius gene moves the radius up to
+     *  this many cells (before rounding). Missing: 0.5 */
+    DETECT_RADIUS_MUTATION_STEP? : number,
 
     /** with the Stamina action enabled: stamina of a genome without a Stamina gene (0 to 1). Missing: 1 */
     STAMINA_DEFAULT? : number,

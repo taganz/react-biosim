@@ -6,6 +6,7 @@ import { WorldEvents } from "@/simulation/events/WorldEvents";
 import { SimulationData } from "@/simulation/SimulationData";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
+import { withOneDetectRadius } from "@/simulation/serialization/migrateSavedSimulationData";
 
 /*
  * Runs a simulation without the browser, as fast as the CPU allows.
@@ -93,18 +94,15 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
   // older files lack newer constants (e.g. POPULATION_DEFAULT_GENUS): take those from the defaults,
   // with the default genus list so that Random Fixed Genera can create a population
   const saved: SavedSimulationData = typeof options.base === "object"
-    ? { ...options.base, constants: { ...CONSTANTS_DEFAULT, POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES, ...options.base.constants } }
+    ? { ...options.base, constants: { ...CONSTANTS_DEFAULT, POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES,
+        ...withOneDetectRadius(options.base.constants) } }
     : serializeSetup(worldController);
 
   const unknownKeys: string[] = [];
   const merged = applyOverrides(saved, options.overrides ?? {}, unknownKeys);
-  // files saved before DETECT_RADIUS_PLANTS detected plants within DETECT_RADIUS, also when an
-  // override changes it: not the default of DETECT_RADIUS_PLANTS
-  const overriddenConstants = (options.overrides?.constants ?? {}) as Record<string, unknown>;
-  if (typeof options.base === "object" && options.base.constants?.DETECT_RADIUS_PLANTS === undefined
-      && !("DETECT_RADIUS_PLANTS" in overriddenConstants)) {
-    merged.constants = { ...merged.constants, DETECT_RADIUS_PLANTS: merged.constants.DETECT_RADIUS };
-  }
+  // the base has one radius already (above); an override of the old DETECT_RADIUS_PLANTS joins
+  // DETECT_RADIUS too: the larger one counts
+  merged.constants = withOneDetectRadius(merged.constants);
   // no pauses and few redraw events: nothing is drawn
   merged.worldControllerData = { ...merged.worldControllerData, pauseBetweenSteps: 0, pauseBetweenGenerations: 0, immediateSteps: 1000 };
   if (options.seed !== undefined) {

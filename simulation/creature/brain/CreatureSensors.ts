@@ -435,24 +435,22 @@ export default class CreatureSensors {
     return creature._attack.canEat(candidate) ? 1 : 0;
   }
 
-  // the radius at which a creature of this genus is detected: DETECT_RADIUS_PLANTS for plants
-  // (and unknown creatures), DETECT_RADIUS for animals. Files without DETECT_RADIUS_PLANTS use
-  // DETECT_RADIUS for both
-  static detectRadiusFor(creature: Creature, genus: Genus): number {
-    const constants = creature.generations.worldController.simData.constants;
-    return Math.abs(isAnimal(genus) ? constants.DETECT_RADIUS : (constants.DETECT_RADIUS_PLANTS ?? constants.DETECT_RADIUS));
+  // DETECT_RADIUS: the radius of every search without the DetectRadius action, and the largest
+  // one with it. The proximity sensors (PreyProximity, Threat) are measured against it, so the
+  // same distance gives the same value whatever radius the creature searches
+  static maxDetectRadius(creature: Creature): number {
+    return Math.abs(creature.generations.worldController.simData.constants.DETECT_RADIUS);
   }
 
   // the closest prey, or null: the search the prey sensors and the MoveToPrey action share.
   // A prey is a creature this one can eat now, with the Attack rules (the diet of its trophic
-  // level and ATTACK_MIN_PREY_MASS_FACTOR), as for the Threat sensor. Plants are searched within
-  // DETECT_RADIUS_PLANTS and animals within DETECT_RADIUS, each only if the diet has them
+  // level and ATTACK_MIN_PREY_MASS_FACTOR), as for the Threat sensor. It searches within its own
+  // radius (brain.detectRadius), only the kinds its diet has
   static searchPrey(creature: Creature): DetectedCreature | null {
     const level = creature._trophicLevel;
-    const plantRadius = eats(level, "plant") || eats(level, "unknown")
-      ? CreatureSensors.detectRadiusFor(creature, "plant") : 0;
-    const animalRadius = eats(level, "animal_small") || eats(level, "animal_large")
-      ? CreatureSensors.detectRadiusFor(creature, "animal_small_mobile") : 0;
+    const radius = creature.brain.detectRadius;
+    const plantRadius = eats(level, "plant") || eats(level, "unknown") ? radius : 0;
+    const animalRadius = eats(level, "animal_small") || eats(level, "animal_large") ? radius : 0;
     return detectClosestClassified(creature.generations.grid, creature.position, plantRadius, animalRadius,
       creature, CreatureSensors.classifyPrey);
   }
@@ -466,12 +464,11 @@ export default class CreatureSensors {
   }
 
   // the closest creature that can eat this one or that this one can eat, or null; creatures that
-  // are neither are skipped. Plants are searched within DETECT_RADIUS_PLANTS and animals within
-  // DETECT_RADIUS. The search the Threat sensor and the FleeOrChase action share. Its value is
-  // 1 for a predator, -1 for a prey
+  // are neither are skipped. It searches within its own radius (brain.detectRadius). The search
+  // the Threat sensor and the FleeOrChase action share. Its value is 1 for a predator, -1 for a prey
   static searchThreat(creature: Creature): ClassifiedCreature | null {
-    return detectClosestClassified(creature.generations.grid, creature.position,
-      CreatureSensors.detectRadiusFor(creature, "plant"), CreatureSensors.detectRadiusFor(creature, "animal_small_mobile"),
+    const radius = creature.brain.detectRadius;
+    return detectClosestClassified(creature.generations.grid, creature.position, radius, radius,
       creature, CreatureSensors.classifyThreat);
   }
 
@@ -513,10 +510,9 @@ export default class CreatureSensors {
             value = prey && prey.position[1] > position[1] ? 1 : 0;
             break;
           case SensorCode.PreyProximity: {
-            // 1 for a neighbour, falling to 1 / radius at the edge of the radius of the prey's kind
-            // (DETECT_RADIUS_PLANTS or DETECT_RADIUS); 0 without prey
+            // 1 for a neighbour, falling to 1 / DETECT_RADIUS at its edge; 0 without prey
             if (prey) {
-              const radius = CreatureSensors.detectRadiusFor(creature, prey.genus);
+              const radius = CreatureSensors.maxDetectRadius(creature);
               value = (radius + 1 - prey.distance) / radius;
             } else {
               value = 0;
@@ -601,11 +597,10 @@ export default class CreatureSensors {
           break;
         case SensorCode.Threat: {
           // the sign says who can eat whom (positive: it can eat me), the size how close it is:
-          // 1 for a neighbour, falling to 1 / radius at the edge of the radius of its kind
-          // (DETECT_RADIUS_PLANTS or DETECT_RADIUS); 0 for none
+          // 1 for a neighbour, falling to 1 / DETECT_RADIUS at its edge; 0 for none
           const threat = sensedThreat !== undefined ? sensedThreat : CreatureSensors.searchThreat(creature);
           if (threat) {
-            const radius = CreatureSensors.detectRadiusFor(creature, threat.genus);
+            const radius = CreatureSensors.maxDetectRadius(creature);
             value = threat.value * (radius + 1 - threat.distance) / radius;
           } else {
             value = 0;

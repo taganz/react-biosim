@@ -9,8 +9,8 @@ import { Genus, isAnimal } from "./genus";
 import { birthVariation, birthVariationFactor } from "./birthVariation";
 
 // primary: the first Reproduction gene and, in plants, the first Photosynthesis gene.
-// stamina: the Stamina genes; birthMass: the BirthMass genes. Both cost nothing
-export interface GeneCounts { primary: number; stamina: number; birthMass: number; other: number }
+// stamina, birthMass, detectRadius: the genes of those trait actions. They cost nothing
+export interface GeneCounts { primary: number; stamina: number; birthMass: number; detectRadius: number; other: number }
 
 export default class CreatureMass {
     //_massAtBirth : number;
@@ -28,7 +28,7 @@ export default class CreatureMass {
     _creature : Creature;
     // mass spent over the creature's life, shown in the creature panel
     totalBasal : number = 0;            // the genes (basal consumption)
-    totalThinking : number = 0;         // the sensors and actions of the brain, in the steps it thinks
+    totalThinking : number = 0;         // the sensors, actions, connections and searches of the brain, in the steps it thinks
     totalMoving : number = 0;           // moving
     totalAttacking : number = 0;        // attacking (the mass eaten is Creature.waterFromPlants and waterFromAnimals)
     totalReproductionCost : number = 0; // reproduction attempts and births
@@ -83,7 +83,7 @@ export default class CreatureMass {
 
     // the first gene that drives Reproduction and, in plants only, the first that drives Photosynthesis cost
     // MASS_BASAL_CONSUMPTION_PER_BRAIN_PRIMARY; every other gene costs MASS_BASAL_CONSUMPTION_PER_BRAIN_SIZE
-    // Paid every step. Stamina and BirthMass genes cost nothing: with those actions every genome has one
+    // Paid every step. Stamina, BirthMass and DetectRadius genes cost nothing: with those actions every genome has one
     static basalConsumption(generations: WorldGenerations, genes: Gene[], genus: Genus): number {
         return CreatureMass.basalFromCounts(generations, CreatureMass.geneCounts(generations, genes, genus));
     }
@@ -99,6 +99,7 @@ export default class CreatureMass {
         const primaryFound = new Set<ActionName>();
         let staminaGenes = 0;
         let birthMassGenes = 0;
+        let detectRadiusGenes = 0;
         for (const gene of genes) {
             const connection = Genome.geneToConnection(gene, generations);
             if (connection.sinkType !== NeuronType.ACTION) continue;
@@ -106,10 +107,11 @@ export default class CreatureMass {
             if (primaryActions.includes(action)) primaryFound.add(action);
             if (action === "Stamina") staminaGenes++;
             if (action === "BirthMass") birthMassGenes++;
+            if (action === "DetectRadius") detectRadiusGenes++;
         }
         const primary = primaryFound.size;
-        return { primary, stamina: staminaGenes, birthMass: birthMassGenes,
-            other: genes.length - primary - staminaGenes - birthMassGenes };
+        return { primary, stamina: staminaGenes, birthMass: birthMassGenes, detectRadius: detectRadiusGenes,
+            other: genes.length - primary - staminaGenes - birthMassGenes - detectRadiusGenes };
     }
 
     get isAlive() {
@@ -138,6 +140,13 @@ export default class CreatureMass {
         const basal = Math.min(consumed, this._basalConsumption);
         this.totalBasal += basal;
         this.totalThinking += consumed - basal;
+        return consumed;
+    }
+
+    // the cost of the searches of the brain (cells read): part of thinking
+    consumeForSearch(mass: number) : number {
+        const consumed = this.consume(mass);
+        this.totalThinking += consumed;
         return consumed;
     }
 

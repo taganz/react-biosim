@@ -5,7 +5,7 @@ import Genome from "./Genome";
 import { Network } from "./Network";
 import Connection from "./Connection";
 import { NeuronType } from "./Neuron";
-import { ClassifiedCreature, DetectedCreature } from "@/simulation/world/grid/GridDetect";
+import { ClassifiedCreature, DetectedCreature, lastSearch } from "@/simulation/world/grid/GridDetect";
 import { buildNetworkFromGenes, initialNeuronOutput } from "./buildNetwork";
 
 export { initialNeuronOutput };
@@ -16,6 +16,9 @@ export const STAMINA_MISSING_VALUES = { STAMINA_DEFAULT: 1, STAMINA_MIN: 0.05, S
 export const BIRTH_MASS_MISSING_VALUES = { MASS_AT_BIRTH_GENE_RANGE: 4, MASS_AT_BIRTH_MUTATION_STEP: 0.1 };
 
 type BirthMassSettings = { MASS_AT_BIRTH_GENE_RANGE?: number, MASS_AT_BIRTH_MUTATION_STEP?: number };
+
+// the DetectRadius settings of files saved without them
+export const DETECT_RADIUS_MISSING_VALUES = { DETECT_RADIUS_MUTATION_STEP: 0.5 };
 
 export default class CreatureBrain {
     creature : Creature;
@@ -50,8 +53,15 @@ export default class CreatureBrain {
     birthMassFactor: number = 1;
     // the genes that drive the BirthMass action: their positions in the genome, the first one counts
     birthMassGeneIndexes: number[] = [];
-    // mass spent in each step the brain runs: the costs of the sensors it reads and the actions it is connected to
+    // weight of the first DetectRadius gene; null without the DetectRadius action or without a gene
+    detectRadiusWeight: number | null = null;
+    // the genes that drive the DetectRadius action: their positions in the genome, the first one counts
+    detectRadiusGeneIndexes: number[] = [];
+    // mass spent in each step the brain runs: the costs of the sensors it reads, the actions it is
+    // connected to and its connections (THINK_COST_PER_CONNECTION)
     thinkCost: number = 0;
+    // mass spent for each cell its searches read (SEARCH_COST_PER_CELL), in the steps it runs
+    searchCostPerCell: number = 0;
 
     constructor(creature: Creature, genome: Genome) {
 
@@ -81,8 +91,21 @@ export default class CreatureBrain {
         const inputs = this.brain.inputs;
         // one search for the prey sensors and MoveToPrey, before any action changes the grid
         // and one for Threat and FleeOrChase
-        if (this.usesPreySearch) this.sensedPrey = CreatureSensors.searchPrey(this.creature);
-        if (this.usesThreatSearch) this.sensedThreat = CreatureSensors.searchThreat(this.creature);
+        let cellsRead = 0;
+        if (this.usesPreySearch) {
+            this.sensedPrey = CreatureSensors.searchPrey(this.creature);
+            cellsRead += lastSearch.cellsRead;
+        }
+        if (this.usesThreatSearch) {
+            this.sensedThreat = CreatureSensors.searchThreat(this.creature);
+            cellsRead += lastSearch.cellsRead;
+        }
+        // the searches cost what they read; without mass left the creature does not act (its
+        // step ends as out of mass)
+        if (cellsRead > 0 && this.searchCostPerCell > 0) {
+            this.creature._mass.consumeForSearch(cellsRead * this.searchCostPerCell);
+            if (!this.creature.isAlive) return;
+        }
         this.sensors.writeOutputs(this.creature, this.sensorIds, inputs,
             this.usesPreySearch ? this.sensedPrey : undefined,
             this.usesThreatSearch ? this.sensedThreat : undefined);
@@ -114,6 +137,9 @@ export default class CreatureBrain {
         this.sensorIds = this.sensors.readSensorIds(finalConnections);
         this.thinkCost = this.computeThinkCost(finalConnections);
         const data = this.creature.generations.worldController.simData.worldControllerData;
+        this.searchCostPerCell = Math.max(0, data.SEARCH_COST_PER_CELL ?? 0);
+        this.detectRadiusGeneIndexes = built.traits.DetectRadius.geneIndexes;
+        this.detectRadiusWeight = traitIds.DetectRadius >= 0 ? built.traits.DetectRadius.weight : null;
         if (traitIds.Stamina >= 0) {
             this.stamina = CreatureBrain.staminaFromWeight(built.traits.Stamina.weight, data);
         }
@@ -122,7 +148,8 @@ export default class CreatureBrain {
         }
     }
 
-    // each sensor read and each action connected counts once, however many connections it has
+    // each sensor read and each action connected counts once, however many connections it has;
+    // and each connection of the final network costs THINK_COST_PER_CONNECTION
     private computeThinkCost(connections: Connection[]): number {
         const data = this.creature.generations.worldController.simData.worldControllerData;
         const sensorCosts = data.SENSOR_COSTS;
@@ -138,6 +165,7 @@ export default class CreatureBrain {
         for (const id of actionIds) {
             cost += actionCosts?.[this.actions.enabledActions[id]] ?? 0;
         }
+        cost += Math.max(0, data.THINK_COST_PER_CONNECTION ?? 0) * connections.length;
         return cost;
     }
 
@@ -147,6 +175,47 @@ export default class CreatureBrain {
         const value = weight === null ? data.STAMINA_DEFAULT ?? STAMINA_MISSING_VALUES.STAMINA_DEFAULT : (weight + 4) / 8;
         const min = Math.min(1, Math.max(0.001, data.STAMINA_MIN ?? STAMINA_MISSING_VALUES.STAMINA_MIN));
         return Math.min(1, Math.max(min, value));
+    }
+
+    // the radius, in cells, of its searches (prey sensors, Threat, MoveToPrey, FleeOrChase): DETECT_RADIUS
+    // without the DetectRadius action or without a gene; otherwise given by the weight of the first
+    // DetectRadius gene, from 1 to DETECT_RADIUS. Read from the current DETECT_RADIUS, so a change of
+    // the setting reaches the living creatures
+    get detectRadius(): number {
+        return CreatureBrain.detectRadiusFromWeight(this.detectRadiusWeight,
+            this.creature.generations.worldController.simData.constants.DETECT_RADIUS);
+    }
+
+    // DETECT_RADIUS as a whole number of cells, at least 1
+    static maxDetectRadius(maxRadius: number): number {
+        return Number.isFinite(maxRadius) ? Math.max(1, Math.round(Math.abs(maxRadius))) : 1;
+    }
+
+    // weight -4..4 to a radius from 1 to DETECT_RADIUS, in whole cells (rounded); no weight (no gene):
+    // DETECT_RADIUS, the radius every creature has without the DetectRadius action
+    static detectRadiusFromWeight(weight: number | null, maxRadius: number): number {
+        const max = CreatureBrain.maxDetectRadius(maxRadius);
+        if (weight === null) return max;
+        const share = Math.min(1, Math.max(0, (weight + 4) / 8));
+        return Math.min(max, Math.max(1, Math.round(1 + share * (max - 1))));
+    }
+
+    // the weight of a DetectRadius gene that gives this radius (the middle of its rounding interval
+    // at the ends: exactly 1 or DETECT_RADIUS)
+    static detectRadiusWeight(radius: number, maxRadius: number): number {
+        const max = CreatureBrain.maxDetectRadius(maxRadius);
+        if (max <= 1) return 0;
+        const share = (Math.min(max, Math.max(1, radius)) - 1) / (max - 1);
+        return Math.min(4 - 1 / 8192, -4 + 8 * share);
+    }
+
+    // the largest change of weight in a mutation of the DetectRadius gene: the one that moves the
+    // radius by DETECT_RADIUS_MUTATION_STEP cells (before rounding)
+    static detectRadiusWeightStep(data: { DETECT_RADIUS_MUTATION_STEP?: number }, maxRadius: number): number {
+        const max = CreatureBrain.maxDetectRadius(maxRadius);
+        const step = Math.max(0, data.DETECT_RADIUS_MUTATION_STEP ?? DETECT_RADIUS_MISSING_VALUES.DETECT_RADIUS_MUTATION_STEP);
+        if (max <= 1 || !Number.isFinite(step)) return 0;
+        return 8 * step / (max - 1);
     }
 
     // MASS_AT_BIRTH_GENE_RANGE, at least 1 (1: the gene changes nothing)

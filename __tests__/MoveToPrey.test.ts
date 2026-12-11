@@ -6,25 +6,31 @@ import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import CreatureSensors from "@/simulation/creature/brain/CreatureSensors";
+import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
+import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import Creature from "@/simulation/creature/Creature";
 import { GridPosition } from "@/simulation/world/grid/Grid";
 
 const SENSORS: SensorName[] = ["HorizontalPosition", "PreyNorth", "PreyProximity"];
 const ACTIONS: ActionName[] = ["MoveEast", "Photosynthesis", "Attack", "MoveToPrey"];
 
-// withBirthMass: the BirthMass action is enabled, so that animals can be large
-// plantRadius: DETECT_RADIUS_PLANTS, the same as radius (DETECT_RADIUS, for animals) if not given
-function makeWorld(radius = 5, withBirthMass = false, plantRadius = radius): WorldController {
+// withBirthMass: the BirthMass action is enabled, so that animals can be large.
+// withDetectRadius: the DetectRadius action is enabled. metabolism: on, with these settings
+function makeWorld(radius = 5, withBirthMass = false, withDetectRadius = false,
+    metabolism?: Partial<SimulationData["worldControllerData"]>): WorldController {
+  const actions: ActionName[] = [...ACTIONS];
+  if (withBirthMass) actions.push("BirthMass");
+  if (withDetectRadius) actions.push("DetectRadius");
   const simulationData: SimulationData = {
     ...TEST_SIMULATION_DATA,
-    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: radius, DETECT_RADIUS_PLANTS: plantRadius },
+    constants: { ...TEST_SIMULATION_DATA.constants, DETECT_RADIUS: radius },
     worldObjects: [],
-    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10 },
+    worldControllerData: { ...TEST_SIMULATION_DATA.worldControllerData, size: 10, ...metabolism },
     worldGenerationsData: {
       ...TEST_SIMULATION_DATA.worldGenerationsData,
       enabledSensors: [...SENSORS],
-      enabledActions: withBirthMass ? [...ACTIONS, "BirthMass"] : [...ACTIONS],
-      metabolismEnabled: false,
+      enabledActions: actions,
+      metabolismEnabled: metabolism !== undefined,
       initialPopulation: 0,
     },
   };
@@ -130,39 +136,115 @@ describe("PreyProximity sensor", () => {
   });
 });
 
-describe("separate radii for plants (DETECT_RADIUS_PLANTS) and animals (DETECT_RADIUS)", () => {
+describe("one DETECT_RADIUS for every creature", () => {
   function proximity(world: WorldController, creature: Creature): number {
     const sensors = world.generations.sensors;
     return sensors.calculateOutputs(creature)[sensors.sensorNameToId("PreyProximity")];
   }
 
-  test("a small animal sees plants only within DETECT_RADIUS_PLANTS, and PreyProximity uses it", () => {
-    const world = makeWorld(8, false, 3);
+  test("plants and animals are detected within the same radius", () => {
+    const world = makeWorld(3, true);
     const herbivore = hunter(world, [1, 1]);
-    plant(world, [6, 1]);               // distance 5: within DETECT_RADIUS but not DETECT_RADIUS_PLANTS
+    plant(world, [5, 1]);               // distance 4: past the radius
     expect(CreatureSensors.searchPrey(herbivore)).toBeNull();
-    expect(proximity(world, herbivore)).toBe(0);
-    plant(world, [4, 1]);               // distance 3: the edge of DETECT_RADIUS_PLANTS
-    expect(CreatureSensors.searchPrey(herbivore)?.position).toEqual([4, 1]);
+    plant(world, [4, 1]);               // distance 3: the edge
     expect(proximity(world, herbivore)).toBeCloseTo(1 / 3);
+    const big = withMass(largeHunter(world, [1, 8]), 10);
+    withMass(hunter(world, [5, 8]), 2); // distance 4: past the radius
+    expect(proximity(world, big)).toBe(0);
   });
 
-  test("a large animal sees small animals within DETECT_RADIUS, whatever DETECT_RADIUS_PLANTS is", () => {
-    const world = makeWorld(6, true, 1);
-    const big = withMass(largeHunter(world, [1, 1]), 10);
-    withMass(hunter(world, [7, 1]), 2);  // distance 6
-    expect(proximity(world, big)).toBeCloseTo(1 / 6);
-    const near = makeWorld(2, true, 9);
-    const big2 = withMass(largeHunter(near, [1, 1]), 10);
-    withMass(hunter(near, [5, 1]), 2);   // distance 4: past DETECT_RADIUS
-    expect(proximity(near, big2)).toBe(0);
-  });
-
-  test("MoveToPrey heads for a plant further away than DETECT_RADIUS when DETECT_RADIUS_PLANTS reaches it", () => {
-    const world = makeWorld(2, false, 6);
+  test("a change of DETECT_RADIUS reaches the living creatures", () => {
+    const world = makeWorld(2);
     const herbivore = hunter(world, [1, 5]);
     plant(world, [6, 5]);
+    expect(urgeTowardsPrey(herbivore)).toEqual([0, 0]);
+    world.simData.constants.DETECT_RADIUS = 6;
+    expect(herbivore.brain.detectRadius).toBe(6);
     expect(urgeTowardsPrey(herbivore)).toEqual([1, 0]);
+  });
+});
+
+describe("DetectRadius gene", () => {
+  test("its weight gives a radius from 1 to DETECT_RADIUS, in whole cells; no gene: DETECT_RADIUS", () => {
+    expect(CreatureBrain.detectRadiusFromWeight(-4, 10)).toBe(1);
+    expect(CreatureBrain.detectRadiusFromWeight(4 - 1 / 8192, 10)).toBe(10);
+    expect(CreatureBrain.detectRadiusFromWeight(0, 9)).toBe(5);
+    expect(CreatureBrain.detectRadiusFromWeight(null, 10)).toBe(10);
+    for (const radius of [1, 4, 10]) {
+      expect(CreatureBrain.detectRadiusFromWeight(CreatureBrain.detectRadiusWeight(radius, 10), 10)).toBe(radius);
+    }
+    // a mutation of 0.5 cells in a radius of 1 to 9
+    expect(CreatureBrain.detectRadiusWeightStep({ DETECT_RADIUS_MUTATION_STEP: 0.5 }, 9)).toBeCloseTo(0.5);
+  });
+
+  test("the creature searches within the radius of its gene, and the proximity is measured against DETECT_RADIUS", () => {
+    const world = makeWorld(8, false, true);
+    const weight = CreatureBrain.detectRadiusWeight(3, 8);
+    const herbivore = hunter(world, [1, 1], [gene(world, "HorizontalPosition", "DetectRadius", weight)]);
+    expect(herbivore.brain.detectRadius).toBe(3);
+    plant(world, [5, 1]);               // distance 4: within DETECT_RADIUS, past its own radius
+    expect(CreatureSensors.searchPrey(herbivore)).toBeNull();
+    plant(world, [4, 1]);               // distance 3
+    const sensors = world.generations.sensors;
+    expect(sensors.calculateOutputs(herbivore)[sensors.sensorNameToId("PreyProximity")]).toBeCloseTo(6 / 8);
+  });
+
+  test("a genome without the gene gets one with DETECT_RADIUS, and the gene is not a connection", () => {
+    const world = makeWorld(7, false, true);
+    const herbivore = hunter(world, [1, 1]);
+    expect(herbivore.brain.detectRadiusGeneIndexes.length).toBe(1);
+    expect(herbivore.brain.detectRadius).toBe(7);
+    expect(herbivore.brain.brain.connections.length).toBe(2);
+    expect(herbivore._mass.genes.detectRadius).toBe(1);
+  });
+
+  test("mutations keep exactly one gene and move the radius a little", () => {
+    const world = makeWorld(9, false, true, { DETECT_RADIUS_MUTATION_STEP: 0.5 });
+    const generations = world.generations;
+    const rules = generations.traitGeneRules()!;
+    const herbivore = hunter(world, [1, 1], [gene(world, "HorizontalPosition", "DetectRadius", 0)]);
+    const id = generations.actions.traitIds().DetectRadius;
+    for (let i = 0; i < 50; i++) {
+      const genome = herbivore.brain.genome.clone(true, MutationMode.wholeGene, 8, 1, 1, 1, rules);
+      const traitGenes = genome.genes.filter((g) => rules.isTraitGene(g));
+      expect(traitGenes.length).toBe(1);
+      expect(Genome.geneToConnection(traitGenes[0], generations).sinkId).toBe(id);
+      const weight = Genome.geneToConnection(traitGenes[0], generations).weight;
+      expect(Math.abs(CreatureBrain.detectRadiusFromWeight(weight, 9) - 5)).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe("thinking costs: connections and searches", () => {
+  test("each connection of the final network costs THINK_COST_PER_CONNECTION in the steps it thinks", () => {
+    const world = makeWorld(5, false, false, { THINK_COST_PER_CONNECTION: 0.01 });
+    const herbivore = hunter(world, [1, 1]);
+    expect(herbivore.brain.thinkCost).toBeCloseTo(0.02);
+  });
+
+  test("a search costs SEARCH_COST_PER_CELL for each cell it reads, as thinking", () => {
+    const world = makeWorld(2, false, false, { SEARCH_COST_PER_CELL: 0.01 });
+    const herbivore = hunter(world, [5, 5]);
+    const before = herbivore.mass;
+    herbivore.brain.step();
+    // nothing found: the two rings around it, 8 + 16 cells
+    expect(before - herbivore.mass).toBeCloseTo(0.24);
+    expect(herbivore._mass.totalThinking).toBeCloseTo(0.24);
+    // a prey in the first ring ends the search there
+    withMass(plant(world, [6, 5]), 0.1);   // light enough to be a prey
+    const next = herbivore.mass;
+    herbivore.brain.step();
+    expect(next - herbivore.mass).toBeCloseTo(0.08);
+  });
+
+  test("a brain that does not search pays nothing for searches", () => {
+    const world = makeWorld(5, false, false, { SEARCH_COST_PER_CELL: 0.01 });
+    const plantCreature = plant(world, [5, 5]);
+    const before = plantCreature.mass;
+    plantCreature.brain.step();
+    expect(plantCreature._mass.totalThinking).toBe(0);
+    expect(plantCreature.mass).toBeGreaterThanOrEqual(before);
   });
 });
 

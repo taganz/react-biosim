@@ -541,6 +541,7 @@ export default function LabPanel() {
             genes={selected.genes}
             context={editorContext(labLists(selected.maxNeurons), simulationData.worldControllerData)}
             controller={simulationData.worldControllerData}
+            maxDetectRadius={simulationData.constants.DETECT_RADIUS}
             maxGenomeSize={draft.maxGenomeSize}
             revertTitle="Back to the genes it had when it came into the lab"
             pasteSource="the scenario (Scenario tab)"

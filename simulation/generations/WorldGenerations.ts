@@ -11,6 +11,7 @@ import {Grid, GridPosition} from "../world/grid/Grid"
 import Genome, { Gene, TraitGeneRules } from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import CreatureBrain, { STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
+import type { TraitName } from "@/simulation/creature/brain/buildNetwork";
 import { random } from "@/simulation/helpers/random";
 import worldGenerationsData from "./WorldGenerationsData";
 import WorldController from "../world/WorldController";
@@ -222,25 +223,28 @@ export default class WorldGenerations {
     this.recordStartGenomes();
   }
 
-  // The rules of the trait genes (Stamina, BirthMass). Without any trait action: undefined,
+  // The rules of the trait genes (Stamina, BirthMass, DetectRadius). Without any trait action: undefined,
   // and genomes are cloned as before
   public traitGeneRules(): TraitGeneRules | undefined {
     const ids = this.actions.traitIds();
-    if (ids.Stamina < 0 && ids.BirthMass < 0) return undefined;
+    if (ids.Stamina < 0 && ids.BirthMass < 0 && ids.DetectRadius < 0) return undefined;
     const data = this.worldController.simData.worldControllerData;
     // a stamina step is 8 times as big in weight (-4..4 is stamina 0..1)
     const staminaStep = 8 * (data.STAMINA_MUTATION_STEP ?? STAMINA_MISSING_VALUES.STAMINA_MUTATION_STEP);
     const birthMassStep = CreatureBrain.birthMassWeightStep(data);
+    const detectRadiusStep = CreatureBrain.detectRadiusWeightStep(data, this.worldController.simData.constants.DETECT_RADIUS);
     // the enabled id of the trait action a gene drives, -1 if it is not a trait gene
     const traitOf = (gene: Gene) => {
       const connection = Genome.geneToConnection(gene, this);
       if (connection.sinkType !== NeuronType.ACTION) return -1;
-      return connection.sinkId === ids.Stamina || connection.sinkId === ids.BirthMass ? connection.sinkId : -1;
+      return connection.sinkId === ids.Stamina || connection.sinkId === ids.BirthMass
+        || connection.sinkId === ids.DetectRadius ? connection.sinkId : -1;
     };
     return {
       isTraitGene: (gene: Gene) => traitOf(gene) >= 0,
       mutateTraitGene: (gene: Gene) => {
-        const weightStep = traitOf(gene) === ids.Stamina ? staminaStep : birthMassStep;
+        const trait = traitOf(gene);
+        const weightStep = trait === ids.Stamina ? staminaStep : trait === ids.BirthMass ? birthMassStep : detectRadiusStep;
         const weight = (gene & 65535) / 8192 - 4;
         const newWeight = Math.min(4 - 1 / 8192, Math.max(-4, weight + (random() * 2 - 1) * weightStep));
         return (gene & ~65535) | Math.round((newWeight + 4) * 8192);
@@ -249,7 +253,7 @@ export default class WorldGenerations {
   }
 
   // a gene of a trait action with this weight; its source is not used
-  private newTraitGene(action: "Stamina" | "BirthMass", weight: number): Gene {
+  private newTraitGene(action: TraitName, weight: number): Gene {
     return Genome.connectionToGene({
       sourceType: NeuronType.SENSOR, sourceId: 0,
       sinkType: NeuronType.ACTION, sinkId: this.actions.actionNameToId(action),
@@ -259,7 +263,8 @@ export default class WorldGenerations {
 
   // with a trait action enabled, every new genome has a gene of it: genomes without one get it.
   // Stamina: a random stamina between 0 and 1. BirthMass: random in a random genome; otherwise
-  // weight 0, the massAtBirth of its genus, the one it had without the gene
+  // weight 0, the massAtBirth of its genus, the one it had without the gene. DetectRadius: random in a
+  // random genome; otherwise DETECT_RADIUS, the radius it had without the gene
   private addMissingTraitGenes(genome: Genome, randomGenome: boolean): Genome {
     const ids = this.actions.traitIds();
     const drives = (id: number) => genome.genes.some((gene) => {
@@ -271,6 +276,11 @@ export default class WorldGenerations {
     }
     if (ids.BirthMass >= 0 && !drives(ids.BirthMass)) {
       genome = new Genome([...genome.genes, this.newTraitGene("BirthMass", randomGenome ? -4 + 8 * random() : 0)]);
+    }
+    if (ids.DetectRadius >= 0 && !drives(ids.DetectRadius)) {
+      const maxRadius = this.worldController.simData.constants.DETECT_RADIUS;
+      genome = new Genome([...genome.genes, this.newTraitGene("DetectRadius",
+        randomGenome ? -4 + 8 * random() : CreatureBrain.detectRadiusWeight(maxRadius, maxRadius))]);
     }
     return genome;
   }

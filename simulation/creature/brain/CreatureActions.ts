@@ -19,7 +19,8 @@ export type ActionName =
   | "Stamina"
   | "MoveToPrey"
   | "FleeOrChase"
-  | "BirthMass";
+  | "BirthMass"
+  | "DetectRadius";
 
 export type Action = {
   name: ActionName;
@@ -116,6 +117,14 @@ export default class CreatureActions {
     // massAtBirth, read once at birth (see CreatureBrain)
     BirthMass: {
       name: "BirthMass", // 12
+      enabled: false,
+      compatibleGenus: ["plant", "animal"],
+      mainGenus: null,
+    },
+    // not executed: the weight of the first gene that drives it gives the radius of the creature's
+    // searches (prey sensors, Threat, MoveToPrey, FleeOrChase), read once at birth (see CreatureBrain)
+    DetectRadius: {
+      name: "DetectRadius", // 13
       enabled: false,
       compatibleGenus: ["plant", "animal"],
       mainGenus: null,
@@ -222,11 +231,12 @@ export default class CreatureActions {
     return {
       Stamina: this.data.Stamina.enabled ? this.actionNameToId("Stamina") : -1,
       BirthMass: this.data.BirthMass.enabled ? this.actionNameToId("BirthMass") : -1,
+      DetectRadius: this.data.DetectRadius.enabled ? this.actionNameToId("DetectRadius") : -1,
     };
   }
 
 
-  // the targets of the random genes of a new genome; not the trait actions (Stamina, BirthMass),
+  // the targets of the random genes of a new genome; not the trait actions (Stamina, BirthMass, DetectRadius),
   // whose genes are added on their own
   enabledActionsForGenus(genus: GenusKind) : ActionName[] {
     return Object.values(this.data).filter(action =>
@@ -369,6 +379,12 @@ export default class CreatureActions {
 
   // BirthMass: read at birth, nothing to execute
   if (this.data.BirthMass.enabled) {
+    currentIndex++;
+    input = values[currentIndex];
+  }
+
+  // DetectRadius: read at birth, nothing to execute
+  if (this.data.DetectRadius.enabled) {
     currentIndex++;
     input = values[currentIndex];
   }

@@ -32,7 +32,7 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version4 = version < 4 ? fromVersion3(version3) : version3;
   const current = version < 5 ? fromVersion4(version4) : version4;
   // the constants of the event logger can be in files of any version
-  const constants = withPlantDetectRadius(migrateLogConstants(current.constants));
+  const constants = withOneDetectRadius(migrateLogConstants(current.constants));
   return constants === current.constants ? current : { ...current, constants };
 }
 
@@ -45,11 +45,15 @@ function withWaterUptakeName(parsed: any): any {
   return { ...parsed, worldControllerData: { PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP: MASS_WATER_TO_MASS_PER_STEP, ...controller } };
 }
 
-// files saved before DETECT_RADIUS_PLANTS detected plants within DETECT_RADIUS, as animals
-function withPlantDetectRadius(constants: any): any {
-  if (constants === null || typeof constants !== "object") return constants;
-  if (constants.DETECT_RADIUS_PLANTS !== undefined || constants.DETECT_RADIUS === undefined) return constants;
-  return { ...constants, DETECT_RADIUS_PLANTS: constants.DETECT_RADIUS };
+// DETECT_RADIUS_PLANTS, the radius for plants, is gone: one DETECT_RADIUS detects every creature.
+// Files with both keep the larger one, so no creature detects less than before (in files of any version)
+export function withOneDetectRadius(constants: any): any {
+  if (constants === null || typeof constants !== "object" || !("DETECT_RADIUS_PLANTS" in constants)) return constants;
+  const { DETECT_RADIUS_PLANTS, ...rest } = constants;
+  const radii = [rest.DETECT_RADIUS, DETECT_RADIUS_PLANTS]
+    .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
+    .map(Math.abs);
+  return radii.length === 0 ? rest : { ...rest, DETECT_RADIUS: Math.max(...radii) };
 }
 
 // version 1: files saved before October 2026, and hand-written scenarios.
