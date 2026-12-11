@@ -43,6 +43,9 @@ import { KnownTrophicLevel, kindOfLevel } from "@/simulation/creature/genus";
 import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
 import { RADIATION_HALF_LIFE_DEFAULT } from "@/simulation/radiation/radiationDefaults";
 
+// the reference of every sensor and action, on GitHub
+const SENSORS_AND_ACTIONS_DOC = "https://github.com/taganz/react-biosim/blob/main/docs/reference/sensors-and-actions.md";
+
 const getPrettyName = (name: string) => name.replace(/([A-Z])/g, " $1").trim();
 
 const getSensorLabel = (sensor: Sensor) =>
@@ -730,7 +733,8 @@ export default function ScenarioSettings() {
       <ScenarioSection
         id="sensors" changed={changedSections}
         title="Sensors"
-        description="At least one sensor must stay enabled. Pain, mass, prey and predator sensors are under development. With metabolism, each enabled sensor has a cost: the mass a brain that reads it spends in every step it runs (0 unless set here)."
+        description={<>At least one sensor must stay enabled. See the{" "}
+          <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#sensors`} target="_blank" rel="noopener">sensors in the documentation</a>.</>}
       >
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {sensors.map((sensor) => (
@@ -756,7 +760,8 @@ export default function ScenarioSettings() {
       <ScenarioSection
         id="actions" changed={changedSections}
         title="Actions"
-        description="At least one action must stay enabled. Photosynthesis, Reproduction and Attack are under development. With metabolism, each enabled action has a cost: the mass a brain connected to it spends in every step it runs (0 unless set here)."
+        description={<>At least one action must stay enabled. See the{" "}
+          <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#actions`} target="_blank" rel="noopener">actions in the documentation</a>.</>}
       >
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {actions.map((action) => (
