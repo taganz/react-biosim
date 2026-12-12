@@ -11,6 +11,7 @@ export default class WorldCanvas {
   size: number;  // world size (not canvas size!), used for conversion
   showWater: boolean = false;  // paint the water of the empty cells under the creatures
   showRadiation: boolean = false;  // paint the radiation of the cells under the creatures
+  showGeneration: boolean = true;  // write the generation number in the top-left corner
     
   constructor(worldController: WorldController, canvas: HTMLCanvasElement)  {
     this.worldController = worldController;
@@ -102,9 +103,11 @@ export default class WorldCanvas {
     }
 
     // Draw generation #
-    this.ctx.fillStyle = "#000";
-    this.ctx.font = "18px Courier";
-    this.ctx.fillText("Gen ".concat(this.worldController.currentGen.toString()), 10, 20);
+    if (this.showGeneration) {
+      this.ctx.fillStyle = "#000";
+      this.ctx.font = "18px Courier";
+      this.ctx.fillText("Gen ".concat(this.worldController.currentGen.toString()), 10, 20);
+    }
     this.ctx.restore();
 }
 

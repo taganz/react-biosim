@@ -1,0 +1,162 @@
+{
+  "version": 7,
+  "appVersion": "0.1.0",
+  "constants": {
+    "PRETTIFY_OUTPUT_TO_COPY": true,
+    "PRETTIFY_OUTPUT_TO_FILE": true,
+    "LOG_SPECIES": true,
+    "LOG_CREATURES": false,
+    "LOG_INCLUDE_DEAD": true,
+    "LOG_EVERY_N_STEPS": 0,
+    "LOG_CREATURE_GENOME": false,
+    "LOG_SPECIES_CREATURE_LIST": false,
+    "LOG_LOCALE_STRING": "es-ES",
+    "LOG_MAX_ROWS": 1000000,
+    "GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
+    "GREATEST_MASS_SELECTION_TOP_SURVIVORS": 0.05,
+    "GOAL_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
+    "POPULATION_DEFAULT_SPECIES": [
+      {
+        "name": "Planta",
+        "share": 300,
+        "genome": [
+          -2122194944,
+          -2122129408
+        ]
+      },
+      {
+        "name": "Herbivoro",
+        "share": 90,
+        "genome": [
+          -2105344000,
+          -2122276864,
+          -2138914816,
+          -2121957376
+        ]
+      },
+      {
+        "name": "Carnivoro",
+        "share": 8,
+        "genome": [
+          -2105212929,
+          -2105344000,
+          -2122276864,
+          -2138914816,
+          -2121939354
+        ]
+      }
+    ],
+    "POPULATION_DEFAULT_GENUS": [],
+    "SIM_CODE_LENGTH": 3,
+    "colors": {
+      "reproduction": "rgba(0,0,255,0.1)",
+      "obstacle": "rgb(60, 60, 60)",
+      "rain": "rgba(0, 200, 255, 0.15)",
+      "spawn": "rgba(255, 255, 0, 0.1)",
+      "radiation": "rgba(170, 0, 255, 0.12)"
+    },
+    "DETECT_RADIUS": 10
+  },
+  "worldGenerationsData": {
+    "simulationType": "continuous",
+    "maxAge": 1000,
+    "populationStrategy": "DefaultSpeciesPopulation",
+    "selectionMethod": "InsideReproductionAreaSelection",
+    "initialPopulation": 398,
+    "initialGenomeSize": 4,
+    "maxGenomeSize": 8,
+    "maxNumberNeurons": 1,
+    "mutationMode": "wholeGene",
+    "mutationProbability": 0,
+    "deletionRatio": 0.5,
+    "geneInsertionDeletionProbability": 0,
+    "radiationHalfLife": 100,
+    "enabledSensors": [
+      "Oscillator",
+      "Random",
+      "Threat"
+    ],
+    "enabledActions": [
+      "RandomMove",
+      "Photosynthesis",
+      "Reproduction",
+      "Attack",
+      "FleeOrChase",
+      "BirthMass"
+    ],
+    "metabolismEnabled": true,
+    "phenotypeColorMode": "trophicLevel",
+    "plantGenes": [
+      -2071543808,
+      -2071486464
+    ],
+    "lastCreatureIdCreated": 0,
+    "lastCreatureCount": 0,
+    "startCreatureCount": 0,
+    "lastSurvivorsCount": 0,
+    "lastFitnessMaxValue": 0,
+    "lastSurvivalRate": 0
+  },
+  "worldControllerData": {
+    "size": 40,
+    "stepsPerGen": 100,
+    "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP": 0.25,
+    "MASS_AT_BIRTH_PLANT": 1,
+    "MASS_AT_BIRTH_ATTACK_PLANT": 3,
+    "MASS_MAX_MULTIPLE_MASS_AT_BIRT": 5,
+    "BIRTH_VARIATION": 0.2,
+    "MASS_BASAL_CONSUMPTION_PER_MASS": 0.002,
+    "MASS_BASAL_EXPONENT": 1,
+    "SENSOR_COSTS": {},
+    "ACTION_COSTS": {},
+    "THINK_COST_PER_CONNECTION": 0.005,
+    "SEARCH_COST_PER_CELL": 0,
+    "DETECT_RADIUS_MUTATION_STEP": 0.5,
+    "STAMINA_DEFAULT": 1,
+    "STAMINA_MIN": 0.05,
+    "STAMINA_MUTATION_STEP": 0.05,
+    "MASS_AT_BIRTH_GENE_RANGE": 4,
+    "MASS_AT_BIRTH_MUTATION_STEP": 0.1,
+    "REPRODUCTION_COST_PER_MASS_TRY": 0.1,
+    "REPRODUCTION_COST_PER_MASS_DO": 0.25,
+    "REPRODUCTION_MULTIPLE_MASS_AT_BIRTH": 3,
+    "REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT": 4,
+    "ACTION_ATTACK_OFFSET": 0.6,
+    "MOVE_COST_PER_MASS": 0.04,
+    "MOVE_MULTIPLE_MASS_AT_BIRTH": 0,
+    "ATTACK_COST_PER_MASS": 0.007,
+    "ATTACK_MIN_PREY_MASS_FACTOR": 0.5,
+    "ASSIMILATION_EFFICIENCY": {
+      "plant": {
+        "photosynthesis": 1
+      },
+      "animal_small": {
+        "photosynthesis": 0,
+        "prey": 1
+      },
+      "animal_large": {
+        "photosynthesis": 0,
+        "prey": 1
+      }
+    },
+    "ANIMAL_LARGE_BIRTH_FACTOR": 2,
+    "pauseBetweenSteps": 10,
+    "immediateSteps": 1,
+    "pauseBetweenGenerations": 0,
+    "restartWhen": "extinct",
+    "simCode": "XXX",
+    "currentGen": 1,
+    "currentStep": 1,
+    "lastGenerationDuration": 0,
+    "totalTime": 0
+  },
+  "waterData": {
+    "waterFirstRainPerCell": 8,
+    "waterCellCapacity": 400,
+    "waterRainMaxPerCell": 8,
+    "waterTotalPerCell": 16,
+    "waterEvaporationPerCellPerGeneration": 10,
+    "rainType": "rainTypeUniform"
+  },
+  "worldObjects": []
+}

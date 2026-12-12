@@ -1,5 +1,7 @@
 # Depredador–presa: plantas, herbívoros y carnívoros
 
+> **Aviso (12 de diciembre de 2026):** los cerebros de este experimento no eran los descritos. `predator-prey-build.ts` codifica el peso +4 desbordando los 16 bits del gen, así que `Threat → FleeOrChase (+4)` se convirtió en `Threat → BirthMass (−4)`: ni herbívoros ni carnívoros huían ni perseguían, y nacían con masa ×0,25. Ver [Known issues](../docs/known-issues.md). Además, el motor ha cambiado desde entonces (consumo basal como fracción de la masa, costes de búsqueda). Los resultados de abajo no se reproducen con el motor actual.
+
 Experimento del 9 de diciembre de 2026. Scripts: [predator-prey-build.ts](predator-prey-build.ts) (genera `predator-prey.json` y `predator-prey-nocarn.json`) y [predator-prey-analyze.py](predator-prey-analyze.py).
 
 ## Diseño
