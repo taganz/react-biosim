@@ -14,9 +14,9 @@ Links at the top lead to the other classroom experiments, about evolution: [Clas
 
 | Part | What it does |
 |---|---|
-| **1. Prepara el ecosistema** | Three settings: *Carnívoros al empezar* (Ninguno, Pocos, Muchos), *Herbívoros al empezar* (Pocos, Normal, Muchos) and *Lluvia* (Poca, Normal, Mucha). They apply when the student presses **Empezar** or **Empezar de nuevo**; changing one during a run shows a note saying so. |
-| **Empezar / Pausa / Seguir** | Start a new run with the settings, pause it and continue it. |
-| **The world** | One square per creature: plants green, herbivores blue, carnivores red (the *trophic level* colour mode). Below it, how many of each are alive now, with the colour of each. |
+| **1. Prepara el ecosistema** | Three settings: *Carnívoros al empezar* (Ninguno, Pocos, Muchos), *Herbívoros al empezar* (Pocos, Normal, Muchos) and *Lluvia* (Poca, Normal, Mucha). Before a run the world is a **preview**: it shows how the ecosystem starts with these settings, paused, and changes as soon as the student picks another option. During a run, changing one shows a note saying so. |
+| **Empezar / Pausa / Seguir / Preparar otra prueba** | **Empezar** runs the world of the preview, the same one the student saw. **Pausa** and **Seguir** pause and continue it. **Preparar otra prueba** ends the run and shows a new preview with the settings. |
+| **The world** | One square per creature: plants green, herbivores blue, carnivores red (the *trophic level* colour mode). Below it, how many of each are alive now, with the colour of each; in the preview, how many start. The rain does not show in the preview. |
 | **2. Observa** | The day (one step of the simulation is a day), the speed (*Lenta*, *Normal*, *Rápida*) and three charts on the same time axis, one per kind, each with its own scale, so ten carnivores show as clearly as a thousand plants. |
 | **Messages** | When a kind dies out: *No queda ningún carnívoro: se han extinguido el día 300*. When every creature has died the run stops and the world is hidden behind a message. |
 | **Actividades** | Four activities with questions: the trophic pyramid, removing the carnivores (trophic cascade), predator and prey cycles, and rain as an abiotic factor. |
@@ -90,7 +90,7 @@ npx tsx experiments/aula-tune.ts carnivores=none quiet=1 \
 | [components/aula/AulaApp.tsx](../../components/aula/AulaApp.tsx) | The page: loads the scenario file; settings, buttons, counts, messages, activities and the teachers' section |
 | [components/aula/AulaChart.tsx](../../components/aula/AulaChart.tsx) | The three stacked SVG charts |
 | [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Pieces shared with the other classroom pages: the option buttons, the links between the experiments |
-| [simulation/aula/AulaWorld.ts](../../simulation/aula/AulaWorld.ts) | The engine for the page, without React: one `WorldController` and one `WorldCanvas`, start, pause, speed, the history of counts (a point every 10 steps) and the extinctions. The page subscribes to it and gets at most one new state per animation frame |
+| [simulation/aula/AulaWorld.ts](../../simulation/aula/AulaWorld.ts) | The engine for the page, without React: one `WorldController` and one `WorldCanvas`, preview (a new run paused before its first step), start, pause, speed, the history of counts (a point every 10 steps) and the extinctions. The page subscribes to it and gets at most one new state per animation frame |
 | [simulation/aula/aulaScenario.ts](../../simulation/aula/aulaScenario.ts) | Reading a base file (`readAulaBase`), telling its species apart (`aulaSpecies`), applying the settings (`applyAulaOptions`) and the built-in scenario. Shared by the page and the scripts |
 | [public/aula/escenario.sim](../../public/aula/escenario.sim) | The scenario the page loads |
 | [experiments/aula-build.ts](../../experiments/aula-build.ts), [experiments/aula-tune.ts](../../experiments/aula-tune.ts) | Write the built-in scenario to the file; run a scenario in Node |

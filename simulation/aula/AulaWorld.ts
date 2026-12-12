@@ -41,6 +41,8 @@ export type AulaState = {
   extinct: readonly AulaExtinction[];
   /** every creature died: the world was emptied and the run stopped */
   allDead: boolean;
+  /** the world of preview(), paused before its first step: resume() runs it */
+  preview: boolean;
   /** the colour each kind is drawn with, kept from the last time one was alive */
   colors: Partial<Record<keyof AulaCounts, string>>;
 };
@@ -56,6 +58,7 @@ export default class AulaWorld {
   private extinct: AulaExtinction[] = [];
   private started = false;
   private allDead = false;
+  private previewing = false;
   private hadAtStart: AulaCounts = { plants: 0, herbivores: 0, carnivores: 0 };
   private colors: Partial<Record<keyof AulaCounts, string>> = {};
   private frame = 0;
@@ -90,24 +93,27 @@ export default class AulaWorld {
    * leaves the run on screen as it was, if the base cannot start (for example, too little water).
    */
   start(options: AulaOptions): void {
-    const sim = aulaSimulationData(this.controller, this.base, options);
-    // startRun() announces the new world (initializeWorld) before it returns, so mark it as ours
-    // first; it checks the water before changing anything, so if it throws the old run is intact
-    const wasStarted = this.started;
-    this.started = false;
-    try {
-      this.controller.startRun(sim);
-    } catch (error) {
-      this.started = wasStarted;
-      throw error;
-    }
-    this.applySpeed();
+    this.newRun(options, false);
+  }
+
+  /**
+   * The world a run with these options starts with, paused before its first step, so that the
+   * page can show it; resume() runs it. Throws, and leaves the world on screen as it was, as start().
+   */
+  preview(options: AulaOptions): void {
+    this.controller.pause();
+    this.newRun(options, true);
+    // generation 1 is in the world now: count it for the boxes under the world
+    this.hadAtStart = countAula(this.controller);
+    this.colors = { ...this.colors, ...aulaColors(this.controller) };
+    this.notify();
   }
 
   pause(): void { this.controller.pause(); }
 
   resume(): void {
     if (this.allDead) return;
+    this.previewing = false;
     this.controller.resume();
   }
 
@@ -137,6 +143,22 @@ export default class AulaWorld {
 
   /** redraws the world now, for example after the canvas changed size */
   redraw(): void { this.canvas.redraw(); }
+
+  private newRun(options: AulaOptions, paused: boolean): void {
+    const sim = aulaSimulationData(this.controller, this.base, options);
+    // startRun() announces the new world (initializeWorld) before it returns, so mark it as ours
+    // first; it checks the water before changing anything, so if it throws the old run is intact
+    const wasStarted = this.started;
+    this.started = false;
+    try {
+      this.controller.startRun(sim, undefined, true, paused);
+    } catch (error) {
+      this.started = wasStarted;
+      throw error;
+    }
+    this.previewing = paused;
+    this.applySpeed();
+  }
 
   private applySpeed(): void {
     const { pause, steps } = SPEEDS[this.speed];
@@ -204,6 +226,7 @@ export default class AulaWorld {
       history: this.history.slice(),
       extinct: this.extinct.slice(),
       allDead: this.allDead,
+      preview: this.previewing,
       colors: this.colors,
     };
   }

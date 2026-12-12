@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  MAZE_DEFAULT_OPTIONS, MAZE_POPULATION, MAZE_SIZE, MAZE_STEPS, mazeOverrides, MazeOptions, MazeScore, measureMaze,
+  MAZE_BEST, MAZE_DEFAULT_OPTIONS, MAZE_POPULATION, MazeBestInfo, MAZE_SIZE, MAZE_STEPS, mazeOverrides, MazeOptions, MazeScore, measureMaze,
   START_COLOR, ZONE_COLOR,
 } from "@/simulation/aula/evolutionScenarios";
 import EvolutionApp, { EvolutionConfig, Message } from "./EvolutionApp";
@@ -20,7 +20,10 @@ const percent = (value: number) => `${Math.round(value)} %`;
 
 type Point = MazeScore & { generation: number };
 
-const config: EvolutionConfig<MazeOptions, MazeScore> = {
+/** copies of the best creature in the replay */
+const COPIES = 15;
+
+const config: EvolutionConfig<MazeOptions, MazeScore, MazeBestInfo> = {
   path: "/aula/laberinto",
   title: "¿Puede la evolución resolver un laberinto?",
   intro: (
@@ -76,7 +79,7 @@ const config: EvolutionConfig<MazeOptions, MazeScore> = {
       messages.push({ kind: "good", text: <>En la generación <b>{quarter}</b> ya sale una de cada cuatro.</> });
     }
     if (state.extinct) {
-      messages.push({ kind: "bad", text: <>No ha quedado ninguna criatura. Pulsa <b>Empezar de nuevo</b>.</> });
+      messages.push({ kind: "bad", text: <>No ha quedado ninguna criatura. Pulsa <b>Preparar otra prueba</b>.</> });
     } else if (state.finished) {
       const out = history.some((point) => point.arrived > 0);
       messages.push(out
@@ -93,6 +96,28 @@ const config: EvolutionConfig<MazeOptions, MazeScore> = {
       });
     }
     return messages;
+  },
+  best: {
+    rule: MAZE_BEST,
+    copies: COPIES,
+    describe: (best) => (
+      <>
+        <p>
+          {best.info.arrived
+            ? <>Ha llegado a la salida en el paso <b>{best.reachedAt}</b> de {MAZE_STEPS}.</>
+            : <>Ha recorrido el <b>{percent(best.info.percent)}</b> del camino hacia la salida.</>}
+          {!best.complete && <> Es la mejor hasta ahora: la generación va por el paso {best.step}.</>}
+        </p>
+        <p className="text-[#444]">
+          {best.info.arrived
+            ? "De las que han llegado a la salida, es la primera en llegar."
+            : "Es la que más se ha acercado a la salida, contando el camino por los pasillos: lo que decide quién tiene descendencia."}
+        </p>
+      </>
+    ),
+    replayResult: (score, copies) => score.arrived === copies
+      ? <>Han salido <b>todas</b> las copias.</>
+      : <>Han salido <b>{score.arrived}</b> de {copies} copias.</>,
   },
   legend: (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -140,6 +165,7 @@ const config: EvolutionConfig<MazeOptions, MazeScore> = {
         questions={[
           "Antes de empezar: ¿tardarán más o menos generaciones en salir? ¿Por qué?",
           "Pon la velocidad Lenta en una generación avanzada. ¿Qué camino siguen? ¿Todas igual?",
+          "Pulsa ⏸ Pausa y 👀 Ver a la mejor. ¿Qué camino ha seguido? ¿Lo repiten sus copias?",
         ]}
       >
         <p>Elige el laberinto <b>Medio</b> y empieza de nuevo. La prueba anterior se queda en gris en la gráfica.</p>

@@ -39,4 +39,5 @@ Por qué se atascan en el difícil: las criaturas que mejor lo hacen al principi
 
 - Que escriban la predicción **antes** de cada prueba. La página no guarda lo que escriben.
 - En la actividad 3, después de unas cuantas generaciones, poned la velocidad *Lenta* para ver el camino que siguen.
+- Con la prueba en pausa o terminada, **👀 Ver a la mejor** dibuja el camino de la criatura que más se ha acercado a la salida (de las que salen, la primera) y suelta 15 copias de sus genes, sin mutaciones, en un mundo aparte. Si casi todas las copias salen, el camino está en sus genes; si salen pocas, la mejor tuvo suerte. Es un buen punto de partida para hablar de qué se hereda y qué no.
 - Que una prueba del laberinto difícil "fracase" es un buen resultado para discutir. Si a una pareja le sale y a otra no, comparadlo en voz alta.

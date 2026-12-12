@@ -4,6 +4,7 @@ import type { SavedSimulationData } from "@/simulation/serialization/data/SavedS
 import { applyOverrides, SimulationOverrides, withDefaultConstants } from "@/simulation/headless/runHeadless";
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import migrateSavedSimulationData from "@/simulation/serialization/migrateSavedSimulationData";
+import type { BestRule } from "./bestCreature";
 
 /*
 The scenarios of the classroom pages about evolution, which run by generations (see
@@ -238,6 +239,26 @@ export function measureMaze(worldController: WorldController): MazeScore {
     arrivedPercent: creatures.length ? (arrived / creatures.length) * 100 : 0,
   };
 }
+
+/** what the maze page tells about its best creature */
+export type MazeBestInfo = {
+  /** % of the way from its birth cell to the exit, along the corridors */
+  percent: number;
+  /** it got out */
+  arrived: boolean;
+};
+
+/** the best creature of the maze: the one that got closest to the exit, as the selection counts it */
+export const MAZE_BEST: BestRule<MazeBestInfo> = {
+  score: (creature) => creature.goalProgress,
+  describe: (creature) => {
+    const start = creature.goalDistanceAtBirth;
+    return {
+      percent: start ? (Math.max(0, creature.goalProgress) / start) * 100 : 0,
+      arrived: creature.goalDistanceMin === 0,
+    };
+  },
+};
 
 // ---------------------------------------------------------------------------------------------
 // shared

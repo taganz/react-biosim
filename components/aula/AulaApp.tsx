@@ -16,6 +16,9 @@ Spanish. The engine runs through AulaWorld, without the store of the main app.
 The scenario is public/aula/escenario.sim, loaded when the page opens: a teacher tunes it in the main
 app and saves it there. The teachers' section at the bottom shows its species and can load another
 .sim for this browser only.
+
+The world is never hidden: before each run it shows how it starts, paused (a preview), and follows
+the options while the student chooses them. Empezar runs that same world.
 */
 
 /** where the page takes its scenario from */
@@ -86,7 +89,7 @@ export default function AulaApp() {
   const worldRef = useRef<AulaWorld | null>(null);
   const [state, setState] = useState<AulaState | null>(null);
   const [options, setOptions] = useState<AulaOptions>(AULA_DEFAULT_OPTIONS);
-  // the options of the run on screen; null before the first start
+  // the options of the world on screen, a preview or a run; null until the first preview
   const [runOptions, setRunOptions] = useState<AulaOptions | null>(null);
   const [speed, setSpeed] = useState<AulaSpeed>("normal");
   const [scenario, setScenario] = useState<ScenarioInfo | null>(null);
@@ -141,19 +144,44 @@ export default function AulaApp() {
     };
   }, []);
 
-  const start = () => {
+  // how a run with these options starts, paused
+  const prepare = (next: AulaOptions, scenarioId: number) => {
     const world = worldRef.current;
     if (!world) return;
-    world.setSpeed(speed);
     try {
-      world.start(options);
+      world.preview(next);
     } catch (error) {
       setStartError(reason(error));
       return;
     }
     setStartError(null);
-    setRunOptions(options);
-    setRunScenarioId(scenario?.id ?? 0);
+    setRunOptions(next);
+    setRunScenarioId(scenarioId);
+  };
+
+  // while the world is a preview it follows the options; during a run they wait for the next one
+  const changeOptions = (next: AulaOptions) => {
+    setOptions(next);
+    if (scenario && worldRef.current?.getState().preview) prepare(next, scenario.id);
+  };
+
+  // a new scenario (the page's file, or one a teacher loads) replaces a preview, not a run
+  const scenarioId = scenario?.id;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const runOptionsRef = useRef(runOptions);
+  runOptionsRef.current = runOptions;
+  useEffect(() => {
+    if (scenarioId === undefined) return;
+    const world = worldRef.current;
+    if (world && (world.getState().preview || runOptionsRef.current === null)) prepare(optionsRef.current, scenarioId);
+  }, [scenarioId]);
+
+  const start = () => {
+    const world = worldRef.current;
+    if (!world) return;
+    world.setSpeed(speed);
+    world.resume();
   };
 
   // a .sim chosen in the teachers' section: the base of the next runs, in this browser until it reloads
@@ -180,8 +208,10 @@ export default function AulaApp() {
     worldRef.current?.setSpeed(value);
   };
 
-  const started = runOptions !== null && state !== null;
-  const pendingChanges = runOptions !== null
+  const preview = state === null || state.preview;
+  const started = runOptions !== null && state !== null && !state.preview;
+  const shown = runOptions !== null && state !== null;
+  const pendingChanges = !preview && runOptions !== null
     && (!sameOptions(options, runOptions) || (scenario !== null && runScenarioId !== scenario.id));
   const counts = state?.counts;
 
@@ -208,12 +238,15 @@ export default function AulaApp() {
               className="aspect-square w-full rounded-lg border border-[#bbb] bg-world"
               aria-label="Mapa del ecosistema"
             />
-            {!started && (
+            {!shown && (
               <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-[#c8c8c8]">
-                <p className="max-w-xs px-4 text-center text-lg">
-                  Elige las opciones de la derecha y pulsa <b>Empezar</b>.
-                </p>
+                <p className="max-w-xs px-4 text-center text-lg">Preparando el ecosistema…</p>
               </div>
+            )}
+            {shown && preview && (
+              <p className="absolute left-2 top-2 rounded bg-white/90 px-3 py-1 text-sm shadow" role="status">
+                <b>Vista previa:</b> así empieza. Pulsa <b>▶ Empezar</b>.
+              </p>
             )}
             {/* after everything died the engine has already set up a new world: hide it */}
             {state?.allDead && (
@@ -236,7 +269,7 @@ export default function AulaApp() {
                   />
                   {NAMES[key].emoji} {NAMES[key].many}
                 </span>
-                <span className="block text-2xl font-bold tabular-nums">{started ? counts?.[key] ?? 0 : "–"}</span>
+                <span className="block text-2xl font-bold tabular-nums">{shown ? counts?.[key] ?? 0 : "–"}</span>
               </li>
             ))}
           </ul>
@@ -246,20 +279,20 @@ export default function AulaApp() {
           <div className="rounded-lg border border-[#ddd] bg-white p-4">
             <h2 className="mb-3 text-lg font-bold">1. Prepara el ecosistema</h2>
             <Segmented name="carnivores" {...CHOICES.carnivores} value={options.carnivores}
-              onChange={(carnivores) => setOptions({ ...options, carnivores })} />
+              onChange={(carnivores) => changeOptions({ ...options, carnivores })} />
             <Segmented name="herbivores" {...CHOICES.herbivores} value={options.herbivores}
-              onChange={(herbivores) => setOptions({ ...options, herbivores })} />
+              onChange={(herbivores) => changeOptions({ ...options, herbivores })} />
             <Segmented name="rain" {...CHOICES.rain} value={options.rain}
-              onChange={(rain) => setOptions({ ...options, rain })} />
+              onChange={(rain) => changeOptions({ ...options, rain })} />
 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={start}
-                disabled={scenario === null}
+                onClick={preview ? start : () => scenario && prepare(options, scenario.id)}
+                disabled={scenario === null || !shown}
                 className="rounded-lg bg-[#1f8a1f] px-5 py-2 text-lg font-bold text-white hover:bg-[#176b17] disabled:opacity-50"
               >
-                {scenario === null ? "Cargando…" : started ? "↺ Empezar de nuevo" : "▶ Empezar"}
+                {scenario === null ? "Cargando…" : preview ? "▶ Empezar" : "↺ Preparar otra prueba"}
               </button>
               {started && (
                 <button
@@ -274,7 +307,7 @@ export default function AulaApp() {
             </div>
             {pendingChanges && (
               <p className="mt-2 rounded bg-[#fff6d6] px-3 py-2 text-sm" role="status">
-                Has cambiado las opciones. Pulsa <b>Empezar de nuevo</b> para probarlas.
+                Has cambiado las opciones. Pulsa <b>Preparar otra prueba</b> para probarlas.
               </p>
             )}
             {startError && (
@@ -302,7 +335,7 @@ export default function AulaApp() {
               ))}
               {state?.allDead && (
                 <p className="rounded bg-[#fde8e8] px-3 py-2 text-sm font-bold">
-                  Han desaparecido todos los seres vivos. Pulsa <b>Empezar de nuevo</b>.
+                  Han desaparecido todos los seres vivos. Pulsa <b>Preparar otra prueba</b>.
                 </p>
               )}
             </div>

@@ -75,7 +75,7 @@ const config: EvolutionConfig<SelectionOptions, SelectionScore> = {
       messages.push({ kind: "good", text: <>En la generación <b>{most}</b> llegan 9 de cada 10.</> });
     }
     if (state.extinct) {
-      messages.push({ kind: "bad", text: <>Ninguna criatura ha llegado a la zona segura: la población se ha extinguido. Pulsa <b>Empezar de nuevo</b>.</> });
+      messages.push({ kind: "bad", text: <>Ninguna criatura ha llegado a la zona segura: la población se ha extinguido. Pulsa <b>Preparar otra prueba</b>.</> });
     } else if (state.finished) {
       messages.push({ kind: "info", text: <>La prueba ha terminado después de {MAX_GENERATIONS} generaciones. Cambia una opción y empieza de nuevo para comparar.</> });
     }

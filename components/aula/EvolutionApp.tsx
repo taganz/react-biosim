@@ -4,7 +4,9 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import type WorldController from "@/simulation/world/WorldController";
 import type { SimulationOverrides } from "@/simulation/headless/runHeadless";
 import GenerationsWorld, { GenerationPoint, GenerationsSpeed, GenerationsState } from "@/simulation/aula/GenerationsWorld";
+import type { BestCreature, BestRule } from "@/simulation/aula/bestCreature";
 import GenerationChart, { GenerationSeries } from "./GenerationChart";
+import { BestTrail, CopiesReplay } from "./BestCreatureView";
 import { AulaNav, BUTTON_PRIMARY, BUTTON_SECONDARY, Note, Panel, Segmented } from "./AulaUi";
 
 /*
@@ -15,6 +17,9 @@ messages it shows and its activities. All text is in Spanish.
 
 The previous run stays on the chart in grey, with the options it had, so that the student can
 compare two options. Nothing the student writes is saved.
+
+The world is never hidden: before each run it shows the first generation, paused (a preview), and
+follows the options while the student chooses them. Empezar runs that same world.
 */
 
 export type Score = Record<string, number>;
@@ -28,7 +33,17 @@ export type Choice<O> = {
 
 export type Message = { kind: "info" | "good" | "bad" | "warning"; text: ReactNode };
 
-export type EvolutionConfig<O extends Record<string, string>, S extends Score> = {
+/** "Ver a la mejor": how a page finds its best creature, what it says about it and about its copies */
+export type BestConfig<S, I> = {
+  rule: BestRule<I>;
+  /** how many copies run in the replay */
+  copies: number;
+  describe: (best: BestCreature<I>) => ReactNode;
+  /** what the copies did, from the score of their generation */
+  replayResult: (score: S, copies: number) => ReactNode;
+};
+
+export type EvolutionConfig<O extends Record<string, string>, S extends Score, I = unknown> = {
   /** the route, for the links between the experiments */
   path: string;
   title: string;
@@ -50,6 +65,8 @@ export type EvolutionConfig<O extends Record<string, string>, S extends Score> =
   activities: ReactNode;
   /** for teachers: how the model works and its settings */
   teacher: ReactNode;
+  /** a button that shows the best creature when the run is paused or over */
+  best?: BestConfig<S, I>;
 };
 
 const SPEEDS: { value: GenerationsSpeed; label: string }[] = [
@@ -62,27 +79,40 @@ const reason = (error: unknown) => (error instanceof Error ? error.message : Str
 
 const sameOptions = <O extends Record<string, string>>(a: O, b: O) => Object.keys(a).every((key) => a[key] === b[key]);
 
-export default function EvolutionApp<O extends Record<string, string>, S extends Score>({ config }: { config: EvolutionConfig<O, S> }) {
+export default function EvolutionApp<O extends Record<string, string>, S extends Score, I = unknown>(
+  { config }: { config: EvolutionConfig<O, S, I> },
+) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const worldRef = useRef<GenerationsWorld<S> | null>(null);
+  const worldRef = useRef<GenerationsWorld<S, I> | null>(null);
   const [state, setState] = useState<GenerationsState<S> | null>(null);
   const [options, setOptions] = useState<O>(config.defaultOptions);
-  // the options of the run on screen; null before the first start
-  const [runOptions, setRunOptions] = useState<O | null>(null);
+  // the options of the world on screen, a preview or a run: the preview of the defaults at first
+  const [runOptions, setRunOptions] = useState<O>(config.defaultOptions);
   // the run before it, in grey on the chart
   const [previous, setPrevious] = useState<{ history: readonly GenerationPoint<S>[]; options: O } | null>(null);
   const [speed, setSpeed] = useState<GenerationsSpeed>("normal");
   const [startError, setStartError] = useState<string | null>(null);
+  // the best creature the student asked to see, with the settings of its run for the copies
+  const [shownBest, setShownBest] = useState<{ best: BestCreature<I>; overrides: SimulationOverrides } | null>(null);
+  const [noBest, setNoBest] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const world = new GenerationsWorld<S>(canvas, { measure: config.measure, maxGenerations: config.maxGenerations });
+    const world = new GenerationsWorld<S, I>(canvas, {
+      measure: config.measure, maxGenerations: config.maxGenerations, best: config.best?.rule,
+    });
     worldRef.current = world;
     const unsubscribe = world.subscribe(setState);
     // the world fills its square; repaint it when the square changes size
     const observer = new ResizeObserver(() => world.redraw());
     observer.observe(canvas);
+    // the defaults are tuned to start; if they ever do not, the world stays empty until Preparar
+    try {
+      world.preview(config.overrides(config.defaultOptions));
+    } catch (error) {
+      console.warn("aula:", reason(error));
+    }
     return () => {
       observer.disconnect();
       unsubscribe();
@@ -91,26 +121,47 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
     };
   }, [config]);
 
-  const start = () => {
+  // the first generation with these options, paused; a run that had generations goes to grey on the chart
+  const prepare = (next: O) => {
     const world = worldRef.current;
     if (!world) return;
     const current = world.getState();
-    world.setSpeed(speed);
     try {
-      world.start(config.overrides(options));
+      world.preview(config.overrides(next));
     } catch (error) {
       setStartError(reason(error));
       return;
     }
     if (runOptions && current.history.length > 0) setPrevious({ history: current.history, options: runOptions });
     setStartError(null);
-    setRunOptions(options);
+    setRunOptions(next);
+    setShownBest(null);
+  };
+
+  // while the world is a preview it follows the options; during a run they wait for the next one
+  const changeOption = (next: O) => {
+    setOptions(next);
+    if (worldRef.current?.getState().preview) prepare(next);
+  };
+
+  const start = () => {
+    const world = worldRef.current;
+    if (!world) return;
+    world.setSpeed(speed);
+    world.resume();
   };
 
   const togglePause = () => {
     const world = worldRef.current;
     if (!world || !state) return;
     if (state.running) world.pause(); else world.resume();
+    setShownBest(null);
+  };
+
+  const showBest = () => {
+    const best = worldRef.current?.getBest() ?? null;
+    setNoBest(best === null);
+    setShownBest(best && { best, overrides: config.overrides(runOptions) });
   };
 
   const changeSpeed = (value: GenerationsSpeed) => {
@@ -118,9 +169,12 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
     worldRef.current?.setSpeed(value);
   };
 
-  const started = runOptions !== null && state !== null && state.generation > 0;
+  const preview = state === null || state.preview;
+  const started = runOptions !== null && state !== null && !state.preview && state.generation > 0;
   const ended = state !== null && (state.extinct || state.finished);
-  const pendingChanges = runOptions !== null && !sameOptions(options, runOptions);
+  // only while the world stands still: it is the path the creatures on screen followed
+  const best = started && !state.running ? shownBest : null;
+  const pendingChanges = !preview && runOptions !== null && !sameOptions(options, runOptions);
   const last = state?.history[state.history.length - 1];
   const describe = (o: O) => config.choices
     .map((choice) => choice.options.find((option) => option.value === o[choice.key])?.label.toLowerCase())
@@ -145,12 +199,11 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
               className="aspect-square w-full rounded-lg border border-[#bbb] bg-world"
               aria-label="Mapa del mundo con las criaturas"
             />
-            {!started && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-[#c8c8c8]">
-                <p className="max-w-xs px-4 text-center text-lg">
-                  Elige las opciones y pulsa <b>Empezar</b>.
-                </p>
-              </div>
+            {best && <BestTrail best={best.best} />}
+            {preview && (
+              <p className="absolute left-2 top-2 rounded bg-white/90 px-3 py-1 text-sm shadow" role="status">
+                <b>Vista previa:</b> así empieza. Pulsa <b>▶ Empezar</b>.
+              </p>
             )}
           </div>
           <div className="mt-2 text-sm text-[#444]">{config.legend}</div>
@@ -163,6 +216,36 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
               </li>
             ))}
           </ul>
+
+          {best && config.best && (
+            <div className="mt-4 rounded-lg border-2 border-[#2348c4] bg-white p-4" aria-label="La mejor criatura">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="flex items-center gap-2 text-lg font-bold">
+                  <span className="inline-block h-4 w-4 rounded-sm border border-[#888]" style={{ background: best.best.color }} aria-hidden />
+                  La mejor de la generación {best.best.generation}
+                </h2>
+                <button type="button" onClick={() => setShownBest(null)} className="text-sm text-[#2348c4] underline hover:no-underline">
+                  Cerrar
+                </button>
+              </div>
+              <div className="mt-1 space-y-1 text-sm">{config.best.describe(best.best)}</div>
+              <p className="mt-1 text-sm text-[#444]">
+                En el mapa, la línea blanca es su camino: sale del punto blanco y acaba en el círculo.
+              </p>
+              <h3 className="mt-4 font-bold">¿Lo hace siempre igual? {config.best.copies} copias de sus genes</h3>
+              <p className="mb-2 text-sm text-[#444]">
+                Las copias tienen exactamente sus genes, sin mutaciones, y empiezan donde empiezan todas. Si casi todas hacen
+                lo mismo, su manera de moverse está en los genes; si no, tuvo suerte.
+              </p>
+              <CopiesReplay
+                overrides={best.overrides}
+                best={best.best}
+                copies={config.best.copies}
+                measure={config.measure}
+                result={config.best.replayResult}
+              />
+            </div>
+          )}
         </section>
 
         <section aria-label="Controles y gráficas">
@@ -175,22 +258,34 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
                 help={choice.help}
                 value={options[choice.key]}
                 options={choice.options}
-                onChange={(value) => setOptions({ ...options, [choice.key]: value })}
+                onChange={(value) => changeOption({ ...options, [choice.key]: value })}
               />
             ))}
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={start} className={BUTTON_PRIMARY}>
-                {runOptions ? "↺ Empezar de nuevo" : "▶ Empezar"}
-              </button>
+              {preview ? (
+                <button type="button" onClick={start} disabled={state === null} className={BUTTON_PRIMARY}>
+                  ▶ Empezar
+                </button>
+              ) : (
+                <button type="button" onClick={() => prepare(options)} className={BUTTON_PRIMARY}>
+                  ↺ Preparar otra prueba
+                </button>
+              )}
               {started && (
                 <button type="button" onClick={togglePause} disabled={ended} className={BUTTON_SECONDARY}>
                   {state.running ? "⏸ Pausa" : "▶ Seguir"}
                 </button>
               )}
+              {config.best && started && !state.running && !best && (
+                <button type="button" onClick={showBest} className={BUTTON_SECONDARY}>👀 Ver a la mejor</button>
+              )}
             </div>
             <div className="mt-2 space-y-2">
+              {noBest && started && !state.running && !best && (
+                <Note kind="info">Todavía no hay ninguna criatura que comparar: deja correr la prueba unos pasos.</Note>
+              )}
               {pendingChanges && (
-                <Note kind="warning">Has cambiado las opciones. Pulsa <b>Empezar de nuevo</b> para probarlas.</Note>
+                <Note kind="warning">Has cambiado las opciones. Pulsa <b>Preparar otra prueba</b> para probarlas.</Note>
               )}
               {startError && (
                 <p className="rounded bg-[#fde8e8] px-3 py-2 text-sm" role="alert">

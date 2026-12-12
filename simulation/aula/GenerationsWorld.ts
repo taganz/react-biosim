@@ -3,7 +3,9 @@ import WorldCanvas from "@/simulation/world/WorldCanvas";
 import { WorldEvents } from "@/simulation/events/WorldEvents";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
 import type { SimulationOverrides } from "@/simulation/headless/runHeadless";
+import Genome, { Gene } from "@/simulation/creature/brain/Genome";
 import { evolutionSimulationData } from "./evolutionScenarios";
+import { BestCreature, BestRule, TrailRecorder } from "./bestCreature";
 
 /*
 The engine as the classroom pages about evolution use it (/aula/seleccion, /aula/laberinto): one
@@ -41,16 +43,20 @@ export type GenerationsState<S> = {
   extinct: boolean;
   /** the run reached its last generation and stopped */
   finished: boolean;
+  /** the world of preview(), paused before its first step: resume() runs it */
+  preview: boolean;
 };
 
-export type GenerationsWorldOptions<S> = {
+export type GenerationsWorldOptions<S, I> = {
   /** the score of a generation, at its last step */
   measure: (controller: WorldController) => S;
   /** the run stops after this many generations */
   maxGenerations: number;
+  /** how to find the best creature of a generation; without it getBest() gives null */
+  best?: BestRule<I>;
 };
 
-export default class GenerationsWorld<S extends object> {
+export default class GenerationsWorld<S extends object, I = unknown> {
   readonly controller: WorldController;
   private canvas: WorldCanvas;
   private speed: GenerationsSpeed = "normal";
@@ -58,11 +64,14 @@ export default class GenerationsWorld<S extends object> {
   private started = false;
   private extinct = false;
   private finished = false;
+  private previewing = false;
   private frame = 0;
   private listeners = new Set<(state: GenerationsState<S>) => void>();
   private state: GenerationsState<S>;
+  private trails: TrailRecorder<I> | null;
 
-  constructor(canvasElement: HTMLCanvasElement, private options: GenerationsWorldOptions<S>) {
+  constructor(canvasElement: HTMLCanvasElement, private options: GenerationsWorldOptions<S, I>) {
+    this.trails = options.best ? new TrailRecorder(options.best) : null;
     this.controller = new WorldController(startUpScenarioSimulationData);
     this.canvas = new WorldCanvas(this.controller, canvasElement);
     // the page writes the generation next to the world, in Spanish
@@ -78,23 +87,48 @@ export default class GenerationsWorld<S extends object> {
 
   /** A new run of the scenario, from generation 1; it starts running at once. Throws if it cannot start */
   start(overrides: SimulationOverrides, seed?: number): void {
-    const sim = evolutionSimulationData(this.controller, overrides, seed);
-    // startRun() announces the new world (initializeWorld) before it returns, so mark it as ours first
+    this.newRun(overrides, seed, false);
+  }
+
+  /**
+   * The first generation of a run with these overrides, paused before its first step, so that the
+   * page can show it; resume() runs it. Throws, and leaves the world on screen as it was, as start().
+   */
+  preview(overrides: SimulationOverrides, seed?: number): void {
+    this.controller.pause();
+    this.newRun(overrides, seed, true);
+  }
+
+  /**
+   * A run of one or more generations whose first one is these copies of a genome, without
+   * mutations, placed as generation 1 would be. Starts at once. Throws if it cannot start
+   */
+  startCopies(overrides: SimulationOverrides, genes: Gene[], copies: number): void {
+    const sim = evolutionSimulationData(this.controller, overrides);
+    sim.startGenomes = Array.from({ length: copies }, () => new Genome(genes.slice()));
     const wasStarted = this.started;
     this.started = false;
     try {
-      this.controller.startRun(sim);
+      this.controller.startGeneration(sim);
     } catch (error) {
       this.started = wasStarted;
       throw error;
     }
+    this.previewing = false;
     this.applySpeed();
+    this.notify();
+  }
+
+  /** the best creature of the generation in the world, or of the last one that ended; see bestCreature.ts */
+  getBest(): BestCreature<I> | null {
+    return this.trails?.best(this.controller, this.finished) ?? null;
   }
 
   pause(): void { this.controller.pause(); }
 
   resume(): void {
     if (this.extinct || this.finished) return;
+    this.previewing = false;
     this.controller.resume();
   }
 
@@ -131,6 +165,22 @@ export default class GenerationsWorld<S extends object> {
     if (!this.finished) this.canvas.redraw();
   }
 
+  private newRun(overrides: SimulationOverrides, seed: number | undefined, paused: boolean): void {
+    const sim = evolutionSimulationData(this.controller, overrides, seed);
+    // startRun() announces the new world (initializeWorld) before it returns, so mark it as ours first
+    const wasStarted = this.started;
+    this.started = false;
+    try {
+      this.controller.startRun(sim, undefined, true, paused);
+    } catch (error) {
+      this.started = wasStarted;
+      throw error;
+    }
+    this.previewing = paused;
+    this.applySpeed();
+    this.notify();
+  }
+
   private applySpeed(): void {
     const { pause, betweenGenerations, steps } = SPEEDS[this.speed];
     this.controller.setSpeed(pause, betweenGenerations, steps);
@@ -149,6 +199,7 @@ export default class GenerationsWorld<S extends object> {
     this.extinct = false;
     this.finished = false;
     this.history = [];
+    this.trails?.reset();
     this.applySpeed();
     this.canvas.redraw();
     this.notify();
@@ -161,6 +212,7 @@ export default class GenerationsWorld<S extends object> {
       return;
     }
     const controller = this.controller;
+    this.trails?.record(controller);
     if (controller.currentStep === controller.stepsPerGen) {
       this.history.push({ ...this.options.measure(controller), generation: controller.currentGen });
       if (controller.currentGen >= this.options.maxGenerations) {
@@ -190,6 +242,7 @@ export default class GenerationsWorld<S extends object> {
       history: this.history.slice(),
       extinct: this.extinct,
       finished: this.finished,
+      preview: this.previewing,
     };
   }
 
