@@ -6,6 +6,7 @@ import {
   AULA_DEFAULT_OPTIONS, AulaCounts, AulaKind, AulaOptions, AulaSpecies, aulaSpecies, readAulaBase,
 } from "@/simulation/aula/aulaScenario";
 import AulaChart, { AulaSeries } from "./AulaChart";
+import { AulaNav, Segmented } from "./AulaUi";
 
 /*
 The /aula page: a food chain for secondary-school students to use on their own. Three settings,
@@ -79,37 +80,6 @@ const SPEEDS: { value: AulaSpeed; label: string }[] = [
 
 const sameOptions = (a: AulaOptions, b: AulaOptions) =>
   a.carnivores === b.carnivores && a.herbivores === b.herbivores && a.rain === b.rain;
-
-function Segmented<T extends string>({ name, title, help, value, options, onChange }: {
-  name: string; title: string; help?: string; value: T;
-  options: { value: T; label: string }[]; onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="mb-4">
-      <legend className="mb-1 font-bold">{title}</legend>
-      {help && <p className="mb-2 text-sm text-[#555]">{help}</p>}
-      <div className="flex overflow-hidden rounded-lg border border-[#9a9a9a]">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={`flex-1 cursor-pointer px-3 py-2 text-center select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2348c4]
-              ${value === option.value ? "bg-[#2348c4] font-bold text-white" : "bg-white hover:bg-[#eef1fb]"}`}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="sr-only"
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 export default function AulaApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -219,6 +189,7 @@ export default function AulaApp() {
     <main lang="es" className="min-h-screen bg-[#fafaf7] text-[#1a1a1a]">
       <header className="border-b border-[#ddd] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-4">
+          <AulaNav current="/aula" />
           <h1 className="text-2xl font-bold">Ecosistema virtual: plantas, herbívoros y carnívoros</h1>
           <p className="mt-1 text-[#444]">
             Cada cuadrado es un ser vivo. Las plantas crecen con el agua de la lluvia, los herbívoros

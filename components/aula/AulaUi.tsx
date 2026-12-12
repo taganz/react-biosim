@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { ReactNode } from "react";
+
+/*
+Pieces shared by the classroom pages (/aula and its experiments), so that a student who has used
+one knows how to use the others: the option buttons, the panels, the notes, the links between
+the experiments and the box where the student writes, which is never saved.
+*/
+
+/** a group of options as a row of buttons; radio inputs underneath, for the keyboard and screen readers */
+export function Segmented<T extends string>({ name, title, help, value, options, onChange }: {
+  name: string; title: string; help?: string; value: T;
+  options: { value: T; label: string }[]; onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="mb-4">
+      <legend className="mb-1 font-bold">{title}</legend>
+      {help && <p className="mb-2 text-sm text-[#555]">{help}</p>}
+      <div className="flex overflow-hidden rounded-lg border border-[#9a9a9a]">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center px-3 py-2 text-center select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2348c4]
+              ${value === option.value ? "bg-[#2348c4] font-bold text-white" : "bg-white hover:bg-[#eef1fb]"}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="mt-4 rounded-lg border border-[#ddd] bg-white p-4 first:mt-0">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-lg font-bold">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const NOTE_STYLES = { info: "bg-[#eef1fb]", warning: "bg-[#fff6d6]", bad: "bg-[#fde8e8]", good: "bg-[#e3f4e3]" };
+
+export function Note({ kind = "info", children }: { kind?: keyof typeof NOTE_STYLES; children: ReactNode }) {
+  return <p className={`rounded px-3 py-2 text-sm ${NOTE_STYLES[kind]}`}>{children}</p>;
+}
+
+export const BUTTON_PRIMARY =
+  "min-h-11 rounded-lg bg-[#1f8a1f] px-5 py-2 text-lg font-bold text-white hover:bg-[#176b17] disabled:opacity-50";
+export const BUTTON_SECONDARY =
+  "min-h-11 rounded-lg border border-[#9a9a9a] bg-white px-5 py-2 text-lg hover:bg-[#f0f0f0] disabled:opacity-50";
+
+/** the classroom experiments, in the order of the links */
+const EXPERIMENTS = [
+  { href: "/aula", label: "Ecosistema" },
+  { href: "/aula/seleccion", label: "¿Quién sobrevive?" },
+  { href: "/aula/laberinto", label: "El laberinto" },
+];
+
+/** the links between the experiments, at the top of each page */
+export function AulaNav({ current }: { current: string }) {
+  return (
+    <nav aria-label="Experimentos" className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {EXPERIMENTS.map(({ href, label }) =>
+        href === current
+          ? <span key={href} aria-current="page" className="font-bold">{label}</span>
+          : <Link key={href} href={href} className="text-[#2348c4] underline hover:no-underline">{label}</Link>,
+      )}
+    </nav>
+  );
+}
+
+/** an activity of the guide: what to do, the questions, and a box to write in that is never saved */
+export function Activity({ number, title, children, questions }: {
+  number: number; title: string; children: ReactNode; questions: ReactNode[];
+}) {
+  return (
+    <li className="rounded-lg border border-[#ddd] bg-white p-4">
+      <h3 className="font-bold">{number}. {title}</h3>
+      <div className="mt-1">{children}</div>
+      <ul className="mt-2 list-disc pl-5 text-[#333]">
+        {questions.map((question, index) => <li key={index}>{question}</li>)}
+      </ul>
+      <label className="mt-3 block text-sm">
+        <span className="font-bold">Tu predicción y lo que has visto</span>
+        <textarea
+          rows={3}
+          className="mt-1 block w-full rounded border border-[#9a9a9a] p-2 text-base"
+          placeholder="Antes: qué crees que pasará. Después: qué ha pasado."
+        />
+      </label>
+    </li>
+  );
+}

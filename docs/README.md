@@ -14,6 +14,7 @@ How to use the app.
 8. [Log analysis](user/log-analysis.md): the report, species tree, species comparison and energy lab of a log
 9. [Lab](user/lab.md): keep species while the page is open, edit their brains with any sensor or action, send them to the species of generation 1, and place creatures on the world with a click
 10. [Classroom page](user/classroom-page.md): `/aula`, a food chain for secondary-school students to run on their own, in Spanish, with a [teacher sheet](user/aula-ficha-docente.md)
+11. [Classroom pages about evolution](user/classroom-evolution-pages.md): `/aula/seleccion` (natural selection) and `/aula/laberinto` (a maze), with teacher sheets
 
 ## Simulation model
 

@@ -6,6 +6,8 @@ It uses the same engine as the main app, without its tabs, its store or its sett
 
 A sheet for teachers, in Spanish, with the aims, the activities and what to look for: [aula-ficha-docente.md](aula-ficha-docente.md).
 
+Links at the top lead to the other classroom experiments, about evolution: [Classroom pages about evolution](classroom-evolution-pages.md).
+
 > **The scenario is not tuned yet.** With its current values the herbivores eat most of the plants and the chain does not last long. It is a `.sim` file that can be tuned in the main app: see [The scenario](#the-scenario).
 
 ## What the student sees
@@ -87,6 +89,7 @@ npx tsx experiments/aula-tune.ts carnivores=none quiet=1 \
 | [app/aula/page.tsx](../../app/aula/page.tsx) | The route and its title |
 | [components/aula/AulaApp.tsx](../../components/aula/AulaApp.tsx) | The page: loads the scenario file; settings, buttons, counts, messages, activities and the teachers' section |
 | [components/aula/AulaChart.tsx](../../components/aula/AulaChart.tsx) | The three stacked SVG charts |
+| [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Pieces shared with the other classroom pages: the option buttons, the links between the experiments |
 | [simulation/aula/AulaWorld.ts](../../simulation/aula/AulaWorld.ts) | The engine for the page, without React: one `WorldController` and one `WorldCanvas`, start, pause, speed, the history of counts (a point every 10 steps) and the extinctions. The page subscribes to it and gets at most one new state per animation frame |
 | [simulation/aula/aulaScenario.ts](../../simulation/aula/aulaScenario.ts) | Reading a base file (`readAulaBase`), telling its species apart (`aulaSpecies`), applying the settings (`applyAulaOptions`) and the built-in scenario. Shared by the page and the scripts |
 | [public/aula/escenario.sim](../../public/aula/escenario.sim) | The scenario the page loads |
