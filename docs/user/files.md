@@ -22,7 +22,7 @@ During a **pause between generations**, or the one-second wait before a restart 
 
 A saved file is plain JSON. You can open it in a text editor to change values that are not in the UI, such as the metabolism constants (see [parameters](../reference/parameters.md#not-in-the-ui)).
 
-To edit the brains of species, send them to the [Lab](lab.md). **Include the lab species** adds the species of the Lab to the saved file, and loading the file adds them to the Lab again ([details](lab.md#saving-the-lab-in-a-sim-file)).
+To edit the brains of species, send them to the [Lab](lab.md). **Include the lab species** adds the species of the Lab to the saved file, and loading the file adds them to the Lab again ([details](lab.md#saving-the-lab-in-a-sim-file)). To take only some species to another scenario, use **Export selected** in the Lab ([details](lab.md#exporting-species-to-another-scenario)).
 
 ## Images and GIFs
 

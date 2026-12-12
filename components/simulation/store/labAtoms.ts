@@ -30,6 +30,19 @@ export const sendToLabAtom = atom(null, (_get, set, { genes, decoding, name, sou
 });
 
 /**
+ * adds a species read from a species file (or the lab of a .sim) to the lab, selected, with a new id
+ * so it is not linked to a species of generation 1 by an id it had elsewhere; returns its lab id
+ */
+export const addLabSpeciesAtom = atom(null, (_get, set, { species, source }: { species: LabSpecies; source: string }) => {
+  const entry: LabSpecies = {
+    ...species, id: newLabId(), genes: species.genes.slice(), originalGenes: species.originalGenes.slice(), source,
+  };
+  set(labSpeciesAtom, (prev) => [...prev, entry]);
+  set(labSelectedIdAtom, entry.id);
+  return entry.id;
+});
+
+/**
  * Place mode: while set, a click on the world puts a creature with these genes on the cell
  * (WorldController.placeCreature) instead of selecting. Set from the Lab and Population tabs,
  * cleared with Esc or Stop. The genes are read with decoding and rewritten for the running

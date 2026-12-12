@@ -7,19 +7,32 @@ import Button from "@/components/global/Button";
 import FileInput from "@/components/global/inputs/FileInput";
 import { ToggleGroup } from "@/components/global/ToggleGroup";
 import Toggle from "@/components/global/Toggle";
-import Genome from "@/simulation/creature/brain/Genome";
-import { sendToLabAtom, simulationDataAtom } from "../../store";
+import { Gene } from "@/simulation/creature/brain/Genome";
+import { addLabSpeciesAtom, sendToLabAtom, simulationDataAtom } from "../../store";
 import { speciesColor } from "../scenario/speciesColor";
-import { importGenome, readSpeciesFile, SpeciesFile } from "@/simulation/creature/importSpecies";
+import { ImportFile, readImportFile } from "@/simulation/creature/importSpecies";
+import { decodingFromData, translateGenome } from "@/simulation/creature/brain/geneTranslation";
+import { fromLabSpecies } from "@/simulation/lab/labSpecies";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { GENUS_LABELS } from "../population/genusLabels";
 
-type Imported = { fileName: string; file: SpeciesFile };
+type Imported = { fileName: string; file: ImportFile };
 
-/** where the species of the file come from: its creatures or its species of generation 1 */
-type Source = "creatures" | "defaultSpecies";
+/**
+ * where the species of the file come from: its creatures, its species of generation 1, or its lab
+ * species (those of a species file, or of a .sim saved with the lab)
+ */
+type Source = "creatures" | "defaultSpecies" | "lab";
 
-type Item = { name: string; genome: Genome; detail?: string };
+type Item = {
+  name: string;
+  /** the genes as the scenario reads them, for the colour and the genus */
+  genes: Gene[];
+  geneCount: number;
+  detail?: string;
+  /** adds it to the lab */
+  add: () => void;
+};
 
 function describeError(error: unknown): string {
   if (error instanceof SyntaxError) return "it is not a valid simulation file (invalid JSON).";
@@ -28,11 +41,13 @@ function describeError(error: unknown): string {
 }
 
 // Reads the species of a .sim file, without loading it, to add them to the lab: those of its
-// creatures, or its own species of generation 1 (what a setup has). The lab keeps every sensor and
+// creatures, its own species of generation 1 (what a setup has) or the lab species saved with it.
+// It also reads species files exported from the lab (.species.json). The lab keeps every sensor and
 // action, so their genes keep their brains whatever the scenario enables.
 export default function ImportSpecies() {
   const simulationData = useAtomValue(simulationDataAtom);
   const sendToLab = useSetAtom(sendToLabAtom);
+  const addLabSpecies = useSetAtom(addLabSpeciesAtom);
   const [imported, setImported] = useState<Imported | null>(null);
   const [source, setSource] = useState<Source>("creatures");
   const [error, setError] = useState<string | null>(null);
@@ -52,10 +67,17 @@ export default function ImportSpecies() {
     e.target.value = "";
     if (!fileInput) return;
     try {
-      const file = readSpeciesFile(await fileInput.text());
+      const file = readImportFile(await fileInput.text());
       setImported({ fileName: fileInput.name, file });
-      // a setup has no creatures: show its species of generation 1
-      setSource(file.summary.top.length === 0 && file.defaultSpecies.length > 0 ? "defaultSpecies" : "creatures");
+      // a setup has no creatures: show its species of generation 1, or else its lab species
+      const sim = file.sim;
+      setSource(
+        !sim ? "lab"
+          : sim.summary.top.length > 0 ? "creatures"
+          : sim.defaultSpecies.length > 0 ? "defaultSpecies"
+          : file.lab.length > 0 ? "lab"
+          : "creatures"
+      );
       setAdded(new Set());
       setError(null);
     } catch (err) {
@@ -65,29 +87,47 @@ export default function ImportSpecies() {
     }
   };
 
-  const baseName = imported?.fileName.replace(/\.(sim|txt|json)$/i, "") ?? "";
-  const summary = imported?.file.summary;
-  const defaultSpecies = imported?.file.defaultSpecies ?? [];
+  const baseName = imported?.fileName.replace(/(\.species)?\.(sim|txt|json)$/i, "") ?? "";
+  const sim = imported?.file.sim ?? null;
+  const summary = sim?.summary;
+  const defaultSpecies = sim?.defaultSpecies ?? [];
+  const labSpecies = imported?.file.lab ?? [];
   const hasCreatures = (summary?.top.length ?? 0) > 0;
   const hasDefaultSpecies = defaultSpecies.length > 0;
+  const hasLab = labSpecies.length > 0;
+  const sourceCount = [hasCreatures, hasDefaultSpecies, hasLab].filter(Boolean).length;
+  const scenarioDecoding = useMemo(() => decodingFromData(scenario), [scenario]);
 
-  const items: Item[] = !summary
+  const fromSim = (genes: readonly Gene[], name: string, detail?: string): Item => ({
+    name,
+    genes: sim ? translateGenome(genes, sim.decoding, scenarioDecoding).genes : [],
+    geneCount: genes.length,
+    detail,
+    add: () => sim && sendToLab({ genes, decoding: sim.decoding, name, source: baseName }),
+  });
+
+  const items: Item[] = !imported
     ? []
-    : source === "creatures"
-      ? summary.top.map(({ genome, creatures, percentage }, index) => ({
-          name: `${baseName} #${index + 1}`,
-          genome,
-          detail: `${percentage.toFixed(2)}% · ${creatures} creatures`,
+    : source === "lab"
+      ? labSpecies.map((entry) => ({
+          name: entry.name,
+          genes: fromLabSpecies(entry, scenarioDecoding).genes,
+          geneCount: entry.genes.length,
+          detail: `Max neurons ${entry.maxNeurons}${entry.source ? ` · from ${entry.source}` : ""}`,
+          add: () => addLabSpecies({ species: entry, source: entry.source ? `${baseName} · ${entry.source}` : baseName }),
         }))
-      : defaultSpecies.map(({ name, genome }) => ({ name, genome }));
+      : !summary
+        ? []
+        : source === "creatures"
+          ? summary.top.map(({ genome, creatures, percentage }, index) =>
+              fromSim(genome.genes, `${baseName} #${index + 1}`, `${percentage.toFixed(2)}% · ${creatures} creatures`))
+          : defaultSpecies.map(({ name, genome }) => fromSim(genome.genes, name));
 
   const key = (index: number) => `${source}:${index}`;
 
   const add = (indexes: number[]) => {
     if (!imported) return;
-    for (const index of indexes) {
-      sendToLab({ genes: items[index].genome.genes, decoding: imported.file.decoding, name: items[index].name, source: baseName });
-    }
+    for (const index of indexes) items[index].add();
     setAdded((prev) => {
       const next = new Set(prev);
       indexes.forEach((index) => next.add(key(index)));
@@ -98,10 +138,14 @@ export default function ImportSpecies() {
   const notAdded = items.map((_, index) => index).filter((index) => !added.has(key(index)));
 
   const description = () => {
-    if (!imported || !summary) return "";
+    if (!imported) return "";
     const file = `"${imported.fileName}"`;
+    if (source === "lab") {
+      return `${file}: ${labSpecies.length} lab species${sim ? " saved with the simulation" : ""}:`;
+    }
+    if (!summary) return "";
     if (!hasCreatures && !hasDefaultSpecies) {
-      return `${file} has no creatures and no species of generation 1: there are no species to import.`;
+      return `${file} has no creatures, no species of generation 1 and no lab species: there are no species to import.`;
     }
     if (source === "defaultSpecies") {
       return `${file}: ${defaultSpecies.length} species of generation 1 (POPULATION_DEFAULT_SPECIES of the file):`;
@@ -116,15 +160,16 @@ export default function ImportSpecies() {
     <div className="flex flex-col gap-2">
       <FileInput
         id="import-species-file"
-        label="Import species from a .sim file"
+        label="Import species from a .sim or .species.json file"
+        buttonText="Choose a file"
         labelClassName="text-sm"
         accept=".sim,.txt,.json"
         onChange={handleFile}
       />
       {error && <p className="bg-red p-2 text-sm">{error}</p>}
-      {imported && summary && (
+      {imported && (
         <div className="flex flex-col gap-2">
-          {hasCreatures && hasDefaultSpecies && (
+          {sourceCount > 1 && (
             <ToggleGroup
               role="group"
               aria-label="Species to import"
@@ -132,17 +177,16 @@ export default function ImportSpecies() {
               value={source}
               onChange={(value: Source) => setSource(value)}
             >
-              <Toggle value="creatures">Creatures</Toggle>
-              <Toggle value="defaultSpecies">Species of generation 1</Toggle>
+              {hasCreatures && <Toggle value="creatures">Creatures</Toggle>}
+              {hasDefaultSpecies && <Toggle value="defaultSpecies">Species of generation 1</Toggle>}
+              {hasLab && <Toggle value="lab">Lab species</Toggle>}
             </ToggleGroup>
           )}
           <p className="text-xs">{description()}</p>
           {items.length > 0 && (
             <>
               <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-                {items.map(({ name, genome, detail }, index) => {
-                  // the genes as the scenario reads them, for the colour
-                  const genes = importGenome(genome, imported.file.decoding, scenario).genes;
+                {items.map(({ name, genes, geneCount, detail }, index) => {
                   const isAdded = added.has(key(index));
                   const genus = genusOfGenes(genes, context);
                   return (
@@ -157,7 +201,7 @@ export default function ImportSpecies() {
                         <span className="text-xs tabular-nums">
                           {genus !== "unknown" && `${GENUS_LABELS[genus]} · `}
                           {detail && `${detail} · `}
-                          {genome.genes.length} genes
+                          {geneCount} {geneCount === 1 ? "gene" : "genes"}
                         </span>
                       </div>
                       <Button
@@ -172,7 +216,7 @@ export default function ImportSpecies() {
                   );
                 })}
               </ol>
-              {source === "creatures" && summary.rest.species > 0 && (
+              {source === "creatures" && summary && summary.rest.species > 0 && (
                 <p className="text-xs tabular-nums">
                   Not shown: {summary.rest.species} species, {summary.rest.creatures} creatures (
                   {summary.rest.percentage.toFixed(2)}%).

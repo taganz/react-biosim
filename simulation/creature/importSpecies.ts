@@ -3,6 +3,7 @@ import { decodingFromData, GeneDecoding, MissingDecoding, missingForGenomes, sam
 import { LoadedSpeciesSummary, summarizeGenomeCounts } from "./speciesSummary";
 import migrateSavedSimulationData from "../serialization/migrateSavedSimulationData";
 import WorldGenerationsData from "../generations/WorldGenerationsData";
+import { isSpeciesFile, LabSpecies, loadLab } from "../lab/labSpecies";
 
 export type FileDefaultSpecies = { name: string; genome: Genome; share?: number };
 
@@ -21,7 +22,12 @@ export type SpeciesFile = {
  * generation 1 for the Default Species strategy. Throws if it is not a simulation file.
  */
 export function readSpeciesFile(text: string, limit = 50, minPercentage = 0): SpeciesFile {
-  const parsed = migrateSavedSimulationData(JSON.parse(text));
+  return readSpeciesData(JSON.parse(text), limit, minPercentage);
+}
+
+/** readSpeciesFile() for a file already parsed */
+export function readSpeciesData(raw: unknown, limit = 50, minPercentage = 0): SpeciesFile {
+  const parsed = migrateSavedSimulationData(raw);
   const entries = parsed.startGenomes
     ? parsed.startGenomes.map(({ genes, count }) => ({ genome: new Genome([...genes]), creatures: count }))
     : (parsed.species ?? []).map(({ genes, creatures }) => ({ genome: new Genome([...genes]), creatures: creatures.length }));
@@ -38,6 +44,28 @@ export function readSpeciesFile(text: string, limit = 50, minPercentage = 0): Sp
     defaultSpecies,
     decoding: decodingFromData(parsed.worldGenerationsData),
   };
+}
+
+export type ImportFile = {
+  /** the creatures and species of generation 1 of a .sim file; null for a species file */
+  sim: SpeciesFile | null;
+  /** the lab species of the file: those of a species file, or those saved in a .sim with the lab */
+  lab: LabSpecies[];
+};
+
+/**
+ * What the Lab can import from a file: a species file (exported from the lab) or a .sim file, with
+ * the lab species it may include. Throws if it is neither.
+ */
+export function readImportFile(text: string, limit = 50, minPercentage = 0): ImportFile {
+  const raw: unknown = JSON.parse(text);
+  if (isSpeciesFile(raw)) {
+    const lab = loadLab(raw);
+    if (lab.length === 0) throw new Error("the species file has no species that can be read.");
+    return { sim: null, lab };
+  }
+  const lab = raw && typeof raw === "object" ? loadLab((raw as { lab?: unknown }).lab) : [];
+  return { sim: readSpeciesData(raw, limit, minPercentage), lab };
 }
 
 export type ImportedGenome = {

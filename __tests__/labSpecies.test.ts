@@ -1,10 +1,11 @@
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
-import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
+import { GeneDecoding, translateGenome } from "@/simulation/creature/brain/geneTranslation";
 import {
-  allGeneLists, basicPlant, fromLabSpecies, labDecoding, loadLab, mergeLab, missingForLab, saveLab, toLabSpecies, withMaxNeurons,
+  allGeneLists, basicPlant, fromLabSpecies, labDecoding, loadLab, mergeLab, missingForLab, saveLab, saveSpeciesFile, speciesFileName, toLabSpecies, withMaxNeurons,
 } from "@/simulation/lab/labSpecies";
 import migrateSavedSimulationData from "@/simulation/serialization/migrateSavedSimulationData";
+import { readImportFile } from "@/simulation/creature/importSpecies";
 
 const gene = (sourceType: number, sourceId: number, sinkType: number, sinkId: number, weight = 1234) =>
   ((sourceType << 31) | (sourceId << 24) | (sinkType << 23) | (sinkId << 16) | weight) >>> 0;
@@ -101,5 +102,45 @@ describe("lab species", () => {
     expect(decoding.actions[stamina.sinkId]).toBe("Stamina");
     // stamina = (weight + 4) / 8, with weight = bits / 8192 - 4
     expect((plant.genes[2] & 65535) / 8192 / 8).toBeCloseTo(0.2, 4);
+  });
+
+  describe("species files", () => {
+    const a = toLabSpecies([sensorToAction(4, 2)], labDecoding(3), { id: "a", name: "Edited A", source: "Population, generation 7" });
+
+    it("exports and imports lab species keeping their brains", () => {
+      const text = JSON.stringify(saveSpeciesFile([a]));
+      const { sim, lab } = readImportFile(text);
+      expect(sim).toBeNull();
+      expect(lab).toEqual([a]);
+    });
+
+    it("reads an exported file written with other tables", () => {
+      const file = saveSpeciesFile([a]);
+      // the same genes, with the sensors listed in another order: the positions change, the brain does not
+      const sensors = file.sensors.slice().reverse();
+      const genes = translateGenome(a.genes, labDecoding(3), { sensors: sensors as never, actions: file.actions as never, maxNeurons: 3 }).genes;
+      const old = { ...file, sensors, species: [{ ...file.species[0], genes, originalGenes: genes }] };
+      const [loaded] = readImportFile(JSON.stringify(old)).lab;
+      expect(loaded.genes.map((g) => describe2(g, labDecoding(3)))).toEqual(a.genes.map((g) => describe2(g, labDecoding(3))));
+    });
+
+    it("reads the lab saved in a .sim file besides its creatures", () => {
+      const file = {
+        version: 1, constants: {}, worldGenerationsData: { enabledSensors: [], enabledActions: [], plantGenes: [] },
+        worldControllerData: {}, worldObjects: [], lab: saveLab([a]),
+      };
+      const { sim, lab } = readImportFile(JSON.stringify(file));
+      expect(sim).not.toBeNull();
+      expect(lab).toEqual([a]);
+    });
+
+    it("refuses a species file with no species", () => {
+      expect(() => readImportFile(JSON.stringify(saveSpeciesFile([])))).toThrow("no species");
+    });
+
+    it("names the file after the only species or how many there are", () => {
+      expect(speciesFileName([{ name: 'Fast: "herbivore"' }])).toBe("Fast_ _herbivore_.species.json");
+      expect(speciesFileName([{ name: "A" }, { name: "B" }])).toBe("2 lab species.species.json");
+    });
   });
 });

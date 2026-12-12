@@ -181,3 +181,26 @@ export function loadLab(saved: unknown): LabSpecies[] {
   });
   return result;
 }
+
+/*
+Species file (.species.json): lab species alone, to take them to another scenario or share them
+without a whole .sim. It is a saved lab with a format mark, read again with loadLab().
+*/
+export const SPECIES_FILE_FORMAT = "biosim-lab-species";
+
+export type SpeciesFileData = SavedLab & { format: typeof SPECIES_FILE_FORMAT; version: 1 };
+
+export function saveSpeciesFile(species: readonly LabSpecies[]): SpeciesFileData {
+  return { format: SPECIES_FILE_FORMAT, version: 1, ...saveLab(species) };
+}
+
+export const isSpeciesFile = (data: unknown): boolean =>
+  !!data && typeof data === "object" && (data as { format?: unknown }).format === SPECIES_FILE_FORMAT;
+
+/** a file name for exported species: the name of the only one, or how many there are */
+export function speciesFileName(species: readonly Pick<LabSpecies, "name">[]): string {
+  const base = species.length === 1 ? species[0].name : `${species.length} lab species`;
+  // characters file systems do not accept
+  const safe = base.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").trim() || "lab species";
+  return `${safe}.species.json`;
+}

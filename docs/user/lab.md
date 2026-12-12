@@ -19,7 +19,7 @@ While the lab is empty, it offers a button instead of the list: **Add *name*, se
 
 **New basic plant**, above the list, adds a plant made from scratch and selects it: 1 neuron, with N0 → Photosynthesis and N0 → Reproduction (weight 1; a neuron with no inputs keeps an output of 0.5, so both actions always run) and a Stamina gene of 0.2. Marking it or placing it enables Photosynthesis, Reproduction and Stamina if the scenario lacks them, after asking.
 
-**Import species from a .sim file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are) and lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved with **Setup only**), its species of generation 1 with their names. When it has both, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest.
+**Import species from a .sim or .species.json file**, at the end of the tab, reads a file without loading it (the run and the Scenario tab stay as they are). From a `.sim` it lists its species with most creatures, or, for a setup (a file with no creatures, such as one saved with **Setup only**), its species of generation 1 with their names, and the lab species saved with it, if it has any (**Include the lab species** in *Files → Save*). From a species file it lists its species (see [Exporting species to another scenario](#exporting-species-to-another-scenario)). When the file has more than one kind, a toggle chooses which. The flask button of each one adds it to the lab, named after the file and its place in the list (or with its own name), and **Add all to the lab** adds the rest. A lab species keeps its name, genes, Max neurons and **Revert** genes, and gets a new id, so it is not linked to a species of generation 1 of the scenario until it is marked.
 
 Species also come in on their own: when a loaded file, or a config, has species of generation 1 that are not in the lab, they are added to it, marked (see [Species of the scenario](#species-of-the-scenario)).
 
@@ -39,7 +39,7 @@ Each species shows its colour and genus as the scenario would give them, its num
 
 Under the buttons, the **Generation 1** box marks the species for generation 1; see below.
 
-To delete several species at once, tick the box at the left of each one (or **Select all** above the list) and press **Delete selected**. It asks first and says how many of them are marked; those also leave the species of the scenario.
+To delete several species at once, tick the box at the left of each one (or **Select all** above the list) and press **Delete selected**. It asks first and says how many of them are marked; those also leave the species of the scenario. **Export selected** downloads the ticked species to a file; see [Exporting species to another scenario](#exporting-species-to-another-scenario).
 
 ## Species of the scenario
 
@@ -98,3 +98,15 @@ A genome always keeps at least one gene: a change that would delete all of them 
 ## Saving the lab in a .sim file
 
 The lab is not saved in the browser: reloading the page empties it, and the lab starts again with the species of generation 1 of the scenario the page loads. To keep it, take it to another browser or keep it with a simulation, tick **Include the lab species** in *Files → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Files tab) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.
+
+## Exporting species to another scenario
+
+To take species that evolved in one scenario to another one, or to share them without a whole simulation:
+
+1. Bring them to the lab (from Population or from the top species of the loaded file) and edit them if you want.
+2. Tick them in the list and press **Export selected**. It downloads `<name>.species.json` for one species, or `<n> lab species.species.json` for several.
+3. Load the other scenario, and in the Lab choose the file with **Import species from a .sim or .species.json file**. Add the species you want, then mark them for generation 1 or place them on the world as usual.
+
+The file keeps, for each species, its name, genes, Max neurons, **Revert** genes and where it came from, with the list of sensors and actions its genes were written with. So the brains stay the same whatever the two scenarios enable, and also with a later version of the app that adds or renames sensors. What the new scenario lacks is enabled when the species is marked or placed, after asking.
+
+The format is the `lab` entry of a `.sim` ([save format](../development/serialization.md)) with `"format": "biosim-lab-species"` and `"version": 1` added.

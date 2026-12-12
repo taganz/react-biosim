@@ -3,7 +3,8 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import classNames from "classnames";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { FaCheck, FaClone, FaExclamationTriangle, FaFlask, FaSeedling, FaTrash, FaUsers } from "react-icons/fa";
+import { FaCheck, FaClone, FaExclamationTriangle, FaFileExport, FaFlask, FaSeedling, FaTrash, FaUsers } from "react-icons/fa";
+import { saveAs } from "file-saver";
 import Button from "@/components/global/Button";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import TextInput from "@/components/global/inputs/TextInput";
@@ -24,7 +25,8 @@ import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeE
 import { sameGenes } from "@/simulation/creature/speciesId";
 import { draftWithMissingEnabled } from "@/simulation/creature/importSpecies";
 import {
-  LabSpecies, basicPlant, fromLabSpecies, labDecoding, labLists, lacksSomething, missingForLab, withMaxNeurons,
+  LabSpecies, basicPlant, fromLabSpecies, labDecoding, labLists, lacksSomething, missingForLab, saveSpeciesFile, speciesFileName,
+  withMaxNeurons,
 } from "@/simulation/lab/labSpecies";
 import { GENUS_LABELS } from "../population/genusLabels";
 import { speciesColor } from "../scenario/speciesColor";
@@ -163,6 +165,13 @@ export default function LabPanel() {
     removeIds(new Set(checkedEntries.map((entry) => entry.id)));
   };
 
+  // downloads the selected species as a species file, to import them in another scenario
+  const exportChecked = () => {
+    if (checkedEntries.length === 0) return;
+    const blob = new Blob([JSON.stringify(saveSpeciesFile(checkedEntries))], { type: "application/json;charset=utf-8" });
+    saveAs(blob, speciesFileName(checkedEntries));
+  };
+
   // gives a species a mark: the scenario gets a copy of it, with the sensors and actions of the draft,
   // if it has none yet
   const mark = (entry: LabSpecies, enable: MissingDecoding | null, kind: Mark) => {
@@ -266,7 +275,7 @@ export default function LabPanel() {
     <div className="flex flex-col gap-4">
       <p className="text-sm">
         Species to edit. They are lost when the page is reloaded: to keep them, tick Include the lab species in Files → Save. Send species here with the lab buttons of Scenario → Top species in
-        the loaded file and Population → the selected species, or import them from a .sim file at the bottom. In the
+        the loaded file and Population → the selected species, or import them from a .sim or .species.json file at the bottom; Export selected saves species to a .species.json file. In the
         lab a species can use any sensor and action: when it is marked for generation 1 or placed on the world, what
         is missing is enabled after asking, and the species already there keep their brains. The pin button places
         creatures of a species on the world, one per click on a cell; Esc stops.
@@ -346,6 +355,15 @@ export default function LabPanel() {
           >
             Delete selected
           </Button>
+          <Button
+            variant="dark"
+            icon={<FaFileExport className="inline-block" />}
+            disabled={checkedEntries.length === 0}
+            title="Download the selected species as a .species.json file, to import them in another scenario"
+            onClick={exportChecked}
+          >
+            Export selected
+          </Button>
         </div>
         <ol className="flex flex-col gap-2" aria-label="Lab species">
           {species.map((entry) => {
@@ -368,7 +386,7 @@ export default function LabPanel() {
                     type="checkbox"
                     className="mt-1 shrink-0"
                     aria-label={`Select ${entry.name}`}
-                    title="Select for Delete selected"
+                    title="Select for Delete selected and Export selected"
                     checked={checked.has(entry.id)}
                     onChange={() => toggleChecked(entry.id)}
                   />
@@ -604,7 +622,7 @@ function EmptyLab() {
           </Button>
         )}
       </div>
-      <p className="text-xs">Or import species from a .sim file below.</p>
+      <p className="text-xs">Or import species from a .sim or .species.json file below.</p>
     </div>
   );
 }
