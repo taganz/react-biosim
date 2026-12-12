@@ -10,6 +10,7 @@ const GOALS: Record<string, string> = {
   GreatestDistanceSelection: "the 5% of creatures that travel farthest survive.",
   GoalDistanceSelection: "the 5% of creatures that get closest to a reproduction area survive.",
   GreatestMassSelection: "the heaviest animals survive.",
+  PlantMassEatenSelection: "the 5% of creatures that eat the most plant mass survive.",
   ReproductionSelection: "creatures born during the generation survive.",
 };
 const CONTINUOUS_GOAL = "creatures live, feed and reproduce: there is no selection between generations.";
