@@ -97,7 +97,7 @@ A genome always keeps at least one gene: a change that would delete all of them 
 
 ## Saving the lab in a .sim file
 
-The lab is not saved in the browser: reloading the page empties it, and the lab starts again with the species of generation 1 of the scenario the page loads. To keep it, take it to another browser or keep it with a simulation, tick **Include the lab species** in *Files → Save* before saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Files tab) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.
+The lab is not saved in the browser: reloading the page empties it, and the lab starts again with the species of generation 1 of the scenario the page loads. To keep it, take it to another browser or keep it with a simulation, leave **Include the lab species** ticked in *Files → Save* (it is ticked by default) when saving: the `.sim` file then has a `lab` entry with the species ([save format](../development/serialization.md)). Loading that file (Files tab) adds its species at the end of the lab and says how many; a species already in the lab with the same genes is not added again. Files saved without the box ticked, and older files, have no lab and leave it as it is.
 
 ## Exporting species to another scenario
 

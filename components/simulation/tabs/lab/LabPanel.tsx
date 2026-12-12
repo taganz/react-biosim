@@ -274,7 +274,7 @@ export default function LabPanel() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
-        Species to edit. They are lost when the page is reloaded: to keep them, tick Include the lab species in Files → Save. Send species here with the lab buttons of Scenario → Top species in
+        Species to edit. They are lost when the page is reloaded: to keep them, save a .sim file in Files → Save with Include the lab species ticked (the default). Send species here with the lab buttons of Scenario → Top species in
         the loaded file and Population → the selected species, or import them from a .sim or .species.json file at the bottom; Export selected saves species to a .species.json file. In the
         lab a species can use any sensor and action: when it is marked for generation 1 or placed on the world, what
         is missing is enabled after asking, and the species already there keep their brains. The pin button places

@@ -26,7 +26,7 @@ export default function SavePanel() {
   // only the settings and the map: loading it starts a new run from generation 1
   const [setupOnly, setSetupOnly] = useState(false);
   const labSpecies = useAtomValue(labSpeciesAtom);
-  const [includeLab, setIncludeLab] = useState(false);
+  const [includeLab, setIncludeLab] = useState(true);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
 
   const toJson = (worldController: WorldController, prettify: boolean) => {
