@@ -369,6 +369,13 @@ body.loading .tool { opacity: .3; pointer-events: none; transition: opacity .15s
       </select></label>
       <label>Hide species with fewer than <input type="number" id="tMinPeak" min="1" value="5"></label>
       <label class="check"><input type="checkbox" id="merge" checked> add hidden species to their visible ancestor</label>
+      <label title="Draws a band per group of related species: a species joins the group of its parent while it stays within the distance of the first species of that group, and starts a group of its own past it">Group related species <select id="group">
+        <option value="none">no, a band per species</option>
+        <option value="steps">by new species in between</option>
+        <option value="genes">by genes that differ</option>
+        <option value="wiring">by connections that differ (weights ignored)</option>
+      </select></label>
+      <label id="groupDistanceLabel" hidden><span id="groupDistanceUnit">Distance</span> <input type="number" id="groupDistance" min="0" value="3"></label>
       <label>Scale (px per creature) <input type="range" id="scale" min="0.05" max="4" step="0.05" value="0.6"></label>
       <label>Colour <select id="colour">
         <option value="genus">genus</option>
@@ -1653,6 +1660,7 @@ const Tree = (() => {
   let header = [];        // the columns of the file, in its order
   let selected = null;    // speciesId whose lineage is highlighted
   let currentSpecies = new Map();  // the species of the run on screen
+  let currentGroups = null;        // species id → the id of the first species of its group, null when not grouped
   let detailMetric = "alive";      // the column drawn in the details
   let detailSort = null;           // column the rows of the details are sorted by, null: by time
 
@@ -1727,17 +1735,138 @@ const Tree = (() => {
     return species;
   }
 
+  // the number of genes to change, insert or delete to turn one genome into the other (Levenshtein on genes);
+  // stops counting past limit, as only "within the limit or not" matters
+  function geneDistance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const current = [i];
+      let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (current[j] < best) best = current[j];
+      }
+      if (best > limit) return limit + 1;
+      previous = current;
+    }
+    return previous[b.length];
+  }
+
+  /**
+   * The group of each species: its id → the id of the first species of its group (the founder). Going down
+   * the tree, a species joins the group of its parent while its distance to the founder of that group is
+   * at most `distance`, and founds a group of its own past it. So a group is a piece of a branch, never
+   * species of two branches that only look alike. "steps" counts the species between them (a child of
+   * the founder is at 1), "genes" the genes that differ (geneDistance), "wiring" the connections that
+   * differ, whatever their weights: at 0 a group holds the species that only differ in weights.
+   */
+  let groupCache = { key: null, groupOf: null };
+  function groupsOf(species, run, mode, distance) {
+    const settings = Report.data().settings;
+    const key = `${run}|${mode}|${distance}`;
+    if (groupCache.key === key && groupCache.rows === rows && groupCache.settings === settings) return groupCache.groupOf;
+    const groupOf = new Map();
+    const steps = new Map();     // species from the founder of its group
+    const genes = new Map();
+    const wire = wiringOf(settings);
+    const genesOf = (s) => {
+      if (!genes.has(s.id)) {
+        const list = s.genome ? s.genome.trim().split(/\s+/) : [];
+        // the order of the connections does not change the brain: sorted, two lists compare as sets
+        genes.set(s.id, mode === "wiring" ? list.map(wire).sort() : list);
+      }
+      return genes.get(s.id);
+    };
+    const children = new Map();
+    const roots = [];
+    for (const s of species.values()) {
+      if (s.parent && species.has(s.parent)) {
+        if (!children.has(s.parent)) children.set(s.parent, []);
+        children.get(s.parent).push(s);
+      } else roots.push(s);
+    }
+    // parents before their children, without recursion: a lineage can be thousands of species deep
+    const stack = roots.slice();
+    while (stack.length > 0) {
+      const s = stack.pop();
+      const parent = s.parent && species.has(s.parent) ? species.get(s.parent) : null;
+      let founder = s.id;
+      if (parent) {
+        const parentFounder = groupOf.get(parent.id);
+        const near = mode === "steps"
+          ? steps.get(parent.id) + 1 <= distance
+          : geneDistance(genesOf(s), genesOf(species.get(parentFounder)), distance) <= distance;
+        if (near) founder = parentFounder;
+      }
+      groupOf.set(s.id, founder);
+      steps.set(s.id, founder === s.id ? 0 : steps.get(parent.id) + 1);
+      for (const child of children.get(s.id) ?? []) stack.push(child);
+    }
+    groupCache = { key, rows, settings, groupOf };
+    return groupOf;
+  }
+
+  /**
+   * A gene without its weight: where the connection goes from and to. With the settings file the ids are
+   * renumbered to the enabled sensors, actions and neurons, as the engine reads them (two genes with
+   * different raw ids can be the same connection); without it the raw ids are compared.
+   */
+  function wiringOf(settings) {
+    const sensorCount = settings?.sensors?.length ?? 0;
+    const actionCount = settings?.actions?.length ?? 0;
+    const maxNeurons = settings?.get?.("maxNumberNeurons") ?? 0;
+    if (!sensorCount || !actionCount || !maxNeurons) return (hex) => hex.slice(0, 4);
+    return (hex) => {
+      const gene = parseInt(hex, 16) | 0;
+      const sourceType = (gene >> 31) & 1, sinkType = (gene >> 23) & 1;
+      const sourceId = ((gene >> 24) & 127) % (sourceType === 1 ? sensorCount : maxNeurons);
+      const sinkId = ((gene >> 16) & 127) % (sinkType === 1 ? actionCount : maxNeurons);
+      return `${sourceType ? "s" : "n"}${sourceId}>${sinkType ? "a" : "n"}${sinkId}`;
+    };
+  }
+
+  // one species per group: the founder, with the creatures of the whole group and the group's parent
+  function groupSpecies(species, groupOf) {
+    const groups = new Map();
+    for (const s of species.values()) {
+      const founderId = groupOf.get(s.id);
+      let g = groups.get(founderId);
+      if (!g) {
+        const founder = species.get(founderId);
+        g = { ...founder, parent: founder.parent && species.has(founder.parent) ? groupOf.get(founder.parent) : founder.parent,
+          points: new Map(), alive: new Map(), members: 0, peak: 0 };
+        groups.set(founderId, g);
+      }
+      g.members++;
+      g.peak = Math.max(g.peak, s.peak);
+      for (const [x, v] of s.points) g.points.set(x, (g.points.get(x) ?? 0) + v);
+      for (const { x, row } of s.rows) g.alive.set(x, (g.alive.get(x) ?? 0) + row.alive);
+    }
+    // the group has as many at once as its species together
+    for (const g of groups.values()) g.peak = Math.max(g.peak, maxOf(g.alive.values(), 0));
+    return groups;
+  }
+
   function render() {
     const run = $("tRun").value;
     const metric = $("metric").value;
     const minPeak = Math.max(1, Number($("tMinPeak").value) || 1);
     const merge = $("merge").checked;
     const scale = Number($("scale").value);
-    const species = buildSpecies(rows.filter((row) => row.run === run), metric);
-    $("findList").innerHTML = [...species.values()].sort((a, b) => b.peak - a.peak).slice(0, 500)
+    const groupMode = $("group").value;
+    const groupDistance = Math.max(0, Math.round(Number($("groupDistance").value) || 0));
+    $("groupDistanceLabel").hidden = groupMode === "none";
+    $("groupDistanceUnit").textContent = { steps: "New species in between, at most", genes: "Genes that differ, at most",
+      wiring: "Connections that differ, at most (0: only weights)" }[groupMode] ?? "";
+    const allSpecies = buildSpecies(rows.filter((row) => row.run === run), metric);
+    $("findList").innerHTML = [...allSpecies.values()].sort((a, b) => b.peak - a.peak).slice(0, 500)
       .map((s) => `<option value="${s.id}">most at once ${s.peak}</option>`).join("");
-    currentSpecies = species;
-    if (selected && !species.has(selected)) selected = null;
+    currentSpecies = allSpecies;
+    if (selected && !allSpecies.has(selected)) selected = null;
+    currentGroups = groupMode === "none" ? null : groupsOf(allSpecies, run, groupMode, groupDistance);
+    const species = currentGroups ? groupSpecies(allSpecies, currentGroups) : allSpecies;
+    const selectedBand = selected && currentGroups ? currentGroups.get(selected) : selected;
     // open or close the side panel before measuring the width of the tree
     $("view").classList.toggle("open", selected !== null);
     $("details").hidden = selected === null;
@@ -1785,7 +1914,10 @@ const Tree = (() => {
     const visit = (s) => { order.push(s); for (const child of (children.get(s.id) ?? []).sort(byStart)) visit(child); };
     for (const root of roots.sort(byStart)) visit(root);
 
-    $("counts").textContent = `${species.size} species in this run; ${shown.length} shown, ${hiddenCount} with fewer than ${minPeak} creatures hidden`
+    const what = currentGroups ? "groups" : "species";
+    $("counts").textContent = `${allSpecies.size} species in this run`
+      + (currentGroups ? `, in ${species.size} groups of related species` : "")
+      + `; ${shown.length} ${what} shown, ${hiddenCount} with fewer than ${minPeak} creatures hidden`
       + (merge ? " (their creatures are added to their nearest shown ancestor)." : ".");
 
     const svg = $("chart");
@@ -1822,7 +1954,7 @@ const Tree = (() => {
     const styles = getComputedStyle(document.documentElement);
     $("legend").hidden = $("colour").value === "genome";
     const colourOf = (s) => $("colour").value === "genome" && s.color ? s.color : styles.getPropertyValue(GENUS_VAR[s.genus] ?? "--unknown").trim();
-    const lineage = selected ? lineageOf(selected, species) : null;
+    const lineage = selectedBand ? lineageOf(selectedBand, species) : null;
 
     // grid lines and generation axis
     const axis = el("g", { class: "axis" });
@@ -1857,7 +1989,7 @@ const Tree = (() => {
       const band = el("path", { d, fill: colour, class: "band" });
       band.addEventListener("mousemove", (event) => showTip(event, s, points));
       band.addEventListener("mouseleave", () => { $("tTip").style.display = "none"; });
-      band.addEventListener("click", () => select(selected === s.id ? null : s.id));
+      band.addEventListener("click", () => select(selectedBand === s.id ? null : s.id));
       group.append(band);
       svg.append(group);
     }
@@ -1898,6 +2030,7 @@ const Tree = (() => {
     const tip = $("tTip");
     const first = points[0][0], last = points[points.length - 1][0];
     tip.innerHTML = `<div class="mono">${s.id}</div>`
+      + (s.members ? `group of ${s.members} species that starts with this one<br>` : "")
       + `${GENUS_LABEL[s.genus] ?? s.genus}, ${s.genomeSize} genes · most at once ${s.peak}<br>`
       + `generations ${fmt(first)} to ${fmt(last)}`
       + (s.parent ? `<br>from <span class="mono">${s.parent}</span>` : "<br>root species");
@@ -1905,6 +2038,18 @@ const Tree = (() => {
     const x = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
     tip.style.left = `${x}px`;
     tip.style.top = `${event.clientY + 14}px`;
+  }
+
+  // where the species is when the tree groups related species
+  function groupNote(s, species) {
+    if (!currentGroups) return "";
+    const founder = currentGroups.get(s.id);
+    let members = 0;
+    for (const id of currentGroups.values()) if (id === founder) members++;
+    const link = `<button class="link" data-species="${founder}">${founder.slice(0, 8)}…</button>`;
+    return founder === s.id
+      ? `Its band is the group of ${members} related species that starts with it. `
+      : `It is drawn in the band of ${link}, a group of ${members} related species. `;
   }
 
   // columns shown apart from the table of rows
@@ -1985,7 +2130,7 @@ const Tree = (() => {
         <button id="detailsCompare"></button>
         <button id="detailsCsv">Download its rows</button>
         <button id="detailsClose">Close</button></h2>
-      <div class="status">Its lineage is highlighted in the tree. ${s.peak < Math.max(1, Number($("tMinPeak").value) || 1) ? "It is hidden by the filter." : ""}</div>
+      <div class="status">Its lineage is highlighted in the tree. ${groupNote(s, species)}${s.peak < Math.max(1, Number($("tMinPeak").value) || 1) ? "It is hidden by the filter." : ""}</div>
       <div class="cols">
         <div><h3>Identity</h3><dl>
           <dt>Genus</dt><dd>${GENUS_LABEL[s.genus] ?? s.genus}</dd>
@@ -2135,7 +2280,7 @@ const Tree = (() => {
     return ticks;
   }
 
-  for (const id of ["tRun", "metric", "tMinPeak", "merge", "scale", "colour", "parentLinks"]) {
+  for (const id of ["tRun", "metric", "tMinPeak", "merge", "group", "groupDistance", "scale", "colour", "parentLinks"]) {
     $(id).addEventListener("input", () => { if (rows.length) render(); });
   }
   $("find").addEventListener("change", (event) => {
@@ -2205,7 +2350,7 @@ const Tree = (() => {
   // the width of the tree is measured when it is drawn: hidden in another tab it has none, so it is drawn again when shown
   const shown = () => { if (rows.length) render(); };
 
-  return { load, shown };
+  return { load, shown, settingsLoaded: () => { if (rows.length && $("group").value === "wiring" && !$("view-tree").hidden) render(); } };
 })();
 
 // ================================================================ energy lab
@@ -3906,6 +4051,8 @@ async function readSources(sources, label) {
         const open = (kind) => sources[kind]?.open ?? null;
         await Report.load({ settings: open("settings"), world: open("world"), creatures: open("creatures") }, speciesText);
         loaded.report = true;
+        // grouping by connections reads the sensors and actions of the settings file, read after the tree
+        Tree.settingsLoaded();
         // the energy lab compares its species with their stats in this file
         Lab.refreshRun();
         try {
