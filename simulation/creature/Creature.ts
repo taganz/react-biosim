@@ -467,6 +467,12 @@ export default class Creature {
   this.die("replaced");
  }
 
+ // a creature left below its minimum mass outside its own checks (its move, a birth with too
+ // little mass, a file) dies out of mass when it is taken out of the world, unless it is dead
+ starveIfOutOfMass() {
+  if (this.deathCause === null && !this._mass.isAlive) this.die("basalConsumption");
+ }
+
  killedByAttack(killerSpeciesId: string) {
   this.killedBySpecies = killerSpeciesId;
   this.die("attacked");

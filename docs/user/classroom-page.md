@@ -66,7 +66,7 @@ A continuous run on a 40 × 40 world, without mutations, so what changes is ecol
 | Herbivoro | Threat → Attack (−4), Random → RandomMove, Oscillator → Reproduction, BirthMass 0 | Grazes: walks at random and bites the plant next to it. It does not look for plants: herbivores that chase plants eat them all in a few dozen steps |
 | Carnivoro | Threat → FleeOrChase (+4), Threat → Attack (−4), Random → RandomMove, Oscillator → Reproduction, BirthMass 2.2 | Hunts: heads for the closest herbivore. Its BirthMass gene makes it a large animal (×2.1), which eats small animals |
 
-Animals live only from what they eat (`ASSIMILATION_EFFICIENCY`), a prey may weigh up to twice its attacker (`ATTACK_MIN_PREY_MASS_FACTOR` 0.5), and every connection of a brain costs a fixed `THINK_COST_PER_CONNECTION` per step, so that animals that do not eat die (see [Known issues](../known-issues.md)).
+Animals live only from what they eat (`ASSIMILATION_EFFICIENCY`), a prey may weigh up to twice its attacker (`ATTACK_MIN_PREY_MASS_FACTOR` 0.5), and every connection of a brain costs a fixed `THINK_COST_PER_CONNECTION` per step, so that animals that do not eat die sooner. It was chosen when starving animals never died; since version 0.2.0 they starve below `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (see [Creatures](../model/creatures.md#death)), so it may be lowered.
 
 ### Trying settings from the command line
 

@@ -82,6 +82,23 @@ describe("mass balance", () => {
       expectBalanced(prey);
     });
 
+    test("a prey bitten below its minimum mass dies, balanced, its rest back to its cell", () => {
+      const attacker = spawn("animal", [2, 2]);
+      const prey = spawn("plant", [3, 2]);
+      const total = worldController.worldWater.totalWater;
+      // the bite takes 0.5: the plant keeps 0.1, below its minimum of 0.1 × 2
+      attacker._mass._mass = attacker._mass._maxMass - 0.3;
+      prey._mass.setStartMass(0.6);
+
+      attacker.attack(1, attacker.findPreyDirection());
+
+      expect(prey.isAlive).toBe(false);
+      expect(prey.deathCause).toBe("attacked");
+      expect(prey._mass.massAtDeath).toBeCloseTo(0.1);
+      expectBalanced(prey);
+      expect(worldController.worldWater.totalWater).toBeCloseTo(total);
+    });
+
     test("photosynthesis counts what it does not assimilate", () => {
       const plant = spawn("plant", [1, 1]);
       plant.photosynthesis(1);

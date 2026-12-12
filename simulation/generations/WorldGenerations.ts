@@ -466,6 +466,8 @@ public step(): number {
         creature.computeStep();
       } 
       if (!creature.isAlive) {
+        // its remaining mass goes back to its cell before it leaves it
+        creature.starveIfOutOfMass();
         this.grid.removeCreature(creature);
         creatures[i] = null;
         firstRemoved = i;

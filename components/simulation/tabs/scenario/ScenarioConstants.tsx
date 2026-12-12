@@ -14,6 +14,7 @@ import { OFFSPRING_MAX_DISTANCE_PERCENT_MISSING, offspringMaxDistance } from "@/
 import { ObjectColors } from "@/simulation/world/objects/objectColor";
 import { ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT, KnownTrophicLevel } from "@/simulation/creature/genus";
 import { BIRTH_VARIATION_MISSING } from "@/simulation/creature/birthVariation";
+import { MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING } from "@/simulation/creature/CreatureMass";
 import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
 import useSetLogOptions from "../simulation/useSetLogOptions";
 import ScenarioSection from "./ScenarioSection";
@@ -21,7 +22,7 @@ import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
 
 type Constants = typeof CONSTANTS_DEFAULT;
 // what the settings missing from older files are worth
-const MISSING_VALUES = { MASS_BASAL_EXPONENT: 1, ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
+const MISSING_VALUES = { MASS_BASAL_EXPONENT: 1, MASS_MIN_MULTIPLE_MASS_AT_BIRTH: MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING, ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
   BIRTH_VARIATION: BIRTH_VARIATION_MISSING };
 type MassConstant = {
   [K in keyof WorldControllerData]-?: K extends Uppercase<K> ? (NonNullable<WorldControllerData[K]> extends number ? K : never) : never;
@@ -106,6 +107,7 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
       ["MASS_AT_BIRTH_PLANT", 0.1, "Birth mass of a plant."],
       ["MASS_AT_BIRTH_ATTACK_PLANT", 0.1, "Birth mass of an animal."],
       ["MASS_MAX_MULTIPLE_MASS_AT_BIRT", 0.1, "Maximum mass, as a multiple of birth mass."],
+      ["MASS_MIN_MULTIPLE_MASS_AT_BIRTH", 0.01, "Minimum mass, as a multiple of birth mass: below it a creature starves and dies out of mass (0.1: 10% of its birth mass). 0: only when it has no mass left. At most 1."],
       ["BIRTH_VARIATION", 0.05, "Each creature's own Maximum age and birth mass are the settings times factors drawn at birth, each between 1 - this and 1 + this, all equally likely (0.2: ±20%). 0: all equal. At most 0.9."],
       ["MASS_BASAL_CONSUMPTION_PER_MASS", 0.001, "Basal consumption: a creature spends this × mass ^ MASS_BASAL_EXPONENT in every step, whether its brain runs or not (exponent 1 and 0.01: 1% of its mass per step). At most 1."],
       ["MASS_BASAL_EXPONENT", 0.05, "Exponent of the mass in the basal consumption. 1: proportional to mass; 0.75: Kleiber's law, heavier creatures spend less per unit of mass. From 0 to 2."],

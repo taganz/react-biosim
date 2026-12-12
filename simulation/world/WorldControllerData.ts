@@ -37,6 +37,9 @@ export default interface WorldControllerData {
     /** exponent of the mass in the basal consumption: MASS_BASAL_CONSUMPTION_PER_MASS × mass ^ this (0 to 2).
      *  1: proportional to mass; 0.75: Kleiber's law. Missing: 1 */
     MASS_BASAL_EXPONENT? : number,
+    /** a creature dies out of mass (starves) when its mass falls below this × its birth mass (0 to 1).
+     *  0: only when it has no mass left. Missing: 0.1 */
+    MASS_MIN_MULTIPLE_MASS_AT_BIRTH? : number,
     /** mass spent in every step the brain runs, by name, for each sensor it reads and each action it is
      *  connected to. Missing: 0 */
     SENSOR_COSTS? : Partial<Record<SensorName, number>>,

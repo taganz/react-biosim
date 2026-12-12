@@ -65,7 +65,7 @@ export default class CreatureAttack {
     return gained;
    }
 
-   // bites the prey (CreatureMass.eat), and kills it if it is left without mass; returns the mass gained
+   // bites the prey (CreatureMass.eat), and kills it if it is left below its minimum mass; returns the mass gained
    eat(prey: Creature) : number {
         const plant = prey._genus === "plant";
         // without metabolism mass does not change: the prey dies at the first bite
@@ -78,7 +78,8 @@ export default class CreatureAttack {
         if (gained <= 0) return 0;
         if (plant) this.creature.waterFromPlants += gained;
         else this.creature.waterFromAnimals += gained;
-        const killed = prey.mass <= 0;
+        // below its minimum mass it starves: the bite killed it
+        const killed = !prey._mass.isAlive;
         this.countBite(plant, killed);
         if (killed) prey.killedByAttack(this.creature.speciesId);
         return gained;

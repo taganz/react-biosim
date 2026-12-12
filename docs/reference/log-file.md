@@ -70,7 +70,7 @@ A species gets a row in every recording of every generation in which it lived, *
 | `died` | Creatures that died since then |
 | `avgAge`, `avgMass`, `avgHealth`, `avgDistance`, `avgStepsStopped` | Averages of the living; empty when none is alive |
 | `pctCanMove`, `pctCanReproduce` | Share of the living with enough mass to move or reproduce (0 to 100) |
-| `avgChildren`, `avgPlantBites`, `avgAnimalBites`, `avgPlantKills`, `avgAnimalKills`, `avgAttacks`, `avgPhotosynthesis`, `avgFromPlants`, `avgFromAnimals` | Averages per creature, of the living and the ones that died in the generation. Bites, kills and food are split by the genus of the prey: `Plant…` and `avgFromPlants` for plants, `Animal…` and `avgFromAnimals` for other animals. A kill is a bite that left the prey without mass |
+| `avgChildren`, `avgPlantBites`, `avgAnimalBites`, `avgPlantKills`, `avgAnimalKills`, `avgAttacks`, `avgPhotosynthesis`, `avgFromPlants`, `avgFromAnimals` | Averages per creature, of the living and the ones that died in the generation. Bites, kills and food are split by the genus of the prey: `Plant…` and `avgFromPlants` for plants, `Animal…` and `avgFromAnimals` for other animals. A kill is a bite that left the prey below its minimum mass |
 | `avgMassStart` … `avgMassEnd` | Average of each line of the mass balance, as in *Species stats*: start, photosynthesis, from plants, from animals, basal, thinking, moving, attacking, reproduction cost, given to children, taken by predators (`avgMassTakenByPredator`, its bites), end; then `avgMassNotAssimilated`, outside the sum (see `massNotAssimilated` in the log of creatures) |
 | `avgAgeAtDeath` | Average age of the ones that died in the generation |
 | `pctDeathOld`, `pctDeathBasalConsumption`, `pctDeathAttacked`, `pctDeathHealth` | Share of the deaths of each cause; empty without deaths |
@@ -98,7 +98,7 @@ Rows are ordered by `alive`, the largest first.
 | `goalDistanceAtBirth`, `goalDistanceMin` | *Goal Distance* only: steps to the goal from its birth cell and the least it has reached; their difference is its [progress](../model/creatures.md#progress-to-the-goal). Empty with other selection methods or when the goal cannot be reached |
 | `canMove`, `canReproduce` | Enough mass to move or reproduce |
 | `stamina` | Share of the steps in which its brain runs |
-| `children`, `plantBites`, `animalBites`, `plantKills`, `animalKills`, `attacks`, `thinkCount` | Counters since birth; bites and kills are split by the genus of the prey. A kill is a bite that left the prey without mass |
+| `children`, `plantBites`, `animalBites`, `plantKills`, `animalKills`, `attacks`, `thinkCount` | Counters since birth; bites and kills are split by the genus of the prey. A kill is a bite that left the prey below its minimum mass |
 | `waterFromPhotosynthesis`, `waterFromPlants`, `waterFromAnimals` | Mass gained by each way since birth: photosynthesis, eating plants and eating other animals |
 | `massStart` … `massEnd` | Its mass balance (see [Creatures](../model/creatures.md#mass-and-metabolism)) |
 | `massTakenByPredator` | In the balance, as a loss: the mass predators took from it in their bites |

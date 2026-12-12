@@ -27,11 +27,11 @@ At every step, each living creature runs `computeStep()`, in this order:
 
 1. **Age.** If its age is above its own maximum age, it dies of old age. Each creature draws it at birth: **Maximum age** ± up to `BIRTH_VARIATION` (20%), all values equally likely, so creatures born together do not die in the same step. In generational runs the limit is the smaller of **Maximum age** and *Steps per generation* + 1, so it only applies when **Maximum age** is shorter than the generation: otherwise creatures are replaced first.
 2. **Basal metabolism.** It spends `MASS_BASAL_CONSUMPTION_PER_MASS × mass ^ MASS_BASAL_EXPONENT`, with the mass it has, in every step, whether its brain runs or not: the upkeep of its body, so heavier creatures pay more. With the exponent at 1 it is a share of the mass (1% with 0.01); below 1 (0.75 is Kleiber's law) heavier creatures pay less per unit of mass. The genes do not change it. Then, in the steps its brain runs (every step, unless the Stamina action is enabled) it also pays the thinking cost: the cost of each sensor its brain reads and each action it is connected to (`SENSOR_COSTS`, `ACTION_COSTS`; 0 for those without one) and `THINK_COST_PER_CONNECTION` for each connection of its network.
-3. **Think and act.** It makes the searches its brain needs (prey, threat, predator) and pays `SEARCH_COST_PER_CELL` for each cell they read, then reads its sensors, runs its network and executes the actions (see [Brain and genome](brain.md)). A creature that the searches leave without mass dies before acting. Movement actions only add to an *urge to move*. Photosynthesis, Reproduction and Attack happen straight away. With the Stamina action enabled, the brain runs only in a share of the steps equal to the creature's stamina; in the other steps the creature keeps the urge to move of its last thought and does no other action (see [Stamina](../reference/sensors-and-actions.md#stamina)).
+3. **Think and act.** It makes the searches its brain needs (prey, threat, predator) and pays `SEARCH_COST_PER_CELL` for each cell they read, then reads its sensors, runs its network and executes the actions (see [Brain and genome](brain.md)). A creature that the searches leave below its minimum mass dies before acting. Movement actions only add to an *urge to move*. Photosynthesis, Reproduction and Attack happen straight away. With the Stamina action enabled, the brain runs only in a share of the steps equal to the creature's stamina; in the other steps the creature keeps the urge to move of its last thought and does no other action (see [Stamina](../reference/sensors-and-actions.md#stamina)).
 4. **Move.** The urge to move is resolved (see [Movement](#movement)).
 5. **Distance index.** The `distanceCovered` counter is updated (see [Distance index](#distance-index)), and, with Goal Distance selection, the least distance to the goal (see [Progress to the goal](#progress-to-the-goal)).
 
-A creature that runs out of mass at any point dies, and the rest of its step is skipped.
+A creature that runs out of mass at any point dies, and the rest of its step is skipped. Running out of mass means falling below its minimum mass, `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (10%): the basal consumption is a share of the mass, so it never takes the last of it, and without a minimum a creature that does not eat would linger, too light to move, until it died of age. A creature left below its minimum outside its own step (by its move, or a bite that does not kill it outright) dies when the world takes it out at the end of the step.
 
 The creatures of a generation are processed **one after another**, not all at once. A creature that moves early in the step frees its old cell, or takes a new one, before the next creature acts. Dead creatures are removed from the grid straight away.
 
@@ -46,7 +46,7 @@ moveY = tanh(urgeY)          probability of moving one cell in y = |moveY|
 
 - Each axis is decided separately, so a creature can move diagonally.
 - The move only happens if the target cell is inside the world and empty. A diagonal move is also blocked when both cells beside the diagonal are occupied, so creatures cannot slip between two blocked cells.
-- With metabolism on, every attempt costs `MOVE_COST_PER_MASS × birth mass`, also when the target cell is blocked. A creature needs more than `MOVE_MULTIPLE_MASS_AT_BIRTH` plus that cost, times its birth mass, to move, so moving never leaves it without mass. A creature that is too light does not try and loses nothing.
+- With metabolism on, every attempt costs `MOVE_COST_PER_MASS × birth mass`, also when the target cell is blocked. A creature needs more than `MOVE_MULTIPLE_MASS_AT_BIRTH` plus that cost, times its birth mass, to move, so moving never leaves it without mass; it can leave it below its minimum mass, and then it starves. A creature that is too light does not try and loses nothing.
 - A move that fails, because it is blocked or the creature is too light, sets the last movement to (0, 0). MoveForward repeats the last movement, so it stops pushing into a wall or a neighbour instead of trying the same move for ever.
 
 A strong urge (an action output close to 1) makes movement almost certain. A weak one makes it occasional, which is where much of the randomness in early generations comes from.
@@ -79,10 +79,10 @@ When it is on, mass is the creature's energy:
 | Gains mass | Loses mass |
 |---|---|
 | **Photosynthesis:** takes `PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP × action output` of water from its cell, or less if it would go over its maximum mass. It gains the [assimilation efficiency](#assimilation-efficiency) of that water. | Basal metabolism, a share of its mass, every step; thinking (sensors, actions, connections, searches), in the steps its brain runs |
-| **Attack:** a bite takes from the prey what the attacker lacks to reach its maximum mass, and gains the assimilation efficiency of it. The prey keeps the rest, and dies only if it is left without mass. | Moving, attacking, reproducing (see [parameters](../reference/parameters.md#metabolism-constants-worldcontrollerdata)), and the bites of predators |
+| **Attack:** a bite takes from the prey what the attacker lacks to reach its maximum mass, and gains the assimilation efficiency of it. The prey keeps the rest, and dies only if it is left below its minimum mass. | Moving, attacking, reproducing (see [parameters](../reference/parameters.md#metabolism-constants-worldcontrollerdata)), and the bites of predators |
 
 - Mass is capped at `MASS_MAX_MULTIPLE_MASS_AT_BIRT × birth mass`.
-- A creature with no mass left dies.
+- A creature below its minimum mass, `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (10%), starves and dies.
 - All mass is water, so it is conserved (see [World → Water](world.md#water)). A child's birth mass comes from its parent; in generational runs, the mass of each new generation comes from the cloud.
 
 ### Mass balance
@@ -108,7 +108,7 @@ One flow stays outside the sum, because it never goes through the creature's mas
 
 - **`totalNotAssimilated`**: what it took from its cell or its prey but sent to the cloud, the share above its assimilation efficiency. What it took is this plus what it gained.
 
-`massAtDeath` is the mass when it died: 0 for a creature that ran out of mass or whose last mass a bite took. The test `MassBalance.test.ts` checks that the balance of every creature ends at its real mass.
+`massAtDeath` is the mass when it died: for a creature that starved, the little it had left, below its minimum mass; 0 if a bite took all of it. The test `MassBalance.test.ts` checks that the balance of every creature ends at its real mass.
 
 ### Assimilation efficiency
 
@@ -144,7 +144,7 @@ The **Reproduction** action creates a child during the generation, at most `REPR
 **Attack** fires when its output is above `ACTION_ATTACK_OFFSET` (0.6) and one of the 4 neighbouring cells (N, E, S, W) holds a creature the attacker can eat: alive, of a trophic level in the attacker's **diet** (see below), and with at most `1 / ATTACK_MIN_PREY_MASS_FACTOR` (half) of the attacker's mass. If several can be eaten, one is chosen at random; neighbours that cannot be eaten are skipped, and with none the action does nothing. Plants never eat. The attack:
 
 1. **bites** the target: it takes from it what it lacks to reach its maximum mass, room / efficiency, where the room is its maximum mass minus its mass and the efficiency its [assimilation efficiency](#assimilation-efficiency) for prey, or the whole prey if that is less. It gains the efficiency of what it takes, so it ends at its maximum mass unless the prey had less; the rest goes to the cloud;
-2. the target keeps what was not taken, and dies (`attacked`) only if it is left without mass. A creature at its maximum mass takes nothing;
+2. the target keeps what was not taken, and dies (`attacked`) only if it is left below its minimum mass. A creature at its maximum mass takes nothing;
 3. then costs `ATTACK_COST_PER_MASS × birth mass`, whether it bit or not. It is paid after eating, so a creature at its maximum mass ends a little below it. There is no minimum mass to attack: a creature lighter than that cost, after its bite, dies of `basalConsumption` (out of mass).
 
 Without metabolism mass never changes, so the first bite kills the target.
@@ -195,9 +195,9 @@ A **species** is a lineage: a genome and the species it came from ([speciesId.ts
 
 A creature dies when:
 
-- its mass reaches 0 (metabolism only);
+- its mass falls below its minimum, `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (metabolism only): it starves;
 - its health reaches 0. Nothing lowers health at present;
-- a bite leaves it without mass;
+- a bite leaves it below its minimum mass;
 - it is older than its own maximum age, **Maximum age** ± `BIRTH_VARIATION` (in generational runs, only when it is shorter than the generation).
 
 When it dies, its remaining mass goes back to its cell as water, and it is removed from the grid. In the classic model creatures do not die during a generation: they simply fail to be selected at the end.
@@ -213,7 +213,7 @@ Each creature keeps these values. Nothing in the simulation reads them; they are
 | `childrenCount` | How many creatures got their genome from it. |
 | `attackCount` | Attack actions executed. |
 | `plantBiteCount`, `animalBiteCount` | Bites that took mass from a prey, split by the prey's genus like the mass eaten: plants, and the other genera (small animals for a large animal, `unknown` for a small one). |
-| `plantKillCount`, `animalKillCount` | Of those bites, the ones that left the prey without mass, so killed it. `killCount` is their sum. |
+| `plantKillCount`, `animalKillCount` | Of those bites, the ones that left the prey below its minimum mass, so killed it. `killCount` is their sum. |
 | `waterFromPhotosynthesis` | Total mass gained by Photosynthesis: the water taken from its cell times the [assimilation efficiency](#assimilation-efficiency). |
 | `waterFromPlants`, `waterFromAnimals` | Total mass gained from its bites, split by the prey's genus: plants, and the other genera (small animals, or `unknown`). Each bite gains what fitted below its maximum mass. |
 | `deathCause`, `deathStep`, `deathGen` | Set the first time `die()` runs: `old`, `basalConsumption` (out of mass, also by the cost of an attack), `attacked`, `health`, `replaced` (another creature was [placed on its cell](../user/lab.md#placing-creatures-on-the-world)). Creatures replaced at the end of a generation never die, so these stay `null`. |
