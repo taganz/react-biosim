@@ -636,11 +636,13 @@ export default class CreatureSensors {
         case SensorCode.Random:
           value = random();
           break;
+        // -1..1 with 0 for still, so a creature that does not move (a plant) gets no signal.
+        // biosim4 maps them to 0..1, where still is 0.5 and works as a hidden bias
         case SensorCode.HorizontalSpeed:
-          value = (position[0] - creature.lastPosition[0] + 1) / 2;
+          value = position[0] - creature.lastPosition[0];
           break;
         case SensorCode.VerticalSpeed:
-          value = (position[1] - creature.lastPosition[1] + 1) / 2;
+          value = position[1] - creature.lastPosition[1];
           break;
         case SensorCode.HorizontalBorderDistance:
           value = (Math.min(position[0], worldSize - position[0]) / worldSize) * 2;

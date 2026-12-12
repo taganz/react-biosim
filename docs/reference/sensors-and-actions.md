@@ -23,7 +23,7 @@ Each sensor and action also lists whether it is **compatible** with plants, anim
 
 ## Sensors
 
-Sensor outputs are mostly between 0 and 1. Genus columns: P = plant, A = animal.
+Sensor outputs are mostly between 0 and 1. HorizontalSpeed and VerticalSpeed go from −1 to 1. Genus columns: P = plant, A = animal.
 
 | # | Sensor | Output | P | A |
 |---|---|---|---|---|
@@ -32,8 +32,8 @@ Sensor outputs are mostly between 0 and 1. Genus columns: P = plant, A = animal.
 | 2 | Age | Generational runs: current step ÷ steps per generation. All creatures share it: it measures time in the generation, not the age of the creature. Continuous runs: the creature's age ÷ **Maximum age**. | ✓ | ✓ |
 | 3 | Oscillator | `(sin(step / 10) + 1) / 2`, a wave with a period of about 63 steps. | ✓ | ✓ |
 | 4 | Random | A new random number in [0, 1) every step. | ✓ | ✓ |
-| 5 | HorizontalSpeed | Last horizontal move: 0 = left, 0.5 = still, 1 = right. | | ✓ |
-| 6 | VerticalSpeed | Last vertical move: 0 = up, 0.5 = still, 1 = down. | | ✓ |
+| 5 | HorizontalSpeed | Last horizontal move: −1 = left, 0 = still, 1 = right. Unlike biosim4, which gives 0 / 0.5 / 1 (see [Changes to the biosim4 model](../model/README.md#changes-to-the-biosim4-model)). | | ✓ |
+| 6 | VerticalSpeed | Last vertical move: −1 = up, 0 = still, 1 = down. Same change as HorizontalSpeed. | | ✓ |
 | 7 | HorizontalBorderDistance | Distance to the nearest left or right edge: 0 at the edge, 1 at the centre. | ✓ | ✓ |
 | 8 | VerticalBorderDistance | Distance to the nearest top or bottom edge: 0 at the edge, 1 at the centre. | ✓ | ✓ |
 | 9 | BorderDistance | The smaller of the two border distances. | ✓ | ✓ |

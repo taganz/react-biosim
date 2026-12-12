@@ -176,6 +176,13 @@ describe('CreatureSensors - not including prey sensors, ...', () => {
       cs.loadFromList(["VerticalPosition"]);
       expect(cs.calculateOutputs(joeAt11).length).toBe(1);
     });
+    test('calculateOutputs() - speed sensors give 0 when still and the signed last move otherwise', () => {
+      cs.loadFromList(["HorizontalSpeed", "VerticalSpeed"]);
+      joeAt11.lastPosition = [1, 1];
+      expect(cs.calculateOutputs(joeAt11)).toEqual([0, 0]);
+      joeAt11.lastPosition = [2, 0];  // moved left and down
+      expect(cs.calculateOutputs(joeAt11)).toEqual([-1, 1]);
+    });
     test('calculateOutputs() - TouchNorth: return 1 values if creature not at borders', () => {
       const enabledSensors : SensorName[] = [
          "TouchNorth"                
