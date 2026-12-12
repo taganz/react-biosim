@@ -12,6 +12,7 @@ import {serializeWorldControllerData} from "./worldControllerDataSerialization";
 import WorldWater from "@/simulation/water/WorldWater";
 import migrateSavedSimulationData, { SAVE_FORMAT_VERSION } from "../migrateSavedSimulationData";
 import { setupOf } from "../setupData";
+import { APP_VERSION } from "@/simulation/appVersion";
 
 // takes a parsed file of any version: migrateSavedSimulationData() brings it to the current format
 export default function deserializeSimulationData(worldController: WorldController, file: unknown) : SimulationData {
@@ -37,6 +38,7 @@ export function serializeSimulationData(worldController: WorldController, includ
   const sim = worldController.simData;  
   const serializedSimulationData : SavedSimulationData = {
         version : SAVE_FORMAT_VERSION,
+        appVersion : APP_VERSION,
         constants : sim.constants,
         worldGenerationsData : serializeWorldGenerationData(worldController),
         worldControllerData : serializeWorldControllerData(worldController),

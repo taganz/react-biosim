@@ -6,6 +6,7 @@ import {
 } from "@/simulation/lab/labSpecies";
 import migrateSavedSimulationData from "@/simulation/serialization/migrateSavedSimulationData";
 import { readImportFile } from "@/simulation/creature/importSpecies";
+import { APP_VERSION } from "@/simulation/appVersion";
 
 const gene = (sourceType: number, sourceId: number, sinkType: number, sinkId: number, weight = 1234) =>
   ((sourceType << 31) | (sourceId << 24) | (sinkType << 23) | (sinkId << 16) | weight) >>> 0;
@@ -109,9 +110,11 @@ describe("lab species", () => {
 
     it("exports and imports lab species keeping their brains", () => {
       const text = JSON.stringify(saveSpeciesFile([a]));
-      const { sim, lab } = readImportFile(text);
+      const { sim, lab, appVersion } = readImportFile(text);
       expect(sim).toBeNull();
       expect(lab).toEqual([a]);
+      expect(appVersion).toBe(APP_VERSION);
+      expect(appVersion).toMatch(/^\d+\.\d+\.\d+/);
     });
 
     it("reads an exported file written with other tables", () => {

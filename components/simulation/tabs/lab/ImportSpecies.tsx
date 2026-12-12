@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useMemo, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { FaCheck, FaFlask } from "react-icons/fa";
+import { FaCheck, FaExclamationTriangle, FaFlask } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import FileInput from "@/components/global/inputs/FileInput";
 import { ToggleGroup } from "@/components/global/ToggleGroup";
@@ -13,6 +13,7 @@ import { speciesColor } from "../scenario/speciesColor";
 import { ImportFile, readImportFile } from "@/simulation/creature/importSpecies";
 import { decodingFromData, translateGenome } from "@/simulation/creature/brain/geneTranslation";
 import { fromLabSpecies } from "@/simulation/lab/labSpecies";
+import { APP_VERSION, CHANGELOG_URL, FIRST_APP_VERSION, isOlderVersion } from "@/simulation/appVersion";
 import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeEditing";
 import { GENUS_LABELS } from "../population/genusLabels";
 
@@ -141,7 +142,8 @@ export default function ImportSpecies() {
     if (!imported) return "";
     const file = `"${imported.fileName}"`;
     if (source === "lab") {
-      return `${file}: ${labSpecies.length} lab species${sim ? " saved with the simulation" : ""}:`;
+      const version = imported.file.appVersion ? `, exported with version ${imported.file.appVersion} of the app` : "";
+      return `${file}: ${labSpecies.length} lab species${sim ? " saved with the simulation" : version}:`;
     }
     if (!summary) return "";
     if (!hasCreatures && !hasDefaultSpecies) {
@@ -183,6 +185,18 @@ export default function ImportSpecies() {
             </ToggleGroup>
           )}
           <p className="text-xs">{description()}</p>
+          {isOlderVersion(imported.file.appVersion) && (
+            <p role="alert" className="flex items-start gap-2 border-2 border-red p-2 text-xs">
+              <FaExclamationTriangle className="mt-0.5 shrink-0 text-red" aria-hidden />
+              <span>
+                The file was written with{" "}
+                {imported.file.appVersion ? `version ${imported.file.appVersion}` : `a version before ${FIRST_APP_VERSION}`} of the
+                app, and this is version {APP_VERSION}. What some sensors, actions or the energy rules do may have changed
+                since, so its species may behave differently here. See the{" "}
+                <a href={CHANGELOG_URL} target="_blank" rel="noopener" className="underline">changelog</a>.
+              </span>
+            </p>
+          )}
           {items.length > 0 && (
             <>
               <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto">

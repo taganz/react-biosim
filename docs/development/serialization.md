@@ -7,6 +7,7 @@
 ```jsonc
 {
   "version": 7,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
+  "appVersion": "0.1.0",             // the version of the app (package.json); missing in files saved before 0.1.0
   "constants": { ... },              // SimulationData.constants, as is
   "worldGenerationsData": {          // SavedWorldGenerationData
     "simulationType": "generational", "maxAge": 1000,
@@ -51,6 +52,7 @@
 
 Notes:
 
+- **`appVersion`** is the `version` of `package.json` when the file was saved (`APP_VERSION` in [appVersion.ts](../../simulation/appVersion.ts)). Unlike `version`, loading does not depend on it: it tells which rules the creatures evolved under. The Lab import warns when a file comes from an older version (`isOlderVersion()`; a file without it counts as 0.1.0). When to raise it is in the [changelog](../changelog.md).
 - **Strategies and methods** are saved by their `name`, and loading looks the name up in `populationMap` / `selectionMap`. An unknown name falls back to *Asexual Random* or *Inside Reproduction Area*, with a console warning.
 - **Older files** are brought to the current format by [migrateSavedSimulationData](../../simulation/serialization/migrateSavedSimulationData.ts) before anything else reads them (see [Compatibility](#compatibility)).
 - **Map objects** are saved by class name. Each type needs an entry in `objectFormatters` in [objectsSerialization.ts](../../simulation/serialization/formatters/objectsSerialization.ts): `RectangleObject`, `EllipseObject`, the reproduction, rain and radiation areas in both shapes (`RectangleHealthArea` and `EllipseHealthArea`, from older files, load as rain areas), and `RectangleSpawnArea`.
@@ -60,7 +62,7 @@ Notes:
 - `stats` is left out when **Include the stats history** is unchecked (`serializeSimulationData(worldController, false)`).
 - **`lab`** holds the species of the [Lab tab](../user/lab.md) when *Files → Save* ticks **Include the lab species**. It does not change the simulation: `useSimulationLoader` reads it apart and adds the species to the lab (`loadLab()` and `mergeLab()` in [labSpecies.ts](../../simulation/lab/labSpecies.ts)). Their genes are read with every sensor and action of the tables, listed in `sensors` and `actions` in table order, so a file saved before a sensor was added is still read right. The migration keeps the field as it is. The Lab tab also reads it, without loading the simulation, with **Import species** (`readImportFile()` in [importSpecies.ts](../../simulation/creature/importSpecies.ts)).
 
-  **Species files** (`.species.json`), written by **Export selected** in the Lab, are a `lab` entry alone with a format mark: `{ "format": "biosim-lab-species", "version": 1, "sensors": [...], "actions": [...], "species": [...] }` (`saveSpeciesFile()`). `readImportFile()` tells them from a `.sim` by `format` and reads them with `loadLab()`.
+  **Species files** (`.species.json`), written by **Export selected** in the Lab, are a `lab` entry alone with a format mark: `{ "format": "biosim-lab-species", "version": 1, "appVersion": "0.1.0", "sensors": [...], "actions": [...], "species": [...] }` (`saveSpeciesFile()`). `version` is that of the format; `appVersion` is the `version` of `package.json` when the file was written, as in a `.sim` (see below). `readImportFile()` tells them from a `.sim` by `format` and reads them with `loadLab()`.
 - The run state in `worldControllerData` (`simCode`, `currentGen`, `currentStep`, times and speed) is read from the controller when saving, so a file records where the run is now.
 - **Random generator.** `seed` is a setting: the seed to start every run with, or missing for a random one. `runSeed` is the seed the saved run used, and `rngState` the [generator](../../simulation/helpers/random.ts) state at save time. Resuming a file (or a generation start) restores `rngState`, so loading the same file twice gives the same simulation. It is not the same as never having stopped: creatures are restored species by species, so they act in a different order and draw the random numbers in a different order. A setup (**Setup only**) keeps `seed` and drops `runSeed` and `rngState`. Files without `rngState` (older ones) get a new seed on resume. **Update simulation** keeps the generator running.
 - `constants` is copied as is, so a file keeps its own `LOG_*`, `DETECT_RADIUS` and other constants.

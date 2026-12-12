@@ -4,7 +4,8 @@ import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
-import { draftKeepingBrains, draftWithMissingEnabled, enableMissing, importGenome, missingInScenario, readSpeciesFile, sameGeneMeaning } from "@/simulation/creature/importSpecies";
+import { draftKeepingBrains, draftWithMissingEnabled, enableMissing, importGenome, missingInScenario, readImportFile, readSpeciesFile, sameGeneMeaning } from "@/simulation/creature/importSpecies";
+import { APP_VERSION } from "@/simulation/appVersion";
 import { serializeGenerationStart, serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 
@@ -36,6 +37,15 @@ describe("readSpeciesFile", () => {
     expect(summary.totalSpecies).toBeGreaterThan(0);
     expect(summary.top.length).toEqual(Math.min(summary.totalSpecies, 50));
     expect(decoding).toEqual(decodingFromData(TEST_SIMULATION_DATA.worldGenerationsData));
+  });
+
+  test("a .sim file records the version of the app, and the import reads it", () => {
+    for (const saved of [serializeSimulationData(worldController), serializeSetup(worldController), serializeGenerationStart(worldController, false)]) {
+      expect(saved.appVersion).toBe(APP_VERSION);
+    }
+    expect(readImportFile(JSON.stringify(serializeSetup(worldController))).appVersion).toBe(APP_VERSION);
+    const { appVersion: _, ...old } = serializeSetup(worldController);
+    expect(readImportFile(JSON.stringify(old)).appVersion).toBeUndefined();
   });
 
   test("reads the genomes of a file saved at the start of a generation", () => {

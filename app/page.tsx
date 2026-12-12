@@ -11,6 +11,7 @@ import PopulationPanel from "@/components/simulation/tabs/population/PopulationP
 import LabPanel from "@/components/simulation/tabs/lab/LabPanel";
 import { LAB_TAB_INDEX, POPULATION_TAB_INDEX } from "@/components/simulation/tabs/lab/labTab";
 import { Metadata } from "next";
+import { APP_VERSION, CHANGELOG_URL } from "@/simulation/appVersion";
 
 export const metadata: Metadata = {
   title: "Evolution Simulation in the Browser",
@@ -71,6 +72,12 @@ export default function Home() {
                     &apos;I programmed some creatures. They Evolved&apos;
                   </a>
                   , by davidrandallmiller.
+                  </p>
+                  <br/>
+                  <p>
+                    Version {APP_VERSION} (
+                    <a href={CHANGELOG_URL} target="_blank" rel="noopener" className="underline">changelog</a>
+                    ). Saved files and exported species record it.
                   </p>
                   <br/>
                   <p>How to use:</p>

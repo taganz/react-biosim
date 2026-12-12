@@ -51,21 +51,28 @@ export type ImportFile = {
   sim: SpeciesFile | null;
   /** the lab species of the file: those of a species file, or those saved in a .sim with the lab */
   lab: LabSpecies[];
+  /** the version of the app that wrote the file, when it says */
+  appVersion?: string;
 };
 
 /**
  * What the Lab can import from a file: a species file (exported from the lab) or a .sim file, with
  * the lab species it may include. Throws if it is neither.
  */
+const appVersionOf = (raw: unknown): { appVersion?: string } => {
+  const { appVersion } = (raw ?? {}) as { appVersion?: unknown };
+  return typeof appVersion === "string" && appVersion !== "" ? { appVersion } : {};
+};
+
 export function readImportFile(text: string, limit = 50, minPercentage = 0): ImportFile {
   const raw: unknown = JSON.parse(text);
   if (isSpeciesFile(raw)) {
     const lab = loadLab(raw);
     if (lab.length === 0) throw new Error("the species file has no species that can be read.");
-    return { sim: null, lab };
+    return { sim: null, lab, ...appVersionOf(raw) };
   }
   const lab = raw && typeof raw === "object" ? loadLab((raw as { lab?: unknown }).lab) : [];
-  return { sim: readSpeciesData(raw, limit, minPercentage), lab };
+  return { sim: readSpeciesData(raw, limit, minPercentage), lab, ...appVersionOf(raw) };
 }
 
 export type ImportedGenome = {

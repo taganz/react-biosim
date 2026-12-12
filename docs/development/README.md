@@ -89,4 +89,5 @@ The reference pages are lists taken from the code. Update them in the same chang
 | A column of the log, or how species ids are made | [log-file.md](../reference/log-file.md) |
 | The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md) |
 | The Lab tab | [lab.md](../user/lab.md) |
+| What a genome does: a sensor's range or meaning, an action, energy, metabolism, reproduction, gene decoding | raise the minor version and add an entry to [changelog.md](../changelog.md) |
 | The log analysis page (`public/log-analysis.html`) or the log files it reads | [log-analysis.md](../user/log-analysis.md) |

@@ -3,6 +3,7 @@ import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { encodeGene } from "@/simulation/creature/brain/genomeEditing";
 import CreatureSensors, { RENAMED_SENSORS, SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import CreatureActions, { ActionName } from "@/simulation/creature/brain/CreatureActions";
+import { APP_VERSION } from "@/simulation/appVersion";
 import {
   GeneDecoding, GenomeTranslation, MissingDecoding, missingForGenomes, translateGenome,
 } from "@/simulation/creature/brain/geneTranslation";
@@ -188,10 +189,11 @@ without a whole .sim. It is a saved lab with a format mark, read again with load
 */
 export const SPECIES_FILE_FORMAT = "biosim-lab-species";
 
-export type SpeciesFileData = SavedLab & { format: typeof SPECIES_FILE_FORMAT; version: 1 };
+/** version: of the file format; appVersion: of the app that wrote it (package.json), to tell where a file comes from */
+export type SpeciesFileData = SavedLab & { format: typeof SPECIES_FILE_FORMAT; version: 1; appVersion: string };
 
 export function saveSpeciesFile(species: readonly LabSpecies[]): SpeciesFileData {
-  return { format: SPECIES_FILE_FORMAT, version: 1, ...saveLab(species) };
+  return { format: SPECIES_FILE_FORMAT, version: 1, appVersion: APP_VERSION, ...saveLab(species) };
 }
 
 export const isSpeciesFile = (data: unknown): boolean =>

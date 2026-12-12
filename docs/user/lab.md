@@ -109,4 +109,4 @@ To take species that evolved in one scenario to another one, or to share them wi
 
 The file keeps, for each species, its name, genes, Max neurons, **Revert** genes and where it came from, with the list of sensors and actions its genes were written with. So the brains stay the same whatever the two scenarios enable, and also with a later version of the app that adds or renames sensors. What the new scenario lacks is enabled when the species is marked or placed, after asking.
 
-The format is the `lab` entry of a `.sim` ([save format](../development/serialization.md)) with `"format": "biosim-lab-species"` and `"version": 1` added.
+The file also records the version of the app that wrote it, as `.sim` files do, and the import shows it. When a file (species file or `.sim`) comes from an older version, the import warns that its species may behave differently, since what some sensors, actions or the energy rules do may have changed; the [changelog](../changelog.md) says what. The format is the `lab` entry of a `.sim` ([save format](../development/serialization.md)) with `"format": "biosim-lab-species"`, `"version": 1` (of the format) and `"appVersion"` added.

@@ -11,6 +11,8 @@ import type { SavedLab } from "@/simulation/lab/labSpecies";
 export type SavedSimulationData = {
     /** SAVE_FORMAT_VERSION when it was saved */
     version: number;
+    /** The version of the app that saved it (package.json). Files saved before 0.1.0 do not have it */
+    appVersion?: string;
     constants: any;
     worldGenerationsData: SavedWorldGenerationData;
     worldControllerData: SavedWorldControllerData;

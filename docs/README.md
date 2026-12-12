@@ -45,3 +45,4 @@ How the code is organised and how to change it. Start with the [developer guide]
 ## Other
 
 - [Known issues and to-do](known-issues.md): bugs found while writing these docs, and planned work
+- [Changelog](changelog.md): the versions of the app, what changes for brains and species in each, and when to raise the version
