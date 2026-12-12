@@ -18,6 +18,8 @@ import {
   getUsedSensorsAndActions,
 } from "@/simulation/creature/brain/Helpers/networkLabels";
 
+const TOP_SPECIES = 5;
+
 export default function PopulationPanel() {
   const worldController = useAtomValue(worldControllerAtom);
 
@@ -112,15 +114,30 @@ export default function PopulationPanel() {
     }
     return species;
   }, [species, order, worldController]);
-  const filteredSpecies = orderedSpecies.filter((s) => {
-    const used = usedBySpecies.get(s.id)!;
-    return (
-      (sensorFilter === "" || used.sensors.has(sensorFilter)) &&
-      (actionFilter === "" || used.actions.has(actionFilter))
-    );
-  });
+  const filteredSpecies = useMemo(
+    () =>
+      orderedSpecies.filter((s) => {
+        const used = usedBySpecies.get(s.id)!;
+        return (
+          (sensorFilter === "" || used.sensors.has(sensorFilter)) &&
+          (actionFilter === "" || used.actions.has(actionFilter))
+        );
+      }),
+    [orderedSpecies, usedBySpecies, sensorFilter, actionFilter]
+  );
   const isFiltered = sensorFilter !== "" || actionFilter !== "";
   const renderedSpecies = filteredSpecies.slice(0, 42);
+  // the Top species view compares the first species of the list
+  const topSpecies = useMemo(() => filteredSpecies.slice(0, TOP_SPECIES), [filteredSpecies]);
+  const topCaption =
+    `The ${topSpecies.length === 1 ? "species" : `${topSpecies.length} species`} ` +
+    (order === "genomeSize"
+      ? "with the largest genomes"
+      : order === "distance"
+        ? "that travelled farthest in the last generation"
+        : "with the most creatures") +
+    (isFiltered ? " among those that match the filter" : "") +
+    ". Click a name to select that species.";
 
   // Bind worldController events
   useEffect(() => {
@@ -171,7 +188,12 @@ export default function PopulationPanel() {
 
       <div className="flex gap-4">
         <div className="min-w-0 grow">
-          <SelectedSpecies selectedSpecies={selectedSpecies} />
+          <SelectedSpecies
+            selectedSpecies={selectedSpecies}
+            topSpecies={topSpecies}
+            topCaption={topCaption}
+            onSelectSpecies={selectSpecies}
+          />
         </div>
 
         <div className="flex shrink-0 flex-col gap-1">

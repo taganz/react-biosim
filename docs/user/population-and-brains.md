@@ -43,18 +43,24 @@ Pause the simulation, or set **Pause between steps** to 200, before you click. T
 
 ## Layout of the panel
 
-The top of the panel shows what is selected: the species (its name on its colour, genus, alive creatures and percentage, and its id) and the creature, or the cell. Below it, the information is grouped in sections that you can open and close by clicking their title:
+The top of the panel shows what is selected: the species (its name on its colour, genus, alive creatures and percentage, and its id) and the creature, or the cell. Below it, a row of buttons chooses what the panel shows, one view at a time:
 
-| Section | Shown when | Open at first |
-|---|---|---|
-| **Species stats** | a species is selected | yes, unless a creature is selected too: its own section repeats most of the values |
-| **Creature #id** | a creature is selected | yes |
-| **Cell (x, y)** | an empty cell is selected | yes |
-| **Neural network** | a species is selected | yes |
-| **What drives each action** | a species is selected | yes |
-| **Genome** | a species is selected | no |
+| View | Available when |
+|---|---|
+| **Species stats** | a species is selected |
+| **Creature** | a creature is selected |
+| **Neural network** | a species is selected; it ends with the table [What drives each action](#what-drives-each-action) |
+| **Genome** | a species is selected |
+| **Cell** | an empty cell is selected |
+| **Top species** | always: see [Top species](#top-species) |
 
-A section you close stays closed when you select another species.
+A view with nothing to show is greyed out. The view you choose is remembered when you select something else and when you switch to another tab and back. While it has nothing to show, the panel shows the cell if you clicked an empty cell, or otherwise the species stats, and goes back to your view as soon as it can: for example, with **Neural network** chosen, clicking an empty cell shows the cell, and clicking a creature shows its network again.
+
+## Top species
+
+The values of [Species stats](#species-stats) for the first five species of the list, side by side, one column each, so they can be compared. They are the first five boxes on the right: the [filter](#species) and the order chosen above apply, so with a filter they are the first five species that match it. Click a species name at the top of a column to select it.
+
+Rows that apply to none of the five species are left out (for example the attacks and bites when none of them eats prey). A dash means that the value does not apply to that species, or that it has no creature to average: no living members, or none dead yet for the deaths. The table is updated while the simulation runs, like Species stats.
 
 ## Species stats
 
@@ -75,7 +81,7 @@ Above the stats, a line says where the species comes from: a root species (from 
 
 ## Selected creature
 
-At the top of the **Creature** section there are some buttons:
+At the top of the **Creature** view there are some buttons:
 
 - **◀ ▶** select the previous or next living creature of the same species (ordered by id). The text between them says which one you are looking at, for example "2 of 5 in its species".
 - **Select parent** selects the creature its genome was copied from, and that creature's species, since a mutation may have made the child a new species. It is only enabled while the parent is alive. In generational runs the parents are replaced when the generation ends, so this is mostly useful in continuous runs or for children born by the Reproduction action.
@@ -97,7 +103,7 @@ See [Life history](../model/creatures.md#life-history) for what each value count
 
 ## Selected cell
 
-Click an empty cell, or an obstacle, in the world to select it. A square marks it, and the **Cell (x, y)** section shows, updated at every step:
+Click an empty cell, or an obstacle, in the world to select it. A square marks it, and the **Cell** view shows, updated at every step:
 
 - **Contents**: empty, obstacle, or the creature that has moved into it since. Click the creature to select it.
 - **Map objects**: the obstacles and areas (reproduction, rain, spawn, radiation) that cover the cell.

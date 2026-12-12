@@ -1,4 +1,5 @@
 import { useAtomValue, useAtom, useSetAtom } from "jotai";
+import classNames from "classnames";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import { worldControllerAtom, selectedCreatureAtom, selectedCellAtom } from "../../store";
 import { useMemo, useRef, useState } from "react";
@@ -11,7 +12,8 @@ import SpeciesLineage from "./SpeciesLineage";
 import NetworkDiagram, { NetworkLegend } from "./NetworkDiagram";
 import NetworkInfluenceTable from "./NetworkInfluenceTable";
 import LiveNetworkDiagram from "./LiveNetworkDiagram";
-import CollapsibleSection from "../CollapsibleSection";
+import TopSpeciesComparison from "./TopSpeciesComparison";
+import { populationViewAtom, PopulationView } from "../../store/guiControlsAtoms";
 import CreatureToolbar from "./CreatureToolbar";
 import { ToggleGroup } from "@/components/global/ToggleGroup";
 import Toggle from "@/components/global/Toggle";
@@ -29,14 +31,19 @@ import { speciesName } from "./speciesName";
 
 interface Props {
   selectedSpecies?: Species;
+  /** the first species of the list, with the filter and order chosen, for the Top species view */
+  topSpecies: Species[];
+  topCaption: string;
+  onSelectSpecies: (species: Species) => void;
 }
 
-export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
+export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topCaption, onSelectSpecies }: Props) {
   const worldController = useAtomValue(worldControllerAtom);
   const [selectedCreature, setSelectedCreature] = useAtom(selectedCreatureAtom);
   const [selectedCell, setSelectedCell] = useAtom(selectedCellAtom);
   const [networkView, setNetworkView] = useState<"live" | "structure">("live");
   const startPlaceMode = useSetAtom(startPlaceModeAtom);
+  const [chosenView, setView] = useAtom(populationViewAtom);
 
   // counted live: the species list is only grouped at the start of the generation, so it misses
   // species born later (continuous runs) and members that died since. "members,alive" is a primitive.
@@ -84,18 +91,42 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
   const genus = selectedSpecies?.creatures[0]?.genus ?? "unknown";
   const speciesBrain = selectedSpecies?.creatures[0]?.brain;
 
-  if (!worldController || (!selectedSpecies && !selectedCreature && !selectedCell)) {
+  // the view chosen is kept while it has nothing to show (it is remembered), and another one is
+  // shown meanwhile: the cell when an empty cell was clicked, otherwise the species
+  const available: Record<PopulationView, boolean> = {
+    species: !!selectedSpecies,
+    creature: !!selectedCreature,
+    cell: !!selectedCell,
+    network: !!selectedSpecies && !!brainView,
+    genome: !!selectedSpecies,
+    top: true,
+  };
+  const view: PopulationView | null = available[chosenView]
+    ? chosenView
+    : selectedCell
+      ? "cell"
+      : selectedSpecies
+        ? "species"
+        : null;
+
+  if (!worldController) return null;
+
+  if (view === null) {
     return (
-      <div className="flex max-w-md flex-col gap-6 text-lg">
-        <p className="mb-2">
-          The colorful boxes to the right are the top species on the current
-          generation, in the order chosen above.
-        </p>
-        <p>
-          Click one of the boxes to see more information about that species
-          (genes, neural network, etc.). Click a creature on the world to see
-          its own state, or an empty cell to see its water and map objects.
-        </p>
+      <div className="flex flex-col gap-3">
+        <ViewSelector view={view} available={available} onChange={setView} />
+        <div className="flex max-w-md flex-col gap-6 text-lg">
+          <p className="mb-2">
+            The colorful boxes to the right are the top species on the current
+            generation, in the order chosen above.
+          </p>
+          <p>
+            Click one of the boxes to see more information about that species
+            (genes, neural network, etc.). Click a creature on the world to see
+            its own state, or an empty cell to see its water and map objects.
+            Choose <b>Top species</b> to compare the first species of the list.
+          </p>
+        </div>
       </div>
     );
   }
@@ -177,79 +208,82 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
         )}
       </div>
 
-      {selectedSpecies && (
-        // folded while a creature is selected: its own card below repeats most of these values
-        <CollapsibleSection title="Species stats" defaultOpen={!selectedCreature}>
+      <ViewSelector view={view} available={available} onChange={setView} />
+
+      {view === "top" && (
+        <TopSpeciesComparison
+          species={topSpecies}
+          caption={topCaption}
+          selectedId={selectedSpecies?.id}
+          onSelect={onSelectSpecies}
+        />
+      )}
+
+      {view === "species" && selectedSpecies && (
+        <>
           <SpeciesLineage species={selectedSpecies} />
           <SpeciesStats species={selectedSpecies} />
-        </CollapsibleSection>
-      )}
-
-      {selectedCell && (
-        <CollapsibleSection title={`Cell (${selectedCell[0]}, ${selectedCell[1]})`} defaultOpen>
-          <SelectedCellInfo position={selectedCell} />
-        </CollapsibleSection>
-      )}
-
-      {selectedCreature && (
-        <CollapsibleSection title={`Creature #${selectedCreature.id}`} defaultOpen>
-          {/* remounted for each creature */}
-          <CreatureToolbar key={`${selectedCreature.birthGen}-${selectedCreature.id}`} creature={selectedCreature} />
-          <SelectedCreatureInfo creature={selectedCreature} />
-        </CollapsibleSection>
-      )}
-
-      {selectedSpecies && brainView && (
-        <>
-          <CollapsibleSection title="Neural network" defaultOpen>
-            {liveCreature ? (
-              <ToggleGroup
-                role="group"
-                aria-label="Network view"
-                value={networkView}
-                onChange={setNetworkView}
-              >
-                <Toggle value="live">Live values</Toggle>
-                <Toggle value="structure">Structure</Toggle>
-              </ToggleGroup>
-            ) : (
-              <p className="text-xs">
-                Click a creature of this species on the world to see its live network values.
-              </p>
-            )}
-            {speciesBrain && <StaminaNote brain={speciesBrain} />}
-            {speciesBrain && <BirthMassNote brain={speciesBrain} />}
-            {speciesBrain && <DetectRadiusNote brain={speciesBrain} />}
-            {showLive ? (
-              <LiveNetworkDiagram
-                creature={liveCreature}
-                sensorLabels={brainView.labels.sensors}
-                actionLabels={brainView.labels.actions}
-              />
-            ) : (
-              <>
-                <NetworkDiagram
-                  network={brainView.network}
-                  sensorLabels={brainView.labels.sensors}
-                  actionLabels={brainView.labels.actions}
-                />
-                <NetworkLegend />
-              </>
-            )}
-          </CollapsibleSection>
-
-          <CollapsibleSection title="What drives each action" defaultOpen>
-            <NetworkInfluenceTable
-              influences={brainView.influences}
-              sensorLabels={brainView.labels.sensors}
-              actionLabels={brainView.labels.actions}
-            />
-          </CollapsibleSection>
         </>
       )}
 
-      {selectedSpecies && (
-        <CollapsibleSection title="Genome">
+      {view === "cell" && selectedCell && <SelectedCellInfo position={selectedCell} />}
+
+      {view === "creature" && selectedCreature && (
+        <>
+          {/* remounted for each creature */}
+          <CreatureToolbar key={`${selectedCreature.birthGen}-${selectedCreature.id}`} creature={selectedCreature} />
+          <SelectedCreatureInfo creature={selectedCreature} />
+        </>
+      )}
+
+      {view === "network" && selectedSpecies && brainView && (
+        <>
+          {liveCreature ? (
+            <ToggleGroup
+              role="group"
+              aria-label="Network view"
+              value={networkView}
+              onChange={setNetworkView}
+            >
+              <Toggle value="live">Live values</Toggle>
+              <Toggle value="structure">Structure</Toggle>
+            </ToggleGroup>
+          ) : (
+            <p className="text-xs">
+              Click a creature of this species on the world to see its live network values.
+            </p>
+          )}
+          {speciesBrain && <StaminaNote brain={speciesBrain} />}
+          {speciesBrain && <BirthMassNote brain={speciesBrain} />}
+          {speciesBrain && <DetectRadiusNote brain={speciesBrain} />}
+          {showLive ? (
+            <LiveNetworkDiagram
+              creature={liveCreature}
+              sensorLabels={brainView.labels.sensors}
+              actionLabels={brainView.labels.actions}
+            />
+          ) : (
+            <>
+              <NetworkDiagram
+                network={brainView.network}
+                sensorLabels={brainView.labels.sensors}
+                actionLabels={brainView.labels.actions}
+              />
+              <NetworkLegend />
+            </>
+          )}
+
+          <h4 className="mt-2 text-xl font-bold">What drives each action</h4>
+          <NetworkInfluenceTable
+            influences={brainView.influences}
+            sensorLabels={brainView.labels.sensors}
+            actionLabels={brainView.labels.actions}
+          />
+        </>
+      )}
+
+      {view === "genome" && selectedSpecies && (
+        <>
           <div>
             <strong>Genome size:</strong> {selectedSpecies.genome.genes.length}
           </div>
@@ -268,8 +302,52 @@ export default function SelectedSpeciesPanel({ selectedSpecies }: Props) {
             <br />
             <CopyToClipboardTextarea value={selectedSpecies.genome.toBitString()} />
           </div>
-        </CollapsibleSection>
+        </>
       )}
+    </div>
+  );
+}
+
+const VIEWS: { value: PopulationView; label: string; unavailable: string }[] = [
+  { value: "species", label: "Species stats", unavailable: "Select a species first" },
+  { value: "creature", label: "Creature", unavailable: "Click a creature on the world first" },
+  { value: "network", label: "Neural network", unavailable: "Select a species first" },
+  { value: "genome", label: "Genome", unavailable: "Select a species first" },
+  { value: "cell", label: "Cell", unavailable: "Click an empty cell on the world first" },
+  { value: "top", label: "Top species", unavailable: "" },
+];
+
+// Chooses what the panel shows. An option with nothing to show is disabled
+function ViewSelector({ view, available, onChange }: {
+  view: PopulationView | null;
+  available: Record<PopulationView, boolean>;
+  onChange: (view: PopulationView) => void;
+}) {
+  return (
+    <div role="group" aria-label="What to show" className="flex flex-wrap gap-1">
+      {VIEWS.map(({ value, label, unavailable }) => {
+        const isActive = view === value;
+        const enabled = available[value];
+        return (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={isActive}
+            disabled={!enabled}
+            title={enabled ? undefined : unavailable}
+            onClick={() => onChange(value)}
+            className={classNames(
+              "rounded-md border-2 px-2 py-2 text-sm !leading-none",
+              isActive && "border-white bg-white text-grey-dark",
+              !isActive && "border-grey-dark bg-grey-dark text-white",
+              !isActive && enabled && "hover:border-white/50",
+              !enabled && "cursor-not-allowed opacity-40"
+            )}
+          >
+            {label}
+          </button>
+        );
+      })}
     </div>
   );
 }

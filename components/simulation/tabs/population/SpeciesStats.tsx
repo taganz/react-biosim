@@ -2,23 +2,15 @@
 
 import { useRef } from "react";
 import useWorldValue from "@/hooks/useWorldValue";
-import { DeathCause, maxHealth } from "@/simulation/creature/Creature";
+import { maxHealth } from "@/simulation/creature/Creature";
 import { Species } from "@/simulation/creature/Species";
 import { computeSpeciesStats, SpeciesStats as Stats } from "@/simulation/generations/creatureQueries";
+import { DEATH_CAUSE_LABELS } from "./speciesComparison";
 import { CostFields, Field, formatMass, GeneFields, Group, MassBalanceFields } from "./InfoFields";
 
 interface Props {
   species: Species;
 }
-
-const DEATH_CAUSES: Record<DeathCause, string> = {
-  old: "Old age",
-  basalConsumption: "Ran out of mass",
-  replaced: "Replaced by a placed creature",
-  attacked: "Eaten",
-  health: "Health reached 0",
-  unknown: "Unknown cause",
-};
 
 // Averages of a species, so it can be compared with species of other sizes
 export default function SpeciesStats({ species }: Props) {
@@ -119,7 +111,7 @@ export default function SpeciesStats({ species }: Props) {
           <Group title="Deaths">
             <Field label="Average age">{averageAgeAtDeath.toFixed(1)}</Field>
             {deathCauses.map(({ cause, percentage }) => (
-              <Field key={cause} label={DEATH_CAUSES[cause]}>{percentage.toFixed(0)}%</Field>
+              <Field key={cause} label={DEATH_CAUSE_LABELS[cause]}>{percentage.toFixed(0)}%</Field>
             ))}
           </Group>
         </div>
