@@ -5,7 +5,7 @@ import { shuffle } from "../../helpers/random";
 
 /**
  * The living creatures that gained the most mass eating plants (Creature.waterFromPlants) survive,
- * as many as GREATEST_MASS_SELECTION_TOP_SURVIVORS of all creatures. Those that ate no plant never do
+ * as many as SELECTION_TOP_SURVIVORS of all creatures. Those that ate no plant never do
  */
 export default class PlantMassEatenSelection
   implements SelectionMethod
@@ -18,7 +18,7 @@ export default class PlantMassEatenSelection
   shouldResetLastCreatureIdCreatedEveryGeneration = true;
 
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
-    const topPercentSelected = generations.worldController.simData.constants.GREATEST_MASS_SELECTION_TOP_SURVIVORS;
+    const topPercentSelected = generations.worldController.simData.constants.SELECTION_TOP_SURVIVORS;
     const all = generations.selectableCreatures;
     // a creature killed in the last step can still be in the list
     const eaters = all.filter((creature) => creature.isAlive && creature.waterFromPlants > 0);

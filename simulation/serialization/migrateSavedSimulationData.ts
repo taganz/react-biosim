@@ -37,7 +37,7 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version6 = version < 6 ? fromVersion5(version5) : version5;
   const current = version < 7 ? fromVersion6(version6) : version6;
   // the constants of the event logger can be in files of any version
-  const constants = withOneDetectRadius(migrateLogConstants(current.constants));
+  const constants = withRenamedConstants(withOneDetectRadius(migrateLogConstants(current.constants)));
   return constants === current.constants ? current : { ...current, constants };
 }
 
@@ -59,6 +59,25 @@ export function withOneDetectRadius(constants: any): any {
     .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
     .map(Math.abs);
   return radii.length === 0 ? rest : { ...rest, DETECT_RADIUS: Math.max(...radii) };
+}
+
+// constants with a new name, old name -> new name. The new name wins if a file has both (in files of any version)
+const RENAMED_CONSTANTS: Record<string, string> = {
+  // shared by several selection methods
+  GREATEST_MASS_SELECTION_TOP_SURVIVORS: "SELECTION_TOP_SURVIVORS",
+};
+
+export function withRenamedConstants(constants: any): any {
+  if (constants === null || typeof constants !== "object") return constants;
+  const old = Object.keys(RENAMED_CONSTANTS).filter((name) => name in constants);
+  if (old.length === 0) return constants;
+  const result = { ...constants };
+  for (const name of old) {
+    const newName = RENAMED_CONSTANTS[name];
+    if (!(newName in result)) result[newName] = result[name];
+    delete result[name];
+  }
+  return result;
 }
 
 // version 1: files saved before October 2026, and hand-written scenarios.

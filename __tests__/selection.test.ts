@@ -84,7 +84,7 @@ describe('selection methods', () => {
         });
         test('GreatestMassSelection returns no survivors when there are no herbivores', () => {
                 const generations = {
-                        worldController: { simData: { constants: { GREATEST_MASS_SELECTION_TOP_SURVIVORS: 0.05 } } },
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.05 } } },
                         selectableCreatures: [...new Array(40)].map(() => ({ _genus: "plant", mass: 1 })),
                         currentGen: 2,
                 } as any;
@@ -96,7 +96,7 @@ describe('selection methods', () => {
                 const eaten = [0, 5, 0, 9, 2, 7, 0, 1, 3, 4];
                 const creatures = eaten.map((waterFromPlants, id) => ({ id, waterFromPlants, isAlive: id !== 3 }));
                 const generations = {
-                        worldController: { simData: { constants: { GREATEST_MASS_SELECTION_TOP_SURVIVORS: 0.2 } } },
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.2 } } },
                         selectableCreatures: creatures,
                         currentGen: 2,
                 } as any;
@@ -108,7 +108,7 @@ describe('selection methods', () => {
         });
         test('PlantMassEatenSelection returns no survivors when no creature ate plants', () => {
                 const generations = {
-                        worldController: { simData: { constants: { GREATEST_MASS_SELECTION_TOP_SURVIVORS: 0.05 } } },
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.05 } } },
                         selectableCreatures: [...new Array(40)].map((_, id) => ({ id, waterFromPlants: 0, isAlive: true })),
                         currentGen: 2,
                 } as any;

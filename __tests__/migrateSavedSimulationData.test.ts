@@ -117,6 +117,15 @@ describe("save format migration", () => {
     expect(smaller.DETECT_RADIUS).toBe(4);
   });
 
+  test("GREATEST_MASS_SELECTION_TOP_SURVIVORS loads as SELECTION_TOP_SURVIVORS", () => {
+    const { SELECTION_TOP_SURVIVORS, ...constants } = current.constants;
+    const old = migrateSavedSimulationData({ ...current, constants: { ...constants, GREATEST_MASS_SELECTION_TOP_SURVIVORS: 0.1 } as any }).constants;
+    expect(old.SELECTION_TOP_SURVIVORS).toBe(0.1);
+    expect("GREATEST_MASS_SELECTION_TOP_SURVIVORS" in old).toBe(false);
+    const both = migrateSavedSimulationData({ ...current, constants: { ...constants, SELECTION_TOP_SURVIVORS: 0.2, GREATEST_MASS_SELECTION_TOP_SURVIVORS: 0.1 } as any }).constants;
+    expect(both.SELECTION_TOP_SURVIVORS).toBe(0.2);
+  });
+
   test("MASS_WATER_TO_MASS_PER_STEP loads as PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP", () => {
     const { PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP, ...controller } = current.worldControllerData;
     const old = migrateSavedSimulationData({ ...current, worldControllerData: { ...controller, MASS_WATER_TO_MASS_PER_STEP: 0.3 } as any });

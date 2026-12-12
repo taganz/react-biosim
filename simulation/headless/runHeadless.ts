@@ -6,7 +6,7 @@ import { WorldEvents } from "@/simulation/events/WorldEvents";
 import { SimulationData } from "@/simulation/SimulationData";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
-import { withOneDetectRadius } from "@/simulation/serialization/migrateSavedSimulationData";
+import { withOneDetectRadius, withRenamedConstants } from "@/simulation/serialization/migrateSavedSimulationData";
 
 /*
  * Runs a simulation without the browser, as fast as the CPU allows.
@@ -85,21 +85,32 @@ export function applyOverrides<T>(target: T, overrides: SimulationOverrides, unk
   return result as T;
 }
 
+/**
+ * A saved file with the constants it lacks taken from the defaults, as a base for a new run: older
+ * files lack newer constants (e.g. POPULATION_DEFAULT_GENUS), and get the default genus list so that
+ * Random Fixed Genera can create a population. The classroom page uses it too.
+ */
+export function withDefaultConstants(base: SavedSimulationData): SavedSimulationData {
+  return { ...base, constants: { ...CONSTANTS_DEFAULT, POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES,
+    ...withRenamedConstants(withOneDetectRadius(base.constants)) } };
+}
+
 export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
   // WorldController schedules its loop with window.setTimeout
   if (typeof window === "undefined") (globalThis as Record<string, unknown>).window = globalThis;
 
   const worldController = new WorldController(startUpScenarioSimulationData);
   // the base as a saved file, so a .sim file and the built-in bases go through the same path as loading in the app
-  // older files lack newer constants (e.g. POPULATION_DEFAULT_GENUS): take those from the defaults,
-  // with the default genus list so that Random Fixed Genera can create a population
   const saved: SavedSimulationData = typeof options.base === "object"
-    ? { ...options.base, constants: { ...CONSTANTS_DEFAULT, POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES,
-        ...withOneDetectRadius(options.base.constants) } }
+    ? withDefaultConstants(options.base)
     : serializeSetup(worldController);
 
   const unknownKeys: string[] = [];
-  const merged = applyOverrides(saved, options.overrides ?? {}, unknownKeys);
+  // an override with the old name of a renamed constant sets the new one
+  const overrides = options.overrides ?? {};
+  const renamedOverrides = isPlainObject(overrides.constants)
+    ? { ...overrides, constants: withRenamedConstants(overrides.constants) } : overrides;
+  const merged = applyOverrides(saved, renamedOverrides, unknownKeys);
   // the base has one radius already (above); an override of the old DETECT_RADIUS_PLANTS joins
   // DETECT_RADIUS too: the larger one counts
   merged.constants = withOneDetectRadius(merged.constants);

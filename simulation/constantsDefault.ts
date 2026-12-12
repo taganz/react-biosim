@@ -19,7 +19,7 @@ export const CONSTANTS_DEFAULT = {
   LOG_LOCALE_STRING : 'es-ES',   // locale of the numbers (decimal separator)
   LOG_MAX_ROWS : 1000000,   // a recording stops at this many rows
   GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
-  GREATEST_MASS_SELECTION_TOP_SURVIVORS : 0.05,
+  SELECTION_TOP_SURVIVORS : 0.05,
   GOAL_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
 
   // -- population strategy

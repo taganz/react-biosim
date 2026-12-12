@@ -23,7 +23,7 @@ export default class GreatestMassSelection
   shouldResetLastCreatureIdCreatedEveryGeneration = true;
 
   getSurvivors(generations: WorldGenerations): {survivors: Creature[], fitnessMaxValue : number} {
-    const topPercentSelected = generations.worldController.simData.constants.GREATEST_MASS_SELECTION_TOP_SURVIVORS;  
+    const topPercentSelected = generations.worldController.simData.constants.SELECTION_TOP_SURVIVORS;  
    
     const creaturesPreSelection = generations.selectableCreatures.filter(item => isAnimal(item._genus));
     console.warn("greatest mass selction only selecting animals");

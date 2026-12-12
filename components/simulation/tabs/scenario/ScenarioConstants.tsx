@@ -313,10 +313,10 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
               max={1}
             />
           </ConstantRow>
-          <ConstantRow name="GREATEST_MASS_SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that Greatest Mass and Plant Mass Eaten select.">
+          <ConstantRow name="SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that the selection methods without a share of their own select: Greatest Mass and Plant Mass Eaten.">
             <NumberInput
-              value={constants.GREATEST_MASS_SELECTION_TOP_SURVIVORS}
-              onChange={(value) => setConstant("GREATEST_MASS_SELECTION_TOP_SURVIVORS", value)}
+              value={constants.SELECTION_TOP_SURVIVORS}
+              onChange={(value) => setConstant("SELECTION_TOP_SURVIVORS", value)}
               step={0.01}
               min={0}
               max={1}
