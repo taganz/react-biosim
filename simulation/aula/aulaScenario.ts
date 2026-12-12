@@ -38,10 +38,11 @@ in the app, tune and save back.
 Two traps found while building it:
 - A gene weight of +4 does not fit in the 16 bits of a gene: (4 + 4) * 8192 = 65536 carries into the
   action id. gene() goes through encodeGene(), which keeps it at 4 - 1/8192.
-- A creature dies only when its mass reaches 0, and the basal consumption is a share of the mass,
-  so a starving animal never gets there: it stays on its cell, too light to move, until it dies of
-  age (docs/known-issues.md). THINK_COST_PER_CONNECTION is a fixed cost per step, which does
-  bring an animal that does not eat to 0.
+- Before version 0.2.0 a creature died only when its mass reached 0, and the basal consumption is a
+  share of the mass, so a starving animal never got there: it stayed on its cell, too light to move,
+  until it died of age. THINK_COST_PER_CONNECTION, a fixed cost per step, worked around it. Now a
+  creature starves below MASS_MIN_MULTIPLE_MASS_AT_BIRTH × its birth mass, so that cost may be
+  lowered when the scenario is tuned again.
 
 Plain TypeScript, no React: the page, experiments/aula-build.ts and experiments/aula-tune.ts share it.
 */

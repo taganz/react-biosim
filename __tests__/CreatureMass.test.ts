@@ -129,6 +129,53 @@ describe('CreaturePhenotype', () => {
         expect(CreatureMass.basalExponent(3)).toBe(2);
         expect(CreatureMass.basalExponent(0.75)).toBe(0.75);
     });
+    test('minMultiple - missing or not a number is 0.1, kept between 0 and 1', ()=> {
+        expect(CreatureMass.minMultiple(undefined)).toBe(0.1);
+        expect(CreatureMass.minMultiple(NaN)).toBe(0.1);
+        expect(CreatureMass.minMultiple(-1)).toBe(0);
+        expect(CreatureMass.minMultiple(2)).toBe(1);
+        expect(CreatureMass.minMultiple(0.2)).toBe(0.2);
+    });
+    test('isAlive - below MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass a creature starves', ()=> {
+        mass = joeAttacker._mass;
+        expect(mass._minMass).toBeCloseTo(0.1 * mass.massAtBirth);
+        mass.setStartMass(0.31);
+        expect(joeAttacker.isAlive).toBe(true);
+        mass.setStartMass(0.29);
+        expect(joeAttacker.isAlive).toBe(false);
+    });
+    test('a starving creature dies out of mass, and its mass goes back to its cell', ()=> {
+        const total = worldWater.totalWater;
+        mass = joeAttacker._mass;
+        // the water of the mass it loses goes to the cloud; what is left of it stays in creatures
+        worldWater.dissipateWater(mass.mass - 0.302);
+        mass._mass = 0.302;
+        // 1% basal takes it from 0.302 to about 0.299, below its minimum of 0.3
+        joeAttacker.computeStep();
+        expect(joeAttacker.isAlive).toBe(false);
+        expect(joeAttacker.deathCause).toBe("basalConsumption");
+        expect(mass.massAtDeath).toBeCloseTo(0.299, 3);
+        expect(mass.mass).toBe(0);
+        expect(worldWater.totalWater).toBeCloseTo(total);
+    });
+    test('starveIfOutOfMass - kills a creature left below its minimum outside its step', ()=> {
+        mass = joePlant._mass;
+        joePlant.starveIfOutOfMass();
+        expect(joePlant.deathCause).toBeNull();
+        mass._mass = 0.1;
+        joePlant.starveIfOutOfMass();
+        expect(joePlant.deathCause).toBe("basalConsumption");
+        expect(mass.massAtDeath).toBeCloseTo(0.1);
+    });
+    test('with MASS_MIN_MULTIPLE_MASS_AT_BIRTH 0 a creature dies only without mass', ()=> {
+        const data = worldController.simData.worldControllerData;
+        data.MASS_MIN_MULTIPLE_MASS_AT_BIRTH = 0;
+        const animal = generations.newCreature([4, 4], false,
+            new Genome([CreatureGenus.mainGeneForGenus(generations, "animal")]));
+        animal._mass.setStartMass(0.001);
+        expect(animal.isAlive).toBe(true);
+        delete data.MASS_MIN_MULTIPLE_MASS_AT_BIRTH;
+    });
     test('basalRate - missing or not a number is 0, kept between 0 and 1', ()=> {
         expect(CreatureMass.basalRate(undefined)).toBe(0);
         expect(CreatureMass.basalRate(NaN)).toBe(0);

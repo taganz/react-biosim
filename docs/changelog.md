@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.2.0
+
+- **A starving creature dies.** Below `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (new setting, 0.1; files saved without it take 0.1) a creature dies out of mass (`basalConsumption`), and a bite that leaves its prey below that minimum kills it (`attacked`). Since the basal consumption became a share of the mass it never took the last of it, so an animal that did not eat lost mass until it was too light to move and stayed on its cell until it died of age. Plants and animals that used to linger at a few percent of their birth mass now die and free their cell; set the minimum to 0 for the old behaviour.
+
 ## 0.1.0
 
 The first numbered version. Files saved before it have no `appVersion`, and species files start recording it with this version. Older files are treated as 0.1.0 or earlier.

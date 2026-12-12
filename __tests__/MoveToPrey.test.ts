@@ -231,7 +231,7 @@ describe("thinking costs: connections and searches", () => {
     expect(before - herbivore.mass).toBeCloseTo(0.24);
     expect(herbivore._mass.totalThinking).toBeCloseTo(0.24);
     // a prey in the first ring ends the search there
-    withMass(plant(world, [6, 5]), 0.1);   // light enough to be a prey
+    withMass(plant(world, [6, 5]), 0.5);   // light enough to be a prey
     const next = herbivore.mass;
     herbivore.brain.step();
     expect(next - herbivore.mass).toBeCloseTo(0.08);

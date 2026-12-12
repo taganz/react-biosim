@@ -4,6 +4,10 @@ import { GridCell } from "../world/grid/Grid";
 import { isAnimal } from "./genus";
 import { birthVariation, birthVariationFactor } from "./birthVariation";
 
+// MASS_MIN_MULTIPLE_MASS_AT_BIRTH of files saved without it: the default, since without a minimum a
+// starving creature never died (the basal consumption is a share of its mass)
+export const MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING = 0.1;
+
 export default class CreatureMass {
     //_massAtBirth : number;
     _mass : number = 0;
@@ -16,6 +20,9 @@ export default class CreatureMass {
     _metabolismEnabled : boolean;
     _massAtBirth : number; 
     _maxMass : number;
+    // below this mass it starves: MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass
+    _minMultiple : number;
+    _minMass : number;
     // share of what it takes that becomes mass (ASSIMILATION_EFFICIENCY of its trophic level); the rest goes to the cloud
     _photosynthesisEfficiency : number;
     _preyEfficiency : number;
@@ -31,7 +38,7 @@ export default class CreatureMass {
     // taken from its cell or its prey but not assimilated: it went straight to the cloud, never
     // through its mass (what it took is this plus the mass gained)
     totalNotAssimilated : number = 0;
-    // the mass it had when it died: null while it lives; 0 if it ran out of mass or a bite took the last of it
+    // the mass it had when it died: null while it lives; below its minimum if it starved or a bite left it there
     massAtDeath : number | null = null;
     // taken from it by the bites of predators, a loss of its balance
     takenByPredator : number = 0;
@@ -64,6 +71,8 @@ export default class CreatureMass {
         this._metabolismEnabled = creature.generations.metabolismEnabled;
         this._maxMass = this._massAtBirth 
                 * creature.generations.worldController.simData.worldControllerData.MASS_MAX_MULTIPLE_MASS_AT_BIRT;
+        this._minMultiple = CreatureMass.minMultiple(data.MASS_MIN_MULTIPLE_MASS_AT_BIRTH);
+        this._minMass = this._massAtBirth * this._minMultiple;
         const efficiency = creature._trophicLevel === "unknown" ? undefined
             : creature.generations.worldController.simData.worldControllerData.ASSIMILATION_EFFICIENCY?.[creature._trophicLevel];
         this._photosynthesisEfficiency = CreatureMass.efficiency(efficiency?.photosynthesis);
@@ -80,6 +89,12 @@ export default class CreatureMass {
         return typeof value === "number" && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
     }
 
+    // missing or not a number: MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING; kept between 0 and 1
+    static minMultiple(value: number | undefined): number {
+        return typeof value === "number" && Number.isFinite(value)
+            ? Math.min(1, Math.max(0, value)) : MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING;
+    }
+
     // missing or not a number: 1, proportional to mass; kept between 0 and 2
     static basalExponent(value: number | undefined): number {
         return typeof value === "number" && Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : 1;
@@ -94,8 +109,10 @@ export default class CreatureMass {
             : this._basalRate * Math.pow(this._mass, this._basalExponent);
     }
 
+    // a creature starves below its minimum mass: a basal consumption that is a share of the mass
+    // never takes the last of it. With a minimum of 0, only when it runs out of mass
     get isAlive() {
-        return this._mass > 0;
+        return this._mass > this._minMass;
     }
 
     get mass() : number {
@@ -109,6 +126,7 @@ export default class CreatureMass {
     // a creature loaded from a file or copied keeps its birth mass, and the maximum mass that goes with it
     setMassAtBirth(mass: number) {
         this._maxMass = mass * this._creature.generations.worldController.simData.worldControllerData.MASS_MAX_MULTIPLE_MASS_AT_BIRT;
+        this._minMass = mass * this._minMultiple;
         this._massAtBirth = mass;
     }
 
