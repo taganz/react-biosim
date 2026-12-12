@@ -39,7 +39,8 @@ describe("log zip", () => {
     expect(await text(await entries[3].open())).toBe("");
     // the CSV compresses well
     expect(zip.size).toBeLessThan(entries[1].size / 3);
-  });
+    // compressing and reading back 20,000 lines can pass the default 5 s with every suite running
+  }, 20000);
 
   test("the content is copied when the zip is started", async () => {
     const lines = ["a\n"];

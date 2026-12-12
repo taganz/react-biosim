@@ -116,6 +116,8 @@ describe("mass balance", () => {
       worldControllerData: {
         ...TEST_SIMULATION_DATA.worldControllerData,
         size: 30, stepsPerGen: 1000, pauseBetweenSteps: 0, immediateSteps: 1, pauseBetweenGenerations: 0,
+        // a fixed seed: with a random one, now and then no creature died in the 80 steps
+        seed: 1,
         // low enough that plants reproduce
         REPRODUCTION_MULTIPLE_MASS_AT_BIRTH: 3,
         ASSIMILATION_EFFICIENCY: EFFICIENCY,
