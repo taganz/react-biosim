@@ -22,7 +22,7 @@ const FIXED_B = [gene(7, 1, 2.5)];
 const GEN1 = [gene(0, 0, 1)];
 
 const STRATEGIES = [
-  "AsexualRandomPopulation", "AsexualZonePopulation", "DefaultSpeciesPopulation", "RandomFixedGenePopulation", "PlantHerbivorePopulation",
+  "AsexualRandomPopulation", "AsexualZonePopulation", "DefaultSpeciesPopulation",
 ];
 
 function newWorld(strategy: string, withAreas: boolean, initialPopulation = 50): WorldController {
@@ -92,9 +92,9 @@ describe("fixed species", () => {
 
       generations.populate();
       expect(fixedCopies(generations.currentCreatures, FIXED_A).length).toBe(10);
-      // Default Species also starts generation 1 with b (see the last test)
+      // Lab Species also starts generation 1 with b (see the last test)
       if (strategy !== "DefaultSpeciesPopulation") expect(fixedCopies(generations.currentCreatures, FIXED_B).length).toBe(5);
-      if (strategy !== "PlantHerbivorePopulation") expect(generations.currentCreatures.length).toBe(50);
+      expect(generations.currentCreatures.length).toBe(50);
 
       // whatever the selection method keeps: here only one creature made by the strategy
       const survivor = generations.currentCreatures.find((creature) =>
@@ -109,10 +109,8 @@ describe("fixed species", () => {
       const creatures = generations.currentCreatures;
       expect(fixedCopies(creatures, FIXED_A).length).toBe(10);
       expect(fixedCopies(creatures, FIXED_B).length).toBe(5);
-      if (strategy !== "PlantHerbivorePopulation") {
-        expect(creatures.length).toBe(50);
-        expect(creatures.filter((creature) => creature.parentId === survivor.id).length).toBe(35);
-      }
+      expect(creatures.length).toBe(50);
+      expect(creatures.filter((creature) => creature.parentId === survivor.id).length).toBe(35);
       // the fixed copies go to the spawn areas, whatever the strategy does with its own creatures
       if (withAreas) {
         expect([...fixedCopies(creatures, FIXED_A), ...fixedCopies(creatures, FIXED_B)].every((creature) => creature.spawnZone !== null)).toBe(true);
@@ -120,7 +118,7 @@ describe("fixed species", () => {
     });
   });
 
-  test("Default Species shares the rest of generation 1 among the species marked for it", () => {
+  test("Lab Species shares the rest of generation 1 among the species marked for it", () => {
     const generations = newWorld("DefaultSpeciesPopulation", false).generations;
     generations.populate();
     const creatures = generations.currentCreatures;

@@ -61,9 +61,8 @@ If the action has a cost, use `creature._mass.consume(...)` so the water stays b
 
 Useful helpers:
 
-- `generations.newCreature(position, firstGeneration, genome?)`: creates a creature and puts it on the grid. With `firstGeneration = false` and a genome, the genome is mutated.
+- `generations.newCreature(position, firstGeneration, genome?, parent?)`: creates a creature and puts it on the grid. With `firstGeneration = false` and a genome, the genome is mutated, unless the parent does not mutate (`Creature.mutates`, which the child inherits).
 - `generations.grid.getRandomAvailablePosition()`, `getCenteredAvailablePosition(...)` and `getNearByAvailablePosition(...)`: find free cells. They can return `null` when the world is full.
-- `addCreaturesFromGenus()` and `addCreaturesFromParent()` in [addCreatures.ts](../../simulation/generations/population/addCreatures.ts).
 
 `getSurvivors()` returns `{ survivors, fitnessMaxValue }`. It chooses among `generations.selectableCreatures`, not `currentCreatures`: the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy) are never survivors. It is called once per generation, on the last step and before `currentGen` goes up, so the log can write the `GENERATION_END survivors` row; it must not draw random numbers or change the creatures. The fitness value is what the fitness chart (Simulation tab) plots, and `fitnessValueName` is the chart title. A method that keeps a fixed share of the creatures can set `controlBarFitness` (`{label, unit?}`) so the control bar shows the fitness value instead of the survival rate. Set `isContinuous: true` only if creatures should keep their water between generations. It is not related to the *Continuous* simulation type, which uses no selection method.
 
@@ -86,6 +85,6 @@ Useful helpers:
 
 ## Change the startup scenario
 
-The app opens with `startUpScenarioSimulationData` from [startupScenario.ts](../../simulation/startupScenario.ts). It is the only set of default settings: the headless runner starts from it too, and the tests build `TEST_SIMULATION_DATA` from it. The constants (log options, colors, `DETECT_RADIUS`…) are in [constantsDefault.ts](../../simulation/constantsDefault.ts), together with `DEFAULT_GENUS_PROBABILITIES`, the genus list that the Scenario tab copies when Random Fixed Genera is chosen with an empty one.
+The app opens with `startUpScenarioSimulationData` from [startupScenario.ts](../../simulation/startupScenario.ts). It is the only set of default settings: the headless runner starts from it too, and the tests build `TEST_SIMULATION_DATA` from it. The constants (log options, colors, `DETECT_RADIUS`…) are in [constantsDefault.ts](../../simulation/constantsDefault.ts).
 
 When you change a default, update the **Startup** column of [parameters.md](../reference/parameters.md).

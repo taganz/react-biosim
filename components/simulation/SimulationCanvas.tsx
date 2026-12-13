@@ -4,12 +4,13 @@ import WorldCanvas from "@/simulation/world/WorldCanvas";
 import WorldController from "@/simulation/world/WorldController";
 import {WorldEvents} from "@/simulation/events/WorldEvents";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom, labSpeciesAtom, syncGeneration1Atom} from "./store";
 import PlaceModeBar from "./PlaceModeBar";
 import WorldLegend from "./WorldLegend";
 import { placeOnWorld } from "./placeOnWorld";
-import { showWaterAtom, showRadiationAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
+import MutationRings from "@/simulation/world/MutationRings";
+import { showWaterAtom, showRadiationAtom, showMutationsAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
 import { Species } from "@/simulation/creature/Species";
 import Creature from "@/simulation/creature/Creature";
 import type { Gene } from "@/simulation/creature/brain/Genome";
@@ -39,6 +40,7 @@ export default function SimulationCanvas({ className }: Props) {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const showWater = useAtomValue(showWaterAtom);
   const showRadiation = useAtomValue(showRadiationAtom);
+  const showMutations = useAtomValue(showMutationsAtom);
   const radiationTool = useAtomValue(radiationToolAtom);
   const pulseRadius = useAtomValue(radiationPulseRadiusAtom);
   const pulseIntensity = useAtomValue(radiationPulseIntensityAtom);
@@ -261,22 +263,41 @@ export default function SimulationCanvas({ className }: Props) {
   );
 
   // ring around the selected creature, or square around the selected cell, drawn on the overlay
-  // whenever the world is redrawn and right away when the selection changes (also while paused)
+  // whenever the world is redrawn and right away when the selection changes (also while paused).
+  // Below them, the mutation rings: each redraw starts one for every new mutation birth, and
+  // while some ring is visible the overlay is redrawn on every animation frame
+  const [mutationRings] = useState(() => new MutationRings());
   useEffect(
     function highlightSelectedCreature() {
       const overlay = overlayRef.current;
       if (!worldController || !worldCanvas || !overlay) return;
+      if (!showMutations) mutationRings.clear();
 
-      const drawSelection = () => worldCanvas.drawSelectionOverlay(overlay, selectedCreature, selectedCell);
+      let frame = 0;
+      const drawOverlay = () => {
+        const now = performance.now();
+        worldCanvas.drawSelectionOverlay(overlay, selectedCreature, selectedCell,
+          (ctx, cellWidth, cellHeight) => mutationRings.draw(ctx, cellWidth, cellHeight, now));
+        if (!frame && mutationRings.isActive(now)) frame = requestAnimationFrame(animate);
+      };
+      const animate = () => {
+        frame = 0;
+        drawOverlay();
+      };
+      const onRedraw = () => {
+        mutationRings.collect(worldController.generations, performance.now(), showMutations);
+        drawOverlay();
+      };
       const events = [WorldEvents.redraw, WorldEvents.startGeneration, WorldEvents.initializeWorld];
 
-      drawSelection();
-      events.forEach((event) => worldController.events.addEventListener(event, drawSelection));
+      onRedraw();
+      events.forEach((event) => worldController.events.addEventListener(event, onRedraw));
       return () => {
-        events.forEach((event) => worldController.events.removeEventListener(event, drawSelection));
+        if (frame) cancelAnimationFrame(frame);
+        events.forEach((event) => worldController.events.removeEventListener(event, onRedraw));
       };
     },
-    [worldController, worldCanvas, selectedCreature, selectedCell]
+    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, mutationRings]
   );
 
   return (

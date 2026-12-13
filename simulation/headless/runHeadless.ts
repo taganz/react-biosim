@@ -1,4 +1,4 @@
-import { CONSTANTS_DEFAULT, DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
+import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
 import type { TrophicLevel } from "@/simulation/creature/genus";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
 import WorldController from "@/simulation/world/WorldController";
@@ -87,11 +87,10 @@ export function applyOverrides<T>(target: T, overrides: SimulationOverrides, unk
 
 /**
  * A saved file with the constants it lacks taken from the defaults, as a base for a new run: older
- * files lack newer constants (e.g. POPULATION_DEFAULT_GENUS), and get the default genus list so that
- * Random Fixed Genera can create a population. The classroom page uses it too.
+ * files lack newer constants. The classroom page uses it too.
  */
 export function withDefaultConstants(base: SavedSimulationData): SavedSimulationData {
-  return { ...base, constants: { ...CONSTANTS_DEFAULT, POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES,
+  return { ...base, constants: { ...CONSTANTS_DEFAULT,
     ...withRenamedConstants(withOneDetectRadius(base.constants)) } };
 }
 

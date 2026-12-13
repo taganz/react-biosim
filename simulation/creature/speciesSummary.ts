@@ -30,7 +30,7 @@ export function summarizeLoadedSpecies(simulationData: SimulationData, limit = 1
 
 /**
  * The names of the species generation 1 of a setup is made of: those of POPULATION_DEFAULT_SPECIES when
- * the strategy is Default Species. null when generation 1 has random genomes (or genomes of a genus)
+ * the strategy is Lab Species. null when generation 1 has random genomes
  */
 export function firstGenerationSpeciesNames(simulationData: SimulationData): string[] | null {
   if (simulationData.worldGenerationsData.populationStrategy?.name !== "DefaultSpeciesPopulation") return null;

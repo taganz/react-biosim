@@ -195,7 +195,7 @@ describe("save format migration", () => {
       expect(migrated.species![0].genes).toEqual(genes);
     });
 
-    test("carnivore settings go: their genus share goes to herbivores and AttackPlant's cost to Attack", () => {
+    test("carnivore settings go, AttackPlant's cost goes to Attack and the genus list is dropped", () => {
       const file = version2(["Reproduction", "AttackPlant", "AttackAnimal"], []);
       const migrated = migrateSavedSimulationData({
         ...file,
@@ -210,10 +210,7 @@ describe("save format migration", () => {
         },
       });
       expect(migrated.version).toBe(SAVE_FORMAT_VERSION);
-      // and then version 4 makes the animals small
-      expect(migrated.constants.POPULATION_DEFAULT_GENUS).toEqual([
-        { genus: "plant", probability: 0.5 }, { genus: "animal_small", probability: 0.5 },
-      ]);
+      expect("POPULATION_DEFAULT_GENUS" in migrated.constants).toBe(false);
       expect("MASS_AT_BIRTH_ATTACK_ANIMAL" in migrated.worldControllerData).toBe(false);
       expect(migrated.worldControllerData.ASSIMILATION_EFFICIENCY).toEqual(
         { plant: { photosynthesis: 1 }, animal_small: { prey: 0.5 }, animal_large: { prey: 0.5 } });
@@ -255,9 +252,7 @@ describe("save format migration", () => {
       expect("ATTACK_SAME_GENUS" in migrated.worldControllerData).toBe(false);
       expect(migrated.worldControllerData.ASSIMILATION_EFFICIENCY).toEqual({ plant: { photosynthesis: 0.5 },
         animal_small: { photosynthesis: 0, prey: 0.4 }, animal_large: { photosynthesis: 0, prey: 0.4 } });
-      expect(migrated.constants.POPULATION_DEFAULT_GENUS).toEqual([
-        { genus: "plant", probability: 0.7 }, { genus: "animal_small", probability: 0.3 },
-      ]);
+      expect("POPULATION_DEFAULT_GENUS" in migrated.constants).toBe(false);
     });
   });
 

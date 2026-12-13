@@ -36,7 +36,7 @@ To try a file without replacing the published one, load it with **Cargar un arch
 
 ### What the file must have
 
-- The **Default Species** population strategy: generation 1 is made of the species of the scenario (`POPULATION_DEFAULT_SPECIES`). Other files are refused, and the teachers' section says why.
+- The **Lab Species** population strategy: generation 1 is made of the species of the scenario (`POPULATION_DEFAULT_SPECIES`). Other files are refused, and the teachers' section says why.
 - One species or more of each kind. The page tells them apart **by their genes**, not by their names: a plant (Photosynthesis, no Attack), a small animal (Attack) or a large animal (Attack and a BirthMass gene that reaches `ANIMAL_LARGE_BIRTH_FACTOR`). The teachers' section lists each species with its kind and how many start.
 - A continuous run (*Simulation type: continuous*) with metabolism, for the chain to make sense. The page does not check this.
 

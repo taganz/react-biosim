@@ -10,7 +10,6 @@ Checked against the code in October 2026. Each item links to the page that expla
 
 | Bug | Effect | Details |
 |---|---|---|
-| **Random Fixed Genera writes broken genes for a genus it cannot build** | With no compatible sensor enabled, or the main action of the genus off, the gene gets id 127, which the brain wraps to an arbitrary sensor or action. The Scenario tab warns about it. | [Population and selection](reference/population-and-selection.md#known-issues) |
 | **Reproduction never succeeds without metabolism** | It needs more than 3 × birth mass, and without metabolism mass never changes. | [Creatures](model/creatures.md#reproduction) |
 | **Nothing lowers health** | The health areas, the only thing that changed it, became rain areas, so health stays at its maximum and no creature dies of it. | [Creatures](model/creatures.md) |
 | **Files saved before October 2026 resume with young creatures and full cells** | They have no creature `age` and no `cellWater`. Every creature starts again at age 0 and every cell gets the first rain, so the first resumed generations of a continuous run have few deaths. Save the run again to get a file with both. | [Save format](development/serialization.md) |

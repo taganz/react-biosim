@@ -21,7 +21,7 @@ const getLoadId = (loaded: object) => {
 let nextLoadId = 0;
 
 // The species with most creatures in the last loaded file, with their genome to copy in hexadecimal
-// or to send to the lab, where species are marked for generation 1 (Default Species strategy)
+// or to send to the lab, where species are marked for generation 1 (Lab Species strategy)
 export default function LoadedSpecies() {
   const loaded = useAtomValue(loadedSpeciesAtom);
   const simulationData = useAtomValue(simulationDataAtom);
@@ -62,7 +62,7 @@ export default function LoadedSpecies() {
           : firstGenerationSpecies
             ? `${sourceName} has no creatures: it is a setup. Generation 1 is made of its ` +
               `${firstGenerationSpecies.length === 1 ? "species" : `${firstGenerationSpecies.length} species`} of the ` +
-              `Default Species strategy: ${firstGenerationSpecies.join(", ")}.`
+              `Lab Species strategy: ${firstGenerationSpecies.join(", ")}.`
             : `${sourceName} has no creatures: it is a setup, so the run starts with random genomes.`
       }
     >

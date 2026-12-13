@@ -44,7 +44,7 @@
     }
   },
   "worldGenerationsData": {
-    "populationStrategy": "ContinuousPopulation",
+    "populationStrategy": "AsexualRandomPopulation",
     "selectionMethod": "ContinuousSelection",
     "initialPopulation": "100",
     "initialGenomeSize": 6,

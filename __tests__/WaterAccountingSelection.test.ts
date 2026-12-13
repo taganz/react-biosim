@@ -1,7 +1,9 @@
 import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
-import { DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
+import { basicPlant, fromLabSpecies } from "@/simulation/lab/labSpecies";
+import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
+import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { selectPopulationStrategy } from "@/simulation/generations/population/populationStrategyOptions";
 import { selectSelectionMethod } from "@/simulation/generations/selection/selectionMethodOptions";
 
@@ -23,15 +25,24 @@ describe("water accounting across generations", () => {
   });
 
   test.each([
-    ["PlantHerbivorePopulation", "ReproductionSelection"],
-    ["RandomFixedGenePopulation", "ReproductionSelection"],
-    ["PlantHerbivorePopulation", "GreatestMassSelection"],
+    ["AsexualRandomPopulation", "ReproductionSelection"],
+    ["AsexualRandomPopulation", "GreatestMassSelection"],
+    ["DefaultSpeciesPopulation", "ReproductionSelection"],
   ])("%s with %s", (strategy, selection) => {
-    const generationsData = startUpScenarioSimulationData.worldGenerationsData;
+    const generationsData = {
+      ...startUpScenarioSimulationData.worldGenerationsData,
+      enabledActions: Array.from(new Set([...startUpScenarioSimulationData.worldGenerationsData.enabledActions,
+        "Photosynthesis", "Reproduction", "Attack", "Stamina"])) as ActionName[],
+    };
+    // plants for Lab Species, half of them without mutation
+    const plant = fromLabSpecies(basicPlant({ id: "p", name: "plant", source: "test" }), decodingFromData(generationsData)).genes;
     const simulationData: SimulationData = {
       ...startUpScenarioSimulationData,
       worldObjects: [],
-      constants: { ...startUpScenarioSimulationData.constants, POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES },
+      constants: { ...startUpScenarioSimulationData.constants, POPULATION_DEFAULT_SPECIES: [
+        { name: "plant", genome: plant },
+        { name: "fixed plant", genome: plant, mutates: false },
+      ] },
       worldControllerData: { ...startUpScenarioSimulationData.worldControllerData, size: 30, stepsPerGen: 50 },
       worldGenerationsData: {
         ...generationsData,
@@ -39,7 +50,6 @@ describe("water accounting across generations", () => {
         metabolismEnabled: true,
         populationStrategy: selectPopulationStrategy(strategy),
         selectionMethod: selectSelectionMethod(selection),
-        enabledActions: Array.from(new Set([...generationsData.enabledActions, "Photosynthesis", "Reproduction", "Attack"])),
       },
     };
     const worldController = new WorldController(simulationData);

@@ -19,7 +19,7 @@ export type SpeciesFile = {
  * The species of a saved simulation, read from the text of the file without loading it.
  * A file saved during a generation has species, one saved at its start has genomes,
  * and a setup has neither (the summary has no creatures). Any of them can also have species of
- * generation 1 for the Default Species strategy. Throws if it is not a simulation file.
+ * generation 1 for the Lab Species strategy. Throws if it is not a simulation file.
  */
 export function readSpeciesFile(text: string, limit = 50, minPercentage = 0): SpeciesFile {
   return readSpeciesData(JSON.parse(text), limit, minPercentage);

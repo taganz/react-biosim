@@ -37,10 +37,6 @@ import BrainChangeNotice from "./BrainChangeNotice";
 import Generation1Summary from "./Generation1Summary";
 import { draftKeepingBrains } from "@/simulation/creature/importSpecies";
 import { SimulationData } from "@/simulation/SimulationData";
-import { DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
-import CreatureGenus from "@/simulation/creature/CreatureGenus";
-import { KnownTrophicLevel, kindOfLevel } from "@/simulation/creature/genus";
-import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
 import { RADIATION_HALF_LIFE_DEFAULT } from "@/simulation/radiation/radiationDefaults";
 
 // the reference of every sensor and action, on GitHub
@@ -54,158 +50,6 @@ const getSensorLabel = (sensor: Sensor) =>
   })`;
 
 const getActionLabel = (action: Action) => `${getPrettyName(action.name)} (1 neuron)`;
-
-const LEVELS: { genus: KnownTrophicLevel; label: string }[] = [
-  { genus: "plant", label: "Plant" },
-  { genus: "animal_small", label: "Small animal" },
-  { genus: "animal_large", label: "Large animal" },
-];
-
-// The share of creatures each entry gets, picked the way selectGenusBasedOnProbability
-// does: in list order, and the last entry takes whatever is left below 1.
-const getGenusShares = (list: GenusProbability[]) => {
-  let cumulative = 0;
-  const shares = list.map((item) => {
-    const start = Math.min(cumulative, 1);
-    cumulative += item.probability;
-    return Math.max(0, Math.min(cumulative, 1) - start);
-  });
-  if (shares.length) shares[shares.length - 1] += Math.max(0, 1 - cumulative);
-  return shares;
-};
-
-// Why CreatureGenus.geneArrayForGenus cannot build a genome for this trophic level with the
-// draft's enabled sensors and actions: it would pick from an empty list and write a broken gene,
-// or, for a large animal, build a small one.
-const getGenusProblems = (
-  level: KnownTrophicLevel,
-  sensors: Sensor[],
-  actions: Action[],
-  enabledSensors: SensorName[],
-  enabledActions: ActionName[],
-  initialGenomeSize: number,
-  controller: WorldControllerData
-) => {
-  const problems: string[] = [];
-  const genus = kindOfLevel(level);
-  if (!sensors.some((sensor) => enabledSensors.includes(sensor.name) && sensor.compatibleGenus.includes(genus))) {
-    problems.push("No enabled sensor is compatible with this genus.");
-  }
-  if (level === "animal_large") {
-    if (!enabledActions.includes("BirthMass")) {
-      problems.push("The BirthMass action is not enabled, so they are built as small animals.");
-    } else if (CreatureGenus.largeAnimalWeight(controller) === null) {
-      problems.push("MASS_AT_BIRTH_GENE_RANGE is below ANIMAL_LARGE_BIRTH_FACTOR, so no BirthMass gene can make an animal large.");
-    }
-  }
-  const mainActions = actions.filter((action) => action.mainGenus === genus);
-  if (!mainActions.some((action) => enabledActions.includes(action.name))) {
-    problems.push(
-      mainActions.length
-        ? `Its main action (${mainActions.map((action) => getPrettyName(action.name)).join(", ")}) is not enabled.`
-        : "No action defines this genus."
-    );
-  }
-  if (
-    initialGenomeSize > 1 &&
-    !actions.some((action) => enabledActions.includes(action.name) && action.compatibleGenus.includes(genus))
-  ) {
-    problems.push("No enabled action is compatible with this genus, so its other genes cannot be built.");
-  }
-  return problems;
-};
-
-function GenusListEditor({
-  genusList, sensors, actions, enabledSensors, enabledActions, initialGenomeSize, controller, onChange,
-}: {
-  genusList: GenusProbability[];
-  sensors: Sensor[];
-  actions: Action[];
-  enabledSensors: SensorName[];
-  enabledActions: ActionName[];
-  initialGenomeSize: number;
-  controller: WorldControllerData;
-  onChange: (genus: KnownTrophicLevel, probability: number) => void;
-}) {
-  // entries keep the order of the saved list, which decides who gets the leftover share
-  const rows = [
-    ...genusList,
-    ...LEVELS.filter(({ genus }) => !genusList.some((item) => item.genus === genus))
-      .map(({ genus }) => ({ genus, probability: 0 })),
-  ];
-  const shares = getGenusShares(genusList);
-  const total = genusList.reduce((sum, item) => sum + item.probability, 0);
-  const isTotalOne = Math.abs(total - 1) < 1e-9;
-  const lastGenus = genusList.at(-1)?.genus;
-
-  return (
-    <div className="flex flex-col gap-2 rounded-md border border-grey-mid p-3">
-      <h4 className="font-bold">Genera of generation 1</h4>
-      <p className="text-xs">
-        Each creature of generation 1 gets a trophic level picked with these probabilities, and a new random
-        genome of {initialGenomeSize} {initialGenomeSize === 1 ? "gene" : "genes"} for it: one main gene
-        that connects a sensor to the action that defines plants or animals, plus random genes that connect
-        sensors and actions compatible with them. Large animals also get a BirthMass gene that makes them
-        large. Later generations are children of the survivors. Apply changes with Restart.
-      </p>
-      <div className="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_8rem_6rem]">
-        {rows.map(({ genus, probability }, index) => {
-          const label = LEVELS.find((item) => item.genus === genus)?.label ?? genus;
-          const mainActions = actions
-            .filter((action) => action.mainGenus === kindOfLevel(genus) || (genus === "animal_large" && action.name === "BirthMass"))
-            .map((action) => getPrettyName(action.name));
-          const share = index < shares.length ? shares[index] : 0;
-          // only genera that get creatures need to be buildable
-          const problems = share > 0
-            ? getGenusProblems(genus, sensors, actions, enabledSensors, enabledActions, initialGenomeSize, controller)
-            : [];
-          return (
-            <div key={genus} className="contents">
-              <div className="flex flex-col justify-end">
-                <span>{label}</span>
-                <span className="text-xs">
-                  Main gene: {mainActions.length ? mainActions.join(", ") : "none"}
-                </span>
-              </div>
-              <NumberInput
-                label="Probability"
-                value={probability}
-                onChange={(value) => onChange(genus, value)}
-                step={0.05}
-                min={0}
-                max={1}
-              />
-              <div className="flex flex-col justify-end text-sm">
-                <span className="text-xs">Share</span>
-                <span>{(share * 100).toFixed(0)}%</span>
-              </div>
-              {problems.length > 0 && (
-                <div className="bg-red p-2 text-sm sm:col-span-3">
-                  <p>Generation 1 cannot build valid genomes for this genus:</p>
-                  <ul className="list-disc pl-5">
-                    {problems.map((problem) => <li key={problem}>{problem}</li>)}
-                  </ul>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {genusList.length === 0 ? (
-        <p className="bg-red p-2 text-sm">
-          The list is empty, so generation 1 cannot be created. Give at least one genus a probability.
-        </p>
-      ) : !isTotalOne && (
-        <p className="bg-red p-2 text-sm">
-          The probabilities add up to {Number(total.toFixed(3))}, not 1.{" "}
-          {total < 1
-            ? `The rest goes to the last genus in the list${lastGenus ? ` (${lastGenus})` : ""}.`
-            : "Genera later in the list get less than their probability, or nothing."}
-        </p>
-      )}
-    </div>
-  );
-}
 
 // Edits a draft (simulationDataAtom), the settings of the Scenario tab. The running simulation keeps its own
 // simulationData until the draft is applied with "Update simulation" or "Restart".
@@ -321,77 +165,11 @@ export default function ScenarioSettings() {
   const selectionNotAllowed = !isSelectionAllowed(
     worldGenerationsData.selectionMethod.name, worldGenerationsData.metabolismEnabled);
 
-  // Strategies that build creatures of a trophic level also need the main action of its kind
-  // (the one that defines plants or animals), and large animals BirthMass, so those actions are
-  // enabled, and metabolism with them.
-  const withGenusActions = (data: WorldGenerationsData, levels: KnownTrophicLevel[]): WorldGenerationsData => {
-    if (!levels.length || !actions.length) return data;
-    const kinds = levels.map(kindOfLevel);
-    // kept in table order, which is the order genes use to address actions
-    const enabledActions = actions
-      .filter((action) =>
-        data.enabledActions.includes(action.name) ||
-        (action.mainGenus !== null && kinds.includes(action.mainGenus)) ||
-        (action.name === "BirthMass" && levels.includes("animal_large")) ||
-        // every genus needs to reproduce
-        action.name === "Reproduction")
-      .map((action) => action.name);
-    // genus actions (Photosynthesis, attacks) only change mass with metabolism on
-    return withMetabolism({ ...data, enabledActions }, true);
-  };
-
-  const activeGenera = (list: GenusProbability[]) =>
-    list.filter((item) => item.probability > 0).map((item) => item.genus);
-
-  // Random Fixed Genera needs a genus list; older files and the startup scenario have none,
-  // so the default list is copied into the draft (and saved with it).
-  const handlePopulationStrategyChange = (value: string) => {
-    if (value === "RandomFixedGenePopulation" || value === "PlantHerbivorePopulation") noteMetabolismOn();
-    setSimulationData((prev) => {
-      let constants = prev.constants;
-      const genusList: GenusProbability[] | undefined = constants?.POPULATION_DEFAULT_GENUS;
-      if (value === "RandomFixedGenePopulation" && !genusList?.length) {
-        constants = {
-          ...constants,
-          POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES.map((item) => ({ ...item })),
-        };
-      }
-
-      const genera: KnownTrophicLevel[] =
-        value === "RandomFixedGenePopulation"
-          ? activeGenera(constants.POPULATION_DEFAULT_GENUS)
-          : value === "PlantHerbivorePopulation"
-          ? ["plant", "animal_small"]
-          : [];
-
-      return {
-        ...prev,
-        constants,
-        worldGenerationsData: withGenusActions(
-          { ...prev.worldGenerationsData, populationStrategy: selectPopulationStrategy(value) },
-          genera
-        ),
-      };
-    });
-  };
-
-  // the genus list of Random Fixed Genera; a genus raised above 0 needs its actions too
-  const isRandomFixedGene = worldGenerationsData.populationStrategy.name === "RandomFixedGenePopulation";
-  const genusList: GenusProbability[] = simulationData.constants?.POPULATION_DEFAULT_GENUS ?? [];
-  const handleGenusProbabilityChange = (genus: KnownTrophicLevel, probability: number) => {
-    if (probability > 0) noteMetabolismOn();
-    setSimulationData((prev) => {
-      const current: GenusProbability[] = prev.constants?.POPULATION_DEFAULT_GENUS ?? [];
-      const list = current.some((item) => item.genus === genus)
-        ? current.map((item) => (item.genus === genus ? { ...item, probability } : item))
-        : [...current, { genus, probability }];
-      return {
-        ...prev,
-        constants: { ...prev.constants, POPULATION_DEFAULT_GENUS: list },
-        worldGenerationsData: withGenusActions(prev.worldGenerationsData, probability > 0 ? [genus] : []),
-      };
-    });
-  };
+  const handlePopulationStrategyChange = (value: string) =>
+    setSimulationData((prev) => ({
+      ...prev,
+      worldGenerationsData: { ...prev.worldGenerationsData, populationStrategy: selectPopulationStrategy(value) },
+    }));
 
   const handleDiscard = () => {
     if (appliedSimulationData) setDraft(appliedSimulationData);
@@ -640,18 +418,6 @@ export default function ScenarioSettings() {
             </div>
           )}
         </div>
-        {isRandomFixedGene && (
-          <GenusListEditor
-            genusList={genusList}
-            sensors={sensors}
-            actions={actions}
-            enabledSensors={enabledSensors}
-            enabledActions={enabledActions}
-            initialGenomeSize={worldGenerationsData.initialGenomeSize}
-            controller={simulationData.worldControllerData}
-            onChange={handleGenusProbabilityChange}
-          />
-        )}
         <Generation1Summary defaultSpecies={worldGenerationsData.populationStrategy.name === "DefaultSpeciesPopulation"} />
         {continuousWarnings.length > 0 && (
           <div className="bg-red p-2 text-sm">
@@ -785,7 +551,7 @@ export default function ScenarioSettings() {
       </ScenarioSection>
 
       {/* === CONSTANTS === */}
-      <ScenarioConstants changed={changedSections} onGenusProbabilityChange={handleGenusProbabilityChange} />
+      <ScenarioConstants changed={changedSections} />
     </div>
   );
 }

@@ -179,7 +179,7 @@ export function aulaBuiltInBase(worldController: WorldController, tuning?: Simul
 export function readAulaBase(text: string): SavedSimulationData {
   const base = withDefaultConstants(migrateSavedSimulationData(JSON.parse(text)));
   if (base.worldGenerationsData.populationStrategy !== "DefaultSpeciesPopulation") {
-    throw new Error("its population strategy is not Default Species, so generation 1 is not made of its species.");
+    throw new Error("its population strategy is not Lab Species, so generation 1 is not made of its species.");
   }
   if (!aulaSpecies(base).some((species) => species.count > 0)) {
     throw new Error("it has no species of generation 1.");

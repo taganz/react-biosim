@@ -16,4 +16,6 @@ export default interface SavedCreature {
   urgeToMove?: [number, number]
   /** a copy of a fixed species (Creature.fixedCopy); missing for any other creature */
   fixedCopy?: true
+  /** false for a creature that does not mutate (Creature.mutates); missing for any other creature */
+  mutates?: false
 }

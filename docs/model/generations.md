@@ -77,7 +77,7 @@ With **Simulation type** set to **Continuous** (*Scenario → Generations*), the
 - **Stats:** the plotted value is the population at the end of each window. The fitness chart (Simulation tab, *Evolution*) also shows the births and deaths of the last window.
 - If every creature dies, the simulation restarts from generation 1, as in generational runs.
 
-Files saved with the old *Continuous* population strategy or selection method load as continuous runs, with Random Fixed Genera as the strategy for generation 1.
+Files saved with the old *Continuous* selection method load as continuous runs. Files with the old *Continuous* population strategy are no longer supported, since it built generation 1 like the removed Random Fixed Genera.
 
 ## Why it works
 

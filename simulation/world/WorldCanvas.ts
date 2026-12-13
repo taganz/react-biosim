@@ -118,7 +118,13 @@ export default class WorldCanvas {
 // is never part of the world canvas (and of the GIFs or images saved from it).
 // The ring is much larger than the creature (one cell) and white with a black outline,
 // so it is visible on any creature or object color.
-public drawSelectionOverlay(overlay: HTMLCanvasElement, creature: Creature | null, cell: GridPosition | null = null): void {
+// drawUnder draws other marks of the overlay (the mutation rings) below the selection.
+public drawSelectionOverlay(
+  overlay: HTMLCanvasElement,
+  creature: Creature | null,
+  cell: GridPosition | null = null,
+  drawUnder?: (ctx: CanvasRenderingContext2D, cellWidth: number, cellHeight: number) => void
+): void {
   // same pixel size and on-screen size as the world canvas, so the ring lines up with the creature
   overlay.width = this.canvas.width;
   overlay.height = this.canvas.height;
@@ -130,6 +136,8 @@ public drawSelectionOverlay(overlay: HTMLCanvasElement, creature: Creature | nul
   // each axis has its own cell size: the world canvas may not be exactly square
   const cellWidth = overlay.width / this.size;
   const cellHeight = overlay.height / this.size;
+
+  drawUnder?.(ctx, cellWidth, cellHeight);
 
   if (cell && this.worldController.grid.isTileInsideWorld(cell[0], cell[1])) {
     // a square a bit larger than the cell, so it can be seen on small cells

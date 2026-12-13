@@ -1,11 +1,13 @@
 import { startUpScenarioSimulationData as startup } from "@/simulation/startupScenario";
-import { DEFAULT_GENUS_PROBABILITIES } from "@/simulation/constantsDefault";
 import { SimulationData } from "@/simulation/SimulationData";
 import RectangleObject from "@/simulation/world/objects/RectangleObject";
 import Genome from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import GreatestMassSelection from "@/simulation/generations/selection/GreatestMassSelection";
-import PlantHerbivorePopulation from "@/simulation/generations/population/PlantHerbivorePopulation";
+import AsexualRandomPopulation from "@/simulation/generations/population/AsexualRandomPopulation";
+import DefaultSpeciesPopulation from "@/simulation/generations/population/DefaultSpeciesPopulation";
+import { basicPlant, fromLabSpecies } from "@/simulation/lab/labSpecies";
+import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 
 /*
  * Settings the tests start from: the startup scenario with the changes the tests rely on.
@@ -18,7 +20,6 @@ export const TEST_SIMULATION_DATA : SimulationData = {
     POPULATION_DEFAULT_SPECIES: [
       {name: "random-random attack_plant", genome: [Genome.connectionToGene({sourceType: NeuronType.SENSOR, sourceId: 4, sinkType: NeuronType.ACTION, sinkId: 4, weight: 1})]},
     ],
-    POPULATION_DEFAULT_GENUS: DEFAULT_GENUS_PROBABILITIES.map((item) => ({ ...item })),
   },
   worldControllerData: {
     ...startup.worldControllerData,
@@ -36,7 +37,7 @@ export const TEST_SIMULATION_DATA : SimulationData = {
   },
   worldGenerationsData: {
     ...startup.worldGenerationsData,
-    populationStrategy: new PlantHerbivorePopulation(),
+    populationStrategy: new AsexualRandomPopulation(),
     selectionMethod: new GreatestMassSelection(),
     initialPopulation: 500,
     maxGenomeSize: 20,
@@ -73,3 +74,23 @@ export const TEST_SIMULATION_DATA : SimulationData = {
     new RectangleObject(0.9, 0.6, 0.04, 0.4),
   ],
 };
+
+/**
+ * The data with generation 1 made by Lab Species of 80% basic plants and 20% small animals (a sensor
+ * driving Attack), as the removed Plants and Animals strategy did, for tests that need creatures that
+ * feed and reproduce
+ */
+export function withTestPlants(data: SimulationData): SimulationData {
+  const decoding = decodingFromData(data.worldGenerationsData);
+  const plant = fromLabSpecies(basicPlant({ id: "plant", name: "plant", source: "test" }), decoding).genes;
+  const animal = [Genome.connectionToGene({
+    sourceType: NeuronType.SENSOR, sourceId: 0, sinkType: NeuronType.ACTION, sinkId: decoding.actions.indexOf("Attack"), weight: 1,
+  })];
+  return {
+    ...data,
+    constants: { ...data.constants, POPULATION_DEFAULT_SPECIES: [
+      { name: "animal", genome: animal }, { name: "plant", genome: plant, share: 4 },
+    ] },
+    worldGenerationsData: { ...data.worldGenerationsData, populationStrategy: new DefaultSpeciesPopulation() },
+  };
+}

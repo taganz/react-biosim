@@ -19,7 +19,7 @@ An animal is **mobile** when its brain is connected to a movement action (MoveNo
 
 In `mobility` mode each species gets its own shade of green, orange or blue (hue, saturation and lightness taken from its species id), so species of the same kind can be told apart.
 
-Each sensor and action also lists whether it is **compatible** with plants, animals or both (`compatibleGenus`), and the action that makes a plant or an animal says so (`mainGenus`). These lists use the kind (`plant`, `animal`), not the size or the mobility. They only matter for strategies that build genomes for a given trophic level: Random Fixed Genera and Plants and Animals. Random genomes can connect any sensor to any action.
+Each sensor and action also lists whether it is **compatible** with plants, animals or both (`compatibleGenus`), and the action that makes a plant or an animal says so (`mainGenus`). These lists use the kind (`plant`, `animal`), not the size or the mobility. They only matter for code that builds a genome for a given trophic level (`CreatureGenus.geneArrayForGenus()`, used by the tests). Random genomes can connect any sensor to any action.
 
 ## Sensors
 
@@ -178,7 +178,7 @@ Two cases cannot keep the brain:
 - A gene that uses a sensor or action that is **no longer enabled** is deleted. If every gene of a genome would be deleted, it keeps its first gene unchanged.
 - A neuron that is **not below a lower Max neurons** is left as it is, so it is taken modulo the new value and connects to another neuron.
 
-The genomes kept in the draft of the Scenario tab are rewritten the same way at the moment a sensor or action is ticked or unticked, or Max neurons changes (`draftKeepingBrains()` in `simulation/creature/importSpecies.ts`): the species of generation 1 of *Default Species* (`POPULATION_DEFAULT_SPECIES`) and `plantGenes`. Each rewrite starts from the genes the genome had before the first one, with the settings it had then, so the values in between lose nothing: typing 12 over 3 in Max neurons goes through 1 without folding any neuron, and unticking a sensor or action and ticking it again gives back its genes. A genome edited in any other way (added, or changed under *Constants*) starts again from its own genes. The species listed under *Top species in the loaded file* are rewritten from the settings of the file to those of the draft when they are added.
+The genomes kept in the draft of the Scenario tab are rewritten the same way at the moment a sensor or action is ticked or unticked, or Max neurons changes (`draftKeepingBrains()` in `simulation/creature/importSpecies.ts`): the species of generation 1 of *Lab Species* (`POPULATION_DEFAULT_SPECIES`) and `plantGenes`. Each rewrite starts from the genes the genome had before the first one, with the settings it had then, so the values in between lose nothing: typing 12 over 3 in Max neurons goes through 1 without folding any neuron, and unticking a sensor or action and ticking it again gives back its genes. A genome edited in any other way (added, or changed under *Constants*) starts again from its own genes. The species listed under *Top species in the loaded file* are rewritten from the settings of the file to those of the draft when they are added.
 
 When the draft would do either to some living creature, the bar at the top of the Scenario tab says how many creatures get a different brain. Loading a file and **Restart** do not translate anything: a file is decoded with its own settings.
 

@@ -15,7 +15,6 @@ import { ObjectColors } from "@/simulation/world/objects/objectColor";
 import { ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT, KnownTrophicLevel } from "@/simulation/creature/genus";
 import { BIRTH_VARIATION_MISSING } from "@/simulation/creature/birthVariation";
 import { MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING } from "@/simulation/creature/CreatureMass";
-import { GenusProbability } from "@/simulation/generations/population/selectGenusBasedOnProbability";
 import useSetLogOptions from "../simulation/useSetLogOptions";
 import ScenarioSection from "./ScenarioSection";
 import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
@@ -186,10 +185,7 @@ const LOCALES = ["es-ES", "en-US"];
 // Every value of the constants file (simulation/constantsDefault.ts) and the model constants
 // of worldControllerData, one per line. They edit the draft like the rest of the Scenario tab,
 // except the LOG_* ones, which apply at once like in Simulation → Log.
-export default function ScenarioConstants({ changed, onGenusProbabilityChange }: {
-  changed: Set<ScenarioSectionId>;
-  onGenusProbabilityChange: (level: KnownTrophicLevel, probability: number) => void;
-}) {
+export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSectionId> }) {
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const setLogOptions = useSetLogOptions();
 
@@ -200,7 +196,6 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
     colors: { ...CONSTANTS_DEFAULT.colors, ...simulationData.constants?.colors },
   };
   const { worldControllerData } = simulationData;
-  const genusList: GenusProbability[] = constants.POPULATION_DEFAULT_GENUS ?? [];
 
   const setConstant = <K extends keyof Constants>(key: K, value: Constants[K]) =>
     setSimulationData((prev) => ({ ...prev, constants: { ...prev.constants, [key]: value } }));
@@ -291,21 +286,6 @@ export default function ScenarioConstants({ changed, onGenusProbabilityChange }:
         ))}
 
         <ConstantGroup title="Population, selection and sensors">
-          <ConstantRow name="POPULATION_DEFAULT_GENUS" description="Probabilities of each trophic level in generation 1 of Random Fixed Genera (plant, small animal, large animal).">
-            <div className="grid grid-cols-3 gap-1">
-              {LEVELS.map(({ level, label }) => (
-                <NumberInput
-                  key={level}
-                  label={<span className="text-xs">{label}</span>}
-                  value={genusList.find((item) => item.genus === level)?.probability ?? 0}
-                  onChange={(value) => onGenusProbabilityChange(level, value)}
-                  step={0.05}
-                  min={0}
-                  max={1}
-                />
-              ))}
-            </div>
-          </ConstantRow>
           <ConstantRow name="GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that Greatest Distance selects.">
             <NumberInput
               value={constants.GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS}

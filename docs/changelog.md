@@ -12,6 +12,13 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.3.0
+
+- **Species that do not mutate.** A species marked for generation 1 in the Lab has a **Mutates** box, ticked by default. Unticked (`mutates: false` in `POPULATION_DEFAULT_SPECIES`), its creatures of generation 1 and all their descendants are exact copies of their parent, in later generations, in children born during a generation with the Reproduction action, and in continuous runs, whatever the mutation probabilities and the radiation. The mark is inherited and saved with each creature (`mutates: false`). Species without the mark mutate as before.
+- **Two population strategies removed.** *Plants and Animals* (`PlantHerbivorePopulation`) and *Random Fixed Genera* (`RandomFixedGenePopulation`) are gone, and with them the constant `POPULATION_DEFAULT_GENUS` and the *Genera of generation 1* box. Generation 1 now comes from the species marked in the Lab. Files that use either strategy, or the old *Continuous* strategy, are refused with a message that says why. The bundled `plants_2024_05_19.sim` and `test.sim`, which had the old Continuous strategy, now use Asexual Random.
+- **Default Species is now called Lab Species.** Saved files keep its class name, `DefaultSpeciesPopulation`. The Lab mark is now **Generation 1 · Lab Species**.
+- **Mutation rings.** In continuous runs a yellow ring grows from every creature born with a mutated genome (*Simulation* tab → **Show mutations**, on by default). It is drawn above the world, so saved images and GIFs leave it out.
+
 ## 0.2.2
 
 No change to what genomes do.

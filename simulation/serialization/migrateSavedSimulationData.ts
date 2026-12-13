@@ -9,10 +9,18 @@ import { GeneDecoding, translateGenome } from "@/simulation/creature/brain/geneT
 /** Version written by the serializers. Files without a version are version 1 */
 export const SAVE_FORMAT_VERSION = 7;
 
+// Population strategies that were removed: generation 1 now comes from the species of the Lab
+// (Lab Species). Files that use them are no longer supported, and loading them says why.
+// The old Continuous strategy built generation 1 the way Random Fixed Genera did, so it went with it.
+const REMOVED_POPULATION_STRATEGIES: Record<string, string> = {
+  PlantHerbivorePopulation: "Plants and Animals",
+  RandomFixedGenePopulation: "Random Fixed Genera",
+  ContinuousPopulation: "Continuous",
+};
+
 // Older files had a Continuous population strategy and a Continuous selection method
-// instead of a simulation type. They load as a continuous run; Random Fixed Genera builds
-// generation 1 as the old Continuous strategy did.
-const LEGACY_CONTINUOUS_POPULATION = "ContinuousPopulation";
+// instead of a simulation type. Those with the strategy are refused (above); with the selection
+// method alone they load as a continuous run
 const LEGACY_CONTINUOUS_SELECTION = "ContinuousSelection";
 const DEFAULT_MAX_AGE = 1000;
 
@@ -28,6 +36,12 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   if (version > SAVE_FORMAT_VERSION) {
     throw new Error(`it was saved by a newer version of the app (format ${version}, this one reads up to ${SAVE_FORMAT_VERSION}).`);
   }
+  const strategy = parsed.worldGenerationsData.populationStrategy;
+  if (typeof strategy === "string" && strategy in REMOVED_POPULATION_STRATEGIES) {
+    throw new Error(`its format is no longer supported: it uses the population strategy ${REMOVED_POPULATION_STRATEGIES[strategy]} `
+      + `(${strategy}), which was removed in version 0.3.0. Generation 1 is now made of the species marked in the Lab, `
+      + `with the Lab Species strategy.`);
+  }
   // before fromVersion1, which fills in missing settings with the startup values
   const renamed = withWaterUptakeName(parsed);
   const version2 = version < 2 ? fromVersion1(renamed) : renamed;
@@ -37,7 +51,7 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version6 = version < 6 ? fromVersion5(version5) : version5;
   const current = version < 7 ? fromVersion6(version6) : version6;
   // the constants of the event logger can be in files of any version
-  const constants = withRenamedConstants(withOneDetectRadius(migrateLogConstants(current.constants)));
+  const constants = withoutGenusList(withRenamedConstants(withOneDetectRadius(migrateLogConstants(current.constants))));
   return constants === current.constants ? current : { ...current, constants };
 }
 
@@ -59,6 +73,14 @@ export function withOneDetectRadius(constants: any): any {
     .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
     .map(Math.abs);
   return radii.length === 0 ? rest : { ...rest, DETECT_RADIUS: Math.max(...radii) };
+}
+
+// POPULATION_DEFAULT_GENUS, the genus list of the removed Random Fixed Genera strategy, is dropped
+// (in files of any version)
+function withoutGenusList(constants: any): any {
+  if (constants === null || typeof constants !== "object" || !("POPULATION_DEFAULT_GENUS" in constants)) return constants;
+  const { POPULATION_DEFAULT_GENUS, ...rest } = constants;
+  return rest;
 }
 
 // constants with a new name, old name -> new name. The new name wins if a file has both (in files of any version)
@@ -85,8 +107,7 @@ export function withRenamedConstants(constants: any): any {
 // and keep the map objects in worldControllerData: missing settings take the startup values
 function fromVersion1(parsed: any): SavedSimulationData {
   const generations = parsed.worldGenerationsData;
-  const isLegacyContinuous = generations.populationStrategy === LEGACY_CONTINUOUS_POPULATION
-    || generations.selectionMethod === LEGACY_CONTINUOUS_SELECTION;
+  const isLegacyContinuous = generations.selectionMethod === LEGACY_CONTINUOUS_SELECTION;
 
   // ATTACK_MULTIPLE_MASS_AT_BIRTH and MASS_COST_PER_EXECUTE_ACTION no longer exist
   const { ATTACK_MULTIPLE_MASS_AT_BIRTH, MASS_COST_PER_EXECUTE_ACTION, worldObjects, initialPopulation, waterFirstRainPerCell, ...savedController } = parsed.worldControllerData;
@@ -106,8 +127,6 @@ function fromVersion1(parsed: any): SavedSimulationData {
       ...generations,
       simulationType: generations.simulationType ?? (isLegacyContinuous ? "continuous" : "generational"),
       maxAge: generations.maxAge ?? DEFAULT_MAX_AGE,
-      populationStrategy: generations.populationStrategy === LEGACY_CONTINUOUS_POPULATION
-        ? "RandomFixedGenePopulation" : generations.populationStrategy,
       selectionMethod: generations.selectionMethod === LEGACY_CONTINUOUS_SELECTION
         ? "InsideReproductionAreaSelection" : generations.selectionMethod,
       // a JSON string in version 1, and missing in files older than the setting
@@ -161,10 +180,6 @@ function fromVersion2(parsed: any): SavedSimulationData {
   return {
     ...parsed,
     version: 3,
-    constants: parsed.constants?.POPULATION_DEFAULT_GENUS === undefined ? parsed.constants : {
-      ...parsed.constants,
-      POPULATION_DEFAULT_GENUS: mergeCarnivoreProbability(parsed.constants.POPULATION_DEFAULT_GENUS),
-    },
     worldGenerationsData: {
       ...generations,
       enabledActions: newActions,
@@ -180,15 +195,6 @@ function fromVersion2(parsed: any): SavedSimulationData {
     species: parsed.species?.map((species: any) => ({ ...species, genes: migrateGenes(species.genes) })),
     startGenomes: parsed.startGenomes?.map((genome: any) => ({ ...genome, genes: migrateGenes(genome.genes) })),
   };
-}
-
-// the share of carnivores goes to animals (attack_plant)
-function mergeCarnivoreProbability(genera: { genus: string, probability: number }[]) {
-  const carnivores = genera.filter(({ genus }) => genus === "attack_animal").reduce((sum, { probability }) => sum + probability, 0);
-  const rest = genera.filter(({ genus }) => genus !== "attack_animal");
-  if (carnivores === 0) return rest;
-  if (!rest.some(({ genus }) => genus === "attack_plant")) return [...rest, { genus: "attack_plant", probability: carnivores }];
-  return rest.map((item) => item.genus === "attack_plant" ? { ...item, probability: item.probability + carnivores } : item);
 }
 
 // version 3: metabolism constants that did nothing are gone: MASS_AT_BIRTH_ATTACK (the old
@@ -241,15 +247,9 @@ function fromVersion4(parsed: any): SavedSimulationData {
     const { attack_plant, ...rest } = efficiency;
     controller.ASSIMILATION_EFFICIENCY = { animal_small: attack_plant, animal_large: attack_plant, ...rest };
   }
-  const genera = parsed.constants?.POPULATION_DEFAULT_GENUS;
   return {
     ...parsed,
     version: 5,
-    constants: !Array.isArray(genera) ? parsed.constants : {
-      ...parsed.constants,
-      POPULATION_DEFAULT_GENUS: genera.map((item: { genus: string, probability: number }) =>
-        item.genus === "attack_plant" ? { ...item, genus: "animal_small" } : item),
-    },
     worldControllerData: controller,
   };
 }

@@ -6,12 +6,12 @@ import { FaFlask } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import { tabsContext } from "@/components/global/tabs/Tabs";
 import { simulationDataAtom } from "../../store";
-import { creaturesBySpecies, fixedCreaturesBySpecies, isGeneration1 } from "@/simulation/generations/population/DefaultSpeciesPopulation";
+import { creaturesBySpecies, fixedCreaturesBySpecies, isGeneration1, speciesMutates } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import { Generation1Entry } from "@/simulation/lab/labGeneration1";
 import { LAB_TAB_INDEX } from "../lab/labTab";
 
 // The species of the scenario, marked in the Lab tab, whose copy the draft keeps in
-// constants.POPULATION_DEFAULT_SPECIES: those of generation 1 of the Default Species strategy (only
+// constants.POPULATION_DEFAULT_SPECIES: those of generation 1 of the Lab Species strategy (only
 // shown with it) and the fixed ones, used by every strategy. Nothing is shown without either.
 export default function Generation1Summary({ defaultSpecies }: { defaultSpecies: boolean }) {
   const simulationData = useAtomValue(simulationDataAtom);
@@ -31,13 +31,14 @@ export default function Generation1Summary({ defaultSpecies }: { defaultSpecies:
       {defaultSpecies && (
         <>
           <p className="text-xs">
-            Generation 1 is made of the species marked &quot;Default species · generation 1&quot; in the Lab tab, with the
+            Generation 1 is made of the species marked &quot;Generation 1 · Lab Species&quot; in the Lab tab, with the
             creatures their Share gives them there, copied without mutation. Later generations are children of the
-            survivors, as in Asexual Zone.
+            survivors, as in Asexual Zone; those of a species with Mutates unticked are exact copies.
           </p>
           {generation1.length > 0 ? (
             <p className="text-xs tabular-nums">
-              {generation1.map(({ entry, index }) => `${nameOf(entry, index)} (${counts[index]})`).join(", ")}
+              {generation1.map(({ entry, index }) =>
+                `${nameOf(entry, index)} (${counts[index]}${speciesMutates(entry) ? "" : ", no mutation"})`).join(", ")}
             </p>
           ) : (
             <p className="bg-red p-2 text-xs">No species is marked for generation 1 in the lab, so generation 1 gets random genomes, as in Asexual Zone.</p>

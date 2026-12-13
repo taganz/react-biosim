@@ -172,15 +172,20 @@ describe("continuous simulation type", () => {
       return deserializeSimulationData(worldController, old).worldGenerationsData;
     }
 
-    test("an old Continuous file loads as a continuous run", () => {
+    test("an old file with the Continuous selection method loads as a continuous run", () => {
       const data = loadOldFileWith({
-        simulationType: undefined, maxAge: undefined,
-        populationStrategy: "ContinuousPopulation", selectionMethod: "ContinuousSelection",
+        simulationType: undefined, maxAge: undefined, selectionMethod: "ContinuousSelection",
       });
       expect(data.simulationType).toBe("continuous");
       expect(data.maxAge).toBe(1000);
-      expect(data.populationStrategy.name).toBe("RandomFixedGenePopulation");
       expect(data.selectionMethod.name).toBe("InsideReproductionAreaSelection");
+    });
+
+    test("an old file with the Continuous population strategy is refused", () => {
+      expect(() => loadOldFileWith({
+        simulationType: undefined, maxAge: undefined,
+        populationStrategy: "ContinuousPopulation", selectionMethod: "ContinuousSelection",
+      })).toThrow(/no longer supported/);
     });
 
     test("an old file without simulation type loads as generational", () => {
@@ -308,6 +313,39 @@ describe("continuous simulation type", () => {
         ...sample, cloud: round(sample.cloud), cells: round(sample.cells), plantWater: round(sample.plantWater), animalWater: round(sample.animalWater), rain: round(sample.rain),
       })));
       expect(registry.populationSamples.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("mutation births", () => {
+    // a child of the first creature on a free cell, with the mutation probability given
+    function child(mutationProbability: number) {
+      const generations = worldController.generations;
+      generations.mutationProbability = mutationProbability;
+      generations.geneInsertionDeletionProbability = 0;
+      const parent = generations.currentCreatures[0];
+      const position = worldController.grid.getFarthestAvailablePosition(parent.position[0], parent.position[1], 20)!;
+      const created = generations.newCreature(position, false, parent.brain.genome, parent);
+      return { generations, parent, position, created };
+    }
+
+    test("a continuous run records a child with mutated genes on its cell", () => {
+      start("continuous", 3);
+      const { generations, parent, position, created } = child(1);
+      expect(created.speciesId).not.toBe(parent.speciesId);
+      expect(generations.mutationBirthCount).toBe(1);
+      expect(generations.recentMutationBirths).toEqual([{ x: position[0], y: position[1], index: 1 }]);
+    });
+
+    test("a child with the parent's genes is not recorded", () => {
+      start("continuous", 3);
+      const { generations } = child(0);
+      expect(generations.mutationBirthCount).toBe(0);
+    });
+
+    test("generational runs record nothing", () => {
+      start("generational", 3);
+      const { generations } = child(1);
+      expect(generations.mutationBirthCount).toBe(0);
     });
   });
 });

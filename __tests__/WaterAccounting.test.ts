@@ -1,4 +1,4 @@
-import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { TEST_SIMULATION_DATA, withTestPlants } from "./support/testSimulationData";
 import WorldController from "@/simulation/world/WorldController";
 
 /* with metabolism, all mass is water: the water counted in creatures must match their mass */
@@ -21,7 +21,7 @@ describe("water accounting with metabolism", () => {
   });
 
   function start(simulationType: "generational" | "continuous", stepsPerGen: number) {
-    const sim = {
+    const sim = withTestPlants({
       ...TEST_SIMULATION_DATA,
       worldObjects: [],
       worldControllerData: {
@@ -34,7 +34,7 @@ describe("water accounting with metabolism", () => {
         ...TEST_SIMULATION_DATA.worldGenerationsData,
         initialPopulation: 150, simulationType, metabolismEnabled: true,
       },
-    };
+    });
     worldController = new WorldController(sim);
     worldController.startRun(sim);
     worldController.pause();
@@ -81,7 +81,7 @@ describe("water accounting with metabolism", () => {
 
   test("the first rain gets what the first generation leaves in the cloud", () => {
     // the first rain alone would take all the water: before, the creatures found the cloud empty
-    const sim = {
+    const sim = withTestPlants({
       ...TEST_SIMULATION_DATA,
       worldObjects: [],
       worldControllerData: {
@@ -94,7 +94,7 @@ describe("water accounting with metabolism", () => {
         waterFirstRainPerCell: TEST_SIMULATION_DATA.waterData.waterTotalPerCell,
         waterCellCapacity: 1000,
       },
-    };
+    });
     worldController = new WorldController(sim);
     worldController.startRun(sim);
     worldController.pause();
@@ -102,7 +102,8 @@ describe("water accounting with metabolism", () => {
     const water = worldController.worldWater;
     expect(water.waterInCreatures).toBeCloseTo(creaturesMass(), 6);
     expect(water.waterInCreatures).toBeGreaterThan(0);
-    expect(water.waterInCloud).toBeGreaterThanOrEqual(0);
+    // up to the rounding of sharing the cloud among the cells
+    expect(water.waterInCloud).toBeGreaterThan(-1e-9);
     expect(water.waterInCells + water.waterInCloud + water.waterInCreatures)
       .toBeCloseTo(30 * 30 * sim.waterData.waterTotalPerCell, 6);
   });

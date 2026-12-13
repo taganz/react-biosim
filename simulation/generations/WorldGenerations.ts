@@ -35,6 +35,11 @@ export type PlaceResult =
   | { creature: Creature; replaced: Creature | null; error?: undefined }
   | { error: "outside" | "obstacle" | "noGenes" | "waiting" };
 
+/** a birth with a mutated genome: the child's cell, and its number among them (1, 2, ...) */
+export interface MutationBirth { x: number; y: number; index: number }
+/** how many of the latest mutation births WorldGenerations keeps */
+export const MUTATION_BIRTHS_KEPT = 64;
+
 export default class WorldGenerations {
   
   worldController: WorldController;
@@ -92,7 +97,12 @@ export default class WorldGenerations {
   lastSpeciesDistances: Map<string, number> = new Map();
   // genomes of the creatures placed at the start of the current generation, for "Save generation"
   startGenomes : Genome[] = [];
-  
+  // the latest births with a genome different from the parent's in a continuous run, for the
+  // mutation rings of the world view. mutationBirthCount counts them all, so a viewer can tell
+  // which ones it has not seen yet. Not saved, and nothing in the simulation reads them
+  recentMutationBirths: MutationBirth[] = [];
+  mutationBirthCount: number = 0;
+
 
 
 
@@ -291,7 +301,11 @@ export default class WorldGenerations {
   public newCreature(position : GridPosition, firstGeneration: boolean, genome?: Genome, parent?: Creature) : Creature {
     const traitRules = this.traitGeneRules();
     const randomGenome = !genome;
-    if (genome && !firstGeneration) {
+    // the child of a creature that does not mutate is an exact copy of it
+    if (genome && !firstGeneration && parent && !parent.mutates) {
+      genome = new Genome(genome.genes.slice());
+    }
+    else if (genome && !firstGeneration) {
       // the radiation of the parent's cell (or of the birth cell, without a parent) multiplies
       // the mutation probabilities; it is 1 on maps without radiation areas and pulses
       const radiation = this.radiationAt(parent ? parent.position : position);
@@ -320,10 +334,13 @@ export default class WorldGenerations {
       creature.parentId = parent.id;
       creature.parentBirthGen = parent.birthGen;
       creature.spawnZone = parent.spawnZone;
+      creature.mutates = parent.mutates;
       parent.childrenCount++;
       const lineage = speciesOfChild(creature.brain.genome.genes, parent);
       creature.speciesId = lineage.speciesId;
       creature.speciesParentId = lineage.speciesParentId;
+      // a new species means the genes changed: a mutation (or an insertion or deletion)
+      if (this.isContinuous && creature.speciesId !== parent.speciesId) this.recordMutationBirth(position);
     }
     this.grid.addCreature(creature);
     this.currentCreatures.push(creature);
@@ -331,6 +348,12 @@ export default class WorldGenerations {
     this.lastCreatureIdCreated += 1;  
     this.birthsThisGeneration++;
     return creature;
+  }
+
+  private recordMutationBirth([x, y]: GridPosition): void {
+    this.mutationBirthCount++;
+    this.recentMutationBirths.push({ x, y, index: this.mutationBirthCount });
+    if (this.recentMutationBirths.length > MUTATION_BIRTHS_KEPT) this.recentMutationBirths.shift();
   }
 
   /**
@@ -383,6 +406,7 @@ export default class WorldGenerations {
     creature.parentBirthGen = source.parentBirthGen;
     creature.speciesId = source.speciesId;
     creature.speciesParentId = source.speciesParentId;
+    creature.mutates = source.mutates;
     creature.thinkCount = source.thinkCount;
     creature.childrenCount = source.childrenCount;
     creature.attackCount = source.attackCount;

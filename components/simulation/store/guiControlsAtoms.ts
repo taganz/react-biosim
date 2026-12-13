@@ -8,6 +8,8 @@ export const immediateStepsAtom = atom(1);
 export const showWaterAtom = atom(false);
 // paint the radiation of the cells on the world canvas (Simulation → Radiation)
 export const showRadiationAtom = atom(false);
+// a ring on the world for every birth with a mutated genome, in continuous runs (Simulation → Show mutations)
+export const showMutationsAtom = atom(true);
 // a click on the world sends a radiation pulse instead of selecting (Simulation → Radiation)
 export const radiationToolAtom = atom(false);
 export const radiationPulseRadiusAtom = atom(RADIATION_PULSE_RADIUS_DEFAULT);

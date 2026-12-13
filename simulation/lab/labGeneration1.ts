@@ -4,7 +4,7 @@ import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
 import { LabSpecies, fromLabSpecies, toLabSpecies } from "./labSpecies";
 
 /*
-The species of generation 1 of the Default Species strategy are marked in the lab. The scenario keeps
+The species of generation 1 of the Lab Species strategy are marked in the lab. The scenario keeps
 a copy of them in constants.POPULATION_DEFAULT_SPECIES, because that is what .sim files, config files
 and the headless runner read, while the lab lives in the page. Each entry of the copy has the id of
 its lab species (labId), and the lab is the source: the name and genes of a linked entry are those of
@@ -28,7 +28,7 @@ export function sameBrainGenes(a: readonly Gene[], b: readonly Gene[], decoding:
   });
 }
 
-export type Generation1Entry = { name: string; genome: Gene[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; labId?: string };
+export type Generation1Entry = { name: string; genome: Gene[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; mutates?: boolean; labId?: string };
 
 /**
  * The entries with each one linked to a lab species, and the lab with the species that were missing:

@@ -12,6 +12,7 @@ import {
   EvolutionChartKind,
   SimulationChart,
   evolutionChartAtom,
+  showMutationsAtom,
   showWaterAtom,
   simulationChartAtom,
 } from "../../store/guiControlsAtoms";
@@ -41,6 +42,7 @@ export default function SimulationPanel() {
   );
   const showObjects = useWorldValue((world) => world.showObjects, true);
   const [showWater, setShowWater] = useAtom(showWaterAtom);
+  const [showMutations, setShowMutations] = useAtom(showMutationsAtom);
   const autoRestarts = useWorldValue((world) => world.autoRestarts, 0);
   const restartWhen = useWorldValue<RestartCriterion>((world) => world.restartWhen, "extinct");
   const isSeedFixed = seed !== undefined;
@@ -175,6 +177,14 @@ export default function SimulationPanel() {
           help="The water of a cell as a percentage of its capacity. It is not saved with the simulation, and GIFs recorded while it is on show the water too."
         >
           <CheckboxInput id="showWater" checked={showWater} onChange={setShowWater} />
+        </OptionRow>
+        <OptionRow
+          title="Show mutations"
+          htmlFor="showMutations"
+          description="In continuous runs, a yellow ring grows from every creature born with a mutated genome."
+          help="A child is marked when its genes are not the same as its parent's, so it starts a new species. Each ring lasts under a second of real time, whatever the speed, and at most 30 are drawn at once. Only continuous runs are marked. It is not saved with the simulation, and saved images and GIFs leave the rings out."
+        >
+          <CheckboxInput id="showMutations" checked={showMutations} onChange={setShowMutations} />
         </OptionRow>
         <OptionRow
           title="Phenotype mode"

@@ -6,21 +6,26 @@ import { countsByArea, planPlacement, positionInArea, spawnAreas, speciesZone } 
 
 /*
 The species of the scenario (constants.POPULATION_DEFAULT_SPECIES, marked in the Lab) have two marks:
-- generation1 (true when missing, as in files saved before the mark): the Default Species strategy
+- generation1 (true when missing, as in files saved before the mark): the Lab Species strategy
   starts generation 1 with it, in proportion to its share;
 - fixed (a percentage from 0 to 100, unmarked when missing): with any population strategy, every
   generation, the first one included, has that part of the population as copies of the species,
   without mutation. The strategy makes the rest (WorldGenerations.strategyPopulation).
 A species can also have a zone (a spawn zone number of the map): its creatures of generation 1 and
 its fixed copies are born in that zone. Without one, or with a number the map does not have, in any.
+mutates (true when missing) false: its creatures of generation 1 and their descendants never mutate,
+so its children are exact copies of it (Creature.mutates).
 The copies are marked (Creature.fixedCopy): they are left out of the survival rate and are never
 parents, since their species comes back every generation anyway.
 */
 
-export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown; zone?: unknown };
+export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown; zone?: unknown; mutates?: unknown };
 
-/** whether the Default Species strategy starts generation 1 with the species */
+/** whether the Lab Species strategy starts generation 1 with the species */
 export const isGeneration1 = (species: { generation1?: unknown }) => species.generation1 !== false;
+
+/** whether the creatures of the species and their descendants mutate: unless it is marked not to */
+export const speciesMutates = (species: { mutates?: unknown }) => species.mutates !== false;
 
 /** whether the species is fixed in every generation */
 export const isFixed = (species: { fixed?: unknown }) => typeof species.fixed === "number";
@@ -45,7 +50,7 @@ export function fixedCreaturesBySpecies(species: readonly { fixed?: unknown }[],
 }
 
 /** the species of the scenario */
-export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number; zone?: number }[] {
+export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; mutates?: boolean }[] {
   return generations.worldController.simData.constants.POPULATION_DEFAULT_SPECIES ?? [];
 }
 

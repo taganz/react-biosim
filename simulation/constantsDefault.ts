@@ -1,4 +1,3 @@
-import type { GenusProbability } from "./generations/population/selectGenusBasedOnProbability";
 
 /*
  * The constants of a simulation (advanced options not shown in the UI), as the startup scenario uses them.
@@ -23,8 +22,7 @@ export const CONSTANTS_DEFAULT = {
   GOAL_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
 
   // -- population strategy
-  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, generation1?: boolean, fixed?: number, zone?: number, labId?: string }[],   // species of the scenario: with generation1 (default true) DefaultSpeciesPopulation starts generation 1 with it, share (default 1) weighing how many creatures each gets; with fixed (0-100) every generation of any strategy has that % as copies of it; zone (a spawn zone number of the map, any when missing) is where its creatures of generation 1 and fixed copies are born; labId links it to its species of the Lab tab
-  POPULATION_DEFAULT_GENUS : [] as GenusProbability[],   // used in RandomFixedGenePopulation, see DEFAULT_GENUS_PROBABILITIES
+  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, generation1?: boolean, fixed?: number, zone?: number, mutates?: boolean, labId?: string }[],   // species of the scenario: with generation1 (default true) DefaultSpeciesPopulation starts generation 1 with it, share (default 1) weighing how many creatures each gets; with fixed (0-100) every generation of any strategy has that % as copies of it; zone (a spawn zone number of the map, any when missing) is where its creatures of generation 1 and fixed copies are born; with mutates false its creatures of generation 1 and their descendants never mutate; labId links it to its species of the Lab tab
 
   SIM_CODE_LENGTH : 3,
 
@@ -40,10 +38,3 @@ export const CONSTANTS_DEFAULT = {
   DETECT_RADIUS : 10,   // radius, in cells, at which creatures are detected (prey sensors, Threat, MoveToPrey, FleeOrChase).
                         // With the DetectRadius action, the largest radius its gene can give
 };
-
-// genus list given to POPULATION_DEFAULT_GENUS when Random Fixed Genera is chosen with an empty one,
-// and to older files that lack it in the headless runner
-export const DEFAULT_GENUS_PROBABILITIES : GenusProbability[] = [
-  {genus: "plant", probability: 0.7},
-  {genus: "animal_small", probability: 0.3},
-];

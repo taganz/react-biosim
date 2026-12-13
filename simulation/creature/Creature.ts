@@ -78,6 +78,9 @@ export default class Creature {
   spawnZone : number | null = null;
   // a copy of a fixed species of the scenario (see fixedSpecies.ts): left out of the survival rate and never a parent
   fixedCopy : boolean = false;
+  // false for the lineage of a species of the scenario marked not to mutate: its children are exact
+  // copies of it, and inherit the mark
+  mutates : boolean = true;
   childrenCount : number = 0;
   attackCount : number = 0;          // every attack action, including the ones without enough mass
   // bites that took mass from a prey, and prey left without mass by its bite (killed), split like

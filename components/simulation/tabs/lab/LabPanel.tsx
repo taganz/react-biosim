@@ -31,7 +31,7 @@ import {
 import { GENUS_LABELS } from "../population/genusLabels";
 import { speciesColor } from "../scenario/speciesColor";
 import { Generation1Entry, entryOf } from "@/simulation/lab/labGeneration1";
-import { creaturesBySpecies, fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
+import { creaturesBySpecies, fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed, speciesMutates, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import ImportSpecies from "./ImportSpecies";
 import { speciesZone } from "@/simulation/generations/population/spawnZones";
 import { ZoneInfo, crowdedZones, mapZones, zoneMissing } from "@/simulation/lab/labZones";
@@ -92,7 +92,7 @@ function missingText(missing: MissingDecoding, maxNeuronsNow: number): string[] 
 
 // The Lab tab: species to edit, kept in memory until the page is reloaded. They come from the top species of a loaded file,
 // from a .sim file and from the Population tab. The species marked here are those of generation 1 in
-// the Default Species strategy: the scenario keeps a copy of them (POPULATION_DEFAULT_SPECIES, linked by
+// the Lab Species strategy: the scenario keeps a copy of them (POPULATION_DEFAULT_SPECIES, linked by
 // labId and kept up to date by syncGeneration1Atom).
 export default function LabPanel() {
   const [species, setSpecies] = useAtom(labSpeciesAtom);
@@ -262,6 +262,14 @@ export default function LabPanel() {
   const setFixed = (entry: LabSpecies, fixed: number) =>
     setGeneration1((list) => list.map((item) => (item.labId === entry.id ? { ...item, fixed } : item)));
 
+  // a species that mutates has no mark: only the one that does not keeps mutates: false
+  const setMutates = (entry: LabSpecies, mutates: boolean) =>
+    setGeneration1((list) => list.map((item) => {
+      if (item.labId !== entry.id) return item;
+      const { mutates: _mutates, ...rest } = item;
+      return mutates ? rest : { ...rest, mutates: false };
+    }));
+
   // null: any zone
   const setZone = (entry: LabSpecies, zone: number | null) =>
     setGeneration1((list) => list.map((item) => {
@@ -341,9 +349,10 @@ export default function LabPanel() {
       <div className="flex flex-col gap-1 rounded-md border border-grey-mid p-3 text-sm">
         <h4 className="font-bold">Species of the scenario</h4>
         <p className="text-xs">
-          Two marks, each on its own. <b>Default species · generation 1</b>: the Default Species strategy starts
+          Two marks, each on its own. <b>Generation 1 · Lab Species</b>: the Lab Species strategy starts
           generation 1 with it, with a number of creatures in proportion to its Share (2 gets twice as many as 1, 0
-          gets none). <b>Fixed species · all generations</b>: with any population strategy, every generation, the
+          gets none). <b>Mutates</b> (ticked by default): its descendants mutate as usual; unticked, its children are
+          exact copies of their parent in every generation, and so are theirs. <b>Fixed species · all generations</b>: with any population strategy, every generation, the
           first one included, has that percentage of the population as copies of it, whatever the selection method
           keeps; the strategy makes the rest. Both are copied without mutation. <b>Spawn zone</b>: where they are born,
           among the numbered spawn areas of the map (Scenario → Map); Any zone shares all of them, by size. The scenario keeps a copy of the
@@ -354,8 +363,8 @@ export default function LabPanel() {
         <p className="text-xs tabular-nums">
           {generation1.length === 0
             ? "No species is marked."
-            : isContinuous ? `${generation1Count} species in generation 1 of Default Species.`
-            : `${generation1Count} species in generation 1 of Default Species, ${fixedCount} fixed.`}
+            : isContinuous ? `${generation1Count} species in generation 1 of Lab Species.`
+            : `${generation1Count} species in generation 1 of Lab Species, ${fixedCount} fixed.`}
           {fixedTotal > 0 && !isContinuous && ` Every generation has ${fixedTotal} fixed copies and ${draft.initialPopulation - fixedTotal} creatures of the strategy.`}
         </p>
         {isContinuous && fixedCount > 0 && (
@@ -380,12 +389,12 @@ export default function LabPanel() {
         {!usesGeneration1 && generation1Count > 0 && (
           <p className="bg-grey-mid p-2 text-xs">
             The scenario uses another population strategy, so the species marked for generation 1 are not used (the
-            fixed ones are). Choose Default Species in Scenario → Generations to use them.
+            fixed ones are). Choose Lab Species in Scenario → Generations to use them.
           </p>
         )}
         {usesGeneration1 && generation1Count === 0 && (
           <p className="bg-red p-2 text-xs">
-            The scenario uses the Default Species strategy and no species is marked for generation 1, so generation 1
+            The scenario uses the Lab Species strategy and no species is marked for generation 1, so generation 1
             gets random genomes{fixedTotal > 0 ? " besides the fixed copies" : ""}.
           </p>
         )}
@@ -500,14 +509,14 @@ export default function LabPanel() {
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-sm">
-                  <label className="flex items-center gap-2" title="The Default Species strategy starts generation 1 with it">
+                  <label className="flex items-center gap-2" title="The Lab Species strategy starts generation 1 with it">
                     <input
                       type="checkbox"
-                      aria-label={`${entry.name} in generation 1 of Default Species`}
+                      aria-label={`${entry.name} in generation 1 of Lab Species`}
                       checked={(!!marked && isGeneration1(marked)) || pendingMark === "generation1"}
                       onChange={() => (pendingMark === "generation1" ? setPending(null) : toggleMark(entry, "generation1"))}
                     />
-                    Default species · generation 1
+                    Generation 1 · Lab Species
                   </label>
                   {marked && isGeneration1(marked) && (
                     <>
@@ -524,6 +533,15 @@ export default function LabPanel() {
                         Share · {counts[generationIndex]} creatures
                         {shareSum > 0 && ` (${(100 * speciesShare(marked) / shareSum).toFixed(1)}%)`}
                       </span>
+                      <label className="flex items-center gap-2" title="Unticked, its descendants never mutate: every child is an exact copy of its parent">
+                        <input
+                          type="checkbox"
+                          aria-label={`${entry.name} mutates`}
+                          checked={speciesMutates(marked)}
+                          onChange={(event) => setMutates(entry, event.target.checked)}
+                        />
+                        Mutates
+                      </label>
                     </>
                   )}
                 </div>

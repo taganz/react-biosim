@@ -42,6 +42,7 @@ export default function serializeSpecies(worldController: WorldController) : Sav
           ? { thinkCharge: creature.thinkCharge, urgeToMove: [creature.urgeToMove[0], creature.urgeToMove[1]] as [number, number] }
           : {}),
         ...(creature.fixedCopy ? { fixedCopy: true as const } : {}),
+        ...(creature.mutates ? {} : { mutates: false as const }),
       });
     }
   
@@ -115,6 +116,7 @@ export default function serializeSpecies(worldController: WorldController) : Sav
         creature.urgeToMove = [savedCreature.urgeToMove[0], savedCreature.urgeToMove[1]];
       }
       creature.fixedCopy = savedCreature.fixedCopy === true;
+      creature.mutates = savedCreature.mutates !== false;
 
       return creature;
   }

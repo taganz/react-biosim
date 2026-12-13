@@ -23,8 +23,8 @@ const WORLD_CONTROLLER_KEYS: Record<string, ScenarioSection> = {
 
 // the species of generation 1 as the run reads them: their names and lab links do not change it
 const generation1 = (data: SimulationData) =>
-  ((data.constants?.POPULATION_DEFAULT_SPECIES ?? []) as { genome: number[]; share?: number; generation1?: boolean; fixed?: number }[])
-    .map(({ genome, share, generation1, fixed }) => ({ genome, share, generation1, fixed }));
+  ((data.constants?.POPULATION_DEFAULT_SPECIES ?? []) as { genome: number[]; share?: number; generation1?: boolean; fixed?: number; mutates?: boolean }[])
+    .map(({ genome, share, generation1, fixed, mutates }) => ({ genome, share, generation1, fixed, mutates }));
 
 /**
  * The sections of the Scenario tab whose fields differ between the draft and the running
@@ -42,7 +42,6 @@ export function getChangedSections(draft: SimulationData, applied: SimulationDat
     genChanged("initialPopulation", "metabolismEnabled", "simulationType", "maxAge") ||
     gen.populationStrategy.name !== appliedGen.populationStrategy.name ||
     gen.selectionMethod.name !== appliedGen.selectionMethod.name ||
-    !same(draft.constants?.POPULATION_DEFAULT_GENUS, applied.constants?.POPULATION_DEFAULT_GENUS) ||
     !same(generation1(draft), generation1(applied))
   ) changed.add("generations");
   if (genChanged("initialGenomeSize", "maxGenomeSize", "maxNumberNeurons")) changed.add("networks");
@@ -66,7 +65,7 @@ export function getChangedSections(draft: SimulationData, applied: SimulationDat
   const constants = draft.constants ?? {};
   const appliedConstants = applied.constants ?? {};
   for (const key of new Set([...Object.keys(constants), ...Object.keys(appliedConstants)])) {
-    if (key !== "POPULATION_DEFAULT_GENUS" && key !== "POPULATION_DEFAULT_SPECIES" && !same(constants[key], appliedConstants[key])) changed.add("constants");
+    if (key !== "POPULATION_DEFAULT_SPECIES" && !same(constants[key], appliedConstants[key])) changed.add("constants");
   }
 
   return changed;

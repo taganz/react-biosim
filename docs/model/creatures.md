@@ -181,7 +181,7 @@ Only the final connections count: a gene that the brain prunes does not make a c
 | `animal_large_mobile` | `animal_large` | large mobile animal |
 | `unknown` | `unknown` | — |
 
-The **trophic level** decides what a creature eats (see the diet under [Attack](#attack)), and the settings that have a value for each level use it (`ASSIMILATION_EFFICIENCY`, `POPULATION_DEFAULT_GENUS`). Mobility only shows in the colours, the labels and the logs.
+The **trophic level** decides what a creature eats (see the diet under [Attack](#attack)), and the settings that have a value for each level use it (`ASSIMILATION_EFFICIENCY`). Mobility only shows in the colours, the labels and the logs.
 
 The size is genetic, so every member of a species has the same genus. A mutation of the BirthMass gene can move a child to the other size, and so to the other trophic level, just as a mutation can turn an animal into a plant.
 

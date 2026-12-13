@@ -107,7 +107,9 @@ Every file has a `version`, `SAVE_FORMAT_VERSION` when it was saved; a file with
 Version 1 files are changed like this:
 
 - `plantGenes` is parsed from its JSON string. Files older than the setting get none.
-- Files without `simulationType` or `maxAge` load as generational runs with a maximum age of 1000. A file with the removed `ContinuousPopulation` or `ContinuousSelection` loads as a continuous run, with *Random Fixed Genera* and *Inside Reproduction Area* in their place.
+- Files without `simulationType` or `maxAge` load as generational runs with a maximum age of 1000. A file with the removed `ContinuousSelection` loads as a continuous run, with *Inside Reproduction Area* in its place.
+- Files with a removed population strategy, `PlantHerbivorePopulation`, `RandomFixedGenePopulation` or `ContinuousPopulation`, are refused with a message that says why (version 0.3.0). `POPULATION_DEFAULT_GENUS`, which only Random Fixed Genera read, is dropped from files of any version.
+- A creature that does not mutate is saved with `mutates: false`; others have no `mutates`.
 - The removed `ATTACK_MULTIPLE_MASS_AT_BIRTH` and `MASS_COST_PER_EXECUTE_ACTION` are dropped. A missing `ACTION_ATTACK_OFFSET` takes `ACTION_REPRODUCTION_OFFSET`.
 - The constants of the old event logger (`LOG_ENABLED`, `LOG_LEVEL`, `LOG_CREATURE_ID`, `LOG_STEP_TOTALS`, `LOG_EVENTLOGGER_MAX_EVENTS`, `LOG_ALLOWED_EVENTS`) are dropped from files of any version (see `migrateLogConstants`).
 - `DETECT_RADIUS_PLANTS`, the old radius for plants, is dropped from files of any version, and `DETECT_RADIUS` keeps the larger of the two (see `withOneDetectRadius`). The headless runner does the same with its base file and its overrides.
@@ -118,7 +120,7 @@ Version 2 files are changed like this (version 1 files go through both steps):
 
 - The actions AttackPlant and AttackAnimal, which did the same, are now one **Attack** action in the place of AttackPlant, and the carnivore genus (`attack_animal`) is gone. `enabledActions` lists Attack instead of either of them. When the file has one of them, every gene that drives an action, in `species`, `startGenomes` and `plantGenes`, is rewritten to point to the same action under its new position; with only AttackPlant the positions do not change and the genes are left as they are. A gene that drove AttackAnimal now drives Attack, so former carnivores load as animals.
 - Files with the older **Attack** action, which versions 1 and 2 ignored because the name no longer existed, get it back in the same position (after Reproduction) and keep their genes. Their brains are again the ones they were saved with.
-- `MASS_AT_BIRTH_ATTACK_ANIMAL` and the `attack_animal` entry of `ASSIMILATION_EFFICIENCY` are dropped. In `POPULATION_DEFAULT_GENUS` the probability of `attack_animal` is added to `attack_plant`. In `ACTION_COSTS` the cost of AttackPlant (or else of AttackAnimal) becomes the cost of Attack.
+- `MASS_AT_BIRTH_ATTACK_ANIMAL` and the `attack_animal` entry of `ASSIMILATION_EFFICIENCY` are dropped. In `ACTION_COSTS` the cost of AttackPlant (or else of AttackAnimal) becomes the cost of Attack.
 
 Version 3 files are changed like this (older files go through every earlier step first):
 
@@ -129,7 +131,7 @@ Version 3 files are changed like this (older files go through every earlier step
 
 Version 4 files are changed like this (older files go through every earlier step first):
 
-- The genus `attack_plant` is split into small and large animals (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)). Its entry in `ASSIMILATION_EFFICIENCY` becomes the entry of both `animal_small` and `animal_large`, and in `POPULATION_DEFAULT_GENUS` it becomes `animal_small`.
+- The genus `attack_plant` is split into small and large animals (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)). Its entry in `ASSIMILATION_EFFICIENCY` becomes the entry of both `animal_small` and `animal_large`.
 - `ATTACK_SAME_GENUS` is dropped: animals of the same trophic level never eat each other now.
 
 Version 5 files are changed like this (older files go through every earlier step first):

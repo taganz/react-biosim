@@ -73,7 +73,7 @@ describe("classroom scenario", () => {
   test("a file whose generation 1 is not made of its species is refused", () => {
     const base = aulaBuiltInBase(worldController);
     const other = { ...base, worldGenerationsData: { ...base.worldGenerationsData, populationStrategy: "AsexualRandomPopulation" } };
-    expect(() => readAulaBase(JSON.stringify(other))).toThrow(/Default Species/);
+    expect(() => readAulaBase(JSON.stringify(other))).toThrow(/Lab Species/);
     expect(() => readAulaBase("not json")).toThrow();
   });
 });
