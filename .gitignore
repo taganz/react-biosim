@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Claude Code local files and worktrees
 /.claude/
+
+# GIF recordings of simulations
+/public/2026_11/*.gif
