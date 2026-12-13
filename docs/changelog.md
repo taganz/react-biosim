@@ -12,6 +12,12 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.2.2
+
+No change to what genomes do.
+
+- **Animal Mass Eaten selection.** A new selection method keeps the living creatures that gained the most mass eating other animals, as many as 5% of all creatures. It is the predator counterpart of *Plant Mass Eaten*.
+
 ## 0.2.1
 
 No change to what genomes do.

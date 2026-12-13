@@ -7,6 +7,7 @@ import { selectionMethodFormatter } from "@/simulation/generations/selection/sel
 import GreatestMassSelection
  from "@/simulation/generations/selection/GreatestMassSelection";
 import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMassEatenSelection";
+import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
 export type SavedPopulationStrategy = string;
 
 /* https://jestjs.io/docs/expect  */
@@ -113,6 +114,30 @@ describe('selection methods', () => {
                         currentGen: 2,
                 } as any;
                 const result = new PlantMassEatenSelection().getSurvivors(generations);
+                expect(result.survivors).toEqual([]);
+                expect(result.fitnessMaxValue).toBe(0);
+        });
+        test('AnimalMassEatenSelection keeps the living creatures that ate the most animal mass', () => {
+                const eaten = [0, 5, 0, 9, 2, 7, 0, 1, 3, 4];
+                // plant mass must not count
+                const creatures = eaten.map((waterFromAnimals, id) => ({ id, waterFromAnimals, waterFromPlants: 100 - id, isAlive: id !== 3 }));
+                const generations = {
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.2 } } },
+                        selectableCreatures: creatures,
+                        currentGen: 2,
+                } as any;
+                const result = new AnimalMassEatenSelection().getSurvivors(generations);
+                expect(result.survivors.map((c: any) => c.id)).toEqual([5, 1]);
+                expect(result.fitnessMaxValue).toBe(7);
+                expect(selectionMethodFormatter.deserialize("AnimalMassEatenSelection")).toEqual(new AnimalMassEatenSelection());
+        });
+        test('AnimalMassEatenSelection returns no survivors when no creature ate animals', () => {
+                const generations = {
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.05 } } },
+                        selectableCreatures: [...new Array(40)].map((_, id) => ({ id, waterFromAnimals: 0, waterFromPlants: 3, isAlive: true })),
+                        currentGen: 2,
+                } as any;
+                const result = new AnimalMassEatenSelection().getSurvivors(generations);
                 expect(result.survivors).toEqual([]);
                 expect(result.fitnessMaxValue).toBe(0);
         });
