@@ -6,7 +6,7 @@ Creatures live on a grid and are controlled by small neural networks built from 
 
 ![Creatures learning to turn right, generation 5583](docs/turn%20right%20generation%205583.gif)
 
-**Live demo:** <https://biosim.rdalmau.com>
+**Live demo:** <https://react-biosim.vercel.app/>
 
 ## Quick start
 
