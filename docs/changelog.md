@@ -19,6 +19,8 @@ No change to what genomes do.
 - **Numbered spawn zones.** Every spawn area has a zone number (`zone`, saved with the area); areas with the same number are one zone. Areas of older files take numbers by drawing order, so they place creatures as before.
 - **A zone for each species of the scenario.** An entry of `POPULATION_DEFAULT_SPECIES` can have a `zone`: its creatures of generation 1 (Default Species) and its fixed copies are born in that zone. Without one they share all the areas, as before.
 - **Lineages remember the zone number**, not the position of the area, so reordering spawn areas no longer moves them. The `spawnZone` column of the log is now that number, from 1.
+- **Map editor:** a spawn area has a **Spawn zone** field, and its number is drawn on the area, in the editor and on the world.
+- **Lab:** a marked species has a **Spawn zone** list, with warnings for a zone the map does not have and for a zone with more creatures than cells. In a continuous run the **Fixed species** mark is hidden, and kept.
 
 ## 0.2.0
 

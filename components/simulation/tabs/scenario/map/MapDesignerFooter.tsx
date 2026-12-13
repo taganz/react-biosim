@@ -15,6 +15,7 @@ import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
 import RectangleRadiationArea from "@/simulation/world/areas/radiation/RectangleRadiationArea";
 import EllipseRadiationArea from "@/simulation/world/areas/radiation/EllipseRadiationArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";  // RD
+import { nextZoneNumber } from "@/simulation/generations/population/spawnZones";
 
 // default position and size for objects when created
 const defaultX = 0;
@@ -24,7 +25,8 @@ const defaultHeight = 0.2;
 
 type MapPainterAddObjectPreset = {
   name: string;
-  create: () => WorldObject;
+  /** objects: those of the map, before adding it */
+  create: (objects: WorldObject[]) => WorldObject;
 };
 
 // select input content
@@ -85,13 +87,15 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
   },
   rectangleSpawn: {
     name: "Rectangle Spawn",
-    create: () =>
+    // a new zone: the lowest number no spawn area uses
+    create: (objects) =>
       new RectangleSpawnArea(
         defaultX,
         defaultY,
         defaultWidth,
         defaultHeight,
-        true
+        true,
+        nextZoneNumber(objects.filter((obj) => obj.areaType === 2))
       ),
   },
   rectangleRadiation: {
@@ -111,7 +115,7 @@ export default function MapDesignerFooter() {
   const setSelectedIndex = useSetAtom(mapDesignerSelectedObjectIndexAtom);
 
   const handleSelect = (value: string) => {
-    setObjects([...objects, addPresets[value].create()]);
+    setObjects([...objects, addPresets[value].create(objects)]);
     setSelectedIndex(objects.length);
   };
 

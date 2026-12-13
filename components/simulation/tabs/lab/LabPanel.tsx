@@ -33,7 +33,46 @@ import { speciesColor } from "../scenario/speciesColor";
 import { Generation1Entry, entryOf } from "@/simulation/lab/labGeneration1";
 import { creaturesBySpecies, fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed, speciesShare } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import ImportSpecies from "./ImportSpecies";
+import { speciesZone } from "@/simulation/generations/population/spawnZones";
+import { ZoneInfo, crowdedZones, mapZones, zoneMissing } from "@/simulation/lab/labZones";
 import { POPULATION_TAB_INDEX } from "./labTab";
+
+// The spawn zone of a marked species: any zone, or one of the numbered spawn areas of the draft's map
+function ZoneRow({ entry, marked, zones, onChange }: {
+  entry: LabSpecies; marked: Generation1Entry; zones: ZoneInfo[]; onChange: (zone: number | null) => void;
+}) {
+  const zone = speciesZone(marked);
+  const missing = zoneMissing(marked, zones);
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-wrap items-center gap-2" title="Where its creatures of generation 1 and its fixed copies are born">
+        Spawn zone
+        <select
+          aria-label={`Spawn zone of ${entry.name}`}
+          className="min-w-0 bg-grey-mid p-1"
+          value={zone === null ? "" : String(zone)}
+          disabled={zones.length === 0 && zone === null}
+          onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}
+        >
+          <option value="">Any zone</option>
+          {zones.map((item) => (
+            <option key={item.number} value={item.number}>Zone {item.number} · {item.cells} cells</option>
+          ))}
+          {missing && <option value={zone!}>Zone {zone} (not on the map)</option>}
+        </select>
+        {zones.length === 0 && zone === null && (
+          <span className="text-xs">The map has no spawn areas: creatures are born at random cells.</span>
+        )}
+      </label>
+      {missing && (
+        <p className="bg-red p-2 text-xs">
+          The map has no spawn zone {zone}: {entry.name} is born in any zone. Choose another zone, or add a spawn area
+          with number {zone} in Scenario → Map.
+        </p>
+      )}
+    </div>
+  );
+}
 
 // the position of the Population tab (app/page.tsx), for the button of the empty lab
 
@@ -84,6 +123,16 @@ export default function LabPanel() {
   const shareSum = generation1.filter(isGeneration1).reduce((sum, item) => sum + speciesShare(item), 0);
   const generation1Count = generation1.filter(isGeneration1).length;
   const fixedCount = generation1.filter(isFixed).length;
+  // a continuous run only creates generation 1, so a fixed percentage gives copies only in it: the lab
+  // hides it there, and keeps the value for when the run is generational again
+  const isContinuous = draft.simulationType === "continuous";
+  // the spawn zones of the draft's map, and those that get more creatures than cells from the species set to
+  // them (generation 1 has the most: its share and its fixed copies)
+  const worldSize = simulationData.worldControllerData.size;
+  const zones = useMemo(() => mapZones(simulationData.worldObjects, worldSize), [simulationData.worldObjects, worldSize]);
+  const crowded = crowdedZones(
+    generation1, generation1.map((_, index) => (usesGeneration1 ? counts[index] : 0) + fixedCounts[index]), zones
+  );
   const draftDecoding = useMemo(() => decodingFromData(draft), [draft]);
   const draftContext = useMemo(
     () => editorContext(draft, simulationData.worldControllerData),
@@ -213,6 +262,14 @@ export default function LabPanel() {
   const setFixed = (entry: LabSpecies, fixed: number) =>
     setGeneration1((list) => list.map((item) => (item.labId === entry.id ? { ...item, fixed } : item)));
 
+  // null: any zone
+  const setZone = (entry: LabSpecies, zone: number | null) =>
+    setGeneration1((list) => list.map((item) => {
+      if (item.labId !== entry.id) return item;
+      const { zone: _zone, ...rest } = item;
+      return zone === null ? rest : { ...rest, zone };
+    }));
+
   const addBasicPlant = () => {
     const plant = basicPlant({ id: newLabId(), name: "Basic plant", source: "a new basic plant" });
     setSpecies((prev) => [...prev, plant]);
@@ -288,16 +345,32 @@ export default function LabPanel() {
           generation 1 with it, with a number of creatures in proportion to its Share (2 gets twice as many as 1, 0
           gets none). <b>Fixed species · all generations</b>: with any population strategy, every generation, the
           first one included, has that percentage of the population as copies of it, whatever the selection method
-          keeps; the strategy makes the rest. Both are copied without mutation. The scenario keeps a copy of the
+          keeps; the strategy makes the rest. Both are copied without mutation. <b>Spawn zone</b>: where they are born,
+          among the numbered spawn areas of the map (Scenario → Map); Any zone shares all of them, by size. The scenario keeps a copy of the
           marked species, saved in .sim files, and edits made here go to it. Like any change in the Scenario tab, it
           applies with Restart.
+          {isContinuous && " The scenario is a continuous run, which only creates generation 1: the fixed mark is hidden, since it would only add copies to generation 1."}
         </p>
         <p className="text-xs tabular-nums">
           {generation1.length === 0
             ? "No species is marked."
+            : isContinuous ? `${generation1Count} species in generation 1 of Default Species.`
             : `${generation1Count} species in generation 1 of Default Species, ${fixedCount} fixed.`}
-          {fixedTotal > 0 && ` Every generation has ${fixedTotal} fixed copies and ${draft.initialPopulation - fixedTotal} creatures of the strategy.`}
+          {fixedTotal > 0 && !isContinuous && ` Every generation has ${fixedTotal} fixed copies and ${draft.initialPopulation - fixedTotal} creatures of the strategy.`}
         </p>
+        {isContinuous && fixedCount > 0 && (
+          <p className="bg-grey-mid p-2 text-xs">
+            {fixedCount === 1 ? "1 species keeps" : `${fixedCount} species keep`} a fixed percentage, hidden in a continuous
+            run: generation 1 still gets {fixedTotal} fixed {fixedTotal === 1 ? "copy" : "copies"}. Switch Scenario →
+            Generations → Simulation type to Generational to see or change {fixedCount === 1 ? "it" : "them"}.
+          </p>
+        )}
+        {crowded.map((zone) => (
+          <p key={zone.number} className="bg-red p-2 text-xs">
+            Spawn zone {zone.number} has {zone.cells} cells and the species set to it put {zone.creatures} creatures
+            there: they are placed around it, outside the zone.
+          </p>
+        ))}
         {fixedSum > 100 && (
           <p className="bg-red p-2 text-xs">
             The fixed percentages add up to {fixedSum}%, more than 100%: every generation is only fixed copies, shared in
@@ -454,6 +527,7 @@ export default function LabPanel() {
                     </>
                   )}
                 </div>
+                {!isContinuous && (
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <label className="flex items-center gap-2" title="Every generation, the first one included, has this part of the population as copies of it, with any population strategy">
                     <input
@@ -480,6 +554,10 @@ export default function LabPanel() {
                     </>
                   )}
                 </div>
+                )}
+                {marked && (isGeneration1(marked) || (isFixed(marked) && !isContinuous)) && (
+                  <ZoneRow entry={entry} marked={marked} zones={zones} onChange={(zone) => setZone(entry, zone)} />
+                )}
                 {markedMissing && lacksSomething(markedMissing) && (
                   <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
                     <p className="flex items-center gap-2 font-bold">

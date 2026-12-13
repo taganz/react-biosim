@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { drawZoneNumbers } from "@/simulation/generations/population/spawnZones";
 import { simulationDataAtom, worldControllerAtom } from "../../../store";
 import { useAtom, useAtomValue } from "jotai";
 import { useWindowSize } from "react-use";
@@ -70,6 +71,7 @@ export default function MapDesignerCanvas() {
         obj.computePixels(worldSize);
         obj.draw(context, worldSize, colors);
       });
+      drawZoneNumbers(context, objects);
 
       // Draw outlines
       objects.forEach((obj, index) => {

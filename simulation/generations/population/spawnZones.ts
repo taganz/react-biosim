@@ -125,3 +125,53 @@ export function zoneOfCreature(creature: Creature, areas: WorldObject[], grid: G
   });
   return numbers[best];
 }
+
+/**
+ * The objects with a zone number on every spawn area: an area without one gets the number it takes by
+ * drawing order, on a clone. The same array when every spawn area has a number. The map editor works
+ * on these, so reordering or deleting areas of an old file does not renumber the others.
+ */
+export function withZoneNumbers(objects: WorldObject[]): WorldObject[] {
+  const areas = objects.filter((obj) => obj.areaType === 2);
+  if (areas.every((area) => isZoneNumber(area.zone))) return objects;
+  const numbers = spawnZoneNumbers(areas);
+  let next = 0;
+  return objects.map((obj) => {
+    if (obj.areaType !== 2) return obj;
+    const number = numbers[next++];
+    if (isZoneNumber(obj.zone)) return obj;
+    const copy = obj.clone();
+    copy.zone = number;
+    return copy;
+  });
+}
+
+/**
+ * Writes the zone number in the middle of each spawn area, over what is drawn. The areas are drawn as
+ * fractions of the canvas, as WorldObject.draw() does.
+ */
+export function drawZoneNumbers(context: CanvasRenderingContext2D, objects: readonly WorldObject[]): void {
+  const areas = objects.filter((obj) => obj.areaType === 2);
+  if (areas.length === 0) return;
+  const numbers = spawnZoneNumbers(areas);
+  const { width, height } = context.canvas;
+  context.save();
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineJoin = "round";
+  areas.forEach((area, index) => {
+    const w = area.width * width;
+    const h = area.height * height;
+    const size = Math.round(Math.max(9, Math.min(24, Math.min(w, h) * 0.6)));
+    context.font = `bold ${size}px sans-serif`;
+    context.lineWidth = Math.max(2, size / 6);
+    context.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    context.fillStyle = "rgba(0, 0, 0, 0.75)";
+    const x = (area.x + area.width / 2) * width;
+    const y = (area.y + area.height / 2) * height;
+    const text = String(numbers[index]);
+    context.strokeText(text, x, y);
+    context.fillText(text, x, y);
+  });
+  context.restore();
+}

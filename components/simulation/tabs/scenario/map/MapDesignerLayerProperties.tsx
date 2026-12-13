@@ -12,6 +12,7 @@ import { useCallback, useEffect } from "react";
 import { RainArea } from "@/simulation/world/areas/rain/RainArea";
 import { RadiationArea } from "@/simulation/world/areas/radiation/RadiationArea";
 import WorldObject from "@/simulation/world/objects/WorldObject";
+import { isZoneNumber } from "@/simulation/generations/population/spawnZones";
 import { FaArrowDown, FaArrowUp, FaClone, FaTrash } from "react-icons/fa";
 
 // what the object does, by areaType (see WorldObject); without one it is a solid obstacle
@@ -47,6 +48,12 @@ export default function MapDesignerLayerProperties() {
     selectedObject && "rain" in selectedObject
       ? (selectedObject as RainArea)
       : undefined;
+
+  // the objects of the editor have their zone number (mapDesignerObjectsAtom)
+  const selectedSpawnArea = selectedObject?.areaType === 2 ? selectedObject : undefined;
+  const sharedZone = selectedSpawnArea
+    ? objects.filter((obj) => obj !== selectedSpawnArea && obj.areaType === 2 && obj.zone === selectedSpawnArea.zone).length
+    : 0;
 
   const selectedRadiationArea =
     selectedObject && "radiation" in selectedObject
@@ -85,6 +92,12 @@ export default function MapDesignerLayerProperties() {
   const updateHeight = (value: number) => {
     if (selectedObject && !isNaN(value)) {
       update((obj) => (obj.height = value));
+    }
+  };
+
+  const updateZone = (value: number) => {
+    if (selectedSpawnArea && isZoneNumber(Math.round(value))) {
+      update((obj) => (obj.zone = Math.round(value)));
     }
   };
 
@@ -182,6 +195,26 @@ export default function MapDesignerLayerProperties() {
               step={0.01}
             />
           </div>
+
+          {selectedSpawnArea && (
+            <div className="flex flex-col gap-1">
+              <div className="w-32">
+                <NumberInput
+                  label="Spawn zone"
+                  value={selectedSpawnArea.zone ?? 1}
+                  onChange={updateZone}
+                  step={1}
+                  min={1}
+                  integer
+                />
+              </div>
+              <p className="text-xs">
+                {sharedZone > 0
+                  ? `Zone shared with ${sharedZone} other area${sharedZone > 1 ? "s" : ""}: they are one zone, split by size.`
+                  : "Species of the Lab can be set to be born in this zone."}
+              </p>
+            </div>
+          )}
 
           {selectedRainArea && (
             <div className="grid gap-4 sm:grid-cols-2">
