@@ -1,5 +1,4 @@
 //import {PHENOTYPE_COLOR_MODE} from "../simulationConstants"
-import CreatureBrain from "./brain/CreatureBrain";
 import Genome from "./brain/Genome";
 import { Genus, isAnimal, isLarge, isMobile } from "./genus";
 import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
@@ -39,8 +38,9 @@ export default class CreaturePhenothype {
     }
 
 
-    static getColor(colorMode: PhenoTypeColorMode, genus: Genus, brain: CreatureBrain, speciesId = ""): string {
-        return CreaturePhenothype.genomeColor(colorMode, genus, brain.genome, speciesId);
+    // genome: the reference genome of the creature's species (see speciesGenome)
+    static getColor(colorMode: PhenoTypeColorMode, genus: Genus, genome: Genome, speciesId = ""): string {
+        return CreaturePhenothype.genomeColor(colorMode, genus, genome, speciesId);
     }
 
     // the colour of a creature with this genome, genus and species, without the creature

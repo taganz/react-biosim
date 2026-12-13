@@ -25,6 +25,13 @@ export default interface WorldGenerationsData {
     geneInsertionDeletionProbability: number;
     /** steps for the radiation a pulse adds to fall to half; older files have none (see RADIATION_HALF_LIFE_DEFAULT) */
     radiationHalfLife?: number;
+    /** chance that a child has the weight of one gene moved a small step; older files have none (0) */
+    weightDriftProbability?: number;
+    /** the largest step of a weight drift, in weight units (-4..4); older files have none (0.25) */
+    weightDriftStep?: number;
+    /** a child that differs from the reference genome of its parent's species only in weights, each
+     *  by less than this, keeps the species; 0 (older files) makes any change a new species */
+    speciesWeightThreshold?: number;
     enabledSensors: SensorName[];
     enabledActions: ActionName[];
     metabolismEnabled: boolean;

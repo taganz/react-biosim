@@ -6,7 +6,7 @@ The log (*Simulation → Log*) saves tables of species and creatures, one row pe
 
 A **species** is a lineage: a genome together with the species it came from ([speciesId.ts](../../simulation/creature/speciesId.ts)).
 
-- A creature born with exactly the genome of its parent keeps the species of its parent.
+- A creature born with exactly the genome of its parent keeps the species of its parent. With a **Species weight threshold** above 0, so does a creature whose weights differ from the reference genome of the species by less than the threshold (see [Species and weight drift](../model/brain.md#species-and-weight-drift)); the genome of a species row is that reference genome.
 - A creature born with another genome (a mutation, or the Stamina gene added to an older genome) starts a new species. Its `speciesId` is a 64-bit hash of its genes and the `speciesId` of its parent's species, written as 16 hexadecimal digits, and its `speciesParentId` is the species of its parent.
 - A creature without a parent (a random or fixed genome, generation 1, **Save generation** files) starts a root species: the hash of its genes alone, with an empty `speciesParentId`.
 
@@ -59,7 +59,7 @@ A species gets a row in every recording of every generation in which it lived, *
 | `firstGen` | Generation in which it appeared. Only approximate for species loaded from files saved before species ids existed. |
 | `genus` | `plant`, `animal_small_still`, `animal_small_mobile`, `animal_large_still`, `animal_large_mobile` or `unknown` (see [Creatures → Genus and trophic level](../model/creatures.md#genus-and-trophic-level)). Logs written before format 5 have `attack_plant` for every animal |
 | `trophicLevel` | `plant`, `animal_small`, `animal_large` or `unknown` |
-| `genomeColor` | Colour code of the genome, as shown in the Population tab. Not unique. |
+| `genomeColor` | Colour code of the genome, as shown in the Population tab (for a species with weight drift, of its reference genome). Not unique. |
 | `genomeSize` | Number of genes |
 | `usedSensors`, `usedActions` | Sensors and actions its network uses, separated by `\|` |
 | `alive` | Creatures alive at that moment |
@@ -133,7 +133,7 @@ The water caps the biomass: a creature's mass is water taken from the cells (pho
 Columns `kind;name;value;text`. Numbers and true/false values go to `value`; text goes to `text`, with `value` 0.
 
 1. `LOG` rows: `formatVersion` (1), `startGen` and `startStep` of the log, `scope` (`all` or `marked`) and the `LOG_*` options.
-2. `SETTING` rows, the values of the Scenario and Simulation tabs: `simCode`, `phenotypeColorMode`, `metabolismEnabled`, `size`, `initialPopulation`, `stepsPerGen`, `seed` (`random` when it is not fixed), `runSeed` (the seed this run uses), `simulationType`, `maxAge`, `populationStrategy` (in continuous runs it only creates generation 1), `selectionMethod` (`none` in continuous runs, which have no selection), `initialGenomeSize`, `maxGenomeSize`, `maxNumberNeurons`, `mutationMode`, `mutationProbability`, `geneInsertionDeletionProbability`, `deletionRatio`, one `sensor.<name>` and `action.<name>` row per sensor and action ([table order](sensors-and-actions.md), 1 enabled, 0 not), and the six water settings.
+2. `SETTING` rows, the values of the Scenario and Simulation tabs: `simCode`, `phenotypeColorMode`, `metabolismEnabled`, `size`, `initialPopulation`, `stepsPerGen`, `seed` (`random` when it is not fixed), `runSeed` (the seed this run uses), `simulationType`, `maxAge`, `populationStrategy` (in continuous runs it only creates generation 1), `selectionMethod` (`none` in continuous runs, which have no selection), `initialGenomeSize`, `maxGenomeSize`, `maxNumberNeurons`, `mutationMode`, `mutationProbability`, `geneInsertionDeletionProbability`, `deletionRatio`, `radiationHalfLife`, `weightDriftProbability`, `weightDriftStep`, `speciesWeightThreshold`, one `sensor.<name>` and `action.<name>` row per sensor and action ([table order](sensors-and-actions.md), 1 enabled, 0 not), and the six water settings.
 3. `CONSTANT` rows: the upper case values of `worldControllerData` (`MASS_*`, `REPRODUCTION_*`, `MOVE_*`, `ATTACK_*`…) and everything in `constants`. Nested values get a path, such as `colors.obstacle`.
 4. `EVENT` rows: what the user did to the running world by hand, so a log tells that the run was not left alone. Each creature [placed on the world](../user/lab.md#placing-creatures-on-the-world) adds a row `placeCreature.<n>`, numbered from 1 in each run, with the generation in `value` and in `text` the step, the name of the species, the cell, the id and species of the new creature and, if it replaced one, the id and species of that creature. A recording gets the rows of the placements made while it records; a snapshot gets every placement of the run. A restart or a loaded file starts the numbering again.
 

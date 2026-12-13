@@ -85,10 +85,11 @@ When a child is created from a parent, `Genome.clone()` copies the genes and may
 2. **Insertion or deletion**, with probability **Insertion/Deletion probability**:
    - with probability `deletionRatio` (0.5 by default), one random gene is removed, as long as at least one gene remains;
    - otherwise, one random gene is added at the end, as long as the genome is shorter than **Max genome size**.
+3. **Weight drift**, with probability **Weight drift probability** (0 by default): the weight of one random gene, not a trait gene, moves by a random amount between −**Weight drift step** and +**Weight drift step**, kept within −4..4. The connection (source and sink) does not change, so the network keeps its wiring and only the strength of one connection changes.
 
-So each child has at most one point mutation and one insertion or deletion. Generation-1 creatures are not mutated.
+Point mutation and weight drift come first, in that order, then the insertion or deletion. So each child has at most one point mutation, one weight drift and one insertion or deletion. Generation-1 creatures are not mutated. With a weight drift probability of 0 no random number is drawn for it, so seeded runs repeat as before.
 
-Both probabilities are multiplied by the **radiation** of the parent's cell when the child is born (capped at 1; a child without a parent uses its own cell). On a map without radiation areas and before any pulse the radiation is 1 everywhere, so the probabilities are the ones set in the Scenario tab. See [Radiation](world.md#radiation).
+All three probabilities are multiplied by the **radiation** of the parent's cell when the child is born (capped at 1; a child without a parent uses its own cell). On a map without radiation areas and before any pulse the radiation is 1 everywhere, so the probabilities are the ones set in the Scenario tab. See [Radiation](world.md#radiation).
 
 With the Stamina action enabled, the Stamina gene follows its own rules: a point mutation only moves its weight a small step, deletions never remove it, and no other gene can become one (see [Stamina](../reference/sensors-and-actions.md#stamina)). The BirthMass gene, with the BirthMass action, follows the same rules (see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
 
@@ -97,3 +98,15 @@ What the mutation modes mean in practice:
 - `wholeGene` makes big jumps: the connection can change source, target and weight all at once.
 - `singleBit` usually makes small changes, but one flipped bit in a type or id field rewires the connection entirely.
 - `singleHexDigit` falls in between.
+- Weight drift only makes small changes, and adds up over generations. Combined with insertions and deletions it separates two kinds of change: whole connections that appear or disappear, and connections that slowly grow stronger or weaker.
+
+### Species and weight drift
+
+A species is a lineage ([speciesId.ts](../../simulation/creature/speciesId.ts)). Each species has a **reference genome**: the genes of the creature that started it (`Creature.speciesGenes`). A child stays in its parent's species when:
+
+- its genes are the same as its parent's, or
+- **Species weight threshold** is above 0 and the child differs from the reference genome of the species only in weights, each by less than the threshold. It must have the same genes in the same order with the same connections, and its trait genes must be equal.
+
+Otherwise it starts a new species, whose reference genome is the child's genes. The distance is measured from the reference genome, not from the parent, so slow drift adds up: after enough small steps a weight is more than the threshold away and the lineage becomes a new species. With a threshold of 0 (the default) any change of the genes is a new species, as before.
+
+With a threshold above 0 the members of a species may have slightly different weights. The Population tab shows the reference genome of the species (its network, its genome and the *What drives each action* table), and so do the species rows of the log; the selected creature shows its own. The colour of a creature comes from the reference genome of its species, so all the creatures of a species have the same colour on the world and in the log (`genomeColor`), whatever their weights. Saved files keep each creature's own genes when they differ from those of its species (see [Serialization](../development/serialization.md)).

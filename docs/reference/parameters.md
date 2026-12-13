@@ -84,8 +84,13 @@ Every time a child is created from a parent, its genome is copied and may mutate
 | Insertion/Deletion probability (0 - 1) | `worldGenerationsData.geneInsertionDeletionProbability` | 0–1 | 0.015 | Chance that a child gains or loses one gene. |
 | — | `worldGenerationsData.deletionRatio` | 0–1 | 0.5 | Not in the UI. Share of insertion/deletion events that are deletions. |
 | Radiation half-life (steps) | `worldGenerationsData.radiationHalfLife` | ≥ 1 | 100 | Steps for the radiation a pulse adds to fall to half. Files without it use 100. See [Radiation](../model/world.md#radiation). |
+| Weight drift probability (0 - 1) | `worldGenerationsData.weightDriftProbability` | 0–1 | 0 | Chance that a child has the weight of one gene moved a small random step, without changing its connection. Trait genes do not drift. Files without it use 0. See [Mutation](../model/brain.md#mutation). |
+| Weight drift step (0 - 8) | `worldGenerationsData.weightDriftStep` | 0–8 | 0.25 | Largest change of a weight drift, uniform between −step and +step. Weights go from −4 to 4. Files without it use 0.25. |
+| Species weight threshold (0 = any change) | `worldGenerationsData.speciesWeightThreshold` | 0–8 | 0 | A child that differs from the genome of its parent's species only in weights, each by less than this, keeps the species. 0: any change of the genes starts a new species, as before. Files without it use 0. See [Species and weight drift](../model/brain.md#species-and-weight-drift). |
 
-The two probabilities are multiplied by the radiation of the parent's cell, which is 1 on maps without radiation areas and pulses.
+The mutation, insertion/deletion and weight drift probabilities are multiplied by the radiation of the parent's cell, which is 1 on maps without radiation areas and pulses.
+
+To have large changes (genes that appear or disappear) together with gradual ones, raise **Insertion/Deletion probability** and **Max genome size** for the first, and **Weight drift probability** for the second, with a small step. Set **Mutation probability** to 0 if connections should never be rewired, and a **Species weight threshold** above 0 to keep the drifted children in their species.
 
 ### Sensors and actions
 

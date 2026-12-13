@@ -5,7 +5,7 @@ import { worldControllerAtom, selectedSpeciesAtom, selectedCreatureAtom, selecte
 import { useEffect, useMemo, useState } from "react";
 import { WorldEvents } from "@/simulation/events/WorldEvents";
 import classNames from "classnames";
-import { Species } from "../../../../simulation/creature/Species";
+import { Species, speciesGenome } from "../../../../simulation/creature/Species";
 import SelectedSpecies from "./SelectedSpecies";
 import SpeciesButton from "./SpeciesButton";
 import PopulationSummary from "./PopulationSummary";
@@ -65,7 +65,7 @@ export default function PopulationPanel() {
       // a species is a lineage: two species can have the same genome
       let species: Species | undefined = creatureMap.get(creature.speciesId);
       if (!species) {
-        species = new Species(creature.brain.genome.clone(), [], creature.speciesId, creature.speciesParentId);
+        species = new Species(speciesGenome(creature).clone(), [], creature.speciesId, creature.speciesParentId);
         creatureMap.set(creature.speciesId, species);
       }
 

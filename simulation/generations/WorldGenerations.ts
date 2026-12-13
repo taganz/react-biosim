@@ -16,7 +16,7 @@ import { random } from "@/simulation/helpers/random";
 import worldGenerationsData from "./WorldGenerationsData";
 import WorldController from "../world/WorldController";
 import SpeciesRegistry from "./SpeciesRegistry";
-import { speciesOfChild } from "../creature/speciesId";
+import { sameGenes, speciesOfChild } from "../creature/speciesId";
 import {PhenoTypeColorMode} from "@/simulation/creature/PhenoTypeColorMode";
 import WorldGenerationsData from "./WorldGenerationsData";
 import { SensorName } from "../creature/brain/CreatureSensors";
@@ -27,6 +27,9 @@ import { addAnimalOldAgeDeath, computeAnimalGenomeStats, AnimalGenomeStats, Anim
 import { planPlacement, positionInArea, spawnAreas } from "./population/spawnZones";
 import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
 import { addFixedCreatures, fixedTotal } from "./population/fixedSpecies";
+import {
+  shiftGeneWeight, SPECIES_WEIGHT_THRESHOLD_DEFAULT, WEIGHT_DRIFT_PROBABILITY_DEFAULT, WEIGHT_DRIFT_STEP_DEFAULT,
+} from "../creature/brain/geneWeight";
 
 
 // doesn't know currentStep nor currentGeneration, uses worldController
@@ -66,6 +69,11 @@ export default class WorldGenerations {
   geneInsertionDeletionProbability: number = 0;
   /** steps for the radiation a pulse adds to fall to half */
   radiationHalfLife: number = RADIATION_HALF_LIFE_DEFAULT;
+  /** chance that a child has the weight of one gene moved, and the largest step */
+  weightDriftProbability: number = WEIGHT_DRIFT_PROBABILITY_DEFAULT;
+  weightDriftStep: number = WEIGHT_DRIFT_STEP_DEFAULT;
+  /** below this change in every weight a child keeps its parent's species (see speciesOfChild) */
+  speciesWeightThreshold: number = SPECIES_WEIGHT_THRESHOLD_DEFAULT;
   sensors: CreatureSensors;
   enabledSensors: SensorName[];
   enabledActions: ActionName[];
@@ -127,6 +135,9 @@ export default class WorldGenerations {
     this.deletionRatio = worldGenerationsData.deletionRatio;
     this.geneInsertionDeletionProbability = worldGenerationsData.geneInsertionDeletionProbability;
     this.radiationHalfLife = worldGenerationsData.radiationHalfLife ?? RADIATION_HALF_LIFE_DEFAULT;
+    this.weightDriftProbability = worldGenerationsData.weightDriftProbability ?? WEIGHT_DRIFT_PROBABILITY_DEFAULT;
+    this.weightDriftStep = worldGenerationsData.weightDriftStep ?? WEIGHT_DRIFT_STEP_DEFAULT;
+    this.speciesWeightThreshold = worldGenerationsData.speciesWeightThreshold ?? SPECIES_WEIGHT_THRESHOLD_DEFAULT;
     this.sensors = new CreatureSensors();
     this.actions = new CreatureActions (worldController.simData.worldControllerData.ACTION_ATTACK_OFFSET);
     this.sensors.loadFromList(worldGenerationsData.enabledSensors);
@@ -245,9 +256,7 @@ export default class WorldGenerations {
       mutateTraitGene: (gene: Gene) => {
         const trait = traitOf(gene);
         const weightStep = trait === ids.Stamina ? staminaStep : trait === ids.BirthMass ? birthMassStep : detectRadiusStep;
-        const weight = (gene & 65535) / 8192 - 4;
-        const newWeight = Math.min(4 - 1 / 8192, Math.max(-4, weight + (random() * 2 - 1) * weightStep));
-        return (gene & ~65535) | Math.round((newWeight + 4) * 8192);
+        return shiftGeneWeight(gene, (random() * 2 - 1) * weightStep);
       },
     };
   }
@@ -316,7 +325,8 @@ export default class WorldGenerations {
         Math.min(1, this.mutationProbability * radiation),
         Math.min(1, this.geneInsertionDeletionProbability * radiation),
         this.deletionRatio,
-        traitRules
+        traitRules,
+        { probability: Math.min(1, this.weightDriftProbability * radiation), step: this.weightDriftStep }
       )
     }
     else if (!genome && traitRules) {
@@ -336,11 +346,15 @@ export default class WorldGenerations {
       creature.spawnZone = parent.spawnZone;
       creature.mutates = parent.mutates;
       parent.childrenCount++;
-      const lineage = speciesOfChild(creature.brain.genome.genes, parent);
+      const genes = creature.brain.genome.genes;
+      const lineage = speciesOfChild(genes, parent,
+        { threshold: this.speciesWeightThreshold, isTraitGene: traitRules?.isTraitGene });
       creature.speciesId = lineage.speciesId;
       creature.speciesParentId = lineage.speciesParentId;
-      // a new species means the genes changed: a mutation (or an insertion or deletion)
-      if (this.isContinuous && creature.speciesId !== parent.speciesId) this.recordMutationBirth(position);
+      // the same species keeps its reference genome; a new one starts with the child's genes
+      creature.speciesGenes = lineage.speciesId === parent.speciesId ? parent.speciesGenes : genes;
+      // the genes changed: a mutation, a weight drift, an insertion or a deletion
+      if (this.isContinuous && !sameGenes(genes, parent.brain.genome.genes)) this.recordMutationBirth(position);
     }
     this.grid.addCreature(creature);
     this.currentCreatures.push(creature);
@@ -392,8 +406,9 @@ export default class WorldGenerations {
 
   // genes: the genome to give it instead of the source's one (a hot change translates them).
   // It keeps the species of the source, also with translated genes. firstGen: the generation
-  // its species appeared in, when known
-  public restoreCreature(source: Creature, genes?: Gene[], firstGen?: number) : Creature | null {
+  // its species appeared in, when known. speciesGenes: the reference genome of its species, when it
+  // is not its own genome (translated like genes)
+  public restoreCreature(source: Creature, genes?: Gene[], firstGen?: number, speciesGenes?: readonly Gene[]) : Creature | null {
     const [x, y] = source.position;
     if (!this.grid.isTileInsideWorld(x, y) || !this.grid.isTileEmpty(x, y)) {
       return null;
@@ -406,6 +421,8 @@ export default class WorldGenerations {
     creature.parentBirthGen = source.parentBirthGen;
     creature.speciesId = source.speciesId;
     creature.speciesParentId = source.speciesParentId;
+    creature.speciesGenes = speciesGenes
+      ?? (sameGenes(source.speciesGenes, source.brain.genome.genes) ? creature.brain.genome.genes : source.speciesGenes);
     creature.mutates = source.mutates;
     creature.thinkCount = source.thinkCount;
     creature.childrenCount = source.childrenCount;

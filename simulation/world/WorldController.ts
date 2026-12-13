@@ -1,4 +1,5 @@
 import { WorldEvents } from "../events/WorldEvents";
+import { sameGenes } from "../creature/speciesId";
 import { GenerationRegistry } from "./stats/GenerationRegistry";
 import {Grid} from "./grid/Grid"
 import WorldObject from "./objects/WorldObject";
@@ -285,8 +286,17 @@ export default class WorldController {
     }
     // creatures are rebuilt so they use the new grid and settings;
     // the ones now outside the world or on an occupied cell are dropped
+    // the reference genome of a species is translated once and shared by its creatures
+    const speciesGenes = new Map<readonly number[], number[]>();
     for (const creature of sourceCreatures) {
-      this.generations.restoreCreature(creature, translate(creature.brain.genome.genes), firstGens.get(creature.speciesId));
+      const genes = translate(creature.brain.genome.genes);
+      const sameAsOwn = sameGenes(creature.speciesGenes, creature.brain.genome.genes);
+      let reference = sameAsOwn ? undefined : speciesGenes.get(creature.speciesGenes);
+      if (!sameAsOwn && !reference) {
+        reference = translate([...creature.speciesGenes]);
+        speciesGenes.set(creature.speciesGenes, reference);
+      }
+      this.generations.restoreCreature(creature, genes, firstGens.get(creature.speciesId), reference);
     }
     if (speciesRegistry) speciesRegistry.endRestoring();
     else this.generations.speciesRegistry.endPlacing();

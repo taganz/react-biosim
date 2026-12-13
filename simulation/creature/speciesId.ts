@@ -1,9 +1,12 @@
+import { withinWeightThreshold } from "./brain/geneWeight";
+
 /**
  * Species of the log and the Population tab: a lineage, the genome together with the species it
  * came from. The same genome reached by mutation from two parent species is two species.
  *
- * A child with the genome of its parent keeps the parent's species; any other genome gets the id
- * computed here from its genes and the parent's species (null for creatures without a parent).
+ * A child with the genome of its parent keeps the parent's species, and so does a child whose
+ * weights moved less than the Species weight threshold (see speciesOfChild); any other genome gets
+ * the id computed here from its genes and the parent's species (null for creatures without a parent).
  * The id is a 64-bit hash written as 16 hexadecimal digits. It draws no random numbers.
  */
 export function computeSpeciesId(genes: readonly number[], parentSpeciesId: string | null): string {
@@ -35,13 +38,30 @@ export interface SpeciesLineage {
   speciesParentId: string | null;
 }
 
-/** the species of a new creature with these genes and this parent (see computeSpeciesId) */
+/**
+ * How close a child must be to keep its parent's species without the same genes: it may differ
+ * from the reference genome of that species only in weights, each by less than threshold, and
+ * never in a trait gene (isTraitGene). A threshold of 0 keeps the species only with the same genes.
+ */
+export interface SpeciesWeightRule {
+  threshold: number;
+  isTraitGene?: (gene: number) => boolean;
+}
+
+/**
+ * The species of a new creature with these genes and this parent (see computeSpeciesId). The
+ * parent's speciesGenes are the reference genome of its species: the genes of the creature that
+ * started it. With a weight rule, a child close enough to them keeps the parent's species.
+ */
 export function speciesOfChild(
   genes: readonly number[],
-  parent: (SpeciesLineage & { brain: { genome: { genes: readonly number[] } } }) | undefined
+  parent: (SpeciesLineage & { brain: { genome: { genes: readonly number[] } }; speciesGenes?: readonly number[] }) | undefined,
+  weightRule?: SpeciesWeightRule
 ): SpeciesLineage {
   if (!parent) return { speciesId: computeSpeciesId(genes, null), speciesParentId: null };
-  if (sameGenes(genes, parent.brain.genome.genes)) {
+  if (sameGenes(genes, parent.brain.genome.genes)
+      || (weightRule && withinWeightThreshold(genes, parent.speciesGenes ?? parent.brain.genome.genes,
+        weightRule.threshold, weightRule.isTraitGene))) {
     return { speciesId: parent.speciesId, speciesParentId: parent.speciesParentId };
   }
   return { speciesId: computeSpeciesId(genes, parent.speciesId), speciesParentId: parent.speciesId };

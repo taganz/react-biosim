@@ -12,6 +12,13 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.4.0
+
+- **Weight drift.** A new kind of mutation moves the weight of one gene a small random step without changing its connection (Scenario tab, *Mutations*: **Weight drift probability** and **Weight drift step**). Trait genes do not drift. Together with insertions and deletions, a scenario can have genes that appear or disappear and weights that change gradually. The probability is multiplied by the radiation like the others. It is 0 in files without it, so they behave as before, and with 0 seeded runs repeat as before.
+- **Species weight threshold.** Each species keeps a reference genome, the genes of the creature that started it. With a threshold above 0, a child that differs from it only in weights, each by less than the threshold, keeps its parent's species; once the drift adds up past the threshold the lineage becomes a new species. 0, the value of files without it, keeps the old rule: any change is a new species. The Population tab and the species rows of the log show the reference genome, and the colour of every creature comes from it, so a species keeps one colour.
+- **Saved files** keep the genes of a creature that differs from the genes of its species (`genes` in the creature). The `genes` of a species are its reference genome.
+- The log's `SETTING` rows add `weightDriftProbability`, `weightDriftStep` and `speciesWeightThreshold`.
+
 ## 0.3.0
 
 - **Species that do not mutate.** A species marked for generation 1 in the Lab has a **Mutates** box, ticked by default. Unticked (`mutates: false` in `POPULATION_DEFAULT_SPECIES`), its creatures of generation 1 and all their descendants are exact copies of their parent, in later generations, in children born during a generation with the Reproduction action, and in continuous runs, whatever the mutation probabilities and the radiation. The mark is inherited and saved with each creature (`mutates: false`). Species without the mark mutate as before.

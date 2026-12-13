@@ -1,6 +1,7 @@
 import type Creature from "../creature/Creature";
 import type Genome from "../creature/brain/Genome";
 import type { Genus } from "../creature/CreatureGenus";
+import { speciesGenome } from "../creature/Species";
 
 /** What the engine knows of a species during the current generation (see speciesId.ts) */
 export interface SpeciesRecord {
@@ -55,7 +56,7 @@ export default class SpeciesRegistry {
       record = {
         id: creature.speciesId,
         parentId: creature.speciesParentId,
-        genome: creature.brain.genome,
+        genome: speciesGenome(creature),
         genus: creature.genus,
         firstGen,
         alive: 0, started: 0, born: 0, died: 0, peakAlive: 0,

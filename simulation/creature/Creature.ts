@@ -10,6 +10,7 @@ import CreatureAttack from "./CreatureAttack";
 import CreatureReproduction from "./CreaturerReproduction";
 import CreatureBrain from "./brain/CreatureBrain";
 import { speciesOfChild } from "./speciesId";
+import { speciesGenome } from "./Species";
 import {Direction, Direction4} from '@/simulation/world/direction';
 import CreaturePhenothype from "./CreaturePhenothype";
 import CreatureGenus from "./CreatureGenus";
@@ -102,6 +103,9 @@ export default class Creature {
   // the lineage (see speciesId.ts): its species and the species that species came from
   speciesId : string;
   speciesParentId : string | null;
+  /** the reference genome of its species: the genes of the creature that started it. With a
+   *  Species weight threshold above 0 its own genes may differ from them in some weights */
+  speciesGenes : readonly number[];
   //_worldWater : WorldWater;
 
   /** prey killed, plants and animals */
@@ -162,6 +166,7 @@ export default class Creature {
     const lineage = speciesOfChild(this.brain.genome.genes, undefined);
     this.speciesId = lineage.speciesId;
     this.speciesParentId = lineage.speciesParentId;
+    this.speciesGenes = this.brain.genome.genes;
   }
 
   get genus(): Genus {
@@ -181,17 +186,21 @@ export default class Creature {
 
   // the genome and the genus do not change after birth, the colour mode can, and the species
   // is set after the constructor: the colour is computed again only when the mode or the
-  // species changes (the canvas asks for it on every redraw)
+  // species changes (the canvas asks for it on every redraw). It comes from the reference
+  // genome of the species, so all its creatures have the same colour, also with weight drift
   private _color: string | null = null;
   private _colorMode: PhenoTypeColorMode | null = null;
   private _colorSpecies: string | null = null;
+  private _colorSpeciesGenes: readonly number[] | null = null;
 
   getColor(): string {
     const mode = this.generations.phenotypeColorMode;
-    if (this._color === null || this._colorMode !== mode || this._colorSpecies !== this.speciesId) {
-      this._color = CreaturePhenothype.getColor(mode, this._genus, this.brain, this.speciesId);
+    if (this._color === null || this._colorMode !== mode || this._colorSpecies !== this.speciesId
+        || this._colorSpeciesGenes !== this.speciesGenes) {
+      this._color = CreaturePhenothype.getColor(mode, this._genus, speciesGenome(this), this.speciesId);
       this._colorMode = mode;
       this._colorSpecies = this.speciesId;
+      this._colorSpeciesGenes = this.speciesGenes;
     }
     return this._color;
   }
@@ -451,9 +460,9 @@ export default class Creature {
     this._mass.setMassAtBirth(mass);
   }
   
-  /** colour code of the genome (not unique: see speciesId) */
+  /** colour code of the reference genome of its species (not unique: see speciesId) */
   get genomeColorCode(): string {
-    return this.brain.genome.getHexColor();
+    return speciesGenome(this).getHexColor();
   }
   
 //TODO wanted water depends on actionInputValue

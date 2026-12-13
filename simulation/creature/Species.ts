@@ -1,6 +1,12 @@
-import Creature from "@/simulation/creature/Creature";
+import type Creature from "@/simulation/creature/Creature";
 import Genome from "@/simulation/creature/brain/Genome";
 import { computeSpeciesId } from "./speciesId";
+
+/** the reference genome of a creature's species (see Creature.speciesGenes): its own genome when it has the same genes */
+export function speciesGenome(creature: Creature): Genome {
+  const genome = creature.brain.genome;
+  return creature.speciesGenes === genome.genes ? genome : new Genome([...creature.speciesGenes]);
+}
 
 /** A species (a lineage, see speciesId.ts) and some of its creatures */
 export class Species {
@@ -19,7 +25,7 @@ export class Species {
 
   /** the species of a creature, with it as its only known creature */
   static of(creature: Creature): Species {
-    return new Species(creature.brain.genome.clone(), [creature], creature.speciesId, creature.speciesParentId);
+    return new Species(speciesGenome(creature).clone(), [creature], creature.speciesId, creature.speciesParentId);
   }
 
   // same colour as the creatures on the world, so it follows the phenotype mode

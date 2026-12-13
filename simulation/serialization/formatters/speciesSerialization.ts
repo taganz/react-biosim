@@ -4,6 +4,7 @@ import Creature from "@/simulation/creature/Creature";
 import Genome from "@/simulation/creature/brain/Genome";
 import { Species } from '@/simulation/creature/Species';
 import SavedCreature from '../data/SavedCreature';
+import { sameGenes } from '@/simulation/creature/speciesId';
 
 export default function serializeSpecies(worldController: WorldController) : SavedSpecies[] {
     
@@ -21,7 +22,8 @@ export default function serializeSpecies(worldController: WorldController) : Sav
       if (!species) {
         const firstGen = worldController.generations.speciesRegistry.firstGenOf(creature.speciesId);
         species = {
-          genes: creature.brain.genome.genes,
+          // the reference genome of the species, which its creatures may differ from in some weights
+          genes: [...creature.speciesGenes],
           creatures: [],
           id: creature.speciesId,
           parentId: creature.speciesParentId,
@@ -43,6 +45,7 @@ export default function serializeSpecies(worldController: WorldController) : Sav
           : {}),
         ...(creature.fixedCopy ? { fixedCopy: true as const } : {}),
         ...(creature.mutates ? {} : { mutates: false as const }),
+        ...(sameGenes(creature.brain.genome.genes, species.genes) ? {} : { genes: [...creature.brain.genome.genes] }),
       });
     }
   
@@ -82,9 +85,10 @@ export default function serializeSpecies(worldController: WorldController) : Sav
       // Deserialize each SavedCreature into a Creature
       const species = new Species(genome, [], savedSpecies.id, savedSpecies.parentId ?? null, savedSpecies.firstGen);
       species.creatures = savedSpecies.creatures.map(creature => {
-        const deserialized = deserializeCreature(worldController, genome, creature);
+        const deserialized = deserializeCreature(worldController, creature.genes ? new Genome([...creature.genes]) : genome, creature);
         deserialized.speciesId = species.id;
         deserialized.speciesParentId = species.parentId;
+        deserialized.speciesGenes = genome.genes;
         return deserialized;
       });
       return species;

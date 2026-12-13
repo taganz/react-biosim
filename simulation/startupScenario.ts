@@ -29,6 +29,9 @@ const startupScenarioWorldGenerationsData : WorldGenerationsData = {
     deletionRatio: 0.5,
     geneInsertionDeletionProbability: 0.015,
     radiationHalfLife: 100,
+    weightDriftProbability: 0,
+    weightDriftStep: 0.25,
+    speciesWeightThreshold: 0,
     enabledSensors: [
             "HorizontalPosition",
             "VerticalPosition",

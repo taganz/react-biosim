@@ -38,6 +38,9 @@ import Generation1Summary from "./Generation1Summary";
 import { draftKeepingBrains } from "@/simulation/creature/importSpecies";
 import { SimulationData } from "@/simulation/SimulationData";
 import { RADIATION_HALF_LIFE_DEFAULT } from "@/simulation/radiation/radiationDefaults";
+import {
+  SPECIES_WEIGHT_THRESHOLD_DEFAULT, WEIGHT_DRIFT_PROBABILITY_DEFAULT, WEIGHT_DRIFT_STEP_DEFAULT,
+} from "@/simulation/creature/brain/geneWeight";
 
 // the reference of every sensor and action, on GitHub
 const SENSORS_AND_ACTIONS_DOC = "https://github.com/taganz/react-biosim/blob/main/docs/reference/sensors-and-actions.md";
@@ -491,6 +494,30 @@ export default function ScenarioSettings() {
             onChange={(value) => setGenerationsValue("radiationHalfLife", Math.max(1, value))}
             step={10}
             min={1}
+          />
+          <NumberInput
+            label="Weight drift probability (0 - 1)"
+            value={worldGenerationsData.weightDriftProbability ?? WEIGHT_DRIFT_PROBABILITY_DEFAULT}
+            onChange={(value) => setGenerationsValue("weightDriftProbability", Math.min(1, Math.max(0, value)))}
+            step={0.01}
+            min={0}
+            max={1}
+          />
+          <NumberInput
+            label="Weight drift step (0 - 8)"
+            value={worldGenerationsData.weightDriftStep ?? WEIGHT_DRIFT_STEP_DEFAULT}
+            onChange={(value) => setGenerationsValue("weightDriftStep", Math.min(8, Math.max(0, value)))}
+            step={0.05}
+            min={0}
+            max={8}
+          />
+          <NumberInput
+            label="Species weight threshold (0 = any change)"
+            value={worldGenerationsData.speciesWeightThreshold ?? SPECIES_WEIGHT_THRESHOLD_DEFAULT}
+            onChange={(value) => setGenerationsValue("speciesWeightThreshold", Math.min(8, Math.max(0, value)))}
+            step={0.1}
+            min={0}
+            max={8}
           />
         </div>
       </ScenarioSection>

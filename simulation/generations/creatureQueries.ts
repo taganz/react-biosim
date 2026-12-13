@@ -100,7 +100,7 @@ export type AnimalGenomeStats = {
 
 function animalSpeciesRef(creature: Creature): AnimalSpeciesRef {
   return {
-    code: creature.brain.genome.getHexColor(),
+    code: creature.genomeColorCode,
     color: creature.getColor(),
     genomeSize: creature.brain.genome.genes.length,
   };

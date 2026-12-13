@@ -56,6 +56,9 @@ export default function setupParams(worldController: WorldController): SetupPara
     ["geneInsertionDeletionProbability", wg.geneInsertionDeletionProbability],
     ["deletionRatio", wg.deletionRatio],
     ["radiationHalfLife", worldController.generations.radiationHalfLife],
+    ["weightDriftProbability", worldController.generations.weightDriftProbability],
+    ["weightDriftStep", worldController.generations.weightDriftStep],
+    ["speciesWeightThreshold", worldController.generations.speciesWeightThreshold],
     // Sensors and actions, in the order of their tables
     ...Object.keys(worldController.generations.sensors.data).map(
       (name): [string, Leaf] => [`sensor.${name}`, wg.enabledSensors.includes(name as never)]),

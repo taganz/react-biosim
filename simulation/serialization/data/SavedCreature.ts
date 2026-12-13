@@ -18,4 +18,7 @@ export default interface SavedCreature {
   fixedCopy?: true
   /** false for a creature that does not mutate (Creature.mutates); missing for any other creature */
   mutates?: false
+  /** its own genes, when they are not the genes of its species (weight drift below the Species
+   *  weight threshold); missing for any other creature */
+  genes?: number[]
 }

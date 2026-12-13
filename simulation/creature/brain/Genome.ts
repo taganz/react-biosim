@@ -12,6 +12,7 @@ import { ConnectionType } from "./Connection";
 import { NeuronType } from "./Neuron";
 import WorldGenerations from "@/simulation/generations/WorldGenerations";
 import { decodeGene } from "./buildNetwork";
+import { shiftGeneWeight } from "./geneWeight";
 
 const logMutations = false;
 const logBeforeAndAfter = false;
@@ -63,6 +64,13 @@ export type TraitGeneRules = {
   mutateTraitGene: (gene: Gene) => Gene;
 };
 
+// Weight drift: with this probability a child has the weight of one of its genes moved a random
+// step of at most step (uniform), without changing the connection
+export type WeightDrift = {
+  probability: number;
+  step: number;
+};
+
 export default class Genome {
   genes: Gene[];
 
@@ -77,7 +85,8 @@ export default class Genome {
     mutationProbability: number = 0,
     geneInsertionDeletionProbability: number = 0,
     deletionRate: number = 0,
-    traitRules?: TraitGeneRules
+    traitRules?: TraitGeneRules,
+    weightDrift?: WeightDrift
   ): Genome {
     const newGenes = this.genes.slice();
 
@@ -165,6 +174,19 @@ export default class Genome {
         if (traitRules && !traitRules.isTraitGene(originalGene)
             && traitRules.isTraitGene(newGenes[geneIndex])) {
           newGenes[geneIndex] = originalGene;
+        }
+      }
+
+      // Weight drift: the weight of one gene, not a trait gene, moves a random step. Without it no
+      // random number is drawn, so seeded runs repeat as before
+      if (weightDrift && weightDrift.probability > 0 && random() < weightDrift.probability) {
+        const candidates: number[] = [];
+        for (let i = 0; i < newGenes.length; i++) {
+          if (!traitRules?.isTraitGene(newGenes[i])) candidates.push(i);
+        }
+        if (candidates.length > 0) {
+          const geneIndex = candidates[Math.floor(random() * candidates.length)];
+          newGenes[geneIndex] = shiftGeneWeight(newGenes[geneIndex], (random() * 2 - 1) * weightDrift.step);
         }
       }
 

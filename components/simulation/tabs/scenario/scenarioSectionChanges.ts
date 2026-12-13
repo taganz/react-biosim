@@ -45,7 +45,8 @@ export function getChangedSections(draft: SimulationData, applied: SimulationDat
     !same(generation1(draft), generation1(applied))
   ) changed.add("generations");
   if (genChanged("initialGenomeSize", "maxGenomeSize", "maxNumberNeurons")) changed.add("networks");
-  if (genChanged("mutationMode", "mutationProbability", "geneInsertionDeletionProbability", "radiationHalfLife")) changed.add("mutations");
+  if (genChanged("mutationMode", "mutationProbability", "geneInsertionDeletionProbability", "radiationHalfLife",
+    "weightDriftProbability", "weightDriftStep", "speciesWeightThreshold")) changed.add("mutations");
   if (genChanged("enabledSensors")) changed.add("sensors");
   if (genChanged("enabledActions")) changed.add("actions");
 
