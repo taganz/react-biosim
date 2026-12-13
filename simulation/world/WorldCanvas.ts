@@ -1,6 +1,7 @@
 import Creature from "../creature/Creature";
 import {GridPosition} from "./grid/Grid"
 import WorldController from "./WorldController";
+import { drawZoneNumbers } from "../generations/population/spawnZones";
 
 
 export default class WorldCanvas {
@@ -101,6 +102,7 @@ export default class WorldCanvas {
       if (obj.areaType === 0 && !showReproductionAreas) continue;
       obj.draw(this.ctx, this.size, this.worldController.simData.constants?.colors);
     }
+    if (objectCount > 0) drawZoneNumbers(this.ctx, this.worldController.objects);
 
     // Draw generation #
     if (this.showGeneration) {

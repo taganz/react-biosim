@@ -4,6 +4,7 @@ import Creature from "../../creature/Creature";
 import AsexualZonePopulation from "./AsexualZonePopulation";
 import { countsByWeight, interleave } from "./shares";
 import { isGeneration1, scenarioSpecies } from "./fixedSpecies";
+import { speciesZone } from "./spawnZones";
 
 export { fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed } from "./fixedSpecies";
 
@@ -29,7 +30,8 @@ export function creaturesBySpecies(species: readonly { share?: unknown; generati
  * Like AsexualZonePopulation, but generation 1 is made of the genomes in
  * constants.POPULATION_DEFAULT_SPECIES marked for generation 1, in proportion to the share of each one
  * (1 if it has none). The species are spread evenly in creation order, so they mix in the spawn areas:
- * with equal shares the i-th creature gets species i mod n. They are copied without mutation.
+ * with equal shares the i-th creature gets species i mod n. They are copied without mutation. A species
+ * with a zone (its `zone`, a zone number of the map) is born in that spawn zone; the rest, in any.
  * Without any marked species, generation 1 has random genomes. The fixed copies (fixedSpecies.ts) are
  * added by WorldGenerations, as with every strategy: this one fills the rest.
  */
@@ -55,5 +57,13 @@ export default class DefaultSpeciesPopulation extends AsexualZonePopulation {
     }
     const entry = this.order[index] !== undefined ? species[this.order[index]] : marked[index % marked.length];
     return new Genome(entry.genome.slice());
+  }
+
+  protected firstGenerationZone(generations: WorldGenerations, index: number): number | null {
+    const species = scenarioSpecies(generations);
+    const marked = species.filter(isGeneration1);
+    if (marked.length === 0) return null;
+    const entry = this.order[index] !== undefined ? species[this.order[index]] : marked[index % marked.length];
+    return speciesZone(entry);
   }
 }

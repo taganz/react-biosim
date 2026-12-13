@@ -4,11 +4,11 @@ import {GridPosition} from "../../world/grid/Grid";
 import Genome from "../../creature/brain/Genome";
 import Creature from "../../creature/Creature";
 import PopulationStrategy from "./PopulationStrategy";
-import { countsByArea, positionInArea, spawnAreas, zoneOfCreature } from "./spawnZones";
+import { planPlacement, positionInArea, spawnAreas, zoneOfCreature } from "./spawnZones";
 
 /**
- * With spawn areas, generation 1 is split among them in proportion to their size, and each child is
- * placed in the spawn area of its parent's lineage. Without spawn areas it works like AsexualRandomPopulation.
+ * With spawn areas, generation 1 is split among them in proportion to their size (a creature with a
+ * zone, among the areas of its zone), and each child is placed in the spawn zone of its parent's lineage. Without spawn areas it works like AsexualRandomPopulation.
  */
 export default class AsexualZonePopulation implements PopulationStrategy {
   name = "AsexualZonePopulation";
@@ -16,6 +16,11 @@ export default class AsexualZonePopulation implements PopulationStrategy {
   /** The genome of the index-th creature of generation 1; undefined gives it a random one */
   protected firstGenerationGenome(_generations: WorldGenerations, _index: number): Genome | undefined {
     return undefined;
+  }
+
+  /** The spawn zone number of the index-th creature of generation 1; null for any zone */
+  protected firstGenerationZone(_generations: WorldGenerations, _index: number): number | null {
+    return null;
   }
 
   populate(generations: WorldGenerations, parents?: Creature[]): void {
@@ -36,15 +41,14 @@ export default class AsexualZonePopulation implements PopulationStrategy {
         }
         return;
       }
-      const counts = countsByArea(areas, generations.strategyPopulation);
-      let index = 0;
-      for (let zone = 0; zone < areas.length; zone++) {
-        for (let i = 0; i < counts[zone]; i++) {
-          const position = positionInArea(grid, areas[zone], counts[zone]);
-          const creature = generations.newCreature(position, true, this.firstGenerationGenome(generations, index++));
-          creature.spawnZone = zone;
-        }
-      }
+      const targets = [...new Array(generations.strategyPopulation)].map((_, i) => this.firstGenerationZone(generations, i));
+      const plan = planPlacement(areas, targets);
+      targets.forEach((_, i) => {
+        const area = plan.area[i];
+        const position = positionInArea(grid, areas[area], plan.counts[area]);
+        const creature = generations.newCreature(position, true, this.firstGenerationGenome(generations, i));
+        creature.spawnZone = plan.zone[i];
+      });
 
     } else if (parents) {
       const childParents = AsexualZonePopulation.parentOfEachChild(generations.strategyPopulation, parents);
@@ -62,12 +66,11 @@ export default class AsexualZonePopulation implements PopulationStrategy {
         return;
       }
 
-      const zones = childParents.map((parent) => zoneOfCreature(parent, areas, grid));
-      const childrenInZone = areas.map((_, zone) => zones.filter((z) => z === zone).length);
+      const plan = planPlacement(areas, childParents.map((parent) => zoneOfCreature(parent, areas, grid)));
       childParents.forEach((parent, i) => {
-        const zone = zones[i];
-        const child = generations.newCreature(positionInArea(grid, areas[zone], childrenInZone[zone]), false, parent.brain.genome, parent);
-        child.spawnZone = zone;
+        const area = plan.area[i];
+        const child = generations.newCreature(positionInArea(grid, areas[area], plan.counts[area]), false, parent.brain.genome, parent);
+        child.spawnZone = plan.zone[i];
       });
     }
   }

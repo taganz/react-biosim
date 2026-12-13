@@ -2,7 +2,7 @@ import WorldGenerations from "../WorldGenerations";
 import Genome from "../../creature/brain/Genome";
 import { GridPosition } from "../../world/grid/Grid";
 import { countsByWeight, interleave } from "./shares";
-import { countsByArea, positionInArea, spawnAreas } from "./spawnZones";
+import { countsByArea, planPlacement, positionInArea, spawnAreas, speciesZone } from "./spawnZones";
 
 /*
 The species of the scenario (constants.POPULATION_DEFAULT_SPECIES, marked in the Lab) have two marks:
@@ -11,11 +11,13 @@ The species of the scenario (constants.POPULATION_DEFAULT_SPECIES, marked in the
 - fixed (a percentage from 0 to 100, unmarked when missing): with any population strategy, every
   generation, the first one included, has that part of the population as copies of the species,
   without mutation. The strategy makes the rest (WorldGenerations.strategyPopulation).
+A species can also have a zone (a spawn zone number of the map): its creatures of generation 1 and
+its fixed copies are born in that zone. Without one, or with a number the map does not have, in any.
 The copies are marked (Creature.fixedCopy): they are left out of the survival rate and are never
 parents, since their species comes back every generation anyway.
 */
 
-export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown };
+export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown; zone?: unknown };
 
 /** whether the Default Species strategy starts generation 1 with the species */
 export const isGeneration1 = (species: { generation1?: unknown }) => species.generation1 !== false;
@@ -43,7 +45,7 @@ export function fixedCreaturesBySpecies(species: readonly { fixed?: unknown }[],
 }
 
 /** the species of the scenario */
-export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number }[] {
+export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number; zone?: number }[] {
   return generations.worldController.simData.constants.POPULATION_DEFAULT_SPECIES ?? [];
 }
 
@@ -54,7 +56,8 @@ export function fixedTotal(generations: WorldGenerations): number {
 
 /**
  * Adds the fixed copies of the generation: born like generation 1 (without mutation, a root species),
- * mixed in the order they are created and placed in the spawn areas by size, or at random without any.
+ * mixed in the order they are created and placed in the spawn areas by size (those of a species with a
+ * zone, in the areas of that zone), or at random without any.
  */
 export function addFixedCreatures(generations: WorldGenerations): void {
   const species = scenarioSpecies(generations);
@@ -62,29 +65,23 @@ export function addFixedCreatures(generations: WorldGenerations): void {
   if (order.length === 0) return;
   const grid = generations.grid;
   const areas = spawnAreas(grid);
-  const zoneCounts = countsByArea(areas, order.length);
-  // how many creatures each area must hold: its share of the whole generation
+  const plan = planPlacement(areas, order.map((index) => speciesZone(species[index])));
+  // how many creatures each area must hold: its share of the whole generation, or more when a zone gets more
   const zoneSizes = countsByArea(areas, generations.initialPopulation);
-  let zone = 0;
-  let placedInZone = 0;
-  for (const index of order) {
+  order.forEach((index, i) => {
     let position: GridPosition | null;
     if (areas.length > 0) {
-      while (placedInZone >= zoneCounts[zone]) {
-        zone++;
-        placedInZone = 0;
-      }
-      placedInZone++;
-      position = positionInArea(grid, areas[zone], zoneSizes[zone]);
+      const area = plan.area[i];
+      position = positionInArea(grid, areas[area], Math.max(zoneSizes[area], plan.counts[area]));
     } else {
       position = grid.getRandomAvailablePosition();
     }
     if (position == null) {
       console.warn("no position for a fixed creature");
-      continue;
+      return;
     }
     const creature = generations.newCreature(position, true, new Genome(species[index].genome.slice()));
     creature.fixedCopy = true;
-    if (areas.length > 0) creature.spawnZone = zone;
-  }
+    if (areas.length > 0) creature.spawnZone = plan.zone[i];
+  });
 }

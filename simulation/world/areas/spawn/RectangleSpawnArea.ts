@@ -7,14 +7,22 @@ export default class RectangleSpawnArea extends SpawnArea(
 
   name = "RectangleSpawnArea";
 
+  /**
+   * The number of its spawn zone (1 or more); areas with the same number are one zone. null (areas of
+   * files saved before the number) takes a number by drawing order, see spawnZoneNumbers()
+   */
+  zone: number | null;
+
   constructor(
     x: number,
     y: number,
     width: number,
     height: number,
-    relative: boolean = true
+    relative: boolean = true,
+    zone: number | null = null
   ) {
     super(x, y, width, height, relative);
+    this.zone = zone;
   }
 
   clone() {
@@ -23,7 +31,8 @@ export default class RectangleSpawnArea extends SpawnArea(
       this.y,
       this.width,
       this.height,
-      this.relative
+      this.relative,
+      this.zone
     );
   }
 }
