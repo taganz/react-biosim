@@ -12,6 +12,14 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.2.1
+
+No change to what genomes do.
+
+- **Numbered spawn zones.** Every spawn area has a zone number (`zone`, saved with the area); areas with the same number are one zone. Areas of older files take numbers by drawing order, so they place creatures as before.
+- **A zone for each species of the scenario.** An entry of `POPULATION_DEFAULT_SPECIES` can have a `zone`: its creatures of generation 1 (Default Species) and its fixed copies are born in that zone. Without one they share all the areas, as before.
+- **Lineages remember the zone number**, not the position of the area, so reordering spawn areas no longer moves them. The `spawnZone` column of the log is now that number, from 1.
+
 ## 0.2.0
 
 - **A starving creature dies.** Below `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (new setting, 0.1; files saved without it take 0.1) a creature dies out of mass (`basalConsumption`), and a bite that leaves its prey below that minimum kills it (`attacked`). Since the basal consumption became a share of the mass it never took the last of it, so an animal that did not eat lost mass until it was too light to move and stayed on its cell until it died of age. Plants and animals that used to linger at a few percent of their birth mass now die and free their cell; set the minimum to 0 for the old behaviour.

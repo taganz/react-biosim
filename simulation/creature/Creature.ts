@@ -74,7 +74,7 @@ export default class Creature {
   parentId : number | null = null;   // null for creatures of the first generation
   parentBirthGen : number | null = null;  // ids can restart every generation, so the id alone is ambiguous
   birthGen : number;
-  // index of the spawn area of its lineage (see spawnZones.ts), inherited from the parent; null without one
+  // number of the spawn zone of its lineage (see spawnZones.ts), inherited from the parent; null without one
   spawnZone : number | null = null;
   // a copy of a fixed species of the scenario (see fixedSpecies.ts): left out of the survival rate and never a parent
   fixedCopy : boolean = false;

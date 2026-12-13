@@ -22,6 +22,8 @@ export default interface WorldObject {
 
   /** 0 reproduction, 1 rain, 2 spawn; undefined means a solid obstacle */
   areaType?: number;
+  /** Spawn areas: the number of their spawn zone, null without one (see spawnZoneNumbers()) */
+  zone?: number | null;
   /** Effect on a creature standing in the area (not called at present, see WorldGenerations.step) */
   areaEffectOnCreature?(creature: Creature): void;
 }

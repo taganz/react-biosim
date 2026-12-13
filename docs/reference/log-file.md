@@ -89,7 +89,7 @@ Rows are ordered by `alive`, the largest first.
 | `speciesId`, `speciesParentId` | Its species and the species that species came from |
 | `genus`, `trophicLevel`, `genomeColor` | As in the species file |
 | `parentKey` | `creatureKey` of its parent; empty without a parent |
-| `spawnZone` | Spawn area of its lineage; empty without one |
+| `spawnZone` | Number of the spawn zone of its lineage; empty without one. Before 0.2.1 it was the position of the area in drawing order, from 0 |
 | `alive` | `1` alive, `0` dead |
 | `age`, `mass`, `massAtBirth`, `health` | Mass is 0 once dead |
 | `x`, `y` | Position |

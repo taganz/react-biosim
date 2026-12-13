@@ -8,6 +8,7 @@ import EllipseRainArea from "@/simulation/world/areas/rain/EllipseRainArea";
 import RectangleRadiationArea from "@/simulation/world/areas/radiation/RectangleRadiationArea";
 import EllipseRadiationArea from "@/simulation/world/areas/radiation/EllipseRadiationArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";
+import { isZoneNumber } from "@/simulation/generations/population/spawnZones";
 import SavedWorldObject from "../data/SavedWorldObject"
 import WorldObject from "@/simulation/world/objects/WorldObject"
 
@@ -149,16 +150,18 @@ const objectFormatters: {
   },
 
   RectangleSpawnArea: {
-    serialize({ x, y, width, height, relative }: RectangleSpawnArea) {
-      return { x, y, width, height, relative };
+    serialize({ x, y, width, height, relative, zone }: RectangleSpawnArea) {
+      return { x, y, width, height, relative, ...(zone !== null ? { zone } : {}) };
     },
     deserialize(data): RectangleSpawnArea {
+      // files saved before the zone number have none: it is given by drawing order
       return new RectangleSpawnArea(
         data.x,
         data.y,
         data.width,
         data.height,
-        data.relative
+        data.relative,
+        isZoneNumber(data.zone) ? data.zone : null
       );
     },
   },

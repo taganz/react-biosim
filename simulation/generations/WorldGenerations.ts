@@ -24,7 +24,7 @@ import { ActionName } from "../creature/brain/CreatureActions";
 import { SimulationType } from "./SimulationType";
 import { GeneDecoding } from "../creature/brain/geneTranslation";
 import { addAnimalOldAgeDeath, computeAnimalGenomeStats, AnimalGenomeStats, AnimalOldAgeDeaths } from "./creatureQueries";
-import { countsByArea, positionInArea, spawnAreas } from "./population/spawnZones";
+import { planPlacement, positionInArea, spawnAreas } from "./population/spawnZones";
 import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
 import { addFixedCreatures, fixedTotal } from "./population/fixedSpecies";
 
@@ -192,29 +192,19 @@ export default class WorldGenerations {
   public populateWithGenomes(genomes: Genome[]) {
     this.speciesRegistry.beginPlacing();
     const areas = spawnAreas(this.grid);
-    const counts = countsByArea(areas, genomes.length);
-    let zone = 0;
-    let placedInZone = 0;
-    for (const genome of genomes) {
-      let position : GridPosition | null;
-      if (areas.length > 0) {
-        while (placedInZone >= counts[zone]) {
-          zone++;
-          placedInZone = 0;
-        }
-        placedInZone++;
-        position = positionInArea(this.grid, areas[zone], counts[zone]);
-      } else {
-        position = this.grid.getRandomAvailablePosition();
-      }
+    const plan = planPlacement(areas, genomes.map(() => null));
+    genomes.forEach((genome, i) => {
+      const position : GridPosition | null = areas.length > 0
+        ? positionInArea(this.grid, areas[plan.area[i]], plan.counts[plan.area[i]])
+        : this.grid.getRandomAvailablePosition();
       if (position != null) {
         const creature = this.newCreature(position, true, new Genome(genome.genes.slice()));
-        if (areas.length > 0) creature.spawnZone = zone;
+        if (areas.length > 0) creature.spawnZone = plan.zone[i];
       }
       else {
         console.warn("no position for creature");
       }
-    }
+    });
     this.speciesRegistry.endPlacing();
     this.lastCreatureCount = this.countWithoutFixed();
     this.startCount = this.lastCreatureCount;
