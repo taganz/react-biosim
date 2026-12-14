@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
-import { labSpeciesAtom, loadedSpeciesAtom, newLabId, simulationDataAtom, worldControllerAtom } from "@/components/simulation/store";
-import { loadLab, mergeLab } from "@/simulation/lab/labSpecies";
+import {
+  labSelectedIdAtom, labSpeciesAtom, labUndoAtom, loadedSpeciesAtom, newLabId, placeModeAtom, simulationDataAtom, worldControllerAtom,
+} from "@/components/simulation/store";
+import { LabSpecies, loadLab, mergeLab } from "@/simulation/lab/labSpecies";
 import { unlinkChanged } from "@/simulation/lab/labGeneration1";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
 import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
@@ -49,18 +51,14 @@ export default function useSimulationLoader() {
           action === "startRun"
             ? loadSavedSimulationAndStartRun(worldController, text)
             : loadSavedWorldAndResumeRun(worldController, text);
-        // a file saved with "Include the lab species": they are added to the lab
-        let labAdded = 0;
-        if (text.includes('"lab"')) {
-          const incoming = loadLab(JSON.parse(text).lab);
-          if (incoming.length > 0) {
-            setLabSpecies((prev) => {
-              const merged = mergeLab(prev, incoming, newLabId);
-              labAdded = merged.added;
-              return merged.species;
-            });
-          }
-        }
+        // the lab of the earlier simulation is emptied; a file saved with "Include the lab species"
+        // brings its own (to add species without loading, the Lab tab has Import species)
+        const incoming: LabSpecies[] = text.includes('"lab"') ? loadLab(JSON.parse(text).lab) : [];
+        const { species: newLab, added: labAdded } = mergeLab([], incoming, newLabId);
+        setLabSpecies(newLab);
+        store.set(labUndoAtom, {});
+        store.set(labSelectedIdAtom, null);
+        if (store.get(placeModeAtom)?.labId) store.set(placeModeAtom, null);
 
         // its species of generation 1 keep the link to a lab species only if it has their genes; the
         // others are found in the lab by their genes or added to it (syncGeneration1Atom)
@@ -77,7 +75,7 @@ export default function useSimulationLoader() {
           decoding,
         });
 
-        const labNote = labAdded > 0 ? ` ${labAdded} lab ${labAdded === 1 ? "species was" : "species were"} added to the Lab tab.` : "";
+        const labNote = labAdded > 0 ? ` The Lab tab now has the ${labAdded} lab species saved with it.` : "";
 
         setStatus({
           state: "success",
