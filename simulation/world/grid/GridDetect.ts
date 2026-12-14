@@ -29,7 +29,8 @@ function gridDistance(a: GridPosition, b: GridPosition): number {
 //TODO --> future take in account obstacles blocking detection
 
 
-// returns creatures inside radius distance 
+// returns creatures inside radius distance, but those of the origin cell. A cell can give two
+// (a plant and an animal), the plant first
 export function detectAll(grid: Grid, origin: GridPosition, radius: number): DetectedCreature[] {
     const absRadius = Math.abs(radius);
     const detected: DetectedCreature[] = [];
@@ -42,8 +43,9 @@ export function detectAll(grid: Grid, origin: GridPosition, radius: number): Det
     for (let i = topLeft[0]; i <= bottomRight[0]; i++) {
         for (let j = topLeft[1]; j <= bottomRight[1]; j++) {
             if (!(i == x0 && j == y0)) {  // Checking if not the origin
-                const creature = grid.cell(i, j).creature;
-                if (creature != null) {
+                const cell = grid.cell(i, j);
+                for (const creature of [cell.plant, cell.animal]) {
+                    if (creature == null) continue;
                     const position: GridPosition = [i, j];
                     const distance = gridDistance(origin, position);
                     if (distance <= absRadius) {
@@ -60,10 +62,14 @@ export function detectAll(grid: Grid, origin: GridPosition, radius: number): Det
     return detected;
 }
 
-// the creature in cell (i, j) if it is of the given genus (any genus if undefined), otherwise null
+// the creature in cell (i, j) if it is of the given genus (any genus if undefined), otherwise
+// null. The animal of the cell if both match, as it comes after the plant in detectAll
 function matching(grid: Grid, i: number, j: number, genus?: Genus): Creature | null {
-    const creature = grid.cell(i, j).creature;
-    return creature != null && (genus === undefined || creature._genus === genus) ? creature : null;
+    const cell = grid.cell(i, j);
+    const animal = cell.animal;
+    if (animal != null && (genus === undefined || animal._genus === genus)) return animal;
+    const plant = cell.plant;
+    return plant != null && (genus === undefined || plant._genus === genus) ? plant : null;
 }
 
 // returns the closest creature inside radius distance, of the given genus if there is one.
@@ -129,9 +135,10 @@ export interface ClassifiedCreature extends DetectedCreature {
 
 // returns the closest creature for which classify(searcher, creature) is not 0, with that value,
 // within plantRadius for plants and unknown creatures and within animalRadius for animals (a
-// radius of 0 skips them). The same rings, bounds and order as detectClosest: among creatures at
-// the same distance, the last one by x, then by y. classify gets the searcher so that callers
-// need no closure per search
+// radius of 0 skips them). The other creature of the origin cell (a plant under an animal, an
+// animal on a plant) is at distance 0. Then the same rings, bounds and order as detectClosest:
+// among creatures at the same distance, the last one by x, then by y, and in a cell the animal
+// after the plant. classify gets the searcher so that callers need no closure per search
 export function detectClosestClassified(grid: Grid, origin: GridPosition, plantRadius: number, animalRadius: number,
         searcher: Creature, classify: (searcher: Creature, creature: Creature) => number): ClassifiedCreature | null {
     lastSearch.cellsRead = 0;
@@ -140,8 +147,19 @@ export function detectClosestClassified(grid: Grid, origin: GridPosition, plantR
     const absRadius = Math.max(absPlantRadius, absAnimalRadius);
     const x0 = origin[0];
     const y0 = origin[1];
+    if (absRadius === 0) return null;
     const [minX, minY] = grid.clamp(x0 - absRadius, y0 - absRadius);
     const [maxX, maxY] = grid.clamp(x0 + absRadius, y0 + absRadius);
+
+    // the origin cell, which the searcher knows without searching: not counted in cellsRead
+    const originCell = grid.cell(x0, y0);
+    const other = searcher == null ? null
+        : originCell.animal === searcher ? originCell.plant
+        : originCell.plant === searcher ? originCell.animal : null;
+    if (other != null && (other.inAnimalSlot ? absAnimalRadius > 0 : absPlantRadius > 0)) {
+        const value = classify(searcher, other);
+        if (value !== 0) return { position: [x0, y0], distance: 0, genus: other._genus, value: value };
+    }
 
     for (let distance = 1; distance <= absRadius; distance++) {
         const fromX = Math.max(x0 - distance, minX);
@@ -163,15 +181,17 @@ export function detectClosestClassified(grid: Grid, origin: GridPosition, plantR
             for (let j = side ? fromY : y0 - distance; j <= toY; j += step) {
                 if (j < fromY) continue;
                 lastSearch.cellsRead++;
-                const creature = grid.cell(i, j).creature;
-                if (creature == null) continue;
-                if (!(plantsIn && animalsIn)) {
-                    const level = creature._trophicLevel;
-                    const animal = level === "animal_small" || level === "animal_large";
-                    if (animal ? !animalsIn : !plantsIn) continue;
+                const cell = grid.cell(i, j);
+                const plant = cell.plant;
+                if (plant != null && plantsIn) {
+                    const value = classify(searcher, plant);
+                    if (value !== 0) { found = plant; foundValue = value; foundX = i; foundY = j; }
                 }
-                const value = classify(searcher, creature);
-                if (value !== 0) { found = creature; foundValue = value; foundX = i; foundY = j; }
+                const animal = cell.animal;
+                if (animal != null && animalsIn) {
+                    const value = classify(searcher, animal);
+                    if (value !== 0) { found = animal; foundValue = value; foundX = i; foundY = j; }
+                }
             }
         }
         if (found) {

@@ -12,6 +12,13 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.5.0
+
+- **A plant and an animal share a cell.** Each cell has a place for a plant (or an `unknown` creature) and one for an animal. An animal walks over plants and is blocked only by obstacles and other animals; a plant grows under an animal. The touch sensors follow movement: for an animal, a cell with only a plant is free. The Reproduction action looks for a cell free for the parent's kind, so an animal's child can be born on a plant and a plant's under an animal; a child whose mutation changed its kind is not born if its place is taken.
+- **Eating the plant underneath.** Attack bites first the plant under the attacker, if it can eat it, and otherwise a neighbour as before. The prey search (prey sensors, MoveToPrey, Threat, FleeOrChase) sees that plant at distance 0: PreyDistance 0, PreyProximity 1, the direction sensors 0, and MoveToPrey adds no urge. It is not counted in `SEARCH_COST_PER_CELL`.
+- Generation 1, the children of a new generation and loaded generations are still placed one per empty cell. Seeded runs with plants and animals no longer repeat the results they gave before.
+- **The world** draws an animal over the plant of its cell, hiding it. Clicking such a cell selects the animal, and clicking it again the plant. The Cell view lists both. Placing a creature replaces only the creature of its kind.
+
 ## 0.4.0
 
 - **Weight drift.** A new kind of mutation moves the weight of one gene a small random step without changing its connection (Scenario tab, *Mutations*: **Weight drift probability** and **Weight drift step**). Trait genes do not drift. Together with insertions and deletions, a scenario can have genes that appear or disappear and weights that change gradually. The probability is multiplied by the radiation like the others. It is 0 in files without it, so they behave as before, and with 0 seeded runs repeat as before.

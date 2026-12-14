@@ -6,6 +6,7 @@ import Genome from "@/simulation/creature/brain/Genome";
 import CreatureGenus, { GenusKind as Genus } from "@/simulation/creature/CreatureGenus";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { GridPosition } from "@/simulation/world/grid/Grid";
+import CreatureSensors from "@/simulation/creature/brain/CreatureSensors";
 
 // which neighbour an attack genus eats, and where a child is born
 describe('attack and reproduction', () => {
@@ -157,7 +158,7 @@ describe('attack and reproduction', () => {
         data.MOVE_COST_PER_MASS = 0.8;
         data.MOVE_MULTIPLE_MASS_AT_BIRTH = 0;
         const creature = spawn("animal", [2, 2]);
-        spawn("plant", [3, 2]);
+        spawn("animal", [3, 2]);
         const before = creature.mass;
 
         expect((creature as any).move(1, 0)).toBe(false);
@@ -308,8 +309,9 @@ describe('attack and reproduction', () => {
 
     test('with no free cell no child is born, no neighbour is eaten and the try costs mass', () => {
         const parent = spawn("animal", [2, 2]);
-        surround(([x, y]) => (x == 3 && y == 3) ? "plant" : "animal");
-        const prey = worldController.generations.grid.cell(3, 3).creature!;
+        surround(() => "animal");
+        // a plant under the animal of (3, 3): the cell has no room for an animal
+        const prey = spawn("plant", [3, 3]);
         parent._mass._mass = parent._mass._maxMass;
         const before = parent.mass;
 
@@ -320,5 +322,82 @@ describe('attack and reproduction', () => {
         expect(parent.childrenCount).toBe(0);
         expect(parent.killCount).toBe(0);
         expect(prey.isAlive).toBe(true);
+    });
+
+    // a cell holds a plant and an animal (see GridCell)
+    describe('shared cells', () => {
+        test('an animal moves onto a plant, and another animal blocks it', () => {
+            const animal = spawn("animal", [2, 2]);
+            const plant = spawn("plant", [3, 2]);
+            animal._mass._mass = animal._mass._maxMass;
+            expect(animal["move"](1, 0)).toBe(true);
+            expect(animal.position).toEqual([3, 2]);
+            const cell = worldController.grid.cell(3, 2);
+            expect(cell.animal).toBe(animal);
+            expect(cell.plant).toBe(plant);
+            expect(worldController.grid.cell(2, 2).animal).toBeNull();
+
+            spawn("animal", [4, 2]);
+            animal._mass._mass = animal._mass._maxMass;
+            expect(animal["move"](1, 0)).toBe(false);
+            expect(animal.position).toEqual([3, 2]);
+        });
+
+        test('a plant and an animal can be born on the same cell, two of a kind cannot', () => {
+            const plant = spawn("plant", [1, 1]);
+            const animal = spawn("animal", [1, 1]);
+            const grid = worldController.grid;
+            expect(grid.cell(1, 1).plant).toBe(plant);
+            expect(grid.cell(1, 1).animal).toBe(animal);
+            expect(grid.hasRoom(1, 1, true)).toBe(false);
+            expect(grid.hasRoom(1, 1, false)).toBe(false);
+            expect(grid.isTileEmpty(1, 1)).toBe(false);
+            expect(grid.occupant(1, 1)).toBe(animal);
+            expect(grid.creatureCount()).toBe(2);
+        });
+
+        test('an animal eats first the plant of its own cell', () => {
+            const animal = spawn("animal", [2, 2]);
+            const under = spawn("plant", [2, 2]);
+            const beside = spawn("plant", [3, 2]);
+            expect(animal.findPreyDirection()).toBe("here");
+            const before = under.mass;
+            animal.attack(1, animal.findPreyDirection());
+            expect(under.mass).toBeLessThan(before);
+            expect(beside.mass).toBe(beside.massAtBirth);
+            expect(animal.plantBiteCount).toBe(1);
+        });
+
+        test('the prey sensors see the plant of its own cell at distance 0', () => {
+            const animal = spawn("animal", [2, 2]);
+            spawn("plant", [4, 4]);
+            spawn("plant", [2, 2]);
+            const prey = CreatureSensors.searchPrey(animal);
+            expect(prey?.distance).toBe(0);
+            expect(prey?.position).toEqual([2, 2]);
+        });
+
+        test('a plant does not block the touch of an animal, an animal does', () => {
+            const animal = spawn("animal", [2, 2]);
+            spawn("plant", [3, 2]);
+            spawn("animal", [1, 2]);
+            const sensors = worldController.generations.sensors;
+            const ids = ["TouchEast", "TouchWest"].map((name) => sensors.enabledSensors.indexOf(name as never));
+            const values: number[] = [];
+            sensors.writeOutputs(animal, ids, values);
+            expect(values[ids[0]]).toBe(0);
+            expect(values[ids[1]]).toBe(1);
+        });
+
+        test("an animal's child can be born on a plant", () => {
+            const parent = spawn("animal", [2, 2]);
+            surround(([x, y]) => (x == 3 && y == 3) ? "plant" : "animal");
+            parent._mass._mass = parent._mass._maxMass;
+            parent.mutates = false;   // a mutation could make the child a plant
+            parent.reproduce(1);
+            expect(parent.childrenCount).toBe(1);
+            expect(worldController.grid.cell(3, 3).animal?.parentId).toBe(parent.id);
+            expect(worldController.grid.cell(3, 3).plant?.isAlive).toBe(true);
+        });
     });
 });

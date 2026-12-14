@@ -308,6 +308,20 @@ export default class WorldGenerations {
   // creates a new creature, add to currentCreatures, add to grid, mutate genome.
   // parent is the creature the genome comes from, recorded for the lineage
   public newCreature(position : GridPosition, firstGeneration: boolean, genome?: Genome, parent?: Creature) : Creature {
+    return this.addNewCreature(this.buildCreature(position, firstGeneration, genome, parent), parent);
+  }
+
+  // the child of parent at position, like newCreature, or null if the place of its kind in that
+  // cell is taken (see Grid.hasRoom): the position is chosen for the parent's kind, and a mutation
+  // can change the kind of the child. Then nothing is recorded: no birth, no lineage
+  public newChild(position : GridPosition, parent: Creature) : Creature | null {
+    const child = this.buildCreature(position, false, parent.brain.genome, parent);
+    if (!this.grid.hasRoom(position[0], position[1], child.inAnimalSlot)) return null;
+    return this.addNewCreature(child, parent);
+  }
+
+  // the creature newCreature makes, with its genome mutated, not yet in the world
+  private buildCreature(position : GridPosition, firstGeneration: boolean, genome?: Genome, parent?: Creature) : Creature {
     const traitRules = this.traitGeneRules();
     const randomGenome = !genome;
     // the child of a creature that does not mutate is an exact copy of it
@@ -339,7 +353,13 @@ export default class WorldGenerations {
       }));
     }
     if (genome && traitRules) genome = this.addMissingTraitGenes(genome, randomGenome);
-    const creature = new Creature(this, position, firstGeneration, genome);
+    return new Creature(this, position, firstGeneration, genome);
+  }
+
+  // records a creature of buildCreature: its lineage, the grid, the creature list and the species
+  private addNewCreature(creature: Creature, parent?: Creature) : Creature {
+    const position = creature.position;
+    const traitRules = this.traitGeneRules();
     if (parent) {
       creature.parentId = parent.id;
       creature.parentBirthGen = parent.birthGen;
@@ -374,7 +394,8 @@ export default class WorldGenerations {
    * Puts a creature with these genes on a cell, as the user asks from the Lab or Population tab.
    * It is born like a creature of generation 1: without mutation, with the birth mass of its genus
    * taken from the cloud, and a species of its own (a new lineage). On an obstacle it is refused;
-   * a creature already on the cell dies (cause "replaced") and returns its mass, as any death.
+   * a creature already in the place of its kind on the cell (see GridCell) dies (cause "replaced")
+   * and returns its mass, as any death; the creature of the other place stays.
    * The genes must be read with the decoding of this generations (geneDecoding).
    * Not during step(), which goes through currentCreatures.
    */
@@ -384,7 +405,8 @@ export default class WorldGenerations {
     const cell = this.grid.cell(x, y);
     if (cell.isSolid) return { error: "obstacle" };
     if (genes.length === 0) return { error: "noGenes" };
-    const replaced = cell.creature;
+    const creature = this.buildCreature([x, y], true, new Genome(genes.slice()));
+    const replaced = creature.inAnimalSlot ? cell.animal : cell.plant;
     if (replaced) {
       replaced.replacedByUser();
       this.grid.removeCreature(replaced);
@@ -393,7 +415,7 @@ export default class WorldGenerations {
       this.deathsThisGeneration++;
       this.speciesRegistry.removeDeadCreature(replaced);
     }
-    const creature = this.newCreature([x, y], true, new Genome(genes.slice()));
+    this.addNewCreature(creature);
     return { creature, replaced };
   }
 
@@ -410,10 +432,10 @@ export default class WorldGenerations {
   // is not its own genome (translated like genes)
   public restoreCreature(source: Creature, genes?: Gene[], firstGen?: number, speciesGenes?: readonly Gene[]) : Creature | null {
     const [x, y] = source.position;
-    if (!this.grid.isTileInsideWorld(x, y) || !this.grid.isTileEmpty(x, y)) {
-      return null;
-    }
+    if (!this.grid.isTileInsideWorld(x, y)) return null;
     const creature = new Creature(this, [x, y], false, new Genome(genes ?? source.brain.genome.genes.slice()));
+    // the place of its kind in the cell must be free (its kind can change with translated genes)
+    if (!this.grid.hasRoom(x, y, creature.inAnimalSlot)) return null;
     creature.id = source.id;
     creature.stepBirth = source.stepBirth;
     creature.birthGen = source.birthGen;

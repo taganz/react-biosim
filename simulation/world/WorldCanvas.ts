@@ -73,18 +73,15 @@ export default class WorldCanvas {
     const absoluteSize = 1 / size;
     const cellWidth = absoluteSize * width;
     const cellHeight = absoluteSize * height;
-    for (let i = 0; i < creatures.length; i++) {
-      const creature = creatures[i];
-
-      if (creature.isAlive) {
+    // plants first, then animals over them: an animal on a plant covers it
+    for (let pass = 0; pass < 2; pass++) {
+      const animals = pass === 1;
+      for (let i = 0; i < creatures.length; i++) {
+        const creature = creatures[i];
+        if (!creature.isAlive || creature.inAnimalSlot !== animals) continue;
         const position = creature.position;
         ctx.fillStyle = creature.getColor();
-        ctx.fillRect(
-          (position[0] / size) * width,
-          (position[1] / size) * height,
-          cellWidth,
-          cellHeight
-        );
+        ctx.fillRect((position[0] / size) * width, (position[1] / size) * height, cellWidth, cellHeight);
       }
     }
 
@@ -233,7 +230,7 @@ private drawWater(): void {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const cell = grid.cell(x, y);
-      const ratio = cell.creature || cell.waterCapacity <= 0
+      const ratio = cell.plant || cell.animal || cell.waterCapacity <= 0
         ? 0
         : Math.min(Math.max(cell.water / cell.waterCapacity, 0), 1);
       const i = (y * size + x) * 4;

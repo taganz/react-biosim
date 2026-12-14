@@ -48,11 +48,11 @@ const adjacentTilesLookup: [number, number][] = [
   [-1, 0],
 ];
 
-// Touch sensors: 1.0 if the tile holds a creature or a solid object.
+// Touch sensors: 1.0 if the tile blocks the creature: a solid object or a creature of its kind
+// (an animal walks over plants, see Grid.hasRoom).
 // Tiles outside the world count as solid (the border blocks movement too).
 function touchValue(creature: Creature, x: number, y: number): number {
-  const tile = creature.generations.grid.cell(x, y);
-  return tile.creature || tile.isSolid ? 1.0 : 0;
+  return creature.generations.grid.hasRoom(x, y, creature.inAnimalSlot) ? 0 : 1.0;
 }
 
 export type SensorName =
@@ -569,10 +569,11 @@ export default class CreatureSensors {
             value = prey && prey.position[1] > position[1] ? 1 : 0;
             break;
           case SensorCode.PreyProximity: {
-            // 1 for a neighbour, falling to 1 / DETECT_RADIUS at its edge; 0 without prey
+            // 1 for a neighbour or a plant on its own cell, falling to 1 / DETECT_RADIUS at its
+            // edge; 0 without prey
             if (prey) {
               const radius = CreatureSensors.maxDetectRadius(creature);
-              value = (radius + 1 - prey.distance) / radius;
+              value = Math.min(1, (radius + 1 - prey.distance) / radius);
             } else {
               value = 0;
             }
@@ -674,7 +675,7 @@ export default class CreatureSensors {
             const x = position[0] + adjacentTilesLookup[tileIndex][0];
             const y = position[1] + adjacentTilesLookup[tileIndex][1];
             if (x >= 0 && y >= 0 && x < worldSize && y < worldSize &&
-                creature.generations.grid.cell(x, y).creature) {
+                creature.generations.grid.occupant(x, y)) {
               populationCount++;
             }
           }
@@ -690,7 +691,8 @@ export default class CreatureSensors {
           const threat = sensedThreat !== undefined ? sensedThreat : CreatureSensors.searchThreat(creature);
           if (threat) {
             const radius = CreatureSensors.maxDetectRadius(creature);
-            value = threat.value * (radius + 1 - threat.distance) / radius;
+            // a prey on its own cell (distance 0) is as close as a neighbour
+            value = threat.value * Math.min(1, (radius + 1 - threat.distance) / radius);
           } else {
             value = 0;
           }

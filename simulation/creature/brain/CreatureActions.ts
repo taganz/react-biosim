@@ -1,6 +1,5 @@
 import { random } from "@/simulation/helpers/random";
 import Creature from "../Creature";
-import {Direction4} from '@/simulation/world/direction';
 import { GenusKind } from "../genus";
 import { TraitIds, isTraitAction } from "./buildNetwork";
 
@@ -341,7 +340,7 @@ export default class CreatureActions {
     if (this.data.Attack.enabled) {
       if (input > this.actionAttackOffset) {    // was 0
 
-        const targetDirection : Direction4 = creature.findPreyDirection();
+        const targetDirection = creature.findPreyDirection();
         if (targetDirection!=null) {
           creature.attack(input, targetDirection);
         }

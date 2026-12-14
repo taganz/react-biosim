@@ -1,5 +1,6 @@
 import WorldController from "@/simulation/world/WorldController";
 import Creature from "@/simulation/creature/Creature";
+import Genome from "@/simulation/creature/brain/Genome";
 import { SimulationData } from "@/simulation/SimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 
@@ -40,8 +41,9 @@ describe("lastMovement", () => {
   });
 
   test("is 0 when the creature is blocked by another creature", () => {
-    worldController.generations.newCreature([2, 1], true);
     const creature = eastPusher(1, 1);
+    // a creature of its kind (an animal does not block a plant, nor a plant an animal)
+    worldController.generations.newCreature([2, 1], true, new Genome(creature.brain.genome.genes.slice()));
     creature.lastMovement = [1, 0];
     creature.computeStep();
     expect(creature.position).toEqual([1, 1]);
