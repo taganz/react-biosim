@@ -41,6 +41,11 @@ export type AulaState = {
   extinct: readonly AulaExtinction[];
   /** every creature died: the world was emptied and the run stopped */
   allDead: boolean;
+  /**
+   * only plants are left: the run paused itself once, since nothing more can happen but the plants
+   * filling the world; resume() goes on
+   */
+  onlyPlants: boolean;
   /** the world of preview(), paused before its first step: resume() runs it */
   preview: boolean;
   /** the colour each kind is drawn with, kept from the last time one was alive */
@@ -58,6 +63,7 @@ export default class AulaWorld {
   private extinct: AulaExtinction[] = [];
   private started = false;
   private allDead = false;
+  private onlyPlants = false;
   private previewing = false;
   private hadAtStart: AulaCounts = { plants: 0, herbivores: 0, carnivores: 0 };
   private colors: Partial<Record<keyof AulaCounts, string>> = {};
@@ -183,6 +189,7 @@ export default class AulaWorld {
     }
     this.started = true;
     this.allDead = false;
+    this.onlyPlants = false;
     this.step = 0;
     this.history = [];
     this.extinct = [];
@@ -212,6 +219,11 @@ export default class AulaWorld {
           this.extinct.push({ level, step: this.step });
         }
       }
+      // only once a run, so that Seguir can go on
+      if (!this.onlyPlants && counts.plants > 0 && counts.herbivores === 0 && counts.carnivores === 0) {
+        this.onlyPlants = true;
+        this.controller.pause();
+      }
       this.notify();
     }
   };
@@ -226,6 +238,7 @@ export default class AulaWorld {
       history: this.history.slice(),
       extinct: this.extinct.slice(),
       allDead: this.allDead,
+      onlyPlants: this.onlyPlants,
       preview: this.previewing,
       colors: this.colors,
     };

@@ -333,6 +333,12 @@ export default function AulaApp() {
                   {NAMES[level].emoji} {NAMES[level].none}: se han extinguido el día {step}.
                 </p>
               ))}
+              {state?.onlyPlants && !state.allDead && (
+                <p className="rounded bg-[#fff6d6] px-3 py-2 text-sm font-bold">
+                  Solo quedan plantas: ya no hay animales que se las coman. La simulación se ha puesto en
+                  pausa. Pulsa <b>Seguir</b> para ver qué pasa o <b>Preparar otra prueba</b>.
+                </p>
+              )}
               {state?.allDead && (
                 <p className="rounded bg-[#fde8e8] px-3 py-2 text-sm font-bold">
                   Han desaparecido todos los seres vivos. Pulsa <b>Preparar otra prueba</b>.

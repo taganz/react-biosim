@@ -18,7 +18,7 @@ Links at the top lead to the other classroom experiments, about evolution: [Clas
 | **Empezar / Pausa / Seguir / Preparar otra prueba** | **Empezar** runs the world of the preview, the same one the student saw. **Pausa** and **Seguir** pause and continue it. **Preparar otra prueba** ends the run and shows a new preview with the settings. |
 | **The world** | One square per creature: plants green, herbivores blue, carnivores red (the *trophic level* colour mode). Below it, how many of each are alive now, with the colour of each; in the preview, how many start. The rain does not show in the preview. |
 | **2. Observa** | The day (one step of the simulation is a day), the speed (*Lenta*, *Normal*, *Rápida*) and three charts on the same time axis, one per kind, each with its own scale, so ten carnivores show as clearly as a thousand plants. |
-| **Messages** | When a kind dies out: *No queda ningún carnívoro: se han extinguido el día 300*. When every creature has died the run stops and the world is hidden behind a message. |
+| **Messages** | When a kind dies out: *No queda ningún carnívoro: se han extinguido el día 300*. When only plants are left (no herbivore and no carnivore), the run pauses once and says so (*Solo quedan plantas…*); **Seguir** goes on. When every creature has died the run stops and the world is hidden behind a message. |
 | **Actividades** | Four activities with questions: the trophic pyramid, removing the carnivores (trophic cascade), predator and prey cycles, and rain as an abiotic factor. |
 
 Every run is different: the seed is new each time, so the creatures are placed and move differently. The page says so, and invites the student to repeat a test that surprises them.
