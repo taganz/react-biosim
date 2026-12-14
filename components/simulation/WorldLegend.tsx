@@ -29,10 +29,11 @@ const kindOf = (areaType: number | undefined) => (areaType === undefined ? "obst
 
 // "kind=color|kind=color" for the kinds on the map: a string, so useWorldValue can compare it
 function presentKinds(world: WorldController): string {
-  if (!world.showObjects) return "";
   const colors = world.simData.constants?.colors;
   const found = new Map<string, string>();
   for (const object of world.objects) {
+    // with Show objects off only the obstacles are drawn
+    if (!world.showObjects && object.areaType !== undefined) continue;
     const kind = kindOf(object.areaType);
     if (!found.has(kind)) found.set(kind, objectColor(object, colors));
   }

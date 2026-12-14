@@ -161,8 +161,8 @@ export default function SimulationPanel() {
         <OptionRow
           title="Show objects"
           htmlFor="showObjects"
-          description="Draws the objects of the map on the world."
-          help="Hidden objects still act on the creatures (obstacles still block them), and saved images and GIFs leave them out too. It is not saved with the simulation."
+          description="Draws the areas of the map (reproduction, spawn, rain, radiation) on the world. Obstacles are always drawn."
+          help="Hidden areas still act on the creatures, and saved images and GIFs leave them out too. It is not saved with the simulation."
         >
           <CheckboxInput
             id="showObjects"

@@ -89,17 +89,19 @@ export default class WorldCanvas {
 
     // Draw objects. Reproduction areas (areaType 0) only matter to InsideReproductionAreaSelection
     // and to GoalDistanceSelection, their goal, and continuous runs never call the selection method.
-    // The Run section can hide all of them
+    // The Run section can hide the areas (objects with an areaType); obstacles are always drawn
     const generations = this.worldController.generations;
+    const showAreas = this.worldController.showObjects;
     const showReproductionAreas = !generations.isContinuous
       && (generations.selectionMethod.name === "InsideReproductionAreaSelection" || generations.tracksGoalDistance);
-    const objectCount = this.worldController.showObjects ? this.worldController.objects.length : 0;
-    for (let i = 0; i < objectCount; i++) {
-      const obj = this.worldController.objects[i];
+    const objects = this.worldController.objects;
+    for (let i = 0; i < objects.length; i++) {
+      const obj = objects[i];
+      if (obj.areaType !== undefined && !showAreas) continue;
       if (obj.areaType === 0 && !showReproductionAreas) continue;
       obj.draw(this.ctx, this.size, this.worldController.simData.constants?.colors);
     }
-    if (objectCount > 0) drawZoneNumbers(this.ctx, this.worldController.objects);
+    if (showAreas) drawZoneNumbers(this.ctx, objects);
 
     // Draw generation #
     if (this.showGeneration) {
