@@ -10,12 +10,13 @@ Each cell holds:
 
 | Field | Meaning |
 |---|---|
-| `creature` | The creature in the cell, if any. **A cell holds at most one creature.** |
+| `plant` | The plant in the cell, if any. `unknown` creatures take this place too. |
+| `animal` | The animal in the cell, if any. **A cell holds at most one plant and one animal**: an animal can stand on a plant, never on another animal, and a plant can grow under an animal, never on another plant. |
 | `objects` | The map objects that cover the cell. |
 | `isSolid` | `true` if an obstacle covers the cell. Creatures cannot enter it. |
 | `water`, `waterCapacity` | Water stored in the cell, and the most it can hold. |
 
-A cell is **empty** when it has no creature and is not solid. New creatures are placed only in empty cells. The population can never exceed the number of cells.
+A cell is **empty** when it has no creature and is not solid. Generation 1, the children of a new generation and the creatures of a loaded generation are placed only in empty cells, one per cell. A creature **has room** in a cell that is not solid and whose place for its kind is free: that is what moving and the Reproduction action need, so during a generation animals walk over plants and are born on them, and plants grow under animals. The population can never exceed twice the number of cells.
 
 Distances between cells (used by the prey sensors) are measured in steps on a chessboard: `max(|dx|, |dy|)`. A diagonal step counts as 1.
 

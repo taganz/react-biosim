@@ -6,12 +6,12 @@ import { birthVariation, birthVariationFactor } from "./birthVariation";
 import {GridPosition } from "../world/grid/Grid";
 import type { DetectedCreature } from "../world/grid/GridDetect";
 import CreatureMass from "./CreatureMass";
-import CreatureAttack from "./CreatureAttack";
+import CreatureAttack, { PreyDirection } from "./CreatureAttack";
 import CreatureReproduction from "./CreaturerReproduction";
 import CreatureBrain from "./brain/CreatureBrain";
 import { speciesOfChild } from "./speciesId";
 import { speciesGenome } from "./Species";
-import {Direction, Direction4} from '@/simulation/world/direction';
+import {Direction} from '@/simulation/world/direction';
 import CreaturePhenothype from "./CreaturePhenothype";
 import CreatureGenus from "./CreatureGenus";
 import { Genus, TrophicLevel, eatsAnything, hasPredators, trophicLevel } from "./genus";
@@ -175,6 +175,12 @@ export default class Creature {
   get trophicLevel(): TrophicLevel {
     return this._trophicLevel;
   }
+  // whether it takes the animal place of its cell (see GridCell): animals do, plants and unknown
+  // creatures take the plant place
+  get inAnimalSlot(): boolean {
+    const level = this._trophicLevel;
+    return level === "animal_small" || level === "animal_large";
+  }
   // whether its trophic level eats other creatures (see DIET in genus.ts)
   get eatsPrey(): boolean {
     return eatsAnything(this._trophicLevel);
@@ -292,7 +298,7 @@ export default class Creature {
   }
 
   //TODO actionInputValue es sempre 1?
-  attack(actionInputValue: number, targetDirection: Direction4) {
+  attack(actionInputValue: number, targetDirection: PreyDirection) {
     this.attackCount++;
     // bites and kills are counted by CreatureAttack.eat, which knows the genus of the prey
     this._attack.attack(actionInputValue, targetDirection);
@@ -330,17 +336,20 @@ export default class Creature {
     const [x, y] = this.position;
     const dx = Math.sign(target.position[0] - x);
     const dy = Math.sign(target.position[1] - y);
+    // on its own cell (a plant under an animal) it can attack, so no urge
+    if (target.distance === 0) return;
     if (target.distance === 1) {
       if (dx === 0 || dy === 0) return;
       const grid = this.generations.grid;
-      if (grid.isTileEmpty(x + dx, y)) this.addUrgeToMove(dx * strength, 0);
-      else if (grid.isTileEmpty(x, y + dy)) this.addUrgeToMove(0, dy * strength);
+      const animal = this.inAnimalSlot;
+      if (grid.hasRoom(x + dx, y, animal)) this.addUrgeToMove(dx * strength, 0);
+      else if (grid.hasRoom(x, y + dy, animal)) this.addUrgeToMove(0, dy * strength);
       return;
     }
     this.addUrgeToMove(dx * strength, dy * strength);
   }
 
-  findPreyDirection(): Direction4 {
+  findPreyDirection(): PreyDirection {
     return this._attack.findPreyDirection();
   }
 
@@ -398,20 +407,19 @@ export default class Creature {
     const finalX = this.position[0] + x;
     const finalY = this.position[1] + y;
 
-    // Check if something is blocking the path
+    // Check if something is blocking the path: an obstacle or a creature of its kind (an
+    // animal walks over plants)
+    const grid = this.generations.grid;
+    const animal = this.inAnimalSlot;
     if (
-      this.generations.grid.isTileInsideWorld(finalX, finalY) &&
-      this.generations.grid.isTileEmpty(finalX, finalY) &&
+      grid.isTileInsideWorld(finalX, finalY) &&
+      grid.hasRoom(finalX, finalY, animal) &&
       (x === 0 ||
         y === 0 ||
-        this.generations.grid.isTileEmpty(this.position[0] + x, this.position[1]) ||
-        this.generations.grid.isTileEmpty(this.position[0], this.position[1] + y))
+        grid.hasRoom(this.position[0] + x, this.position[1], animal) ||
+        grid.hasRoom(this.position[0], this.position[1] + y, animal))
     ) {
-      // Mark the grid point so that no other creature
-      // can translate to this position
-      this.generations.grid.cell(finalX,finalY).creature = this;
-      // Free the grid point
-      this.generations.grid.cell(this.position[0], this.position[1]).creature = null;
+      grid.moveCreature(this, finalX, finalY);
 
       this.position[0] = finalX;
       this.position[1] = finalY;

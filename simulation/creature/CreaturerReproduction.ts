@@ -31,10 +31,13 @@ export default class CreatureReproduction {
     reproduce(input: number) : boolean {
       const grid = this._creature.generations.grid;
       const maxDistance = offspringMaxDistance(this._creature.worldControllerData.REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT, grid.size);
-      // with no free cell the child is not born: the parent never kills a neighbour to make room
-      const offspringPosition = grid.getFarthestAvailablePosition(this._creature.position[0], this._creature.position[1], maxDistance);
-      if (offspringPosition) {
-        const child = this._creature.generations.newCreature(offspringPosition, false, this._creature.brain.genome, this._creature);
+      // with no free cell the child is not born: the parent never kills a neighbour to make room.
+      // The cell is free for the parent's kind (a plant can grow under an animal and an animal be
+      // born on a plant); a child whose mutation changed its kind is not born if its place is taken
+      const offspringPosition = grid.getFarthestAvailablePosition(this._creature.position[0], this._creature.position[1],
+        maxDistance, this._creature.inAnimalSlot);
+      const child = offspringPosition && this._creature.generations.newChild(offspringPosition, this._creature);
+      if (child) {
         this._creature._mass.consumeForReproduction(this._creature.worldControllerData.REPRODUCTION_COST_PER_MASS_DO);    //TODO only if isMetabolismEnabled
         // the child's birth mass comes from the parent, so the total water is kept
         child._mass.setStartMass(this._creature._mass.giveToChild(child.massAtBirth));

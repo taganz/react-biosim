@@ -8,8 +8,11 @@ import GridRadiation from "@/simulation/radiation/GridRadiation";
 import { computeGoalDistances, UNREACHABLE } from "./goalDistance";
 
 
+// A cell holds up to two creatures: a plant (or an unknown creature) and an animal. Each place
+// holds one creature; an obstacle (isSolid) holds none
 export type GridCell = {
-    creature: Creature | null;
+    plant: Creature | null;
+    animal: Creature | null;
     objects: WorldObject[];
     isSolid: boolean;
     water: number;   // the amount of water the cell holds
@@ -53,7 +56,7 @@ export class Grid {
     for (let y = 0; y < this._size; y++) {
       const row: Array<GridCell> = [];
       for (let x = 0; x < this._size; x++) {
-        row.push({ creature: null, objects: [], isSolid: false, water: 0, waterCapacity: cellWaterCapacityDefault});
+        row.push({ plant: null, animal: null, objects: [], isSolid: false, water: 0, waterCapacity: cellWaterCapacityDefault});
       }
       this.addRow(row);
     }
@@ -133,22 +136,54 @@ export class Grid {
       this._grid.push(row);
   }
 
-  // add a creature at its position.
+  // add a creature at its position, in the place of its kind (see GridCell)
   public addCreature(creature : Creature) : boolean {
-    if (!this.isTileEmpty(creature.position[0], creature.position[1])) {
+    const animal = creature.inAnimalSlot;
+    if (!this.hasRoom(creature.position[0], creature.position[1], animal)) {
         // when doing map hot change the position could be no longuer available
         return false;
       }
-    this._grid[creature.position[0]][creature.position[1]].creature = creature;
+    const cell = this._grid[creature.position[0]][creature.position[1]];
+    if (animal) cell.animal = creature;
+    else cell.plant = creature;
     return true;
   }
 
   public removeCreature(creature: Creature) : void {
     const cell = this._grid[creature.position[0]][creature.position[1]];
-    if (cell.creature !== creature) {
-      throw new Error("removeCreature: the creature is not in its cell");
+    if (creature.inAnimalSlot) {
+      if (cell.animal !== creature) throw new Error("removeCreature: the creature is not in its cell");
+      cell.animal = null;
+    } else {
+      if (cell.plant !== creature) throw new Error("removeCreature: the creature is not in its cell");
+      cell.plant = null;
     }
-    cell.creature = null;
+  }
+
+  // moves a creature from its cell to (x, y), which must have room for it (hasRoom); the caller
+  // updates its position
+  public moveCreature(creature: Creature, x: number, y: number) : void {
+    const from = this._grid[creature.position[0]][creature.position[1]];
+    const to = this._grid[x][y];
+    if (creature.inAnimalSlot) {
+      to.animal = creature;
+      from.animal = null;
+    } else {
+      to.plant = creature;
+      from.plant = null;
+    }
+  }
+
+  /** the creature in the animal place of the cell if there is one, otherwise the one in the plant place */
+  public occupant(x: number, y: number) : Creature | null {
+    const cell = this._grid[x][y];
+    return cell.animal ?? cell.plant;
+  }
+
+  /** the creature in the place of a kind: the animal place if animal, otherwise the plant place */
+  public creatureIn(x: number, y: number, animal: boolean) : Creature | null {
+    const cell = this._grid[x][y];
+    return animal ? cell.animal : cell.plant;
   }
 
   // clear creatures, keep other values
@@ -156,7 +191,8 @@ export class Grid {
       for (let y = 0; y < this._size; y++) {
         for (let x = 0; x < this._size; x++) {
           const point = this._grid[x][y];
-          point.creature = null;
+          point.plant = null;
+          point.animal = null;
           // point.obstacle = null;
           // point.areas = [];
         }
@@ -215,7 +251,7 @@ export class Grid {
         const c : [number, number]= [cells[i][0], cells[i][1]];
         const [x, y] = [position[0]+c[0], position[1]+c[1]]; 
         if (this.isTileInsideWorld(x,y)) {
-          if (this.cell(x, y).creature!=null) {
+          if (this.occupant(x, y) != null) {
             return cells[i][2];
           }
         }
@@ -223,10 +259,22 @@ export class Grid {
       return null;
   }
 
+  // whether the cell has neither creature nor obstacle. Used to place creatures whose kind is not
+  // known yet (generation 1), so that they start one per cell.
   //TODO not testing x, y inside worldController!
   public isTileEmpty(x: number, y: number): boolean {  
     const cell = this._grid[x][y];
-    return !this._grid[x][y].creature && !cell.isSolid;
+    return !cell.plant && !cell.animal && !cell.isSolid;
+  }
+
+  // whether a creature of a kind can stand in the cell: no obstacle and its place free. An animal
+  // can stand on a plant, and a plant can grow under an animal. Without a kind (undefined), the
+  // cell must be empty (isTileEmpty)
+  public hasRoom(x: number, y: number, animal?: boolean): boolean {
+    const cell = this._grid[x][y];
+    if (cell.isSolid) return false;
+    if (animal === undefined) return !cell.plant && !cell.animal;
+    return animal ? !cell.animal : !cell.plant;
   }
 
   public getRandomPosition(): [number, number] {
@@ -290,15 +338,16 @@ export class Grid {
 
 
 
-  // a random free cell among the 8 around (x, y), or null if there is none. Every free cell has the
+  // a random free cell among the 8 around (x, y), or null if there is none; free for a creature
+  // of a kind if animal is given (see hasRoom). Every free cell has the
   // same probability, as with taking the first free cell of a shuffled list, but with one draw
   // (none when there are 0 or 1 free cells) and no new arrays
-  public getNearByAvailablePosition(x: number, y: number): [number, number] | null {
+  public getNearByAvailablePosition(x: number, y: number, animal?: boolean): [number, number] | null {
     let count = 0;
     for (let i = 0; i < 8; i++) {
       const newX = x + neighbours8X[i];
       const newY = y + neighbours8Y[i];
-      if (newX >= 0 && newX < this._size && newY >= 0 && newY < this._size && this.isTileEmpty(newX, newY)) {
+      if (newX >= 0 && newX < this._size && newY >= 0 && newY < this._size && this.hasRoom(newX, newY, animal)) {
         freeNeighbours[count++] = i;
       }
     }
@@ -311,20 +360,20 @@ export class Grid {
   // null if there is none. The distance is in steps of the 8 neighbours (the cells at distance d form
   // the square ring of side 2d + 1). Distance 1 is getNearByAvailablePosition, so a maxDistance of 1
   // repeats the old choices. Obstacles between the parent and the cell do not matter
-  public getFarthestAvailablePosition(x: number, y: number, maxDistance: number): [number, number] | null {
+  public getFarthestAvailablePosition(x: number, y: number, maxDistance: number, animal?: boolean): [number, number] | null {
     for (let d = Math.floor(maxDistance); d >= 2; d--) {
-      const position = this.getAvailablePositionAtDistance(x, y, d);
+      const position = this.getAvailablePositionAtDistance(x, y, d, animal);
       if (position) return position;
     }
-    return this.getNearByAvailablePosition(x, y);
+    return this.getNearByAvailablePosition(x, y, animal);
   }
 
   // a random free cell of the ring at distance d (>= 2) from (x, y), or null
-  private getAvailablePositionAtDistance(x: number, y: number, d: number): [number, number] | null {
+  private getAvailablePositionAtDistance(x: number, y: number, d: number, animal?: boolean): [number, number] | null {
     if (freeRing.length < 8 * d) freeRing = new Int32Array(8 * d);
     let count = 0;
     const add = (cx: number, cy: number) => {
-      if (cx >= 0 && cx < this._size && cy >= 0 && cy < this._size && this.isTileEmpty(cx, cy)) {
+      if (cx >= 0 && cx < this._size && cy >= 0 && cy < this._size && this.hasRoom(cx, cy, animal)) {
         freeRing[count++] = cy * this._size + cx;
       }
     };
@@ -348,7 +397,7 @@ public debugPrintGridCreatures(maxColumns = 10) {
     let row : string = "";
     for (let x=0; x < Math.min(this._grid.length, maxColumns); x++) {
       const cell = this.cell(x,y);
-      row += cell.creature ? "o" : (cell.isSolid ? "x" : ".");
+      row += cell.animal ? "o" : cell.plant ? "p" : (cell.isSolid ? "x" : ".");
     } 
     grid += row.concat("\n") ;
   }
@@ -387,8 +436,8 @@ public debugPrintCreatures(generations : WorldGenerations, maxColumns = 10) {
     let row : string = "";
     for (let x=0; x < Math.min(this._grid.length, maxColumns); x++) {
       const cell = this.cell(x,y);
-      if (cell.creature) {
-        row += x.toString() + ", " + y.toString() + ": " + cell.creature.genus +"\n";
+      for (const creature of [cell.plant, cell.animal]) {
+        if (creature) row += x.toString() + ", " + y.toString() + ": " + creature.genus +"\n";
         //row += geneArrayToString(generations, cell.creature.brain.genome.genes);   
       }
      } 
@@ -400,7 +449,7 @@ public debugPrintCreatures(generations : WorldGenerations, maxColumns = 10) {
 
 public creatureCount() : number {
   return this._grid.map(row => 
-    row.reduce((count, cell) => count + (cell.creature != null  ? 1 : 0), 0) // Contar en cada fila
+    row.reduce((count, cell) => count + (cell.plant != null ? 1 : 0) + (cell.animal != null ? 1 : 0), 0) // Contar en cada fila
   ).reduce((total, current) => total + current, 0); // Sumar todos los conteos de las filas
 }
 

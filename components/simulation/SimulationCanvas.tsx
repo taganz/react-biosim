@@ -37,6 +37,11 @@ export default function SimulationCanvas({ className }: Props) {
   const userSelectCreature = useSetAtom(userSelectCreatureAtom);
   const setWaitForCreatureText = useSetAtom(waitForCreatureTextAtom);
   const [selectedCell, setSelectedCell] = useAtom(selectedCellAtom);
+  // the selected creature, for the click handler and followSelectedSpecies without re-binding them
+  const selectedCreatureRef = useRef(selectedCreature);
+  useEffect(() => {
+    selectedCreatureRef.current = selectedCreature;
+  }, [selectedCreature]);
   const [simulationData, setSimulationData] = useAtom(simulationDataAtom);
   const showWater = useAtomValue(showWaterAtom);
   const showRadiation = useAtomValue(showRadiationAtom);
@@ -152,7 +157,11 @@ export default function SimulationCanvas({ className }: Props) {
           worldController.irradiate(worldX, worldY, pulseRadius, pulseIntensity);
           return;
         }
-        const creature = worldController.grid.cell(worldX, worldY).creature;
+        // the animal of the cell; a second click on it selects the plant under it
+        const cell = worldController.grid.cell(worldX, worldY);
+        const creature = cell.animal && cell.plant && selectedCreatureRef.current === cell.animal
+          ? cell.plant
+          : cell.animal ?? cell.plant;
         userSelectCreature(creature ?? null);
         setSelectedSpecies(
           creature ? Species.of(creature) : undefined
@@ -199,10 +208,6 @@ export default function SimulationCanvas({ className }: Props) {
   // the creatures are replaced at the start of each generation, so the selection moves to a
   // creature of the same species. Offspring mutate often, so when no creature has the exact
   // genome, the closest relative (most genes in common) and its species are selected instead
-  const selectedCreatureRef = useRef(selectedCreature);
-  useEffect(() => {
-    selectedCreatureRef.current = selectedCreature;
-  }, [selectedCreature]);
   useEffect(
     function followSelectedSpecies() {
       if (!worldController) return;

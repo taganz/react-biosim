@@ -6,6 +6,7 @@ import useWorldValue from "@/hooks/useWorldValue";
 import { GridPosition } from "@/simulation/world/grid/Grid";
 import WorldObject from "@/simulation/world/objects/WorldObject";
 import { Species } from "@/simulation/creature/Species";
+import type Creature from "@/simulation/creature/Creature";
 import { Group, Field, Meter } from "./InfoFields";
 
 interface Props {
@@ -40,10 +41,10 @@ export default function SelectedCellInfo({ position }: Props) {
     return <p className="text-sm">This cell is not in the world anymore.</p>;
   }
   const cell = grid.cell(x, y);
-  const creature = cell.creature;
+  // a cell can hold a plant and an animal
+  const creatures = [cell.plant, cell.animal].filter((creature) => creature !== null);
 
-  const selectCreature = () => {
-    if (!creature) return;
+  const selectCreature = (creature: Creature) => {
     setSelectedCreature(creature);
     setSelectedSpecies(Species.of(creature));
     setSelectedCell(null);
@@ -54,11 +55,14 @@ export default function SelectedCellInfo({ position }: Props) {
       <Group title="Cell">
         <Field label="Position">({x}, {y})</Field>
         <Field label="Contents">
-          {creature ? (
-            <button className="underline hover:bg-grey-mid" onClick={selectCreature}>
-              creature #{creature.id}
-            </button>
-          ) : cell.isSolid ? "obstacle" : "empty"}
+          {creatures.length > 0 ? creatures.map((creature, i) => (
+            <span key={creature.id}>
+              {i > 0 && ", "}
+              <button className="underline hover:bg-grey-mid" onClick={() => selectCreature(creature)}>
+                {creature.inAnimalSlot ? "animal" : "plant"} #{creature.id}
+              </button>
+            </span>
+          )) : cell.isSolid ? "obstacle" : "empty"}
         </Field>
         <Field label="Map objects">
           {cell.objects.length > 0 ? cell.objects.map(objectLabel).join(", ") : "none"}

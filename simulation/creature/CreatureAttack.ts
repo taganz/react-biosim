@@ -12,6 +12,9 @@ const neighbours4Direction : Direction4[] = ["S", "E", "W", "N"];
 // Shared, but filled and read within one call: canEat does not search for prey
 const preyNeighbours = new Int8Array(8);
 
+/** where a prey is: a neighbour (N, E, S or W), its own cell ("here", a plant under an animal), or null for none */
+export type PreyDirection = Direction4 | "here";
+
 export default class CreatureAttack {
     private creature: Creature;
     private grid: Grid;
@@ -32,19 +35,26 @@ export default class CreatureAttack {
         return prey.mass * this.worldControllerData.ATTACK_MIN_PREY_MASS_FACTOR <= this.creature.mass;
     }
 
-    private creatureAt(x: number, y: number) : Creature | null {
+    // a creature of the cell that it can eat, or null. A diet never has both plants and animals,
+    // so at most one of the two creatures of a cell is a prey
+    private preyAt(x: number, y: number) : Creature | null {
         if (!this.grid.isTileInsideWorld(x, y)) return null;
-        return this.grid.cell(x, y).creature;
+        const cell = this.grid.cell(x, y);
+        if (this.canEat(cell.animal)) return cell.animal;
+        if (this.canEat(cell.plant)) return cell.plant;
+        return null;
     }
 
-    // a random neighbour (N, E, S or W) that can be eaten, every one with the same probability;
+    // "here" if it can eat the other creature of its own cell (a herbivore on a plant), otherwise a
+    // random neighbour (N, E, S or W) that can be eaten, every one with the same probability;
     // null if there is none
-    findPreyDirection() : Direction4 {
+    findPreyDirection() : PreyDirection {
         if (!this.creature.eatsPrey) return null;
         const [x, y] = this.creature.position;
+        if (this.preyAt(x, y)) return "here";
         let count = 0;
         for (let i = 0; i < 4; i++) {
-            if (this.canEat(this.creatureAt(x + neighbours4X[i], y + neighbours4Y[i]))) preyNeighbours[count++] = i;
+            if (this.preyAt(x + neighbours4X[i], y + neighbours4Y[i])) preyNeighbours[count++] = i;
         }
         if (count === 0) return null;
         return neighbours4Direction[preyNeighbours[count === 1 ? 0 : randomInt(count)]];
@@ -52,14 +62,15 @@ export default class CreatureAttack {
 
     // a bite of the prey in the direction given, then the cost of the attack, paid after eating:
     // a creature at its maximum mass takes nothing and only pays. Returns the mass gained
-   attack(actionInputValue: number, targetDirection: Direction4) : number {
-    const preyPosition = this.grid.cellOffsetDirection4(this.creature.position, targetDirection);
+   attack(actionInputValue: number, targetDirection: PreyDirection) : number {
+    const preyPosition = targetDirection === "here" ? this.creature.position
+        : this.grid.cellOffsetDirection4(this.creature.position, targetDirection);
     if (preyPosition == null) {
         console.log("attack preyPosition null", this.creature.position, targetDirection);
         return 0;
     }
-    const prey = this.grid.cell(preyPosition[0], preyPosition[1]).creature;
-    const gained = this.canEat(prey) ? this.eat(prey!) : 0;
+    const prey = this.preyAt(preyPosition[0], preyPosition[1]);
+    const gained = prey ? this.eat(prey) : 0;
     // a cost that uses up its mass kills it (Creature.attack records the death)
     this.creature._mass.consumeForAttack(this.creature.massAtBirth * this.worldControllerData.ATTACK_COST_PER_MASS);
     return gained;

@@ -47,7 +47,7 @@ describe("placeCreature", () => {
     const result = worldController.placeCreature(x, y, placedGenes, "Test");
     if (result.error) throw new Error(result.error);
 
-    expect(worldController.grid.cell(x, y).creature).toBe(result.creature);
+    expect(worldController.grid.creatureIn(x, y, result.creature.inAnimalSlot)).toBe(result.creature);
     expect(worldController.generations.currentCreatures).toHaveLength(count + 1);
     expect(result.replaced).toBeNull();
     expect(result.creature.brain.genome.genes.slice(0, placedGenes.length)).toEqual(placedGenes);
@@ -59,7 +59,9 @@ describe("placeCreature", () => {
   });
 
   test("replaces the creature on an occupied cell, which dies and returns its mass", () => {
-    const old = worldController.generations.currentCreatures[3];
+    // a creature of the kind of genes(): the placed creature takes its place in the cell
+    const creatures = worldController.generations.currentCreatures;
+    const old = creatures.slice(1).find((c) => c.inAnimalSlot === creatures[0].inAnimalSlot) ?? creatures[0];
     const [x, y] = old.position;
     const count = worldController.generations.currentCreatures.length;
     const result = worldController.placeCreature(x, y, genes(), "Test");
@@ -70,7 +72,7 @@ describe("placeCreature", () => {
     expect(old.deathCause).toBe("replaced");
     expect(worldController.generations.currentCreatures).toHaveLength(count);
     expect(worldController.generations.currentCreatures).not.toContain(old);
-    expect(worldController.grid.cell(x, y).creature).toBe(result.creature);
+    expect(worldController.grid.creatureIn(x, y, result.creature.inAnimalSlot)).toBe(result.creature);
     expect(worldController.worldWater.waterInCreatures).toBeCloseTo(creaturesMass(), 6);
   });
 

@@ -39,10 +39,14 @@ describe("restart criterion", () => {
     worldController.pause();
   }
 
-  // the population as made of these trophic levels, in turn
+  // the population as made of these trophic levels, in turn. The level says which place of its
+  // cell a creature takes (plant or animal), so it leaves the grid while it changes
   function setLevels(...levels: TrophicLevel[]) {
+    const grid = worldController.grid;
     worldController.generations.currentCreatures.forEach((creature, i) => {
+      grid.removeCreature(creature);
       (creature as any)._trophicLevel = levels[i % levels.length];
+      grid.addCreature(creature);
     });
   }
 

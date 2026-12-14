@@ -29,7 +29,7 @@ Many species in the list have the same colour (in `trophicLevel` mode, species o
 
 ## Selecting a creature
 
-Click a creature in the world. This selects its species and draws a ring around it. Clicking an empty cell clears the creature and species and [selects the cell](#selected-cell) instead. While **Click on the world to send a pulse** is on (Simulation tab, *Radiation*), a click sends a radiation pulse and selects nothing. In [place mode](lab.md#placing-creatures-on-the-world) a click puts a creature on the cell and selects it.
+Click a creature in the world. This selects its species and draws a ring around it. A cell can hold a plant and an animal; the animal is drawn over the plant and hides it. A click on such a cell selects the animal, and a second click on the same cell selects the plant. Clicking an empty cell clears the creature and species and [selects the cell](#selected-cell) instead. While **Click on the world to send a pulse** is on (Simulation tab, *Radiation*), a click sends a radiation pulse and selects nothing. In [place mode](lab.md#placing-creatures-on-the-world) a click puts a creature on the cell and selects it.
 
 When a new generation starts, the selection moves to a creature of the same species. Offspring often mutate, so the species may have no members in the new generation. In that case the creature that shares the most genes with the old one is selected, usually a descendant with a single mutation, and its species becomes the selected species.
 
@@ -105,7 +105,7 @@ See [Life history](../model/creatures.md#life-history) for what each value count
 
 Click an empty cell, or an obstacle, in the world to select it. A square marks it, and the **Cell** view shows, updated at every step:
 
-- **Contents**: empty, obstacle, or the creature that has moved into it since. Click the creature to select it.
+- **Contents**: empty, obstacle, or the plant and the animal that have moved into it since. Click one to select it.
 - **Map objects**: the obstacles and areas (reproduction, rain, spawn, radiation) that cover the cell.
 - **Water**: the water in the cell against its capacity ([World](../model/world.md)).
 - **Radiation**: the radiation of the cell now and its normal level ([Radiation](../model/world.md#radiation)).

@@ -28,9 +28,9 @@ describe('grid basics', () => {
 
 
         // cell with isSolid == false
-        const g0 : GridCell =  {creature: null, objects: [], isSolid: false, water: 0, waterCapacity: 5};
+        const g0 : GridCell =  {plant: null, animal: null, objects: [], isSolid: false, water: 0, waterCapacity: 5};
         // cell with isSolid == true
-        const g1 : GridCell =  {creature: null, objects: [], isSolid: true, water: 0, waterCapacity: 5};
+        const g1 : GridCell =  {plant: null, animal: null, objects: [], isSolid: true, water: 0, waterCapacity: 5};
     
         test('cell() ', () => {
                 const grid5 = new Grid(5, [], 5);
@@ -103,8 +103,8 @@ describe('grid basics', () => {
  
         test('getNeighbour4Creature', () => {
                 const grid = new Grid(5, [], 5); 
-                grid._grid[2][2].creature = joe;
-                grid._grid[4][2].creature = joe;
+                grid._grid[2][2].plant = joe;
+                grid._grid[4][2].plant = joe;
                 grid.debugPrintGridCreatures();
                 console.log(grid.getNeighbour4Creature([3, 2]));
                 console.log(grid.getNeighbour4Creature([3, 2]));
@@ -113,8 +113,8 @@ describe('grid basics', () => {
         });
         test('cellOffsetDirection4', () => {
                 const grid = new Grid(5, [], CELL_WATER_CAPACITY); 
-                grid._grid[2][2].creature = joe;
-                grid._grid[4][2].creature = joe;
+                grid._grid[2][2].plant = joe;
+                grid._grid[4][2].plant = joe;
                 grid.debugPrintGridCreatures();
                 expect(grid.cellOffsetDirection4([3, 2], "N")).toEqual([3,1]);
                 expect(grid.cellOffsetDirection4([3, 2], "S")).toEqual([3,3]);

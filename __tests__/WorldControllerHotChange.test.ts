@@ -61,7 +61,7 @@ describe("WorldController hot change", () => {
 
     for (const creature of worldController.generations.currentCreatures) {
       expect(creature.generations).toBe(worldController.generations);
-      expect(worldController.grid.cell(creature.position[0], creature.position[1]).creature).toBe(creature);
+      expect(worldController.grid.creatureIn(creature.position[0], creature.position[1], creature.inAnimalSlot)).toBe(creature);
     }
   });
 
