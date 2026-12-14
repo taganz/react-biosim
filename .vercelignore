@@ -1,0 +1,15 @@
+# Files the deployed app does not use: Vercel does not upload them.
+# The app never imports from these folders (only comments mention them).
+
+# old saves and notes, not loaded by the app
+/public/old
+/public/2026_11
+
+# research scripts, reports and docs
+/experiments
+/reports
+/docs
+
+# tests
+/__tests__
+/coverage
