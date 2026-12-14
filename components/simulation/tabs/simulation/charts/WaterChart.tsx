@@ -4,7 +4,7 @@ import { useCallback, useMemo } from "react";
 import useWorldValue from "@/hooks/useWorldValue";
 import LinearGraph, { GraphMarker, GraphSeries } from "@/components/global/graphs/LinearGraph";
 import { PopulationSample, RainEvent, populationSampleInterval } from "@/simulation/world/stats/GenerationRegistry";
-import useStepFormatter from "./useStepFormatter";
+import useStepFormatter, { formatStep } from "./useStepFormatter";
 
 const NO_SAMPLES: PopulationSample[] = [];
 const NO_RAINS: RainEvent[] = [];
@@ -70,7 +70,7 @@ export default function WaterChart() {
   return (
     <>
       <p className="text-sm">
-        {`At step ${last.step}: `}
+        {`At ${formatStep(last.step, stepsPerGen)}: `}
         <span style={{ color: CLOUD_COLOR }}>cloud {Math.round(last.cloud!)}</span>{", "}
         <span style={{ color: CELLS_COLOR }}>cells {Math.round(last.cells!)}</span>{", "}
         <span style={{ color: PLANTS_COLOR }}>plants {Math.round(last.plantWater!)}</span>{", "}

@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.5.1
+
+- **Population and Water charts** show a step as the generation and the step inside it, with the step since the run started in brackets, both under the mouse and in the last count above the chart. Brains and species are unchanged.
+
 ## 0.5.0
 
 - **A plant and an animal share a cell.** Each cell has a place for a plant (or an `unknown` creature) and one for an animal. An animal walks over plants and is blocked only by obstacles and other animals; a plant grows under an animal. The touch sensors follow movement: for an animal, a cell with only a plant is free. The Reproduction action looks for a cell free for the parent's kind, so an animal's child can be born on a plant and a plant's under an animal; a child whose mutation changed its kind is not born if its place is taken.

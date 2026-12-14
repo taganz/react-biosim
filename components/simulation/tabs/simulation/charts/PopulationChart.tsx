@@ -6,7 +6,7 @@ import LinearGraph, { GraphSeries } from "@/components/global/graphs/LinearGraph
 import useWorldValue from "@/hooks/useWorldValue";
 import { GENERA, Genus } from "@/simulation/creature/genus";
 import { GENUS_LABELS } from "../../population/genusLabels";
-import useStepFormatter from "./useStepFormatter";
+import useStepFormatter, { formatStep } from "./useStepFormatter";
 
 const NO_SAMPLES: PopulationSample[] = [];
 
@@ -83,6 +83,7 @@ export default function PopulationChart() {
   );
   const lastBirths = useWorldValue((world) => world.generations.lastBirths, 0);
   const lastDeaths = useWorldValue((world) => world.generations.lastDeaths, 0);
+  const stepsPerGen = useWorldValue((world) => world.stepsPerGen, 1);
   const stepFormatter = useStepFormatter();
   const countFormatter = useCallback((value: number) => Math.round(value).toString(), []);
   const shareFormatter = useCallback((value: number) => `${Math.round(value * 100)}% of max`, []);
@@ -111,7 +112,7 @@ export default function PopulationChart() {
       <p className="text-sm">
         {lastSample
           ? <>
-              {"At step " + lastSample.step + ": "}
+              {`At ${formatStep(lastSample.step, stepsPerGen)}: `}
               {shownSeries.map((line, i) => (
                 <span key={line.label}>
                   {i > 0 && ", "}

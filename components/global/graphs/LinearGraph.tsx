@@ -412,9 +412,12 @@ export default function LinearGraph({
               // Print the x label
               context.fillStyle = "black";
               context.textAlign = "center";
+              // centred on the cursor, but kept inside the canvas near its edges
+              const xLabel = xLabelFormatter(x);
+              const halfLabel = context.measureText(xLabel).width / 2;
               context.fillText(
-                xLabelFormatter(x),
-                clampedMouseX,
+                xLabel,
+                clamp(clampedMouseX, halfLabel, Math.max(halfLabel, width - halfLabel)),
                 height - margins.bottom + textSize * 2
               );
             }
