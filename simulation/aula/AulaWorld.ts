@@ -75,6 +75,8 @@ export default class AulaWorld {
 
   constructor(canvasElement: HTMLCanvasElement) {
     this.controller = new WorldController(startUpScenarioSimulationData);
+    // the classroom pages draw only the obstacles, not the areas (Show objects off)
+    this.controller.showObjects = false;
     this.canvas = new WorldCanvas(this.controller, canvasElement);
     // generations mean nothing in a continuous run; the page shows the days
     this.canvas.showGeneration = false;
