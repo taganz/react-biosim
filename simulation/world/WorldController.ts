@@ -71,6 +71,8 @@ export default class WorldController {
   pauseBetweenGenerations: number = 0;
   /** when the run starts again from generation 1 (worldControllerData.restartWhen) */
   restartWhen: RestartCriterion = "extinct";
+  /** ms the last world stays on screen before an automatic restart goes back to generation 1 */
+  restartDelay = 4000;
   // whether the run has had animals (large ones) alive, so that losing them restarts it
   private _hadAnimals = false;
   private _hadLargeAnimals = false;
@@ -552,9 +554,9 @@ export default class WorldController {
       console.log(`${restartReason}. Restarting at generation ${this.currentGen}, step ${this.currentStep}`);
       // the last rows of the run, with the species that died out
       this.simulationLog.onExtinction();
-      // Small pause
+      // a pause on the last world before going back to generation 1
       const wait = this.beginWait();
-      await new Promise((resolve) => setTimeout(() => resolve(true), 1000));
+      await new Promise((resolve) => setTimeout(() => resolve(true), this.restartDelay));
       // the user may have restarted or loaded another simulation during the wait
       if (runId === this._runId) {
         // not reseeded: with a fixed seed it would die out the same way again.

@@ -18,7 +18,7 @@ Loading a `.sim` file **resumes** the saved run: it continues from the saved gen
 - **Show JSON to copy** shows the same content as text, so you can paste it into a message or an issue. It cannot be loaded back by pasting: save it as a `.sim` file first.
 - **Include the stats history** (off by default) adds the fitness history of every generation. It has one short row per generation, about 70 KB for 500 generations, while the genomes usually take far more: in a save with about 5,000 creatures it was 4% of the file. Without it the fitness chart starts empty when you load the file.
 
-During a **pause between generations**, or the one-second wait before a restart after every creature dies, both buttons wait until the next generation has started and then save it.
+During a **pause between generations**, or the four-second wait before a restart after every creature dies, both buttons wait until the next generation has started and then save it.
 
 A saved file is plain JSON. You can open it in a text editor to change values that are not in the UI, such as the metabolism constants (see [parameters](../reference/parameters.md#not-in-the-ui)).
 

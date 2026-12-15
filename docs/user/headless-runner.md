@@ -17,7 +17,7 @@ Everything after `--` goes to the runner. The code is in [scripts/sim.ts](../../
 
 It uses the same code as the app: the base goes through the same deserializer as **Load**, and the loop is `WorldController`'s. Only two things differ:
 
-- the speed settings are forced: no pauses, and a redraw event every 1000 steps;
+- the speed settings are forced: no pauses (not even the four-second wait before a restart after an extinction), and a redraw event every 1000 steps;
 - constants missing from an older `.sim` file are taken from the defaults.
 
 ## Options

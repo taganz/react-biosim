@@ -10,7 +10,7 @@ startRun ──▶ populate generation 1
                ▼
         ┌─▶ step: every creature runs computeStep()
         │      │
-        │      ├─ no creature alive?  ──▶ wait 1 s, restart from generation 1
+        │      ├─ no creature alive?  ──▶ wait 4 s, restart from generation 1
         │      │
         │      ├─ step < steps per generation ──▶ next step ──┐
         │      │                                               │
@@ -33,7 +33,7 @@ startRun ──▶ populate generation 1
 This page describes **generational** runs, the default. The **Simulation type** setting switches to [continuous runs](#continuous-runs), where the end of a generation does not touch the creatures.
 
 - Generations are numbered from 1, and steps from 1 to *Steps per generation*.
-- **Extinction:** if every creature dies during a step, the simulation waits one second and starts again from generation 1, with a new random simulation code. If you pause during that second, the new generation 1 waits paused. In the classic model creatures do not die, so this only happens with metabolism or attacks. **Restart when** in the *Simulation* tab (`worldControllerData.restartWhen`) can also restart the run the same way when only plants, or only plants and small animals, are left ([details](../reference/parameters.md#run)).
+- **Extinction:** if every creature dies during a step, the simulation waits four seconds, with the last world on the map, and starts again from generation 1, with a new random simulation code. If you pause during that wait, the new generation 1 waits paused. In the classic model creatures do not die, so this only happens with metabolism or attacks. **Restart when** in the *Simulation* tab (`worldControllerData.restartWhen`) can also restart the run the same way when only plants, or only plants and small animals, are left ([details](../reference/parameters.md#run)).
 - **Stats:** after every generation, the [GenerationRegistry](../../simulation/world/stats/GenerationRegistry.ts) records the generation number, the number of survivors, the fitness value, and the births and deaths during the generation. The fitness chart in the Simulation tab plots the fitness value, and all of it is saved with the simulation.
 
 ## Timing and speed

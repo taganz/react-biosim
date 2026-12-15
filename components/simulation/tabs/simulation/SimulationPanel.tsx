@@ -122,7 +122,7 @@ export default function SimulationPanel() {
           }
           help={
             <>
-              When this happens during a step, the simulation waits one second and starts again from generation 1,
+              When this happens during a step, the simulation waits four seconds and starts again from generation 1,
               as after an extinction. It always restarts when no creature is alive. <b>No animals are alive</b>{" "}
               restarts when the last animal dies (only plants are left), and <b>No large animals are alive</b> when
               the last large animal dies (only plants and small animals are left); each one only once the run has

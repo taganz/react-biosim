@@ -114,7 +114,11 @@ describe("WorldController main loop", () => {
     worldController.untilBetweenSteps().then(() => {
       saved = serializeSimulationData(worldController);
     });
-    await jest.advanceTimersByTimeAsync(1000);
+    // the dead world stays on screen four seconds before generation 1 comes back
+    await jest.advanceTimersByTimeAsync(3900);
+    expect(saved).toBeUndefined();
+    expect(worldController.generations.currentCreatures).toHaveLength(0);
+    await jest.advanceTimersByTimeAsync(200);
 
     expect(saved!.species!.flatMap((s) => s.creatures)).toHaveLength(10);
   });
@@ -193,7 +197,7 @@ describe("WorldController main loop", () => {
     await jest.advanceTimersByTimeAsync(10);  // waiting to restart
     worldController.pause();
     steps = 0;
-    await jest.advanceTimersByTimeAsync(1500);
+    await jest.advanceTimersByTimeAsync(4500);
 
     expect(worldController.isPaused).toBe(true);
     expect(steps).toBe(0);

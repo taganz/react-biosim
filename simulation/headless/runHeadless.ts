@@ -139,6 +139,9 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
       });
     };
 
+    // nobody is watching the world: restart at once after an extinction
+    worldController.restartDelay = 0;
+
     const timeoutId = options.maxSeconds
       ? setTimeout(() => finish("timeout"), options.maxSeconds * 1000)
       : undefined;

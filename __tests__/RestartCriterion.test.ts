@@ -53,8 +53,8 @@ describe("restart criterion", () => {
   async function step(): Promise<string> {
     const runId = (worldController as any)._runId;
     const result = (worldController as any).runStep(runId);
-    // the restart waits one second
-    await jest.advanceTimersByTimeAsync(1000);
+    // the restart waits four seconds
+    await jest.advanceTimersByTimeAsync(4000);
     return result;
   }
 
