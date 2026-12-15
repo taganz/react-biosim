@@ -244,7 +244,25 @@ describe("continuous simulation type", () => {
       expect(worldController.generationRegistry.populationSamples.length).toBeGreaterThan(2);
     });
 
-    test("generational runs with metabolism record a rain between generations", async () => {
+    test("generational runs rain every step, and the samples count it", async () => {
+      start("generational", 20, 1000);
+      worldController.generations.metabolismEnabled = true;
+      const water = worldController.worldWater;
+      const before = water.rainedTotal;
+      await runSteps(5);
+      // a twentieth of the rain of a generation in each step, while the cloud and the cells have room
+      const cells = worldController.grid.size * worldController.grid.size;
+      const perStep = water.waterData.waterRainMaxPerCell / 20 * cells;
+      const rainedSteps = (water.rainedTotal - before) / perStep;
+      expect(rainedSteps).toBeGreaterThanOrEqual(5);
+      expect(rainedSteps).toBeCloseTo(Math.round(rainedSteps), 6);
+      await runSteps(30);
+      const samples = worldController.generationRegistry.populationSamples;
+      samples.forEach((sample) => expect(sample.rain).toBeDefined());
+      expect(samples.some((sample) => sample.rain! > 0)).toBe(true);
+    });
+
+    test("generational runs with metabolism record the first rain after each reset of the water", async () => {
       start("generational", 20, 1000);
       worldController.generations.metabolismEnabled = true;
       await runSteps(70);

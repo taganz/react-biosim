@@ -14,7 +14,7 @@ const CLOUD_COLOR = "#7a8aa0";
 const CELLS_COLOR = "#2a78d6";
 const PLANTS_COLOR = "green";
 const ANIMALS_COLOR = "red";
-// a rain, and a rain that did not happen because the cloud had too little water
+// a first rain, and a rain that fell short because the cloud had too little water
 const RAIN_COLOR = "rgba(42, 120, 214, 0.45)";
 const NO_RAIN_COLOR = "rgba(200, 40, 40, 0.6)";
 
@@ -40,10 +40,9 @@ export default function WaterChart() {
     () => (sampleCount >= 0 ? samples.filter((sample) => sample.cloud !== undefined) : NO_SAMPLES),
     [samples, sampleCount]
   );
-  // the rains of generational runs; continuous runs rain a little every step
+  // the first rains: at the start, and after each reset of the water. The rain falls a little every step
   const rains = useWorldValue((world) => world.generationRegistry.rainEvents, NO_RAINS);
   const rainCount = useWorldValue((world) => world.generationRegistry.rainEvents.length, 0);
-  const isContinuous = useWorldValue((world) => world.generations.isContinuous, false);
   const rainPerCell = useWorldValue((world) => world.worldWater.waterData.waterRainMaxPerCell, 0);
   const markers = useMemo<GraphMarker[]>(
     () => rains.slice(0, rainCount).map((rain) =>
@@ -51,13 +50,16 @@ export default function WaterChart() {
     [rains, rainCount]
   );
   const skipped = markers.filter((marker) => marker.dashed).length;
-  // continuous runs: a mark at each sample with steps whose rain fell short
+  // a mark at each sample with steps whose rain fell short
   const dryMarkers = useMemo<GraphMarker[]>(
     () => waterSamples.filter((sample) => (sample.noRainSteps ?? 0) > 0)
       .map((sample) => ({ x: sample.step, color: NO_RAIN_COLOR, dashed: true })),
     [waterSamples]
   );
   const dryStepsTotal = waterSamples.reduce((total, sample) => total + (sample.noRainSteps ?? 0), 0);
+  const allMarkers = useMemo(() => [...markers, ...dryMarkers], [markers, dryMarkers]);
+  // generational runs of files saved before 0.7.0 rained between generations, and their samples have no rain
+  const rainedBetweenGenerations = waterSamples.some((sample) => sample.rain === undefined);
   const last = waterSamples.length > 0 ? waterSamples[waterSamples.length - 1] : undefined;
 
   const stepFormatter = useStepFormatter();
@@ -78,25 +80,24 @@ export default function WaterChart() {
         {`. Counted every ${sampleInterval} steps.`}
       </p>
       <p className="text-sm">
-        {isContinuous
-          ? <>
-              {`It rains a little every step, at most ${(rainPerCell / stepsPerGen).toFixed(3)} per cell`}
-              {last.rain !== undefined && `: ${Math.round(last.rain)} in the last ${sampleInterval} steps`}
-              {". "}
-              {dryStepsTotal > 0
-                ? <><span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: the rain fell short in ${dryStepsTotal} steps, because the cloud had too little water; it shared what it had.`}</>
-                : "So far the whole rain has fallen in every step."}
-            </>
-          : <>
-              <span style={{ color: CELLS_COLOR }}>Vertical lines</span>
-              {`: rains, between generations (${markers.length} so far).`}
-              {skipped > 0 && <> <span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: ${skipped} of them fell short, because the cloud had too little water; it shared what it had.`}</>}
-            </>}
+        {`It rains a little every step, at most ${(rainPerCell / stepsPerGen).toFixed(3)} per cell`}
+        {last.rain !== undefined && `: ${Math.round(last.rain)} in the last ${sampleInterval} steps`}
+        {". "}
+        {dryStepsTotal > 0
+          ? <><span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: the rain fell short in ${dryStepsTotal} steps, because the cloud had too little water; it shared what it had.`}</>
+          : "So far the whole rain has fallen in every step."}
+        {markers.length > 0 && <>
+          {" "}<span style={{ color: CELLS_COLOR }}>Vertical lines</span>
+          {rainedBetweenGenerations
+            ? `: rains between generations (${markers.length}), as files saved before version 0.7.0 had them.`
+            : `: first rains, at the start and after each reset of the water (${markers.length}).`}
+          {skipped > 0 && ` ${skipped} of them fell short.`}
+        </>}
       </p>
       <LinearGraph
         data={waterSamples}
         series={waterSeries}
-        markers={isContinuous ? dryMarkers : markers}
+        markers={allMarkers}
         updateKey={waterSamples.length + rainCount}
         preSmooth={false}
         xLabelFormatter={stepFormatter}

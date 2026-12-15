@@ -54,9 +54,8 @@ describe("checkWaterSettings", () => {
       .toEqual([expect.stringContaining("Cell water capacity")]);
   });
 
-  test("rain max above the total: a warning only in generational runs", () => {
-    expect(checkWaterSettings(sim({ waterRainMaxPerCell: 20 })).warnings)
-      .toEqual([expect.stringContaining("falls short")]);
+  test("rain max above the total: no warning, since it rains a little every step", () => {
+    expect(checkWaterSettings(sim({ waterRainMaxPerCell: 20 })).warnings).toEqual([]);
     expect(checkWaterSettings(sim({ waterRainMaxPerCell: 20 }, "continuous")).warnings).toEqual([]);
   });
 

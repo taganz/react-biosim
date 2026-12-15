@@ -26,8 +26,9 @@ export type PopulationSample = {
   /** water in the creatures (their mass): plants, and the rest */
   plantWater?: number;
   animalWater?: number;
-  /** continuous runs, which rain every step: the water rained since the previous sample, and the steps
-   *  in which the rain fell short (or did not fall) because the cloud had too little water */
+  /** the water rained since the previous sample (it rains every step), and the steps in which the rain
+   *  fell short (or did not fall) because the cloud had too little water. Missing in generational runs
+   *  of files saved before version 0.7.0, which rained between generations */
   rain?: number;
   noRainSteps?: number;
   /** creatures of each genus, in the order of GENERA (missing in older files) */
@@ -38,8 +39,10 @@ export type PopulationSample = {
 const GENUS_INDEX = Object.fromEntries(GENERA.map((genus, i) => [genus, i])) as Record<Genus, number>;
 
 /**
- * A rain of a generational run: the first rain of the run, and the ones between generations. Continuous
- * runs rain a little every step and have none. In runs with metabolism.
+ * A first rain: at the start of the run, and after each reset of the water between generations (generational
+ * runs with the classic selection methods). The rain itself falls a little every step and is counted in the
+ * population samples. Files saved before version 0.7.0 also have the rains between generations. In runs
+ * with metabolism.
  */
 export type RainEvent = {
   /** steps since the run started, as in PopulationSample: the first step of the generation */
@@ -115,21 +118,21 @@ export class GenerationRegistry {
     this.populationSamples.push({
       step, plants, animals: generations.currentCreatures.length - plants,
       cloud: water.waterInCloud, cells: water.waterInCells, plantWater, animalWater, genera,
-      ...(generations.isContinuous ? { rain: this.stepRain, noRainSteps: this.stepsWithoutRain } : {}),
+      rain: this.stepRain, noRainSteps: this.stepsWithoutRain,
     });
     this.stepRain = 0;
     this.stepsWithoutRain = 0;
   }
 
-  /** the rain of a step of a continuous run: the water it added, or null when it did not rain;
+  /** the rain of a step: the water it added, or null when it did not rain;
    *  short when the cloud had too little water for the whole rain */
   recordStepRain(water: number | null, short: boolean = water === null) {
     if (short) this.stepsWithoutRain++;
     this.stepRain += water ?? 0;
   }
 
-  /** a rain of a generational run (the water it added, or null when it did not rain; short when the cloud
-   *  had too little water for the whole rain); rains at the same step add up */
+  /** a first rain (the water it added, or null when it did not rain; short when the cloud had too little
+   *  water for the whole rain); rains at the same step add up */
   recordRain(water: number | null, short: boolean = water === null) {
     const worldController = this.worldController;
     if (!worldController.generations.metabolismEnabled) return;
