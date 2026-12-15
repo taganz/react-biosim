@@ -258,7 +258,7 @@ describe("continuous simulation type", () => {
       expect(loaded.rainEvents.map((rain) => rain.step)).toEqual(expected);
     });
 
-    test("a rain the cloud cannot pay for is recorded as skipped", () => {
+    test("a rain the cloud cannot pay for in full is recorded as skipped", () => {
       start("generational", 20, 1000);
       worldController.generations.metabolismEnabled = true;
       const registry = worldController.generationRegistry;
@@ -266,9 +266,12 @@ describe("continuous simulation type", () => {
       expect(registry.rainEvents.at(-1)).toMatchObject({ water: 0, skipped: true });
       const loaded = generationRegistryFormatter.deserialize(generationRegistryFormatter.serialize(registry), worldController);
       expect(loaded.rainEvents.at(-1)).toMatchObject({ water: 0, skipped: true });
-      // rains at the same step add up, and a real rain clears the skip
+      // rains at the same step add up, and a short one keeps the mark
       registry.recordRain(5);
-      expect(registry.rainEvents.at(-1)).toEqual({ step: registry.rainEvents.at(-1)!.step, water: 5 });
+      expect(registry.rainEvents.at(-1)).toEqual({ step: registry.rainEvents.at(-1)!.step, water: 5, skipped: true });
+      registry.recordRain(3, true);
+      registry.recordRain(4);
+      expect(registry.rainEvents.at(-1)).toEqual({ step: registry.rainEvents.at(-1)!.step, water: 12, skipped: true });
       worldController.worldWater.waterInCloud = 0;
       expect(worldController.worldWater.rain(worldController.grid)).toBeNull();
     });
@@ -282,17 +285,15 @@ describe("continuous simulation type", () => {
       // it rains every step, and the cloud has water for it
       samples.forEach((sample) => expect(sample.noRainSteps).toBe(0));
       expect(samples.some((sample) => sample.rain! > 0)).toBe(true);
-      // a rain bigger than the cloud does not fall
+      // a rain bigger than the cloud shares what the cloud has, and counts as short
       const water = worldController.worldWater;
       water.waterData = { ...water.waterData, waterRainMaxPerCell: 1e9 };
       const before = samples.length;
       await runSteps(30);
       const dry = samples.slice(before);
       expect(dry.length).toBeGreaterThan(0);
-      dry.forEach((sample) => {
-        expect(sample.rain).toBe(0);
-        expect(sample.noRainSteps).toBe(2);
-      });
+      dry.forEach((sample) => expect(sample.noRainSteps).toBe(2));
+      expect(dry.some((sample) => sample.rain! > 0)).toBe(true);
     });
 
     test("without metabolism there are no samples", async () => {

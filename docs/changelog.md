@@ -12,6 +12,11 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.6.0
+
+- **A cloud with too little water shares what it has.** Until now, a rain that the cloud could not pay in full (**Rain max per cell** × cells) did not fall at all. Now it falls scaled down to the water in the cloud, with the same pattern; only an empty cloud does not rain. This applies to the rain between generations and to the rain of every step in continuous runs. Plants get water in dry worlds where they got none before, so seeded runs whose cloud ran short no longer repeat their results.
+- The log column `rainMissed`, the dashed red lines of the **Water** chart and the warning of the Scenario tab now count the rains that fell short.
+
 ## 0.5.1
 
 - **Population and Water charts** show a step as the generation and the step inside it, with the step since the run started in brackets, both under the mouse and in the last count above the chart. Brains and species are unchanged.

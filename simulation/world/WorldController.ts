@@ -532,7 +532,8 @@ export default class WorldController {
 
     // continuous runs spread the rain of a generation over its steps
     if (this.generations.isContinuous) {
-      this.generationRegistry.recordStepRain(this.worldWater.rain(this.grid, 1 / this.stepsPerGen));
+      const rained = this.worldWater.rain(this.grid, 1 / this.stepsPerGen);
+      this.generationRegistry.recordStepRain(rained, this.worldWater.lastRainShort);
     }
 
     // the radiation of the pulses falls back towards the normal level of each cell
@@ -635,7 +636,8 @@ export default class WorldController {
         // the cells keep their water, but the creatures were replaced
         this.worldWater.replaceCreaturesWater(creaturesMass);
       }
-      this.generationRegistry.recordRain(this.worldWater.rain(this.grid));            //TODO rain should occur during generation
+      const rained = this.worldWater.rain(this.grid);            //TODO rain should occur during generation
+      this.generationRegistry.recordRain(rained, this.worldWater.lastRainShort);
     }
     this.generationRegistry.startGeneration();
     // GENERATION_START is logged by runStep() at step 1 of the new generation

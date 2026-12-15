@@ -27,7 +27,7 @@ export type PopulationSample = {
   plantWater?: number;
   animalWater?: number;
   /** continuous runs, which rain every step: the water rained since the previous sample, and the steps
-   *  in which it did not rain because the cloud had too little water */
+   *  in which the rain fell short (or did not fall) because the cloud had too little water */
   rain?: number;
   noRainSteps?: number;
   /** creatures of each genus, in the order of GENERA (missing in older files) */
@@ -46,7 +46,7 @@ export type RainEvent = {
   step: number;
   /** water that went from the cloud to the cells */
   water: number;
-  /** the cloud had too little water for the rain, so it did not rain */
+  /** the cloud had too little water for the whole rain, so it shared what it had (or did not rain) */
   skipped?: boolean;
 };
 
@@ -121,24 +121,26 @@ export class GenerationRegistry {
     this.stepsWithoutRain = 0;
   }
 
-  /** the rain of a step of a continuous run: the water it added, or null when it did not rain */
-  recordStepRain(water: number | null) {
-    if (water === null) this.stepsWithoutRain++;
-    else this.stepRain += water;
+  /** the rain of a step of a continuous run: the water it added, or null when it did not rain;
+   *  short when the cloud had too little water for the whole rain */
+  recordStepRain(water: number | null, short: boolean = water === null) {
+    if (short) this.stepsWithoutRain++;
+    this.stepRain += water ?? 0;
   }
 
-  /** a rain of a generational run (the water it added, or null when it did not rain); rains at the same step add up */
-  recordRain(water: number | null) {
+  /** a rain of a generational run (the water it added, or null when it did not rain; short when the cloud
+   *  had too little water for the whole rain); rains at the same step add up */
+  recordRain(water: number | null, short: boolean = water === null) {
     const worldController = this.worldController;
     if (!worldController.generations.metabolismEnabled) return;
     const step = (worldController.currentGen - 1) * worldController.stepsPerGen + worldController.currentStep;
     const last = this.rainEvents[this.rainEvents.length - 1];
     if (last && last.step === step) {
       last.water += water ?? 0;
-      if (water !== null) delete last.skipped;
+      if (short) last.skipped = true;
       return;
     }
-    this.rainEvents.push(water === null ? { step, water: 0, skipped: true } : { step, water });
+    this.rainEvents.push(short ? { step, water: water ?? 0, skipped: true } : { step, water: water ?? 0 });
   }
 
   copyExceptWorldController(generationRegistry: GenerationRegistry) {

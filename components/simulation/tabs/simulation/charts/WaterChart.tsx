@@ -51,7 +51,7 @@ export default function WaterChart() {
     [rains, rainCount]
   );
   const skipped = markers.filter((marker) => marker.dashed).length;
-  // continuous runs: a mark at each sample with steps that had no rain
+  // continuous runs: a mark at each sample with steps whose rain fell short
   const dryMarkers = useMemo<GraphMarker[]>(
     () => waterSamples.filter((sample) => (sample.noRainSteps ?? 0) > 0)
       .map((sample) => ({ x: sample.step, color: NO_RAIN_COLOR, dashed: true })),
@@ -84,13 +84,13 @@ export default function WaterChart() {
               {last.rain !== undefined && `: ${Math.round(last.rain)} in the last ${sampleInterval} steps`}
               {". "}
               {dryStepsTotal > 0
-                ? <><span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: it did not rain in ${dryStepsTotal} steps, because the cloud had too little water.`}</>
-                : "So far it has rained in every step."}
+                ? <><span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: the rain fell short in ${dryStepsTotal} steps, because the cloud had too little water; it shared what it had.`}</>
+                : "So far the whole rain has fallen in every step."}
             </>
           : <>
               <span style={{ color: CELLS_COLOR }}>Vertical lines</span>
-              {`: rains, between generations (${markers.length - skipped} so far).`}
-              {skipped > 0 && <> <span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: ${skipped} times it did not rain, because the cloud had too little water.`}</>}
+              {`: rains, between generations (${markers.length} so far).`}
+              {skipped > 0 && <> <span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: ${skipped} of them fell short, because the cloud had too little water; it shared what it had.`}</>}
             </>}
       </p>
       <LinearGraph

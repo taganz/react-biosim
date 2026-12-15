@@ -81,12 +81,24 @@ describe('WorldWater', () => {
 
 
     
+    test('rain() - a cloud with too little water shares what it has', () => {
+        // the cloud has 0.4 per cell and the rain wants 1.1
+        expect(worldWater.rain(grid)).toBeCloseTo(0.4 * 5 * 5, 6);
+        expect(grid.cell(2,2).water).toBeCloseTo(2.1 + 0.4, 6);
+        expect(worldWater.waterInCloud).toBeCloseTo(0, 6);
+        expect(worldWater.rainsMissed).toBe(1);
+        expect(worldWater.totalWater).toBeCloseTo(2.5 * 5 * 5, 4);
+        // an empty cloud does not rain
+        expect(worldWater.rain(grid)).toBeNull();
+        expect(worldWater.rainsMissed).toBe(2);
+    });
+
     test('grid total water should match grid waterInCell', () => {
         const waterAtGridInit = grid.debugGetGridWater();
         expect(waterAtGridInit).toBeCloseTo(waterData.waterFirstRainPerCell * 5 * 5);
         expect(grid.debugGetGridWater()).toBeCloseTo(worldWater.waterInCells);
         worldWater.rain(grid);
-        expect(grid.debugGetGridWater()).toEqual(worldWater.waterInCells);
+        expect(grid.debugGetGridWater()).toBeCloseTo(worldWater.waterInCells, 9);
     });
     test('rain - should keep total water after rain uniform', () => {
         worldWater.waterData.rainType = "rainTypeUniform";
