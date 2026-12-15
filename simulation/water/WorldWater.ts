@@ -19,9 +19,11 @@ export default class WorldWater {
     maxRainWaterPerCell : number;
     _worldSize : number;    //TODO should use grid size?
     // since this world was made: water that fell from the cloud to the cells (rain and first rains),
-    // and rains that did not fall because the cloud had too little water (for the log)
+    // and rains that fell short because the cloud had too little water (for the log)
     rainedTotal : number = 0;
     rainsMissed : number = 0;
+    // whether the last rain() fell short of what it wanted, or did not fall
+    lastRainShort : boolean = false;
 
     constructor (worldSize: number, waterData : WaterData) {
         this.waterInCloud = worldSize * worldSize * waterData.waterTotalPerCell;
@@ -153,15 +155,20 @@ export default class WorldWater {
     // water from cloud go to cells
     // fraction scales the rain: continuous runs rain every step with 1 / steps per generation
     //TODO functions....
-    // returns the water added to the cells, or null when the cloud has too little for the rain and it does not rain
+    // When the cloud has less than a uniform rain of rainValue on every cell, the rain is scaled down
+    // to what the cloud has, keeping its pattern, and counted in rainsMissed.
+    // returns the water added to the cells, or null when the cloud is empty and it does not rain
     rain(grid: Grid, fraction: number = 1): number | null {
 
-        const rainValue = this.waterData.waterRainMaxPerCell * fraction;
-        // if not enough water to do uniform rain, don't do rain at all
-        if (rainValue * this._worldSize * this._worldSize 
-            > this.waterInCloud ) {
-                this.rainsMissed++;
-                return null;
+        let rainValue = this.waterData.waterRainMaxPerCell * fraction;
+        this.lastRainShort = false;
+        if (rainValue <= 0) return 0;
+        const rainWanted = rainValue * this._worldSize * this._worldSize;
+        if (rainWanted > this.waterInCloud) {
+            this.rainsMissed++;
+            this.lastRainShort = true;
+            if (this.waterInCloud <= 0) return null;
+            rainValue *= this.waterInCloud / rainWanted;
         }
         let rained = 0;
 

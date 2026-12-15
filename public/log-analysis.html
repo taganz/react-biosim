@@ -1252,8 +1252,8 @@ const Report = (() => {
             ...(rainMax !== null ? [line("rain setting × cells", "var(--unknown)", () => rainMax)] : []),
           ]),
           ...(w.some((p) => (p.rainMissed ?? 0) > 0)
-            ? [lineChart(st("simulationType") === "continuous" ? "Steps without rain (the cloud had too little)" : "Rains that did not fall (the cloud had too little)",
-                [line("without rain", "var(--d-3)", (p) => p.rainMissed)])]
+            ? [lineChart("Rains that fell short (the cloud had too little)",
+                [line("short", "var(--d-3)", (p) => p.rainMissed)])]
             : []),
         ] : []),
         lineChart("Mean mass (water) per creature", [lineNow("plants", "var(--plant)", (p) => (p.plants > 0 ? p.inPlants / p.plants : null)),
@@ -1280,7 +1280,7 @@ const Report = (() => {
       const missedTotal = w.reduce((t, p) => t + (p.rainMissed ?? 0), 0);
       const meanRain = meanW((p) => p.rain);
       const rainText = !hasRain ? "<p class=\"muted\">This world file has no rain columns (<code>rainTotal</code>, <code>rainMissed</code>): it was recorded by a version of the app from before the rain was logged. The water charts work, since their columns are older. To have the rain, reload the app page (F5) and record the log again.</p>"
-        : `<p>${st("simulationType") === "continuous" ? "It rains a little every step." : "It rains once between generations (and the cells get their first rain at the start)."} In the last third, ${fmt(meanRain, 0)} per generation${rainMax ? `, ${pct((meanRain / rainMax) * 100)} of the rain setting on every cell (<code>waterRainMaxPerCell</code> ${cText("waterRainMaxPerCell")} × ${fmt(size * size, 0)} cells)${rainReasons()}` : ""}. ${missedTotal > 0 ? `${fmt(missedTotal, 0)} ${st("simulationType") === "continuous" ? "steps" : "times"} it did not rain, because the cloud had less water than the rain.` : "It rained every time."}</p>`;
+        : `<p>It rains a little every step${st("simulationType") === "continuous" ? "" : ", and the cells get a first rain at the start of each generation (logs of app versions before 0.7.0 rained once between generations instead)"}. In the last third, ${fmt(meanRain, 0)} per generation${rainMax ? `, ${pct((meanRain / rainMax) * 100)} of the rain setting on every cell (<code>waterRainMaxPerCell</code> ${cText("waterRainMaxPerCell")} × ${fmt(size * size, 0)} cells)${rainReasons()}` : ""}. ${missedTotal > 0 ? `The rain fell short ${fmt(missedTotal, 0)} times (each step is a rain): the cloud had less water than the rain and shared what it had (app versions before 0.6.0 did not rain at all).` : "The whole rain fell every time."}</p>`;
       waterSection = `<section class="panel"><h2>Water and carrying capacity</h2>
   <p>The water of the world is fixed: it is in the cloud, in the cells or in the creatures, whose mass is water. So the total water caps the biomass, and the biomass divided by the mass of each creature caps the population. Rain takes water from the cloud to the cells, plants take it from the cells by photosynthesis, animals take it from what they eat, and the dead, the evaporation and the costs of living give it back. ${wSteps.perStep ? "The charts of the water and the masses have a line through every recording; the rain and the table, the end of each generation." : "The last row of each generation."}</p>
   ${rainText}<div class="charts">${charts.join("")}</div>${waterTable}</section>`;
@@ -1296,7 +1296,7 @@ const Report = (() => {
           `Water is not the limit: plants cannot take it fast enough or where it is. Check <code>PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP</code> (now ${cText("PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP")}), the maximum mass (<code>MASS_MAX_MULTIPLE_MASS_AT_BIRT</code>, now ${cText("MASS_MAX_MULTIPLE_MASS_AT_BIRT")}) and the room for plants to spread.`);
       const missedFinal = wFinal.reduce((t, p) => t + (p.rainMissed ?? 0), 0);
       if (missedFinal > 0)
-        add("info", "The cloud runs dry", `In the last third it did not rain ${fmt(missedFinal, 0)} ${st("simulationType") === "continuous" ? "steps" : "times"}: the cloud had less water than the rain.`,
+        add("info", "The cloud runs dry", `In the last third the rain fell short ${fmt(missedFinal, 0)} times: the cloud had less water than the rain.`,
           `The water is in the cells and the creatures, so the total water is the limit, not the rain: raise <code>waterTotalPerCell</code> (now ${cText("waterTotalPerCell")}).`);
       if (hasAnimals && pyramid !== null && pyramid > 1)
         add("warn", "Inverted biomass pyramid", `The animals hold ${fmt(pyramid, 2)} times the water of the plants (${pct(animalsShare)} against ${pct(plantsShare)}).`,

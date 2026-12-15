@@ -8,7 +8,7 @@ Source: [WorldController.ts](../../simulation/world/WorldController.ts) runs the
 startRun ──▶ populate generation 1
                │
                ▼
-        ┌─▶ step: every creature runs computeStep()
+        ┌─▶ step: rain, then every creature runs computeStep()
         │      │
         │      ├─ no creature alive?  ──▶ wait 4 s, restart from generation 1
         │      │
@@ -24,9 +24,8 @@ startRun ──▶ populate generation 1
         │      5. clear the grid                               │
         │      6. population strategy → new creatures          │
         │      7. reset the water + first rain (classic runs)  │
-        │      8. rain                                         │
         │      continuous runs: nothing happens to creatures   │
-        │      9. record stats                                 │
+        │      8. record stats                                 │
         └──────┘◀──────────────────────────────────────────────┘
 ```
 
@@ -72,7 +71,7 @@ With **Simulation type** set to **Continuous** (*Scenario → Generations*), the
 - **At the end of a generation** nothing happens to the creatures: they keep their position, mass and age. Creature ids are not reset.
 - **Births:** new creatures only come from the **Reproduction** action, which needs [metabolism](creatures.md#mass-and-metabolism) to be on. The Scenario tab shows a warning when metabolism is off or the action is disabled.
 - **Deaths:** creatures die of hunger, of attacks, or of old age when they are older than their own maximum age (**Maximum age** ± up to `BIRTH_VARIATION`, 20%, drawn at birth).
-- **Water** is never reset. The rain of a generation is spread over its steps: each step rains `1 ÷ steps per generation` of **Rain max per cell** (see [World → Water](world.md#water)).
+- **Water** is never reset. It rains every step, as in generational runs (see [World → Water](world.md#water)).
 - **The Age sensor** is the age of the creature divided by **Maximum age**, instead of the time since the start of the generation.
 - **Stats:** the plotted value is the population at the end of each window. The fitness chart (Simulation tab, *Evolution*) also shows the births and deaths of the last window.
 - If every creature dies, the simulation restarts from generation 1, as in generational runs.

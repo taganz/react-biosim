@@ -20,7 +20,7 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
     const errors: string[] = [];
     const warnings: string[] = [];
     const { size, MASS_AT_BIRTH_PLANT, MASS_AT_BIRTH_ATTACK_PLANT } = sim.worldControllerData;
-    const { waterTotalPerCell, waterFirstRainPerCell, waterCellCapacity, waterRainMaxPerCell } = sim.waterData;
+    const { waterTotalPerCell, waterFirstRainPerCell, waterCellCapacity } = sim.waterData;
     const population = sim.worldGenerationsData.initialPopulation;
     const cells = size * size;
     const total = cells * waterTotalPerCell;
@@ -50,10 +50,6 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
     // with rainTypeZones the cells get more or less than that, by the weight of their rain areas
     if (sim.waterData.rainType !== "rainTypeZones" && waterFirstRainPerCell > waterCellCapacity) {
         warnings.push(`Initial water per cell is above Cell water capacity: the cells will start with at most ${format(waterCellCapacity)}.`);
-    }
-    // a generational run rains a whole generation at once, and only when the cloud has it for every cell
-    if (sim.worldGenerationsData.simulationType !== "continuous" && waterRainMaxPerCell > waterTotalPerCell) {
-        warnings.push("Rain max per cell is above Total water (per cell): the cloud can never hold enough water, so it will never rain.");
     }
     if (sim.waterData.rainType === "rainTypeZones"
         && !sim.worldObjects.some((obj) => obj.areaType === 1 && ((obj as { rain?: number }).rain ?? 0) > 0)) {

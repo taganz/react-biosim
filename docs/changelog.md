@@ -12,6 +12,16 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.7.0
+
+- **It rains every step in generational runs too.** Until now a generational run rained once, between generations, right after the first rain, so the cells got all their water at the start of the generation and plants could only drain it. Now every step rains `1 ÷ steps per generation` of **Rain max per cell**, before the creatures act, as continuous runs already did. A generation gets the same rain at most, but spread over its steps, so plants keep getting water while they live. Seeded generational runs with rain no longer repeat their results, and scenarios tuned for the old rain may need more **Initial water per cell**.
+- The **Water** chart shows the rain of every step in all runs, with the vertical lines at the first rains. The Scenario tab no longer warns when **Rain max per cell** is above **Total water (per cell)**.
+
+## 0.6.0
+
+- **A cloud with too little water shares what it has.** Until now, a rain that the cloud could not pay in full (**Rain max per cell** × cells) did not fall at all. Now it falls scaled down to the water in the cloud, with the same pattern; only an empty cloud does not rain. This applies to the rain between generations and to the rain of every step in continuous runs. Plants get water in dry worlds where they got none before, so seeded runs whose cloud ran short no longer repeat their results.
+- The log column `rainMissed`, the dashed red lines of the **Water** chart and the warning of the Scenario tab now count the rains that fell short.
+
 ## 0.5.1
 
 - **Population and Water charts** show a step as the generation and the step inside it, with the step since the run started in brackets, both under the mouse and in the last count above the chart. Brains and species are unchanged.
