@@ -90,6 +90,10 @@ export default class Creature {
   animalBiteCount : number = 0;
   plantKillCount : number = 0;
   animalKillCount : number = 0;
+  // when a predator last took mass from it (generation and step), for the marks of the world
+  // view (BittenPlantMarks); not saved
+  lastBittenGen : number | null = null;
+  lastBittenStep : number = 0;
   thinkCount : number = 0;           // steps in which the brain ran
   waterFromPhotosynthesis : number = 0;
   // the mass it gained from its prey, up to its maximum mass: from plants and from other animals

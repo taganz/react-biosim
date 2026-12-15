@@ -12,6 +12,7 @@ import {
   EvolutionChartKind,
   SimulationChart,
   evolutionChartAtom,
+  showBittenPlantsAtom,
   showMutationsAtom,
   showWaterAtom,
   simulationChartAtom,
@@ -43,6 +44,7 @@ export default function SimulationPanel() {
   const showObjects = useWorldValue((world) => world.showObjects, true);
   const [showWater, setShowWater] = useAtom(showWaterAtom);
   const [showMutations, setShowMutations] = useAtom(showMutationsAtom);
+  const [showBittenPlants, setShowBittenPlants] = useAtom(showBittenPlantsAtom);
   const autoRestarts = useWorldValue((world) => world.autoRestarts, 0);
   const restartWhen = useWorldValue<RestartCriterion>((world) => world.restartWhen, "extinct");
   const isSeedFixed = seed !== undefined;
@@ -185,6 +187,14 @@ export default function SimulationPanel() {
           help="A child is marked when its genes are not the same as its parent's, so it starts a new species. Each ring lasts under a second of real time, whatever the speed, and at most 30 are drawn at once. Only continuous runs are marked. It is not saved with the simulation, and saved images and GIFs leave the rings out."
         >
           <CheckboxInput id="showMutations" checked={showMutations} onChange={setShowMutations} />
+        </OptionRow>
+        <OptionRow
+          title="Show bitten plants"
+          htmlFor="showBittenPlants"
+          description="A red outline, fading out over 20 steps, around every plant an animal has just bitten and every cell where it ate a whole plant."
+          help="The outline goes around the cell, so it can be seen with the animal that is eating standing on the plant. A plant eaten whole leaves the world, so its cell is marked instead. At a high speed the outlines fade sooner. It is not saved with the simulation, and saved images and GIFs leave the outlines out."
+        >
+          <CheckboxInput id="showBittenPlants" checked={showBittenPlants} onChange={setShowBittenPlants} />
         </OptionRow>
         <OptionRow
           title="Phenotype mode"

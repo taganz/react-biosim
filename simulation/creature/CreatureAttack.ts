@@ -81,7 +81,7 @@ export default class CreatureAttack {
         const plant = prey._genus === "plant";
         // without metabolism mass does not change: the prey dies at the first bite
         if (!this.creature._mass._metabolismEnabled) {
-            this.countBite(plant, true);
+            this.countBite(prey, plant, true);
             prey.killedByAttack(this.creature.speciesId);
             return 0;
         }
@@ -89,17 +89,24 @@ export default class CreatureAttack {
         if (gained <= 0) return 0;
         if (plant) this.creature.waterFromPlants += gained;
         else this.creature.waterFromAnimals += gained;
+        const world = this.creature.generations.worldController;
+        prey.lastBittenGen = world.currentGen;
+        prey.lastBittenStep = world.currentStep;
         // below its minimum mass it starves: the bite killed it
         const killed = !prey._mass.isAlive;
-        this.countBite(plant, killed);
+        this.countBite(prey, plant, killed);
         if (killed) prey.killedByAttack(this.creature.speciesId);
         return gained;
    }
 
-   private countBite(plant: boolean, killed: boolean) {
+   // counts the bite, and keeps the cell of a plant it killed for the marks of the world view
+   private countBite(prey: Creature, plant: boolean, killed: boolean) {
         if (plant) {
             this.creature.plantBiteCount++;
-            if (killed) this.creature.plantKillCount++;
+            if (killed) {
+                this.creature.plantKillCount++;
+                this.creature.generations.recordPlantKill(prey.position);
+            }
         } else {
             this.creature.animalBiteCount++;
             if (killed) this.creature.animalKillCount++;

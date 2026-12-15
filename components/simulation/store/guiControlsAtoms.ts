@@ -10,6 +10,8 @@ export const showWaterAtom = atom(false);
 export const showRadiationAtom = atom(false);
 // a ring on the world for every birth with a mutated genome, in continuous runs (Simulation → Show mutations)
 export const showMutationsAtom = atom(true);
+// a red outline, fading out, around every plant bitten in the last steps (Simulation → Show bitten plants)
+export const showBittenPlantsAtom = atom(true);
 // a click on the world sends a radiation pulse instead of selecting (Simulation → Radiation)
 export const radiationToolAtom = atom(false);
 export const radiationPulseRadiusAtom = atom(RADIATION_PULSE_RADIUS_DEFAULT);

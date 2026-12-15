@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.1
+
+- **Bitten plants are marked on the world.** A red outline, fading out over 20 steps, goes around every plant an animal has just bitten, and around every cell where it ate a whole plant (*Simulation* tab → **Show bitten plants**, on by default). It is drawn above the world, so saved images and GIFs leave it out. Brains and species are unchanged.
+
 ## 0.8.0
 
 - **OscillatorPeriod action: the period of the Oscillator is in the genome.** A new trait action, like BirthMass: the weight of its gene multiplies the period of the creature's Oscillator sensor (about 63 steps) by a factor from 1 / `OSCILLATOR_PERIOD_GENE_RANGE` to `OSCILLATOR_PERIOD_GENE_RANGE` (4 by default: about 16 to 251 steps), and a mutation multiplies or divides it by at most 1 + `OSCILLATOR_PERIOD_MUTATION_STEP` (0.1). With the action enabled every genome has one such gene; generation 1 gets random periods, other genomes the usual one. The wave still follows the step of the world. The action is disabled by default, and without it the Oscillator is exactly as before, so brains, species and seeded runs are unchanged. Enabling it changes the number of enabled actions, as any action does.

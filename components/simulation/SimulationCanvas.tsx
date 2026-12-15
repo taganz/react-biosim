@@ -10,7 +10,8 @@ import PlaceModeBar from "./PlaceModeBar";
 import WorldLegend from "./WorldLegend";
 import { placeOnWorld } from "./placeOnWorld";
 import MutationRings from "@/simulation/world/MutationRings";
-import { showWaterAtom, showRadiationAtom, showMutationsAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
+import { drawBittenPlants } from "@/simulation/world/BittenPlantMarks";
+import { showWaterAtom, showRadiationAtom, showMutationsAtom, showBittenPlantsAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
 import { Species } from "@/simulation/creature/Species";
 import Creature from "@/simulation/creature/Creature";
 import type { Gene } from "@/simulation/creature/brain/Genome";
@@ -46,6 +47,7 @@ export default function SimulationCanvas({ className }: Props) {
   const showWater = useAtomValue(showWaterAtom);
   const showRadiation = useAtomValue(showRadiationAtom);
   const showMutations = useAtomValue(showMutationsAtom);
+  const showBittenPlants = useAtomValue(showBittenPlantsAtom);
   const radiationTool = useAtomValue(radiationToolAtom);
   const pulseRadius = useAtomValue(radiationPulseRadiusAtom);
   const pulseIntensity = useAtomValue(radiationPulseIntensityAtom);
@@ -270,7 +272,8 @@ export default function SimulationCanvas({ className }: Props) {
   // ring around the selected creature, or square around the selected cell, drawn on the overlay
   // whenever the world is redrawn and right away when the selection changes (also while paused).
   // Below them, the mutation rings: each redraw starts one for every new mutation birth, and
-  // while some ring is visible the overlay is redrawn on every animation frame
+  // while some ring is visible the overlay is redrawn on every animation frame. Under the rings,
+  // the outlines of the plants bitten in the last steps (they follow the steps, not the time)
   const [mutationRings] = useState(() => new MutationRings());
   useEffect(
     function highlightSelectedCreature() {
@@ -282,7 +285,10 @@ export default function SimulationCanvas({ className }: Props) {
       const drawOverlay = () => {
         const now = performance.now();
         worldCanvas.drawSelectionOverlay(overlay, selectedCreature, selectedCell,
-          (ctx, cellWidth, cellHeight) => mutationRings.draw(ctx, cellWidth, cellHeight, now));
+          (ctx, cellWidth, cellHeight) => {
+            if (showBittenPlants) drawBittenPlants(ctx, worldController, cellWidth, cellHeight);
+            mutationRings.draw(ctx, cellWidth, cellHeight, now);
+          });
         if (!frame && mutationRings.isActive(now)) frame = requestAnimationFrame(animate);
       };
       const animate = () => {
@@ -302,7 +308,7 @@ export default function SimulationCanvas({ className }: Props) {
         events.forEach((event) => worldController.events.removeEventListener(event, onRedraw));
       };
     },
-    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, mutationRings]
+    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, showBittenPlants, mutationRings]
   );
 
   return (

@@ -13,6 +13,7 @@ import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import CreatureBrain, { STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
 import type { TraitName } from "@/simulation/creature/brain/buildNetwork";
 import { random } from "@/simulation/helpers/random";
+import { stepsSinceBitten } from "../world/BittenPlantMarks";
 import worldGenerationsData from "./WorldGenerationsData";
 import WorldController from "../world/WorldController";
 import SpeciesRegistry from "./SpeciesRegistry";
@@ -42,6 +43,9 @@ export type PlaceResult =
 export interface MutationBirth { x: number; y: number; index: number }
 /** how many of the latest mutation births WorldGenerations keeps */
 export const MUTATION_BIRTHS_KEPT = 64;
+
+/** a plant left without mass by a bite: where, and when (generation and step) */
+export interface PlantKill { x: number; y: number; gen: number; step: number }
 
 export default class WorldGenerations {
   
@@ -110,6 +114,9 @@ export default class WorldGenerations {
   // which ones it has not seen yet. Not saved, and nothing in the simulation reads them
   recentMutationBirths: MutationBirth[] = [];
   mutationBirthCount: number = 0;
+  // the cells where a bite killed a plant in the latest steps, oldest first, for the marks of the
+  // world view (BittenPlantMarks). Not saved, and nothing in the simulation reads them
+  recentPlantKills: PlantKill[] = [];
 
 
 
@@ -388,6 +395,16 @@ export default class WorldGenerations {
     this.lastCreatureIdCreated += 1;  
     this.birthsThisGeneration++;
     return creature;
+  }
+
+  recordPlantKill([x, y]: GridPosition): void {
+    const world = this.worldController;
+    const kills = this.recentPlantKills;
+    kills.push({ x, y, gen: world.currentGen, step: world.currentStep });
+    // the marks that have faded out are dropped
+    while (kills.length > 0 && stepsSinceBitten(kills[0].gen, kills[0].step, world, this.isContinuous) === null) {
+      kills.shift();
+    }
   }
 
   private recordMutationBirth([x, y]: GridPosition): void {
