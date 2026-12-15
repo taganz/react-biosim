@@ -33,11 +33,13 @@ function traitsOf(member: Creature | undefined): SpeciesTraits | null {
     staminaGenes: actions.Stamina.enabled ? brain.staminaGeneIndexes.length : null,
     birthMassGenes: actions.BirthMass.enabled ? brain.birthMassGeneIndexes.length : null,
     detectRadiusGenes: actions.DetectRadius.enabled ? brain.detectRadiusGeneIndexes.length : null,
+    oscillatorPeriodGenes: actions.OscillatorPeriod.enabled ? brain.oscillatorPeriodGeneIndexes.length : null,
     neurons: brain.brain.neurons.length,
     connections: brain.brain.connections.length,
     stamina: brain.stamina,
     birthMassFactor: actions.BirthMass.enabled ? brain.birthMassFactor : null,
     detectRadius: actions.DetectRadius.enabled ? brain.detectRadius : null,
+    oscillatorPeriod: actions.OscillatorPeriod.enabled ? brain.oscillatorPeriod : null,
   };
 }
 

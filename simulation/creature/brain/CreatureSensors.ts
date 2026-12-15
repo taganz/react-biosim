@@ -632,7 +632,8 @@ export default class CreatureSensors {
             : creature.generations.worldController.currentStep / creature.generations.worldController.stepsPerGen;
           break;
         case SensorCode.Oscillator:
-          value = (Math.sin(creature.generations.worldController.currentStep / 10) + 1) / 2;
+          // period 20π steps (about 63), times the factor of the OscillatorPeriod gene (1 without one)
+          value = (Math.sin(creature.generations.worldController.currentStep / (10 * creature.brain.oscillatorPeriodFactor)) + 1) / 2;
           break;
         case SensorCode.Random:
           value = random();

@@ -9,7 +9,7 @@ import SelectInput from "@/components/global/inputs/SelectInput";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import WorldControllerData, { AssimilationEfficiency } from "@/simulation/world/WorldControllerData";
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
-import { BIRTH_MASS_MISSING_VALUES, DETECT_RADIUS_MISSING_VALUES, STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
+import { BIRTH_MASS_MISSING_VALUES, DETECT_RADIUS_MISSING_VALUES, OSCILLATOR_PERIOD_MISSING_VALUES, STAMINA_MISSING_VALUES } from "@/simulation/creature/brain/CreatureBrain";
 import { OFFSPRING_MAX_DISTANCE_PERCENT_MISSING, offspringMaxDistance } from "@/simulation/creature/CreaturerReproduction";
 import { ObjectColors } from "@/simulation/world/objects/objectColor";
 import { ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT, KnownTrophicLevel } from "@/simulation/creature/genus";
@@ -21,7 +21,7 @@ import { ScenarioSection as ScenarioSectionId } from "./scenarioSectionChanges";
 
 type Constants = typeof CONSTANTS_DEFAULT;
 // what the settings missing from older files are worth
-const MISSING_VALUES = { MASS_BASAL_EXPONENT: 1, MASS_MIN_MULTIPLE_MASS_AT_BIRTH: MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING, ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
+const MISSING_VALUES = { MASS_BASAL_EXPONENT: 1, MASS_MIN_MULTIPLE_MASS_AT_BIRTH: MASS_MIN_MULTIPLE_MASS_AT_BIRTH_MISSING, ...STAMINA_MISSING_VALUES, ...BIRTH_MASS_MISSING_VALUES, ...DETECT_RADIUS_MISSING_VALUES, ...OSCILLATOR_PERIOD_MISSING_VALUES, ANIMAL_LARGE_BIRTH_FACTOR: ANIMAL_LARGE_BIRTH_FACTOR_DEFAULT,
   BIRTH_VARIATION: BIRTH_VARIATION_MISSING };
 type MassConstant = {
   [K in keyof WorldControllerData]-?: K extends Uppercase<K> ? (NonNullable<WorldControllerData[K]> extends number ? K : never) : never;
@@ -134,6 +134,13 @@ const MASS_GROUPS: { title: string; rows: [MassConstant, number, string][] }[] =
     title: "Detect radius gene",
     rows: [
       ["DETECT_RADIUS_MUTATION_STEP", 0.1, "With the DetectRadius action enabled, the largest change of the radius, in cells before rounding, in one mutation of the DetectRadius gene."],
+    ],
+  },
+  {
+    title: "Oscillator period gene",
+    rows: [
+      ["OSCILLATOR_PERIOD_GENE_RANGE", 0.5, "With the OscillatorPeriod action enabled, the OscillatorPeriod gene multiplies the period of the Oscillator sensor (about 63 steps) by a factor from 1 / this to this (weight 0: 63 steps). 1: the gene changes nothing."],
+      ["OSCILLATOR_PERIOD_MUTATION_STEP", 0.01, "With the OscillatorPeriod action enabled, one mutation of the OscillatorPeriod gene multiplies or divides the period by up to 1 + this."],
     ],
   },
   {
@@ -338,20 +345,6 @@ export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSe
         </ConstantGroup>
 
         <ConstantGroup title="Files and simulation code">
-          <ConstantRow name="PRETTIFY_OUTPUT_TO_COPY" description="Indent the JSON of the simulation copied from the Save tab.">
-            <CheckboxInput
-              id="const-prettify-copy"
-              checked={Boolean(constants.PRETTIFY_OUTPUT_TO_COPY)}
-              onChange={(checked) => setConstant("PRETTIFY_OUTPUT_TO_COPY", checked)}
-            />
-          </ConstantRow>
-          <ConstantRow name="PRETTIFY_OUTPUT_TO_FILE" description="Indent the JSON of the saved .sim files.">
-            <CheckboxInput
-              id="const-prettify-file"
-              checked={Boolean(constants.PRETTIFY_OUTPUT_TO_FILE)}
-              onChange={(checked) => setConstant("PRETTIFY_OUTPUT_TO_FILE", checked)}
-            />
-          </ConstantRow>
           <ConstantRow name="SIM_CODE_LENGTH" description="Length of the random simulation code made at each Restart.">
             <NumberInput
               value={constants.SIM_CODE_LENGTH}

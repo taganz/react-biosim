@@ -256,6 +256,15 @@ describe("save format migration", () => {
     });
   });
 
+  test("the PRETTIFY_OUTPUT_* constants are dropped", () => {
+    const migrated = migrateSavedSimulationData({
+      ...current,
+      constants: { ...current.constants, PRETTIFY_OUTPUT_TO_COPY: true, PRETTIFY_OUTPUT_TO_FILE: false },
+    });
+    expect("PRETTIFY_OUTPUT_TO_COPY" in migrated.constants).toBe(false);
+    expect("PRETTIFY_OUTPUT_TO_FILE" in migrated.constants).toBe(false);
+  });
+
   test("version 3 move costs add up to MOVE_COST_PER_MASS", () => {
     const { MOVE_COST_PER_MASS, ...controller } = current.worldControllerData;
     const data = migrateSavedSimulationData({

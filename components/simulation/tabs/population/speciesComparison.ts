@@ -15,11 +15,13 @@ export type SpeciesTraits = {
   staminaGenes: number | null;
   birthMassGenes: number | null;
   detectRadiusGenes: number | null;
+  oscillatorPeriodGenes: number | null;
   neurons: number;
   connections: number;
   stamina: number;
   birthMassFactor: number | null;
   detectRadius: number | null;
+  oscillatorPeriod: number | null;
 };
 
 export type SpeciesColumn = { stats: SpeciesStats; traits: SpeciesTraits | null };
@@ -124,6 +126,9 @@ export function comparisonRows(columns: SpeciesColumn[], maxHealth: number): Com
   if (any(({ traits }) => traits !== null && traits.detectRadiusGenes !== null)) {
     add("Brain", "Genes detect radius", ({ traits }) => (traits?.detectRadiusGenes == null ? NONE : String(traits.detectRadiusGenes)));
   }
+  if (any(({ traits }) => traits !== null && traits.oscillatorPeriodGenes !== null)) {
+    add("Brain", "Genes oscillator period", ({ traits }) => (traits?.oscillatorPeriodGenes == null ? NONE : String(traits.oscillatorPeriodGenes)));
+  }
   add("Brain", "Neurons", ({ traits }) => (traits ? String(traits.neurons) : NONE));
   add("Brain", "Connections", ({ traits }) => (traits ? String(traits.connections) : NONE));
   add("Brain", "Stamina", ({ traits }) => f2(traits?.stamina));
@@ -132,6 +137,9 @@ export function comparisonRows(columns: SpeciesColumn[], maxHealth: number): Com
   }
   if (any(({ traits }) => traits !== null && traits.detectRadius !== null)) {
     add("Brain", "Detect radius (cells)", ({ traits }) => f0(traits?.detectRadius));
+  }
+  if (any(({ traits }) => traits !== null && traits.oscillatorPeriod !== null)) {
+    add("Brain", "Oscillator period (steps)", ({ traits }) => f0(traits?.oscillatorPeriod));
   }
 
   return rows;

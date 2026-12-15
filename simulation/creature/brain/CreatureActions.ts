@@ -19,7 +19,8 @@ export type ActionName =
   | "MoveToPrey"
   | "FleeOrChase"
   | "BirthMass"
-  | "DetectRadius";
+  | "DetectRadius"
+  | "OscillatorPeriod";
 
 export type Action = {
   name: ActionName;
@@ -128,6 +129,14 @@ export default class CreatureActions {
       compatibleGenus: ["plant", "animal"],
       mainGenus: null,
     },
+    // not executed: the weight of the first gene that drives it gives the period of the creature's
+    // Oscillator sensor, read once at birth (see CreatureBrain)
+    OscillatorPeriod: {
+      name: "OscillatorPeriod", // 14
+      enabled: false,
+      compatibleGenus: ["plant", "animal"],
+      mainGenus: null,
+    },
 
   };
 
@@ -231,11 +240,13 @@ export default class CreatureActions {
       Stamina: this.data.Stamina.enabled ? this.actionNameToId("Stamina") : -1,
       BirthMass: this.data.BirthMass.enabled ? this.actionNameToId("BirthMass") : -1,
       DetectRadius: this.data.DetectRadius.enabled ? this.actionNameToId("DetectRadius") : -1,
+      OscillatorPeriod: this.data.OscillatorPeriod.enabled ? this.actionNameToId("OscillatorPeriod") : -1,
     };
   }
 
 
-  // the targets of the random genes of a new genome; not the trait actions (Stamina, BirthMass, DetectRadius),
+  // the targets of the random genes of a new genome; not the trait actions (Stamina, BirthMass, DetectRadius,
+  // OscillatorPeriod),
   // whose genes are added on their own
   enabledActionsForGenus(genus: GenusKind) : ActionName[] {
     return Object.values(this.data).filter(action =>
@@ -384,6 +395,12 @@ export default class CreatureActions {
 
   // DetectRadius: read at birth, nothing to execute
   if (this.data.DetectRadius.enabled) {
+    currentIndex++;
+    input = values[currentIndex];
+  }
+
+  // OscillatorPeriod: read at birth, nothing to execute
+  if (this.data.OscillatorPeriod.enabled) {
     currentIndex++;
     input = values[currentIndex];
   }

@@ -56,7 +56,7 @@ export const geneArrayToString = (generations: WorldGenerations, geneArray: Gene
 }
 
 
-// With a trait action enabled (Stamina, BirthMass), the genome always keeps exactly one gene
+// With a trait action enabled (Stamina, BirthMass, DetectRadius, OscillatorPeriod), the genome always keeps exactly one gene
 // of that trait: cloning never deletes it, mutates only its weight, and never makes another one
 export type TraitGeneRules = {
   isTraitGene: (gene: Gene) => boolean;

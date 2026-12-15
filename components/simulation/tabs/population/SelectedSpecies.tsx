@@ -256,6 +256,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
           {speciesBrain && <StaminaNote brain={speciesBrain} />}
           {speciesBrain && <BirthMassNote brain={speciesBrain} />}
           {speciesBrain && <DetectRadiusNote brain={speciesBrain} />}
+          {speciesBrain && <OscillatorPeriodNote brain={speciesBrain} />}
           {showLive ? (
             <LiveNetworkDiagram
               creature={liveCreature}
@@ -290,6 +291,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
           {speciesBrain && <StaminaNote brain={speciesBrain} />}
           {speciesBrain && <BirthMassNote brain={speciesBrain} />}
           {speciesBrain && <DetectRadiusNote brain={speciesBrain} />}
+          {speciesBrain && <OscillatorPeriodNote brain={speciesBrain} />}
 
           <div>
             <strong>Hexadecimal genome:</strong>
@@ -383,6 +385,23 @@ function DetectRadiusNote({ brain }: { brain: CreatureBrain }) {
           ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive DetectRadius and are ignored`
           : ""}`}
       ). DetectRadius genes are not part of the network.
+    </p>
+  );
+}
+
+// The OscillatorPeriod gene is not a connection either. Nothing is shown when the OscillatorPeriod action is disabled
+function OscillatorPeriodNote({ brain }: { brain: CreatureBrain }) {
+  if (!brain.actions.data.OscillatorPeriod.enabled) return null;
+  const [first, ...ignored] = brain.oscillatorPeriodGeneIndexes;
+  return (
+    <p className="text-xs">
+      <strong>Oscillator period:</strong> {brain.oscillatorPeriod.toFixed(0)} steps (×{brain.oscillatorPeriodFactor.toFixed(2)} the usual 63
+      {first === undefined
+        ? "; no OscillatorPeriod gene"
+        : `; gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
+          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive OscillatorPeriod and are ignored`
+          : ""}`}
+      ). OscillatorPeriod genes are not part of the network.
     </p>
   );
 }

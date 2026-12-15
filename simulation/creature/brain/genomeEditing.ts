@@ -63,8 +63,9 @@ export function editorContext(data: {
  * - stamina: it drives the Stamina action, which is not a connection. Only the first one counts.
  * - birthMass: it drives the BirthMass action, which is not a connection. Only the first one counts.
  * - detectRadius: it drives the DetectRadius action, which is not a connection. Only the first one counts.
+ * - oscillatorPeriod: it drives the OscillatorPeriod action, which is not a connection. Only the first one counts.
  */
-export type GeneRole = "connection" | "pruned" | "stamina" | "birthMass" | "detectRadius";
+export type GeneRole = "connection" | "pruned" | "stamina" | "birthMass" | "detectRadius" | "oscillatorPeriod";
 
 export type GeneRow = {
   index: number;
@@ -87,12 +88,13 @@ export function describeGenome(genes: readonly Gene[], context: EditorContext): 
   const stamina = new Set(built.traits.Stamina.geneIndexes);
   const birthMass = new Set(built.traits.BirthMass.geneIndexes);
   const detectRadius = new Set(built.traits.DetectRadius.geneIndexes);
+  const oscillatorPeriod = new Set(built.traits.OscillatorPeriod.geneIndexes);
   const rows = genes.map((gene, index) => ({
     index,
     gene,
     connection: decodeGene(gene, context.counts),
     role: (stamina.has(index) ? "stamina" : birthMass.has(index) ? "birthMass"
-      : detectRadius.has(index) ? "detectRadius"
+      : detectRadius.has(index) ? "detectRadius" : oscillatorPeriod.has(index) ? "oscillatorPeriod"
       : kept.has(index) ? "connection" : "pruned") as GeneRole,
   }));
   return {
@@ -179,9 +181,9 @@ export function addGene(genes: readonly Gene[], connection: ConnectionType): Gen
 }
 
 /**
- * The genome with a gene of a trait action (Stamina, BirthMass, DetectRadius) at the end, as the
+ * The genome with a gene of a trait action (Stamina, BirthMass, DetectRadius, OscillatorPeriod) at the end, as the
  * simulation adds a missing one (from sensor 0, which is not used). Weight 0 by default: stamina 0.5,
- * the birth mass of the genus, or a radius halfway between 1 and DETECT_RADIUS. null when the action is not enabled or a gene already drives it.
+ * the birth mass of the genus, a radius halfway between 1 and DETECT_RADIUS, or the usual Oscillator period. null when the action is not enabled or a gene already drives it.
  */
 export function addTraitGene(genes: readonly Gene[], context: EditorContext, trait: TraitName, weight = 0): Gene[] | null {
   const id = context.traitIds[trait];

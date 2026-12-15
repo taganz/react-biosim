@@ -78,6 +78,7 @@ export function GeneFields({ creature }: { creature: Creature }) {
       {actions.Stamina.enabled && <Field label="Genes stamina">{brain.staminaGeneIndexes.length}</Field>}
       {actions.BirthMass.enabled && <Field label="Genes birth mass">{brain.birthMassGeneIndexes.length}</Field>}
       {actions.DetectRadius.enabled && <Field label="Genes detect radius">{brain.detectRadiusGeneIndexes.length}</Field>}
+      {actions.OscillatorPeriod.enabled && <Field label="Genes oscillator period">{brain.oscillatorPeriodGeneIndexes.length}</Field>}
     </>
   );
 }

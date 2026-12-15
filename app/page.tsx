@@ -91,6 +91,18 @@ export default function Home() {
                     <li>Save a copy of current simulation to a file and load it again in &apos;Files&apos;&nbsp;panel.</li>
                   </ul>
                   <br/>
+                  <p>Other pages:</p>
+                  <ul className="list-disc pl-6">
+                    <li>
+                      <a href="/log-analysis.html" target="_blank" rel="noopener" className="underline">Log analysis</a>
+                      : charts from the log file of a run (Simulation panel).
+                    </li>
+                    <li>
+                      <a href="/aula" target="_blank" rel="noopener" className="underline">Aula</a>
+                      : classroom pages with guided biology experiments.
+                    </li>
+                  </ul>
+                  <br/>
                   Source code:&nbsp;{" "}
                   <a
                     href="https://github.com/taganz/react-biosim"

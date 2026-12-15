@@ -20,6 +20,15 @@ type BirthMassSettings = { MASS_AT_BIRTH_GENE_RANGE?: number, MASS_AT_BIRTH_MUTA
 // the DetectRadius settings of files saved without them
 export const DETECT_RADIUS_MISSING_VALUES = { DETECT_RADIUS_MUTATION_STEP: 0.5 };
 
+// the OscillatorPeriod settings of files saved without them
+export const OSCILLATOR_PERIOD_MISSING_VALUES = { OSCILLATOR_PERIOD_GENE_RANGE: 4, OSCILLATOR_PERIOD_MUTATION_STEP: 0.1 };
+
+type OscillatorPeriodSettings = { OSCILLATOR_PERIOD_GENE_RANGE?: number, OSCILLATOR_PERIOD_MUTATION_STEP?: number };
+
+// the period, in steps, of the Oscillator sensor without the OscillatorPeriod action or with a gene of
+// weight 0: sin(step / 10) repeats every 20π steps, about 63
+export const OSCILLATOR_BASE_PERIOD = 20 * Math.PI;
+
 export default class CreatureBrain {
     creature : Creature;
     sensors: CreatureSensors;   // shortcut to generations.sensors
@@ -61,6 +70,11 @@ export default class CreatureBrain {
     detectRadiusWeight: number | null = null;
     // the genes that drive the DetectRadius action: their positions in the genome, the first one counts
     detectRadiusGeneIndexes: number[] = [];
+    // what the period of its Oscillator sensor is multiplied by. Always 1 without the OscillatorPeriod
+    // action; otherwise given by the weight of the first OscillatorPeriod gene, or 1 without one
+    oscillatorPeriodFactor: number = 1;
+    // the genes that drive the OscillatorPeriod action: their positions in the genome, the first one counts
+    oscillatorPeriodGeneIndexes: number[] = [];
     // mass spent in each step the brain runs: the costs of the sensors it reads, the actions it is
     // connected to and its connections (THINK_COST_PER_CONNECTION)
     thinkCost: number = 0;
@@ -124,7 +138,7 @@ export default class CreatureBrain {
     }
     
     private createBrainFromGenome() {
-        // trait genes (Stamina, BirthMass) are not connections: the first one of each gives its value
+        // trait genes (Stamina, BirthMass, DetectRadius, OscillatorPeriod) are not connections: the first one of each gives its value
         const traitIds = this.actions.traitIds();
         const built = buildNetworkFromGenes(this.genome.genes, {
             sensorCount: this._networkInputCount,
@@ -155,6 +169,10 @@ export default class CreatureBrain {
         }
         if (traitIds.BirthMass >= 0) {
             this.birthMassFactor = CreatureBrain.birthMassFactorFromWeight(built.traits.BirthMass.weight, data);
+        }
+        this.oscillatorPeriodGeneIndexes = built.traits.OscillatorPeriod.geneIndexes;
+        if (traitIds.OscillatorPeriod >= 0) {
+            this.oscillatorPeriodFactor = CreatureBrain.oscillatorPeriodFactorFromWeight(built.traits.OscillatorPeriod.weight, data);
         }
     }
 
@@ -246,6 +264,33 @@ export default class CreatureBrain {
     static birthMassWeightStep(data: BirthMassSettings): number {
         const range = CreatureBrain.birthMassRange(data);
         const step = Math.max(0, data.MASS_AT_BIRTH_MUTATION_STEP ?? BIRTH_MASS_MISSING_VALUES.MASS_AT_BIRTH_MUTATION_STEP);
+        if (range <= 1 || !Number.isFinite(step)) return 0;
+        return 4 * Math.log(1 + step) / Math.log(range);
+    }
+
+    // the period, in steps, of its Oscillator sensor: OSCILLATOR_BASE_PERIOD (about 63) times its factor
+    get oscillatorPeriod(): number {
+        return OSCILLATOR_BASE_PERIOD * this.oscillatorPeriodFactor;
+    }
+
+    // OSCILLATOR_PERIOD_GENE_RANGE, at least 1 (1: the gene changes nothing)
+    static oscillatorPeriodRange(data: OscillatorPeriodSettings): number {
+        const range = data.OSCILLATOR_PERIOD_GENE_RANGE ?? OSCILLATOR_PERIOD_MISSING_VALUES.OSCILLATOR_PERIOD_GENE_RANGE;
+        return Number.isFinite(range) ? Math.max(1, range) : OSCILLATOR_PERIOD_MISSING_VALUES.OSCILLATOR_PERIOD_GENE_RANGE;
+    }
+
+    // weight -4..4 to a factor from 1 / OSCILLATOR_PERIOD_GENE_RANGE to OSCILLATOR_PERIOD_GENE_RANGE, on a
+    // log scale: weight 0 is 1, the period of the Oscillator without the action. No weight (no gene): 1
+    static oscillatorPeriodFactorFromWeight(weight: number | null, data: OscillatorPeriodSettings): number {
+        if (weight === null) return 1;
+        return Math.pow(CreatureBrain.oscillatorPeriodRange(data), weight / 4);
+    }
+
+    // the largest change of weight in a mutation of the OscillatorPeriod gene: the one that multiplies
+    // or divides the period by 1 + OSCILLATOR_PERIOD_MUTATION_STEP
+    static oscillatorPeriodWeightStep(data: OscillatorPeriodSettings): number {
+        const range = CreatureBrain.oscillatorPeriodRange(data);
+        const step = Math.max(0, data.OSCILLATOR_PERIOD_MUTATION_STEP ?? OSCILLATOR_PERIOD_MISSING_VALUES.OSCILLATOR_PERIOD_MUTATION_STEP);
         if (range <= 1 || !Number.isFinite(step)) return 0;
         return 4 * Math.log(1 + step) / Math.log(range);
     }

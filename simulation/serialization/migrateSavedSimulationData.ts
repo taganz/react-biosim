@@ -51,7 +51,7 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version6 = version < 6 ? fromVersion5(version5) : version5;
   const current = version < 7 ? fromVersion6(version6) : version6;
   // the constants of the event logger can be in files of any version
-  const constants = withoutGenusList(withRenamedConstants(withOneDetectRadius(migrateLogConstants(current.constants))));
+  const constants = withoutPrettifyFlags(withoutGenusList(withRenamedConstants(withOneDetectRadius(migrateLogConstants(current.constants)))));
   return constants === current.constants ? current : { ...current, constants };
 }
 
@@ -80,6 +80,15 @@ export function withOneDetectRadius(constants: any): any {
 function withoutGenusList(constants: any): any {
   if (constants === null || typeof constants !== "object" || !("POPULATION_DEFAULT_GENUS" in constants)) return constants;
   const { POPULATION_DEFAULT_GENUS, ...rest } = constants;
+  return rest;
+}
+
+// PRETTIFY_OUTPUT_TO_COPY and PRETTIFY_OUTPUT_TO_FILE are dropped: saved JSON is always indented
+// (in files of any version)
+function withoutPrettifyFlags(constants: any): any {
+  if (constants === null || typeof constants !== "object") return constants;
+  if (!("PRETTIFY_OUTPUT_TO_COPY" in constants) && !("PRETTIFY_OUTPUT_TO_FILE" in constants)) return constants;
+  const { PRETTIFY_OUTPUT_TO_COPY, PRETTIFY_OUTPUT_TO_FILE, ...rest } = constants;
   return rest;
 }
 

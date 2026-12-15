@@ -5,9 +5,6 @@
  */
 export const CONSTANTS_DEFAULT = {
 
-  PRETTIFY_OUTPUT_TO_COPY : true,
-  PRETTIFY_OUTPUT_TO_FILE : true,
-
   // -- log (Simulation → Log, see SimulationLog.ts); they apply at once
   LOG_SPECIES : true,   // write the file of species
   LOG_CREATURES : false,   // write the file of creatures

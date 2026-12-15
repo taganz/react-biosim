@@ -24,7 +24,7 @@ const LOCALES: [string, string][] = [
   ["en-US", "en-US (1234.5)"],
 ];
 
-// the files of the log in one .zip, with a simulation (as the Save tab saves it, without stats) named as them.
+// the files of the log in one .zip, with a simulation (as Files → Save saves it, without stats) named as them.
 // The content is copied before the first await, so the recording can go on while it compresses.
 // Returns the name of the zip and of the files in it
 async function saveZip(
@@ -35,8 +35,7 @@ async function saveZip(
   const entries: ZipEntry[] = files.map((file) => ({ name: file.name, parts: file.lines }));
   const simName = simFileName(files);
   if (simName && saved) {
-    const prettify = worldController.simData.constants.PRETTIFY_OUTPUT_TO_FILE;
-    entries.push({ name: simName, parts: [prettify ? JSON.stringify(saved, null, 2) : JSON.stringify(saved)] });
+    entries.push({ name: simName, parts: [JSON.stringify(saved, null, 2)] });
   }
   const zip = zipFileName(files) ?? "log.zip";
   saveAs(await createZip(entries), zip);
@@ -84,7 +83,7 @@ export default function LogSection() {
     !hasUnsavedRows || window.confirm(`The recording has ${rowCount} rows that are not saved. Delete them?`);
 
   // during the pause between generations the world is half way: the .sim waits until it is between
-  // two steps, like the Save tab
+  // two steps, like Files → Save
   const untilBetweenSteps = async () => {
     if (worldController!.isWaiting) await worldController!.untilBetweenSteps();
   };
@@ -276,7 +275,7 @@ export default function LogSection() {
           <a className="underline" href="/log-analysis.html" target="_blank" rel="noopener">log analysis</a> page:
           its <b>Report</b> shows why some species do better than others, how complex their brains get and which
           settings to change, its <b>Species tree</b> draws how the species branch, and its <b>Energy lab</b> simulates
-          the mass of their creatures with the .sim. The .sim can also be loaded in the Save tab, once taken out of the zip.
+          the mass of their creatures with the .sim. The .sim can also be loaded in the Files tab, once taken out of the zip.
         </p>
         <p className="text-xs">
           To draw the tree of species, record the species from generation 1 with <b>All</b>: every species

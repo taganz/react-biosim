@@ -93,6 +93,9 @@ const startupScenarioWorldControllerData : WorldControllerData = {
           MASS_AT_BIRTH_GENE_RANGE : 4,   // the BirthMass gene gives from 1/4 to 4 times the massAtBirth of plants or animals
           MASS_AT_BIRTH_MUTATION_STEP : 0.1,
 
+          OSCILLATOR_PERIOD_GENE_RANGE : 4,   // the OscillatorPeriod gene gives a period from about 16 to 251 steps
+          OSCILLATOR_PERIOD_MUTATION_STEP : 0.1,
+
           REPRODUCTION_COST_PER_MASS_TRY : 0.1,    
           REPRODUCTION_COST_PER_MASS_DO : 0.25, // 0.3
           REPRODUCTION_MULTIPLE_MASS_AT_BIRTH : 3,

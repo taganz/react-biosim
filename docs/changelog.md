@@ -12,6 +12,11 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.0
+
+- **OscillatorPeriod action: the period of the Oscillator is in the genome.** A new trait action, like BirthMass: the weight of its gene multiplies the period of the creature's Oscillator sensor (about 63 steps) by a factor from 1 / `OSCILLATOR_PERIOD_GENE_RANGE` to `OSCILLATOR_PERIOD_GENE_RANGE` (4 by default: about 16 to 251 steps), and a mutation multiplies or divides it by at most 1 + `OSCILLATOR_PERIOD_MUTATION_STEP` (0.1). With the action enabled every genome has one such gene; generation 1 gets random periods, other genomes the usual one. The wave still follows the step of the world. The action is disabled by default, and without it the Oscillator is exactly as before, so brains, species and seeded runs are unchanged. Enabling it changes the number of enabled actions, as any action does.
+- The Lab, the creature panel, the species notes and the species comparison show the period; the Scenario tab has the two new settings under *Oscillator period gene*.
+
 ## 0.7.0
 
 - **It rains every step in generational runs too.** Until now a generational run rained once, between generations, right after the first rain, so the cells got all their water at the start of the generation and plants could only drain it. Now every step rains `1 ÷ steps per generation` of **Rain max per cell**, before the creatures act, as continuous runs already did. A generation gets the same rain at most, but spread over its steps, so plants keep getting water while they live. Seeded generational runs with rain no longer repeat their results, and scenarios tuned for the old rain may need more **Initial water per cell**.

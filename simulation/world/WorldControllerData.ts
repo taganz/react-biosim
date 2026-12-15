@@ -67,6 +67,13 @@ export default interface WorldControllerData {
      *  massAtBirth by up to 1 + this. Missing: 0.1 */
     MASS_AT_BIRTH_MUTATION_STEP? : number,
 
+    /** with the OscillatorPeriod action enabled: the OscillatorPeriod gene multiplies the period of the
+     *  Oscillator sensor (about 63 steps) by a factor from 1 / this to this (weight 0: 1). Missing: 4 */
+    OSCILLATOR_PERIOD_GENE_RANGE? : number,
+    /** with the OscillatorPeriod action enabled: a mutation of the OscillatorPeriod gene multiplies or
+     *  divides the period by up to 1 + this. Missing: 0.1 */
+    OSCILLATOR_PERIOD_MUTATION_STEP? : number,
+
     REPRODUCTION_COST_PER_MASS_TRY : number, 
     REPRODUCTION_COST_PER_MASS_DO : number, 
     REPRODUCTION_MULTIPLE_MASS_AT_BIRTH : number,

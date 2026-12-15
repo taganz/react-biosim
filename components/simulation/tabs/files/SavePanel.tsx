@@ -1,7 +1,7 @@
 "use client";
 
 import Button from "@/components/global/Button";
-import { labSpeciesAtom, simulationDataAtom, worldControllerAtom } from "../../store";
+import { labSpeciesAtom, worldControllerAtom } from "../../store";
 import { saveLab } from "@/simulation/lab/labSpecies";
 import { useAtomValue } from "jotai";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
@@ -19,7 +19,6 @@ function describeError(error: unknown): string {
 }
 
 export default function SavePanel() {
-  const simulationData = useAtomValue(simulationDataAtom);
   const worldController = useAtomValue(worldControllerAtom);
   const [dataSavedWorld, setDataSavedWorld] = useState("");
   const [includeStats, setIncludeStats] = useState(false);
@@ -29,12 +28,12 @@ export default function SavePanel() {
   const [includeLab, setIncludeLab] = useState(true);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
 
-  const toJson = (worldController: WorldController, prettify: boolean) => {
+  const toJson = (worldController: WorldController) => {
     const savedWorld : SavedSimulationData = setupOnly
       ? serializeSetup(worldController)
       : serializeSimulationData(worldController, includeStats);
     if (includeLab && labSpecies.length > 0) savedWorld.lab = saveLab(labSpecies);
-    return prettify ? JSON.stringify(savedWorld, null, 2) : JSON.stringify(savedWorld);
+    return JSON.stringify(savedWorld, null, 2);
   };
 
   // during the pause between generations, or the wait after an extinction, the world is half way:
@@ -50,7 +49,7 @@ export default function SavePanel() {
     if (!worldController) return;
     try {
       await whenBetweenSteps(worldController);
-      setDataSavedWorld(toJson(worldController, simulationData.constants.PRETTIFY_OUTPUT_TO_COPY));
+      setDataSavedWorld(toJson(worldController));
       setStatus({ state: "idle" });
     } catch (error) {
       setStatus({ state: "error", message: `Could not save the simulation: ${describeError(error)}` });
@@ -61,7 +60,7 @@ export default function SavePanel() {
     if (!worldController) return;
     try {
       await whenBetweenSteps(worldController);
-      const jsonSavedWorld = toJson(worldController, simulationData.constants.PRETTIFY_OUTPUT_TO_FILE);
+      const jsonSavedWorld = toJson(worldController);
       // the file is not shown: a long run is several MB, and any JSON shown before is now out of date
       setDataSavedWorld("");
 

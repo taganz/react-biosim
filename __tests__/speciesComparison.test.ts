@@ -18,7 +18,7 @@ const stats = (overrides: Partial<SpeciesStats> = {}): SpeciesStats => ({
 const traits = (overrides: Partial<SpeciesTraits> = {}): SpeciesTraits => ({
   massAtBirth: 1, basalConsumption: 0.01, thinkCost: 0.02, metabolismEnabled: true, eatsPrey: false,
   genes: 8, staminaGenes: null, birthMassGenes: null, detectRadiusGenes: null, neurons: 2, connections: 5,
-  stamina: 1, birthMassFactor: null, detectRadius: null,
+  stamina: 1, birthMassFactor: null, detectRadius: null, oscillatorPeriodGenes: null, oscillatorPeriod: null,
   ...overrides,
 });
 

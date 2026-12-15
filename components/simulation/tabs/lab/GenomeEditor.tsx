@@ -11,7 +11,7 @@ import { GENUS_LABELS } from "@/components/simulation/tabs/population/genusLabel
 import { Gene } from "@/simulation/creature/brain/Genome";
 import { ConnectionType } from "@/simulation/creature/brain/Connection";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
-import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
+import CreatureBrain, { OSCILLATOR_BASE_PERIOD } from "@/simulation/creature/brain/CreatureBrain";
 import {
   EditorContext, Endpoint, GeneRow, MAX_WEIGHT, MIN_WEIGHT, addGene, addNeuron, addTraitGene, checkConnection, describeGenome,
   freeNeuronId, geneToHex, parseGenomeText, removeAction, removeGeneAt, removeNeuron, removeSensor, replaceGene,
@@ -64,12 +64,14 @@ const ROLE_LABELS: Record<GeneRow["role"], { text: string; title: string }> = {
   stamina: { text: "stamina", title: "Drives the Stamina action: its weight gives the share of steps in which the brain runs" },
   birthMass: { text: "birth mass", title: "Drives the BirthMass action: its weight multiplies the birth mass of plants or animals, and makes an animal large from ANIMAL_LARGE_BIRTH_FACTOR" },
   detectRadius: { text: "detect radius", title: "Drives the DetectRadius action: its weight gives the radius of the searches, from 1 cell to DETECT_RADIUS" },
+  oscillatorPeriod: { text: "oscillator period", title: "Drives the OscillatorPeriod action: its weight multiplies the period of the Oscillator sensor (about 63 steps), within OSCILLATOR_PERIOD_GENE_RANGE" },
 };
 
 // the genes of trait actions are not connections: they have no source and are only edited by their weight
-const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "birthMass" || role === "detectRadius";
+const isTraitRole = (role: GeneRow["role"]) => role === "stamina" || role === "birthMass" || role === "detectRadius"
+  || role === "oscillatorPeriod";
 const TRAIT_ROLE_ACTIONS: Partial<Record<GeneRow["role"], string>> = {
-  stamina: "Stamina", birthMass: "BirthMass", detectRadius: "DetectRadius",
+  stamina: "Stamina", birthMass: "BirthMass", detectRadius: "DetectRadius", oscillatorPeriod: "OscillatorPeriod",
 };
 
 export default function GenomeEditor({
@@ -84,9 +86,10 @@ export default function GenomeEditor({
   const neuronIds = [...Array(counts.maxNeurons).keys()];
   const sensorOptions = sensorLabels.map((label, id) => ({ key: `s${id}`, label }));
   const neuronOptions = neuronIds.map((id) => ({ key: `n${id}`, label: `N${id}` }));
-  // Stamina, BirthMass and DetectRadius are not connections: their genes are only edited by their weight
+  // Stamina, BirthMass, DetectRadius and OscillatorPeriod are not connections: their genes are only edited by their weight
   const actionOptions = actionLabels.map((label, id) => ({ key: `a${id}`, label }))
-    .filter((_, id) => id !== traitIds.Stamina && id !== traitIds.BirthMass && id !== traitIds.DetectRadius);
+    .filter((_, id) => id !== traitIds.Stamina && id !== traitIds.BirthMass && id !== traitIds.DetectRadius
+      && id !== traitIds.OscillatorPeriod);
   const canUseSensors = sensorOptions.length > 0;
   const canUseActions = actionOptions.length > 0;
 
@@ -127,6 +130,10 @@ export default function GenomeEditor({
   const detectRadiusRows = view.rows.filter((row) => row.role === "detectRadius");
   const detectRadius = traitIds.DetectRadius >= 0
     ? CreatureBrain.detectRadiusFromWeight(view.built.traits.DetectRadius.weight, maxDetectRadius)
+    : undefined;
+  const oscillatorPeriodRows = view.rows.filter((row) => row.role === "oscillatorPeriod");
+  const oscillatorPeriod = traitIds.OscillatorPeriod >= 0
+    ? OSCILLATOR_BASE_PERIOD * CreatureBrain.oscillatorPeriodFactorFromWeight(view.built.traits.OscillatorPeriod.weight, controller)
     : undefined;
   const genusBirthMass = isAnimal(view.genus) ? controller.MASS_AT_BIRTH_ATTACK_PLANT : controller.MASS_AT_BIRTH_PLANT;
   const pruned = view.rows.filter((row) => row.role === "pruned").length;
@@ -170,6 +177,7 @@ export default function GenomeEditor({
           {stamina !== undefined && ` · stamina ${stamina.toFixed(2)}`}
           {birthMassFactor !== undefined && ` · birth mass ${(genusBirthMass * birthMassFactor).toPrecision(3)} (×${birthMassFactor.toFixed(2)})`}
           {detectRadius !== undefined && ` · detect radius ${detectRadius} of ${CreatureBrain.maxDetectRadius(maxDetectRadius)}`}
+          {oscillatorPeriod !== undefined && ` · oscillator period ${oscillatorPeriod.toFixed(0)} steps`}
           {cost > 0 && ` · think cost ${cost.toPrecision(3)} per step`}
           {speciesId && <span className="ml-2 font-mono text-xs" title="Species id in the file">{speciesId}</span>}
         </p>
@@ -188,7 +196,7 @@ export default function GenomeEditor({
         </div>
         <NetworkLegend />
         <p className="text-xs">
-          As the simulation builds it: pruned genes are left out and Stamina and BirthMass are not drawn. Neurons keep their
+          As the simulation builds it: pruned genes are left out and trait genes (Stamina, BirthMass, DetectRadius, OscillatorPeriod) are not drawn. Neurons keep their
           number in the genes, so the diagram and the table below use the same names.
         </p>
       </section>
@@ -290,6 +298,7 @@ export default function GenomeEditor({
                       {row.role === "stamina" && staminaRows[0] !== row && " (ignored)"}
                       {row.role === "birthMass" && birthMassRows[0] !== row && " (ignored)"}
                       {row.role === "detectRadius" && detectRadiusRows[0] !== row && " (ignored)"}
+                      {row.role === "oscillatorPeriod" && oscillatorPeriodRows[0] !== row && " (ignored)"}
                     </span>
                   </td>
                   <td className="p-1 font-mono text-xs">{geneToHex(row.gene)}</td>
@@ -308,7 +317,8 @@ export default function GenomeEditor({
           </table>
         </div>
         {((traitIds.Stamina >= 0 && staminaRows.length === 0) || (traitIds.BirthMass >= 0 && birthMassRows.length === 0)
-            || (traitIds.DetectRadius >= 0 && detectRadiusRows.length === 0)) && (
+            || (traitIds.DetectRadius >= 0 && detectRadiusRows.length === 0)
+            || (traitIds.OscillatorPeriod >= 0 && oscillatorPeriodRows.length === 0)) && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {traitIds.Stamina >= 0 && staminaRows.length === 0 && (
               <Button
@@ -336,6 +346,15 @@ export default function GenomeEditor({
                   CreatureBrain.detectRadiusWeight(maxDetectRadius, maxDetectRadius)))}
               >
                 Add DetectRadius gene
+              </Button>
+            )}
+            {traitIds.OscillatorPeriod >= 0 && oscillatorPeriodRows.length === 0 && (
+              <Button
+                variant="primary"
+                title="Add the OscillatorPeriod gene with weight 0 (the usual period, about 63 steps); then edit its weight in the table"
+                onClick={() => change(addTraitGene(genes, context, "OscillatorPeriod"))}
+              >
+                Add OscillatorPeriod gene
               </Button>
             )}
             <span className="text-xs">Without it, the simulation adds one when the creatures are born.</span>
