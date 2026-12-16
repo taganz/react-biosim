@@ -40,14 +40,29 @@ describe("restart criterion", () => {
   }
 
   // the population as made of these trophic levels, in turn. The level says which place of its
-  // cell a creature takes (plant or animal), so it leaves the grid while it changes
+  // cell a creature takes (plant or animal), so it leaves the grid while it changes. A step may
+  // have moved an animal onto a plant's cell: if that plant becomes an animal, it goes to a free cell
   function setLevels(...levels: TrophicLevel[]) {
     const grid = worldController.grid;
-    worldController.generations.currentCreatures.forEach((creature, i) => {
-      grid.removeCreature(creature);
+    const creatures = worldController.generations.currentCreatures;
+    creatures.forEach((creature) => grid.removeCreature(creature));
+    creatures.forEach((creature, i) => {
       (creature as any)._trophicLevel = levels[i % levels.length];
-      grid.addCreature(creature);
+      if (!grid.hasRoom(creature.position[0], creature.position[1], creature.inAnimalSlot)) {
+        creature.position = freeCell(creature.inAnimalSlot);
+      }
+      if (!grid.addCreature(creature)) throw new Error("setLevels: no room for the creature");
     });
+  }
+
+  function freeCell(animal: boolean): [number, number] {
+    const grid = worldController.grid;
+    for (let x = 0; x < grid.size; x++) {
+      for (let y = 0; y < grid.size; y++) {
+        if (grid.hasRoom(x, y, animal)) return [x, y];
+      }
+    }
+    throw new Error("freeCell: the grid is full");
   }
 
   async function step(): Promise<string> {

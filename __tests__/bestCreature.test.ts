@@ -30,17 +30,24 @@ function runMaze(generations: number): Promise<{ best: BestCreature<MazeBestInfo
   });
 }
 
+// Steps of 150 creatures over 8 generations take a few seconds alone, more when every suite runs in
+// parallel, so the run is shared by the tests and has a time limit of its own (Jest's is 5 s)
+const MAZE_TIMEOUT = 60000;
+
 describe("the best creature of the maze", () => {
-  beforeEach(() => {
+  let best: BestCreature<MazeBestInfo> | null;
+  let bestPercent: number;
+
+  beforeAll(async () => {
     (globalThis as Record<string, unknown>).window = globalThis;
     jest.spyOn(console, "log").mockImplementation(() => {});
-  });
-  afterEach(() => {
+    ({ best, bestPercent } = await runMaze(8));
+  }, MAZE_TIMEOUT);
+  afterAll(() => {
     jest.restoreAllMocks();
   });
 
-  test("is the one that got furthest, with its whole path", async () => {
-    const { best, bestPercent } = await runMaze(8);
+  test("is the one that got furthest, with its whole path", () => {
     expect(best).not.toBeNull();
     const found = best!;
     expect(found.generation).toBe(8);
@@ -59,8 +66,7 @@ describe("the best creature of the maze", () => {
     expect(found.reachedAt).toBeLessThanOrEqual(MAZE_STEPS);
   });
 
-  test("its copies start in the start area with its genome, unchanged", async () => {
-    const { best } = await runMaze(3);
+  test("its copies start in the start area with its genome, unchanged", () => {
     const controller = new WorldController(startUpScenarioSimulationData);
     const sim = evolutionSimulationData(controller, mazeOverrides({ maze: "easy" }));
     sim.startGenomes = Array.from({ length: 12 }, () => new Genome(best!.genes.slice()));

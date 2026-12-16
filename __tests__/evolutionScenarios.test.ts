@@ -14,6 +14,10 @@ settings, their maps are what the pages say, and with a fixed seed evolution doe
 activities ask the students to see.
 */
 
+// The runs below step hundreds of creatures for many generations: seconds alone, more when every
+// suite runs in parallel, so they have a time limit of their own (Jest's is 5 s)
+const RUN_TIMEOUT = 60000;
+
 /** runs a scenario with real timers and returns the score of each generation */
 function runGenerations<S>(overrides: SimulationOverrides, seed: number, generations: number, measure: (c: WorldController) => S): Promise<S[]> {
   const controller = new WorldController(startUpScenarioSimulationData);
@@ -68,7 +72,7 @@ describe("classroom evolution scenarios", () => {
       const result = await runHeadless({ base: "startup", generations: 1, overrides, seed: 1 });
       expect(result.unknownKeys).toEqual([]);
     }
-  });
+  }, RUN_TIMEOUT);
 
   test("a run has no seed of its own, so every run is different", () => {
     const controller = new WorldController(startUpScenarioSimulationData);
@@ -126,12 +130,12 @@ describe("classroom evolution scenarios", () => {
     const scores = await runGenerations(selectionOverrides({ ...SELECTION_DEFAULT_OPTIONS, zone: "left", size: "large" }), 1, 10, measureSelection);
     expect(scores[0].survivalPercent).toBeLessThan(40);
     expect(scores[9].survivalPercent).toBeGreaterThan(80);
-  });
+  }, RUN_TIMEOUT);
 
   test("the maze: chance gets few creatures out, selection many", async () => {
     const scores = await runGenerations(mazeOverrides({ maze: "easy" }), 1, 25, measureMaze);
     expect(scores[0].arrivedPercent).toBeLessThan(10);
     expect(scores[24].arrivedPercent).toBeGreaterThan(25);
     expect(scores[24].averagePercent).toBeGreaterThan(scores[0].averagePercent);
-  }, 20000);
+  }, RUN_TIMEOUT);
 });
