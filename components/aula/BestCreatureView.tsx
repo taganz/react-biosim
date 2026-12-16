@@ -6,6 +6,7 @@ import type { SimulationOverrides } from "@/simulation/headless/runHeadless";
 import GenerationsWorld, { GenerationsState } from "@/simulation/aula/GenerationsWorld";
 import type { BestCreature } from "@/simulation/aula/bestCreature";
 import { BUTTON_SECONDARY } from "./AulaUi";
+import { useAulaLang } from "./aulaLang";
 
 /*
 "Ver a la mejor" on the classroom pages about evolution: the path of the best creature drawn over the
@@ -87,6 +88,7 @@ export function CopiesReplay<S extends object>({ overrides, best, copies, measur
   const worldRef = useRef<GenerationsWorld<S> | null>(null);
   const [state, setState] = useState<GenerationsState<S> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const es = useAulaLang() === "es";
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -126,12 +128,12 @@ export function CopiesReplay<S extends object>({ overrides, best, copies, measur
       <canvas
         ref={canvasRef}
         className="mx-auto aspect-square w-full max-w-xs rounded-lg border border-[#bbb] bg-world"
-        aria-label={`Mapa con ${copies} copias de la mejor criatura`}
+        aria-label={es ? `Mapa con ${copies} copias de la mejor criatura` : `Map with ${copies} copies of the best creature`}
       />
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={again} className={BUTTON_SECONDARY}>↺ Repetir</button>
+        <button type="button" onClick={again} className={BUTTON_SECONDARY}>{es ? "↺ Repetir" : "↺ Repeat"}</button>
         <p className="text-sm tabular-nums" role="status">
-          {score ? result(score, copies) : state && state.generation > 0 ? `Paso ${state.step} de ${state.stepsPerGen}` : ""}
+          {score ? result(score, copies) : state && state.generation > 0 ? es ? `Paso ${state.step} de ${state.stepsPerGen}` : `Step ${state.step} of ${state.stepsPerGen}` : ""}
         </p>
       </div>
       {error && <p className="mt-1 text-xs text-[#666]">{error}</p>}

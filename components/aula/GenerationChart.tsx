@@ -20,7 +20,7 @@ const TITLE = 24;
 const GAP = 14;
 const BOTTOM = 38;
 
-export default function GenerationChart<K extends string>({ history, previous, series, maxGenerations, label }: {
+export default function GenerationChart<K extends string>({ history, previous, series, maxGenerations, label, axisLabel }: {
   history: readonly GenerationValues<K>[];
   /** the previous run, drawn in grey; null when there is none */
   previous: readonly GenerationValues<K>[] | null;
@@ -28,6 +28,8 @@ export default function GenerationChart<K extends string>({ history, previous, s
   maxGenerations: number;
   /** what the chart shows, for screen readers */
   label: string;
+  /** the title of the generation axis */
+  axisLabel: string;
 }) {
   const height = series.length * (TITLE + ROW + GAP) + BOTTOM;
   const plotWidth = WIDTH - LEFT - RIGHT;
@@ -68,7 +70,7 @@ export default function GenerationChart<K extends string>({ history, previous, s
           {tick}
         </text>
       ))}
-      <text x={LEFT + plotWidth / 2} y={height - 3} textAnchor="middle" fontSize="14" fill="#333">Generación</text>
+      <text x={LEFT + plotWidth / 2} y={height - 3} textAnchor="middle" fontSize="14" fill="#333">{axisLabel}</text>
     </svg>
   );
 }

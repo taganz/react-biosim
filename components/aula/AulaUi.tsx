@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { ReactNode } from "react";
+import { aulaHref, useAulaLang } from "./aulaLang";
 
 /*
 Pieces shared by the classroom pages (/aula and its experiments), so that a student who has used
 one knows how to use the others: the option buttons, the panels, the notes, the links between
-the experiments and the box where the student writes, which is never saved.
+the experiments (and to the other language) and the box where the student writes, which is never saved.
 */
 
 /** a group of options as a row of buttons; radio inputs underneath, for the keyboard and screen readers */
@@ -64,23 +65,32 @@ export const BUTTON_PRIMARY =
 export const BUTTON_SECONDARY =
   "min-h-11 rounded-lg border border-[#9a9a9a] bg-white px-5 py-2 text-lg hover:bg-[#f0f0f0] disabled:opacity-50";
 
-/** the classroom experiments, in the order of the links */
+/** the classroom experiments, by their Spanish route, in the order of the links */
 const EXPERIMENTS = [
-  { href: "/aula", label: "Ecosistema" },
-  { href: "/aula/seleccion", label: "¿Quién sobrevive?" },
-  { href: "/aula/laberinto", label: "El laberinto" },
+  { path: "/aula", label: { es: "Ecosistema", en: "Ecosystem" } },
+  { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?" } },
+  { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze" } },
 ];
 
-/** the links between the experiments, at the top of each page */
+const LINK = "text-[#2348c4] underline hover:no-underline";
+
+/** the links between the experiments, at the top of each page, and the same page in the other language */
 export function AulaNav({ current }: { current: string }) {
+  const lang = useAulaLang();
+  const other = lang === "es" ? "en" : "es";
   return (
-    <nav aria-label="Experimentos" className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-      {EXPERIMENTS.map(({ href, label }) =>
-        href === current
-          ? <span key={href} aria-current="page" className="font-bold">{label}</span>
-          : <Link key={href} href={href} className="text-[#2348c4] underline hover:no-underline">{label}</Link>,
-      )}
-    </nav>
+    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+      <nav aria-label={lang === "es" ? "Experimentos" : "Experiments"} className="flex flex-wrap gap-x-4 gap-y-1">
+        {EXPERIMENTS.map(({ path, label }) =>
+          path === current
+            ? <span key={path} aria-current="page" className="font-bold">{label[lang]}</span>
+            : <Link key={path} href={aulaHref(path, lang)} className={LINK}>{label[lang]}</Link>,
+        )}
+      </nav>
+      <Link href={aulaHref(current, other)} hrefLang={other} lang={other} className={LINK}>
+        {other === "en" ? "🌐 English" : "🌐 Español"}
+      </Link>
+    </div>
   );
 }
 
@@ -88,6 +98,7 @@ export function AulaNav({ current }: { current: string }) {
 export function Activity({ number, title, children, questions }: {
   number: number; title: string; children: ReactNode; questions: ReactNode[];
 }) {
+  const lang = useAulaLang();
   return (
     <li className="rounded-lg border border-[#ddd] bg-white p-4">
       <h3 className="font-bold">{number}. {title}</h3>
@@ -96,11 +107,13 @@ export function Activity({ number, title, children, questions }: {
         {questions.map((question, index) => <li key={index}>{question}</li>)}
       </ul>
       <label className="mt-3 block text-sm">
-        <span className="font-bold">Tu predicción y lo que has visto</span>
+        <span className="font-bold">{lang === "es" ? "Tu predicción y lo que has visto" : "Your prediction and what you saw"}</span>
         <textarea
           rows={3}
           className="mt-1 block w-full rounded border border-[#9a9a9a] p-2 text-base"
-          placeholder="Antes: qué crees que pasará. Después: qué ha pasado."
+          placeholder={lang === "es"
+            ? "Antes: qué crees que pasará. Después: qué ha pasado."
+            : "Before: what you think will happen. After: what happened."}
         />
       </label>
     </li>

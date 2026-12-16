@@ -8,12 +8,14 @@ import type { BestCreature, BestRule } from "@/simulation/aula/bestCreature";
 import GenerationChart, { GenerationSeries } from "./GenerationChart";
 import { BestTrail, CopiesReplay } from "./BestCreatureView";
 import { AulaNav, BUTTON_PRIMARY, BUTTON_SECONDARY, Note, Panel, Segmented } from "./AulaUi";
+import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
 A classroom page about evolution: the same layout and controls as /aula, for an experiment that
 runs by generations (GenerationsWorld). Each page (/aula/seleccion, /aula/laberinto) is a config:
 its texts, its options, how its scenario is built from them, what it measures each generation, the
-messages it shows and its activities. All text is in Spanish.
+messages it shows and its activities. Each page has a config per language (/aula/... in Spanish,
+/en/aula/... in English); the texts of this layout are in TEXT.
 
 The previous run stays on the chart in grey, with the options it had, so that the student can
 compare two options. Nothing the student writes is saved.
@@ -69,19 +71,82 @@ export type EvolutionConfig<O extends Record<string, string>, S extends Score, I
   best?: BestConfig<S, I>;
 };
 
-const SPEEDS: { value: GenerationsSpeed; label: string }[] = [
-  { value: "slow", label: "Lenta" },
-  { value: "normal", label: "Normal" },
-  { value: "fast", label: "Rápida" },
-];
+/** the texts of the layout, in each language; those of each experiment are in its config */
+const TEXT = {
+  es: {
+    speeds: [{ value: "slow", label: "Lenta" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Rápida" }] as { value: GenerationsSpeed; label: string }[],
+    world: "El mundo",
+    worldMap: "Mapa del mundo con las criaturas",
+    previewNote: <><b>Vista previa:</b> así empieza. Pulsa <b>▶ Empezar</b>.</>,
+    howItGoes: "Cómo va la prueba",
+    bestBox: "La mejor criatura",
+    bestOf: (generation: number) => `La mejor de la generación ${generation}`,
+    close: "Cerrar",
+    trail: "En el mapa, la línea blanca es su camino: sale del punto blanco y acaba en el círculo.",
+    copiesTitle: (copies: number) => `¿Lo hace siempre igual? ${copies} copias de sus genes`,
+    copiesHelp: "Las copias tienen exactamente sus genes, sin mutaciones, y empiezan donde empiezan todas. Si casi todas hacen lo mismo, su manera de moverse está en los genes; si no, tuvo suerte.",
+    controls: "Controles y gráficas",
+    prepareTitle: "1. Prepara el experimento",
+    start: "▶ Empezar",
+    again: "↺ Preparar otra prueba",
+    pause: "⏸ Pausa",
+    resume: "▶ Seguir",
+    showBest: "👀 Ver a la mejor",
+    noBest: "Todavía no hay ninguna criatura que comparar: deja correr la prueba unos pasos.",
+    pending: <>Has cambiado las opciones. Pulsa <b>Preparar otra prueba</b> para probarlas.</>,
+    startError: "No se ha podido empezar. Prueba otra vez, o avisa a tu profesor o profesora.",
+    observe: "2. Observa",
+    generationOf: (generation: number, max: number) => <>Generación <b>{generation}</b> de {max}</>,
+    speed: "Velocidad",
+    generation: "Generación",
+    previous: "Prueba anterior",
+    activities: "Actividades",
+    activitiesIntro: "Antes de cada prueba, escribe qué crees que pasará. Después compruébalo y anota lo que has visto. Lo que escribes aquí no se guarda: cópialo en tu cuaderno antes de cerrar la página.",
+    chance: "Cada vez que empiezas, las criaturas son distintas: sus genes se eligen al azar. Si un resultado te sorprende, repite la prueba.",
+    teacher: "Para el profesorado: el modelo",
+  },
+  en: {
+    speeds: [{ value: "slow", label: "Slow" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Fast" }] as { value: GenerationsSpeed; label: string }[],
+    world: "The world",
+    worldMap: "Map of the world with the creatures",
+    previewNote: <><b>Preview:</b> this is how it starts. Press <b>▶ Start</b>.</>,
+    howItGoes: "How the test is going",
+    bestBox: "The best creature",
+    bestOf: (generation: number) => `The best of generation ${generation}`,
+    close: "Close",
+    trail: "On the map, the white line is its path: it leaves the white dot and ends in the circle.",
+    copiesTitle: (copies: number) => `Does it always do the same? ${copies} copies of its genes`,
+    copiesHelp: "The copies have exactly its genes, without mutations, and start where everyone starts. If nearly all of them do the same, its way of moving is in its genes; if not, it was lucky.",
+    controls: "Controls and charts",
+    prepareTitle: "1. Set up the experiment",
+    start: "▶ Start",
+    again: "↺ Set up another test",
+    pause: "⏸ Pause",
+    resume: "▶ Continue",
+    showBest: "👀 See the best one",
+    noBest: "There is no creature to compare yet: let the test run for a few steps.",
+    pending: <>You have changed the options. Press <b>Set up another test</b> to try them.</>,
+    startError: "It could not start. Try again, or tell your teacher.",
+    observe: "2. Observe",
+    generationOf: (generation: number, max: number) => <>Generation <b>{generation}</b> of {max}</>,
+    speed: "Speed",
+    generation: "Generation",
+    previous: "Previous test",
+    activities: "Activities",
+    activitiesIntro: "Before each test, write what you think will happen. Then check it and write down what you saw. What you write here is not saved: copy it into your notebook before closing the page.",
+    chance: "Every time you start, the creatures are different: their genes are chosen at random. If a result surprises you, repeat the test.",
+    teacher: "For teachers: the model",
+  },
+};
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const sameOptions = <O extends Record<string, string>>(a: O, b: O) => Object.keys(a).every((key) => a[key] === b[key]);
 
 export default function EvolutionApp<O extends Record<string, string>, S extends Score, I = unknown>(
-  { config }: { config: EvolutionConfig<O, S, I> },
+  { config, lang = "es" }: { config: EvolutionConfig<O, S, I>; lang?: AulaLang },
 ) {
+  const t = TEXT[lang];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const worldRef = useRef<GenerationsWorld<S, I> | null>(null);
   const [state, setState] = useState<GenerationsState<S> | null>(null);
@@ -181,7 +246,8 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
     .join(", ");
 
   return (
-    <main lang="es" className="min-h-screen bg-[#fafaf7] text-[#1a1a1a]">
+    <AulaLangProvider lang={lang}>
+    <main lang={lang} className="min-h-screen bg-[#fafaf7] text-[#1a1a1a]">
       <header className="border-b border-[#ddd] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-4">
           <AulaNav current={config.path} />
@@ -191,24 +257,24 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section aria-label="El mundo">
+        <section aria-label={t.world}>
           {/* in one column the world leaves room for the controls below it */}
           <div className="relative mx-auto max-w-[55vh] lg:max-w-none">
             <canvas
               ref={canvasRef}
               className="aspect-square w-full rounded-lg border border-[#bbb] bg-world"
-              aria-label="Mapa del mundo con las criaturas"
+              aria-label={t.worldMap}
             />
             {best && <BestTrail best={best.best} />}
             {preview && (
               <p className="absolute left-2 top-2 rounded bg-white/90 px-3 py-1 text-sm shadow" role="status">
-                <b>Vista previa:</b> así empieza. Pulsa <b>▶ Empezar</b>.
+                {t.previewNote}
               </p>
             )}
           </div>
           <div className="mt-2 text-sm text-[#444]">{config.legend}</div>
 
-          <ul className="mt-3 grid grid-cols-3 gap-2 text-center" aria-label="Cómo va la prueba">
+          <ul className="mt-3 grid grid-cols-3 gap-2 text-center" aria-label={t.howItGoes}>
             {state && config.counters(last, state).map(({ label, value }) => (
               <li key={label} className="rounded-lg border border-[#ddd] bg-white px-2 py-2">
                 <span className="block text-sm">{label}</span>
@@ -218,24 +284,23 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
           </ul>
 
           {best && config.best && (
-            <div className="mt-4 rounded-lg border-2 border-[#2348c4] bg-white p-4" aria-label="La mejor criatura">
+            <div className="mt-4 rounded-lg border-2 border-[#2348c4] bg-white p-4" aria-label={t.bestBox}>
               <div className="flex items-start justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-lg font-bold">
                   <span className="inline-block h-4 w-4 rounded-sm border border-[#888]" style={{ background: best.best.color }} aria-hidden />
-                  La mejor de la generación {best.best.generation}
+                  {t.bestOf(best.best.generation)}
                 </h2>
                 <button type="button" onClick={() => setShownBest(null)} className="text-sm text-[#2348c4] underline hover:no-underline">
-                  Cerrar
+                  {t.close}
                 </button>
               </div>
               <div className="mt-1 space-y-1 text-sm">{config.best.describe(best.best)}</div>
               <p className="mt-1 text-sm text-[#444]">
-                En el mapa, la línea blanca es su camino: sale del punto blanco y acaba en el círculo.
+                {t.trail}
               </p>
-              <h3 className="mt-4 font-bold">¿Lo hace siempre igual? {config.best.copies} copias de sus genes</h3>
+              <h3 className="mt-4 font-bold">{t.copiesTitle(config.best.copies)}</h3>
               <p className="mb-2 text-sm text-[#444]">
-                Las copias tienen exactamente sus genes, sin mutaciones, y empiezan donde empiezan todas. Si casi todas hacen
-                lo mismo, su manera de moverse está en los genes; si no, tuvo suerte.
+                {t.copiesHelp}
               </p>
               <CopiesReplay
                 overrides={best.overrides}
@@ -248,8 +313,8 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
           )}
         </section>
 
-        <section aria-label="Controles y gráficas">
-          <Panel title="1. Prepara el experimento">
+        <section aria-label={t.controls}>
+          <Panel title={t.prepareTitle}>
             {config.choices.map((choice) => (
               <Segmented
                 key={choice.key}
@@ -264,32 +329,32 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
             <div className="flex flex-wrap items-center gap-3">
               {preview ? (
                 <button type="button" onClick={start} disabled={state === null} className={BUTTON_PRIMARY}>
-                  ▶ Empezar
+                  {t.start}
                 </button>
               ) : (
                 <button type="button" onClick={() => prepare(options)} className={BUTTON_PRIMARY}>
-                  ↺ Preparar otra prueba
+                  {t.again}
                 </button>
               )}
               {started && (
                 <button type="button" onClick={togglePause} disabled={ended} className={BUTTON_SECONDARY}>
-                  {state.running ? "⏸ Pausa" : "▶ Seguir"}
+                  {state.running ? t.pause : t.resume}
                 </button>
               )}
               {config.best && started && !state.running && !best && (
-                <button type="button" onClick={showBest} className={BUTTON_SECONDARY}>👀 Ver a la mejor</button>
+                <button type="button" onClick={showBest} className={BUTTON_SECONDARY}>{t.showBest}</button>
               )}
             </div>
             <div className="mt-2 space-y-2">
               {noBest && started && !state.running && !best && (
-                <Note kind="info">Todavía no hay ninguna criatura que comparar: deja correr la prueba unos pasos.</Note>
+                <Note kind="info">{t.noBest}</Note>
               )}
               {pendingChanges && (
-                <Note kind="warning">Has cambiado las opciones. Pulsa <b>Preparar otra prueba</b> para probarlas.</Note>
+                <Note kind="warning">{t.pending}</Note>
               )}
               {startError && (
                 <p className="rounded bg-[#fde8e8] px-3 py-2 text-sm" role="alert">
-                  No se ha podido empezar. Prueba otra vez, o avisa a tu profesor o profesora.
+                  {t.startError}
                   <span className="mt-1 block text-xs text-[#666]">{startError}</span>
                 </p>
               )}
@@ -297,15 +362,15 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
           </Panel>
 
           <Panel
-            title="2. Observa"
+            title={t.observe}
             aside={
               <p className="tabular-nums">
-                Generación <b>{started ? state.generation : 0}</b> de {config.maxGenerations}
+                {t.generationOf(started ? state.generation : 0, config.maxGenerations)}
               </p>
             }
           >
             <div className="mb-3 max-w-xs">
-              <Segmented name="speed" title="Velocidad" value={speed} options={SPEEDS} onChange={changeSpeed} />
+              <Segmented name="speed" title={t.speed} value={speed} options={t.speeds} onChange={changeSpeed} />
             </div>
             {started && !ended && (
               <div className="mb-3 h-2 overflow-hidden rounded bg-[#e5e5e5]" aria-hidden>
@@ -318,11 +383,12 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
               series={config.series}
               maxGenerations={config.maxGenerations}
               label={config.chartLabel}
+              axisLabel={t.generation}
             />
             {previous && (
               <p className="mt-1 flex items-center gap-2 text-sm text-[#555]">
                 <svg width="28" height="8" aria-hidden><line x1="0" y1="4" x2="28" y2="4" stroke="#a8a8a8" strokeWidth="2" strokeDasharray="5 3" /></svg>
-                Prueba anterior: {describe(previous.options)}
+                {t.previous}: {describe(previous.options)}
               </p>
             )}
             <div role="status" className="mt-2 space-y-1">
@@ -335,22 +401,17 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
       </div>
 
       <section className="mx-auto max-w-6xl px-4 pb-10" aria-labelledby="actividades">
-        <h2 id="actividades" className="mb-3 text-xl font-bold">Actividades</h2>
-        <p className="mb-4 text-[#444]">
-          Antes de cada prueba, escribe qué crees que pasará. Después compruébalo y anota lo que has
-          visto. Lo que escribes aquí no se guarda: cópialo en tu cuaderno antes de cerrar la página.
-        </p>
+        <h2 id="actividades" className="mb-3 text-xl font-bold">{t.activities}</h2>
+        <p className="mb-4 text-[#444]">{t.activitiesIntro}</p>
         <ol className="grid gap-4 md:grid-cols-2">{config.activities}</ol>
-        <p className="mt-6 text-sm text-[#666]">
-          Cada vez que empiezas, las criaturas son distintas: sus genes se eligen al azar. Si un
-          resultado te sorprende, repite la prueba.
-        </p>
+        <p className="mt-6 text-sm text-[#666]">{t.chance}</p>
 
         <details className="mt-8 rounded-lg border border-[#ddd] bg-white p-4 text-sm">
-          <summary className="cursor-pointer font-bold">Para el profesorado: el modelo</summary>
+          <summary className="cursor-pointer font-bold">{t.teacher}</summary>
           <div className="mt-3 space-y-3">{config.teacher}</div>
         </details>
       </section>
     </main>
+    </AulaLangProvider>
   );
 }

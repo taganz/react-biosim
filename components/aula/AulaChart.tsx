@@ -25,7 +25,13 @@ function niceMax(value: number): number {
   return 10 * power;
 }
 
-export default function AulaChart({ history, series }: { history: readonly AulaPoint[]; series: AulaSeries[] }) {
+export default function AulaChart({ history, series, label, timeLabel }: {
+  history: readonly AulaPoint[]; series: AulaSeries[];
+  /** what the charts show, for screen readers */
+  label: string;
+  /** the title of the time axis */
+  timeLabel: string;
+}) {
   const height = series.length * (ROW + GAP) + BOTTOM;
   const plotWidth = WIDTH - LEFT - RIGHT;
   const lastStep = history.length ? history[history.length - 1].step : 0;
@@ -37,7 +43,7 @@ export default function AulaChart({ history, series }: { history: readonly AulaP
       viewBox={`0 0 ${WIDTH} ${height}`}
       className="w-full"
       role="img"
-      aria-label="Gráficas del número de plantas, herbívoros y carnívoros a lo largo del tiempo"
+      aria-label={label}
     >
       {series.map(({ key, label, color }, row) => {
         const top = row * (ROW + GAP);
@@ -60,7 +66,7 @@ export default function AulaChart({ history, series }: { history: readonly AulaP
       })}
       <text x={LEFT} y={height - 14} fontSize="11" fill="#555">0</text>
       <text x={LEFT + plotWidth} y={height - 14} textAnchor="end" fontSize="11" fill="#555">{maxStep}</text>
-      <text x={LEFT + plotWidth / 2} y={height - 4} textAnchor="middle" fontSize="12" fill="#333">Tiempo (días)</text>
+      <text x={LEFT + plotWidth / 2} y={height - 4} textAnchor="middle" fontSize="12" fill="#333">{timeLabel}</text>
     </svg>
   );
 }
