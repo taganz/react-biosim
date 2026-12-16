@@ -4,8 +4,8 @@ Two pages for secondary-school students, in Spanish (with English versions at `/
 
 | Page | Question | Options | Selection | Teacher sheet |
 |---|---|---|---|---|
-| `/aula/seleccion` | *¿Quién sobrevive?* Natural selection: variation, inheritance and selection | Where the safe zone is (*Izquierda*, *Derecha*, *Esquinas*) and its size (*Grande*, *Pequeña*) | Inside Reproduction Area: those in the zone have children | [aula-seleccion-ficha-docente.md](aula-seleccion-ficha-docente.md) |
-| `/aula/laberinto` | *¿Puede la evolución resolver un laberinto?* Cumulative selection is not chance; local optima | The maze (*Fácil*, *Medio*, *Difícil*) | Goal Distance: the 10 % that got closest to the exit along the corridors | [aula-laberinto-ficha-docente.md](aula-laberinto-ficha-docente.md) |
+| `/aula/seleccion` | *¿Quién sobrevive?* Natural selection: variation, inheritance and selection | Where the safe zone is (*Izquierda*, *Derecha*, *Esquinas*) and its size (*Grande*, *Pequeña*) | Inside Reproduction Area: those in the zone have children | [aula-seleccion-ficha-docente.md](aula-seleccion-ficha-docente.md), in English [aula-seleccion-teacher-sheet.md](aula-seleccion-teacher-sheet.md) |
+| `/aula/laberinto` | *¿Puede la evolución resolver un laberinto?* Cumulative selection is not chance; local optima | The maze (*Fácil*, *Medio*, *Difícil*) | Goal Distance: the 10 % that got closest to the exit along the corridors | [aula-laberinto-ficha-docente.md](aula-laberinto-ficha-docente.md), in English [aula-laberinto-teacher-sheet.md](aula-laberinto-teacher-sheet.md) |
 
 They fit the *Evolución* block of Biología y Geología in 4.º de ESO (LOMLOE).
 

@@ -1,6 +1,6 @@
 # Ecosistema virtual: ficha para el docente
 
-Página: `/aula` del simulador. Descripción técnica: [classroom-page.md](classroom-page.md).
+Página: `/aula` del simulador. Descripción técnica: [classroom-page.md](classroom-page.md). Versión en inglés de la página: `/en/aula`; de esta ficha: [aula-teacher-sheet.md](aula-teacher-sheet.md).
 
 > **Borrador.** El escenario aún no está ajustado: con los valores actuales los herbívoros agotan las plantas y la cadena dura poco. Comprueba las respuestas esperadas cuando el escenario esté ajustado.
 

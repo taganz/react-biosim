@@ -1,6 +1,6 @@
 # ¿Puede la evolución resolver un laberinto?: ficha para el docente
 
-Página: `/aula/laberinto` del simulador. Descripción técnica: [classroom-evolution-pages.md](classroom-evolution-pages.md).
+Página: `/aula/laberinto` del simulador. Descripción técnica: [classroom-evolution-pages.md](classroom-evolution-pages.md). Versión en inglés de la página: `/en/aula/laberinto`; de esta ficha: [aula-laberinto-teacher-sheet.md](aula-laberinto-teacher-sheet.md).
 
 ## Encaje curricular
 

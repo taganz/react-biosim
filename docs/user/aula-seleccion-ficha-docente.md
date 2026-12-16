@@ -1,6 +1,6 @@
 # ¿Quién sobrevive? La selección natural: ficha para el docente
 
-Página: `/aula/seleccion` del simulador. Descripción técnica: [classroom-evolution-pages.md](classroom-evolution-pages.md).
+Página: `/aula/seleccion` del simulador. Descripción técnica: [classroom-evolution-pages.md](classroom-evolution-pages.md). Versión en inglés de la página: `/en/aula/seleccion`; de esta ficha: [aula-seleccion-teacher-sheet.md](aula-seleccion-teacher-sheet.md).
 
 ## Encaje curricular
 

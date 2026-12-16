@@ -4,7 +4,7 @@
 
 It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula` in development and at `/aula` wherever the app is deployed; the English version is at `/en/aula`. A link at the top right of each page goes to the same page in the other language. The tables below give the Spanish labels; the English page has the same parts.
 
-A sheet for teachers, in Spanish, with the aims, the activities and what to look for: [aula-ficha-docente.md](aula-ficha-docente.md).
+A sheet for teachers with the aims, the activities and what to look for, in Spanish ([aula-ficha-docente.md](aula-ficha-docente.md)) and in English ([aula-teacher-sheet.md](aula-teacher-sheet.md)).
 
 Links at the top lead to the other classroom experiments, about evolution: [Classroom pages about evolution](classroom-evolution-pages.md).
 
