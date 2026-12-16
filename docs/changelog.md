@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.4
+
+- **New classroom page, `/aula/poblaciones` (*¿Cuántos caben?*), in English at `/en/aula/poblaciones`.** The ecosystem of `/aula` without carnivores, starting from a few plants, shows a J curve, then an S curve that levels off at the carrying capacity K, which the student marks on the chart; the rain sets K. With herbivores and no predators the herbivores overshoot and crash. See [Classroom page about population growth](user/classroom-growth-page.md). The engine and the scenario file of `/aula` are unchanged, so are brains and species.
+
 ## 0.8.3
 
 - **Rectangles and ellipses that reach the right or bottom edge cover the last column or row.** A relative object was turned into cells by rounding its position and its size down separately, so one whose both had a fraction ended a cell short: on a 64-cell world, an area at x 0.85 with width 0.15 covered columns 54 to 62, not 63. Now its edges are rounded, from x and from x + width. Brains and species are unchanged, but some saved maps cover a column or row more than before (always one that was drawn as covered), so a seeded run of such a map does not repeat an older one exactly. The classroom evolution pages no longer make those rectangles wider.

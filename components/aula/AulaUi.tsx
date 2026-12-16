@@ -68,6 +68,7 @@ export const BUTTON_SECONDARY =
 /** the classroom experiments, by their Spanish route, in the order of the links */
 const EXPERIMENTS = [
   { path: "/aula", label: { es: "Ecosistema", en: "Ecosystem" } },
+  { path: "/aula/poblaciones", label: { es: "¿Cuántos caben?", en: "How many fit?" } },
   { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?" } },
   { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze" } },
 ];

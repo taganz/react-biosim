@@ -15,6 +15,7 @@ How to use the app.
 9. [Lab](user/lab.md): keep species while the page is open, edit their brains with any sensor or action, send them to the species of generation 1, and place creatures on the world with a click
 10. [Classroom page](user/classroom-page.md): `/aula`, a food chain for secondary-school students to run on their own, in Spanish and in English (`/en/aula`), with a teacher sheet in [Spanish](user/aula-ficha-docente.md) and [English](user/aula-teacher-sheet.md)
 11. [Classroom pages about evolution](user/classroom-evolution-pages.md): `/aula/seleccion` (natural selection) and `/aula/laberinto` (a maze), also in English under `/en/aula/`, with teacher sheets in both languages
+12. [Classroom page about population growth](user/classroom-growth-page.md): `/aula/poblaciones`, J and S curves and the carrying capacity, also in English at `/en/aula/poblaciones`, with a teacher sheet in [Spanish](user/aula-poblaciones-ficha-docente.md) and [English](user/aula-poblaciones-teacher-sheet.md)
 
 ## Simulation model
 

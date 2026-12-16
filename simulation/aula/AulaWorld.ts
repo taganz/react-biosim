@@ -3,6 +3,7 @@ import WorldCanvas from "@/simulation/world/WorldCanvas";
 import { WorldEvents } from "@/simulation/events/WorldEvents";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
 import type { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
+import type { SimulationData } from "@/simulation/SimulationData";
 import { AulaCounts, AulaOptions, aulaBuiltInBase, aulaColors, aulaSimulationData, countAula } from "./aulaScenario";
 
 /*
@@ -11,8 +12,26 @@ store of the main app. It starts the classroom scenario (a base, see aulaScenari
 options of the page, runs it at one of three speeds, and keeps the history of plants, herbivores
 and carnivores for the chart.
 
+Other continuous classroom pages (/aula/poblaciones) use it with their own scenario: how their
+options turn the base into a run (AulaScenario).
+
 Plain TypeScript: the page only calls these methods and listens to onChange.
 */
+
+/** how a page turns its options into a run of the base */
+export type AulaScenario<O> = {
+  simulationData: (controller: WorldController, base: SavedSimulationData, options: O) => SimulationData;
+  /**
+   * pause once when only plants are left (on /aula, where animals start: nothing more can
+   * happen but the plants filling the world)
+   */
+  pauseWhenOnlyPlants: boolean;
+  /** the run ends, paused for good, after this many steps; without it, it goes on */
+  maxSteps?: (options: O) => number;
+};
+
+/** the food chain of /aula */
+export const FOOD_CHAIN_SCENARIO: AulaScenario<AulaOptions> = { simulationData: aulaSimulationData, pauseWhenOnlyPlants: true };
 
 export type AulaSpeed = "slow" | "normal" | "fast";
 
@@ -41,6 +60,10 @@ export type AulaState = {
   extinct: readonly AulaExtinction[];
   /** every creature died: the world was emptied and the run stopped */
   allDead: boolean;
+  /** the run reached the maxSteps of its scenario and stopped */
+  finished: boolean;
+  /** the steps the run on screen lasts, when it ends */
+  maxSteps: number | undefined;
   /**
    * only plants are left: the run paused itself once, since nothing more can happen but the plants
    * filling the world; resume() goes on
@@ -54,7 +77,7 @@ export type AulaState = {
 
 const LEVELS: (keyof AulaCounts)[] = ["plants", "herbivores", "carnivores"];
 
-export default class AulaWorld {
+export default class AulaWorld<O = AulaOptions> {
   readonly controller: WorldController;
   private canvas: WorldCanvas;
   private speed: AulaSpeed = "normal";
@@ -63,6 +86,9 @@ export default class AulaWorld {
   private extinct: AulaExtinction[] = [];
   private started = false;
   private allDead = false;
+  private finished = false;
+  /** the maxSteps of the run on screen */
+  private maxSteps: number | undefined;
   private onlyPlants = false;
   private previewing = false;
   private hadAtStart: AulaCounts = { plants: 0, herbivores: 0, carnivores: 0 };
@@ -73,7 +99,7 @@ export default class AulaWorld {
   /** the saved simulation the runs start from: the built-in scenario until setBase() */
   private base: SavedSimulationData;
 
-  constructor(canvasElement: HTMLCanvasElement) {
+  constructor(canvasElement: HTMLCanvasElement, private scenario: AulaScenario<O> = FOOD_CHAIN_SCENARIO as AulaScenario<O>) {
     this.controller = new WorldController(startUpScenarioSimulationData);
     // the classroom pages draw only the obstacles, not the areas (Show objects off)
     this.controller.showObjects = false;
@@ -100,7 +126,7 @@ export default class AulaWorld {
    * A new run of the base with these options, from step 0; it starts running at once. Throws, and
    * leaves the run on screen as it was, if the base cannot start (for example, too little water).
    */
-  start(options: AulaOptions): void {
+  start(options: O): void {
     this.newRun(options, false);
   }
 
@@ -108,7 +134,7 @@ export default class AulaWorld {
    * The world a run with these options starts with, paused before its first step, so that the
    * page can show it; resume() runs it. Throws, and leaves the world on screen as it was, as start().
    */
-  preview(options: AulaOptions): void {
+  preview(options: O): void {
     this.controller.pause();
     this.newRun(options, true);
     // generation 1 is in the world now: count it for the boxes under the world
@@ -120,7 +146,7 @@ export default class AulaWorld {
   pause(): void { this.controller.pause(); }
 
   resume(): void {
-    if (this.allDead) return;
+    if (this.allDead || this.finished) return;
     this.previewing = false;
     this.controller.resume();
   }
@@ -152,8 +178,8 @@ export default class AulaWorld {
   /** redraws the world now, for example after the canvas changed size */
   redraw(): void { this.canvas.redraw(); }
 
-  private newRun(options: AulaOptions, paused: boolean): void {
-    const sim = aulaSimulationData(this.controller, this.base, options);
+  private newRun(options: O, paused: boolean): void {
+    const sim = this.scenario.simulationData(this.controller, this.base, options);
     // startRun() announces the new world (initializeWorld) before it returns, so mark it as ours
     // first; it checks the water before changing anything, so if it throws the old run is intact
     const wasStarted = this.started;
@@ -165,6 +191,7 @@ export default class AulaWorld {
       throw error;
     }
     this.previewing = paused;
+    this.maxSteps = this.scenario.maxSteps?.(options);
     this.applySpeed();
   }
 
@@ -191,6 +218,7 @@ export default class AulaWorld {
     }
     this.started = true;
     this.allDead = false;
+    this.finished = false;
     this.onlyPlants = false;
     this.step = 0;
     this.history = [];
@@ -203,7 +231,7 @@ export default class AulaWorld {
 
   private onEndStep = () => {
     // the restart starts its loop after initializeWorld, so the pause there does not hold: stop here
-    if (this.allDead) {
+    if (this.allDead || this.finished) {
       this.controller.pause();
       return;
     }
@@ -213,7 +241,8 @@ export default class AulaWorld {
       this.hadAtStart = countAula(this.controller);
       this.colors = { ...this.colors, ...aulaColors(this.controller) };
     }
-    if (this.step === 1 || this.step % AULA_SAMPLE_EVERY === 0) {
+    const last = this.maxSteps !== undefined && this.step >= this.maxSteps;
+    if (this.step === 1 || this.step % AULA_SAMPLE_EVERY === 0 || last) {
       const counts = countAula(this.controller);
       this.history.push({ step: this.step, ...counts });
       for (const level of LEVELS) {
@@ -222,8 +251,13 @@ export default class AulaWorld {
         }
       }
       // only once a run, so that Seguir can go on
-      if (!this.onlyPlants && counts.plants > 0 && counts.herbivores === 0 && counts.carnivores === 0) {
+      if (this.scenario.pauseWhenOnlyPlants && !this.onlyPlants
+        && counts.plants > 0 && counts.herbivores === 0 && counts.carnivores === 0) {
         this.onlyPlants = true;
+        this.controller.pause();
+      }
+      if (last) {
+        this.finished = true;
         this.controller.pause();
       }
       this.notify();
@@ -240,6 +274,8 @@ export default class AulaWorld {
       history: this.history.slice(),
       extinct: this.extinct.slice(),
       allDead: this.allDead,
+      finished: this.finished,
+      maxSteps: this.maxSteps,
       onlyPlants: this.onlyPlants,
       preview: this.previewing,
       colors: this.colors,
