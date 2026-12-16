@@ -6,9 +6,10 @@ import {
 } from "@/simulation/aula/evolutionScenarios";
 import EvolutionApp, { EvolutionConfig, Message } from "./EvolutionApp";
 import { Activity } from "./AulaUi";
+import type { AulaLang } from "./aulaLang";
 
 /*
-/aula/laberinto, "¿Puede la evolución resolver un laberinto?": creatures born on the left of a maze
+/aula/laberinto (and /en/aula/laberinto), "¿Puede la evolución resolver un laberinto?": creatures born on the left of a maze
 with random genes; those that got closest to the exit, counted along the corridors, have children.
 Chance alone hardly gets any creature out; selection, generation after generation, gets many out.
 The hard maze sometimes gets stuck, which is part of the lesson.
@@ -23,8 +24,19 @@ type Point = MazeScore & { generation: number };
 /** copies of the best creature in the replay */
 const COPIES = 15;
 
-const config: EvolutionConfig<MazeOptions, MazeScore, MazeBestInfo> = {
+type Config = EvolutionConfig<MazeOptions, MazeScore, MazeBestInfo>;
+
+/** what does not depend on the language */
+const SHARED = {
   path: "/aula/laberinto",
+  defaultOptions: MAZE_DEFAULT_OPTIONS,
+  overrides: mazeOverrides,
+  measure: measureMaze,
+  maxGenerations: MAX_GENERATIONS,
+} satisfies Partial<Config>;
+
+const ES: Config = {
+  ...SHARED,
   title: "¿Puede la evolución resolver un laberinto?",
   intro: (
     <>
@@ -44,10 +56,6 @@ const config: EvolutionConfig<MazeOptions, MazeScore, MazeBestInfo> = {
       options: [{ value: "easy", label: "Fácil" }, { value: "medium", label: "Medio" }, { value: "hard", label: "Difícil" }],
     },
   ],
-  defaultOptions: MAZE_DEFAULT_OPTIONS,
-  overrides: mazeOverrides,
-  measure: measureMaze,
-  maxGenerations: MAX_GENERATIONS,
   series: [
     { key: "arrivedPercent", label: "Criaturas que llegan a la salida", color: "#1f8a1f" },
     { key: "averagePercent", label: "Camino recorrido hacia la salida, de media", color: "#2348c4" },
@@ -210,6 +218,191 @@ const config: EvolutionConfig<MazeOptions, MazeScore, MazeBestInfo> = {
   ),
 };
 
-export default function MazeApp() {
-  return <EvolutionApp config={config} />;
+const EN: Config = {
+  ...SHARED,
+  title: "Can evolution solve a maze?",
+  intro: (
+    <>
+      <p>
+        The creatures are born on the left (<b>yellow</b> zone) and the exit is on the right (<b>green</b> zone). They move
+        according to their genes, which are random at first. At the end of each generation, those that got closest to the
+        exit have offspring, counting the way along the corridors.
+      </p>
+      <p>Choose a maze, press <b>Start</b> and watch whether, over the generations, they learn to get out.</p>
+    </>
+  ),
+  choices: [
+    {
+      key: "maze",
+      title: "🧱 Maze",
+      help: "Easy: one wall. Medium: two walls. Hard: two walls with narrow gaps.",
+      options: [{ value: "easy", label: "Easy" }, { value: "medium", label: "Medium" }, { value: "hard", label: "Hard" }],
+    },
+  ],
+  series: [
+    { key: "arrivedPercent", label: "Creatures that reach the exit", color: "#1f8a1f" },
+    { key: "averagePercent", label: "Way covered towards the exit, on average", color: "#2348c4" },
+  ],
+  chartLabel: "Charts of the percentage of creatures that reach the exit and of the way they cover on average, in each generation",
+  counters: (last, state) => [
+    { label: "Generation", value: String(state.generation) },
+    { label: "Reach the exit", value: last ? `${last.arrived} of ${MAZE_POPULATION}` : "…" },
+    { label: "Average way", value: last ? percent(last.averagePercent) : "…" },
+  ],
+  messages: (state, options) => {
+    const messages: Message[] = [];
+    const history: readonly Point[] = state.history;
+    if (history.length > 0) {
+      const first = history[0].arrived;
+      messages.push({
+        kind: "info",
+        text: first === 0
+          ? <>In generation 1 no creature got out. Their genes are random.</>
+          : <>In generation 1, <b>{first}</b> creatures out of {MAZE_POPULATION} got out, by chance: their genes are random.</>,
+      });
+    }
+    const firstOut = history.find((point) => point.arrived > 0)?.generation;
+    if (firstOut !== undefined && firstOut > 1) {
+      messages.push({ kind: "good", text: <>The first creature found the exit in generation <b>{firstOut}</b>.</> });
+    }
+    const quarter = history.find((point) => point.arrivedPercent >= 25)?.generation;
+    if (quarter !== undefined && quarter > 1) {
+      messages.push({ kind: "good", text: <>By generation <b>{quarter}</b>, one in four gets out.</> });
+    }
+    if (state.extinct) {
+      messages.push({ kind: "bad", text: <>No creature is left. Press <b>Set up another test</b>.</> });
+    } else if (state.finished) {
+      const out = history.some((point) => point.arrived > 0);
+      messages.push(out
+        ? { kind: "info", text: <>The test has ended after {MAX_GENERATIONS} generations.</> }
+        : {
+          kind: "warning",
+          text: <>In {MAX_GENERATIONS} generations none found the exit: the population got stuck.
+            Repeat the test: {options.maze === "hard" ? "in this maze it happens often, and " : ""}sometimes they get out and sometimes they do not.</>,
+        });
+    } else if (options.maze === "hard" && history.length >= 40 && firstOut === undefined) {
+      messages.push({
+        kind: "warning",
+        text: <>{history.length} generations without getting out. Where do the creatures get stuck? Look at the blue chart.</>,
+      });
+    }
+    return messages;
+  },
+  best: {
+    rule: MAZE_BEST,
+    copies: COPIES,
+    describe: (best) => (
+      <>
+        <p>
+          {best.info.arrived
+            ? <>It reached the exit at step <b>{best.reachedAt}</b> of {MAZE_STEPS}.</>
+            : <>It covered <b>{percent(best.info.percent)}</b> of the way to the exit.</>}
+          {!best.complete && <> It is the best so far: the generation is at step {best.step}.</>}
+        </p>
+        <p className="text-[#444]">
+          {best.info.arrived
+            ? "Of those that reached the exit, it is the first to get there."
+            : "It is the one that got closest to the exit, counting the way along the corridors: what decides who has offspring."}
+        </p>
+      </>
+    ),
+    replayResult: (score, copies) => score.arrived === copies
+      ? <><b>All</b> the copies got out.</>
+      : <><b>{score.arrived}</b> of {copies} copies got out.</>,
+  },
+  legend: (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm border border-[#888]" style={{ background: START_COLOR }} aria-hidden />
+        Where they are born
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm border border-[#888]" style={{ background: ZONE_COLOR }} aria-hidden />
+        Exit
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm bg-[#3c3c3c]" aria-hidden />
+        Wall
+      </span>
+      <span>Each creature colour is a type of genes.</span>
+    </p>
+  ),
+  activities: (
+    <>
+      <Activity
+        number={1}
+        title="Do they get out by chance?"
+        questions={[
+          "How many creatures get out in generation 1? How do they move?",
+          "If they all moved at random all the time, do you think many would find the exit?",
+        ]}
+      >
+        <p>Choose the <b>Easy</b> maze, <b>Slow</b> speed, and watch the first generation.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="Evolution does not search: it selects"
+        questions={[
+          "What happens to the number of creatures that get out over the generations?",
+          "Nobody shows them the way. How is it possible that more and more get out?",
+          "Why do they not all get out, even after a long time?",
+        ]}
+      >
+        <p>Let the test carry on at <b>Fast</b> speed.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="A maze with two walls"
+        questions={[
+          "Before starting: will it take more or fewer generations to get out? Why?",
+          "Set the speed to Slow in a later generation. What path do they follow? All the same one?",
+          "Press ⏸ Pause and 👀 See the best one. What path did it follow? Do its copies repeat it?",
+        ]}
+      >
+        <p>Choose the <b>Medium</b> maze and start again. The previous test stays in grey on the chart.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="When evolution gets stuck"
+        questions={[
+          "Where do many creatures get stuck? Why is always going right not enough?",
+          "Repeat the test two or three times. Does it always turn out the same? What role does chance play?",
+        ]}
+      >
+        <p>Try the <b>Hard</b> maze. Maybe none get out: that is a result too.</p>
+      </Activity>
+    </>
+  ),
+  teacher: (
+    <>
+      <p>
+        A world of {MAZE_SIZE} × {MAZE_SIZE} cells, {MAZE_POPULATION} creatures born in the left strip and{" "}
+        {MAZE_STEPS} steps per generation; {MAX_GENERATIONS} generations per test. The first generation has random genes
+        (10 genes, up to 16, and up to 3 inner neurons). At the end of each generation, the 10 % that got closest to the exit
+        have offspring, measured in steps along the corridors (selection method <i>Goal Distance</i>): what counts is the
+        closest it ever got, not where it ends. Small mutations (one hexadecimal digit of a gene, probability 0.05).
+      </p>
+      <p>
+        Senses: position, age, oscillator, random, the direction of the last step and whether there is something next to it
+        in each direction. Actions: move in the four directions, at random or straight on.
+      </p>
+      <p>
+        What to expect (tuned with 6 seeds): in the easy maze a few creatures get out by chance in generation 1, and half or
+        more by around generation 25. In the medium one, the first get out before generation 20 and, by around generation 50,
+        between a fifth and a half get out. In the hard one, in about half of the tests the population gets stuck in front of
+        the second wall: the creatures that go down and right pass the first wall and cannot go back up. It is a local
+        optimum, and a good topic for the class discussion.
+      </p>
+      <p>
+        Limitations of the model: asexual reproduction; the creatures do not see the maze or remember anything, their genes
+        set how they react to what they sense; and selection is done by a rule, not by the environment.
+      </p>
+    </>
+  ),
+};
+
+const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN };
+
+export default function MazeApp({ lang = "es" }: { lang?: AulaLang }) {
+  return <EvolutionApp config={CONFIGS[lang]} lang={lang} />;
 }

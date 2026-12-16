@@ -1,8 +1,8 @@
 # Classroom page (/aula)
 
-`/aula` is a separate page for secondary-school students: a food chain of plants, herbivores and carnivores that a student can run without help. It is in Spanish, has three settings, and shows the world, a chart per kind and a guide with four activities. It fits the *Ecología y sostenibilidad* block of Biología y Geología in the ESO (LOMLOE): trophic levels, relations between species, population dynamics and abiotic factors.
+`/aula` is a separate page for secondary-school students: a food chain of plants, herbivores and carnivores that a student can run without help. It is in Spanish, with an English version at `/en/aula`, has three settings, and shows the world, a chart per kind and a guide with four activities. It fits the *Ecología y sostenibilidad* block of Biología y Geología in the ESO (LOMLOE): trophic levels, relations between species, population dynamics and abiotic factors.
 
-It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula` in development and at `/aula` wherever the app is deployed.
+It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula` in development and at `/aula` wherever the app is deployed; the English version is at `/en/aula`. A link at the top right of each page goes to the same page in the other language. The tables below give the Spanish labels; the English page has the same parts.
 
 A sheet for teachers, in Spanish, with the aims, the activities and what to look for: [aula-ficha-docente.md](aula-ficha-docente.md).
 
@@ -87,9 +87,11 @@ npx tsx experiments/aula-tune.ts carnivores=none quiet=1 \
 | File | Role |
 |---|---|
 | [app/aula/page.tsx](../../app/aula/page.tsx) | The route and its title |
-| [components/aula/AulaApp.tsx](../../components/aula/AulaApp.tsx) | The page: loads the scenario file; settings, buttons, counts, messages, activities and the teachers' section |
+| [app/aula/page.tsx](../../app/aula/page.tsx), [app/en/aula/page.tsx](../../app/en/aula/page.tsx) | The route in Spanish and in English, with its title |
+| [components/aula/AulaApp.tsx](../../components/aula/AulaApp.tsx) | The page: loads the scenario file; settings, buttons, counts, messages, activities and the teachers' section. All its text, in both languages, is in `TEXT` |
 | [components/aula/AulaChart.tsx](../../components/aula/AulaChart.tsx) | The three stacked SVG charts |
-| [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Pieces shared with the other classroom pages: the option buttons, the links between the experiments |
+| [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Pieces shared with the other classroom pages: the option buttons, the links between the experiments and to the other language |
+| [components/aula/aulaLang.tsx](../../components/aula/aulaLang.tsx) | The language of the classroom pages (a context) and the route of a page in each language |
 | [simulation/aula/AulaWorld.ts](../../simulation/aula/AulaWorld.ts) | The engine for the page, without React: one `WorldController` and one `WorldCanvas`, preview (a new run paused before its first step), start, pause, speed, the history of counts (a point every 10 steps) and the extinctions. The page subscribes to it and gets at most one new state per animation frame |
 | [simulation/aula/aulaScenario.ts](../../simulation/aula/aulaScenario.ts) | Reading a base file (`readAulaBase`), telling its species apart (`aulaSpecies`), applying the settings (`applyAulaOptions`) and the built-in scenario. Shared by the page and the scripts |
 | [public/aula/escenario.sim](../../public/aula/escenario.sim) | The scenario the page loads |
