@@ -1,9 +1,10 @@
 "use client";
 
 import {
-  measureSelection, SELECTION_DEFAULT_OPTIONS, SELECTION_POPULATION, SELECTION_SIZE, SELECTION_STEPS, selectionOverrides,
-  SelectionOptions, SelectionScore, ZONE_COLOR,
+  climateChangeZone, measureSelection, SELECTION_DEFAULT_OPTIONS, SELECTION_MUTATION, SELECTION_POPULATION, SELECTION_SIZE,
+  SELECTION_STEPS, selectionOverrides, SelectionOptions, SelectionScore, ZONE_COLOR,
 } from "@/simulation/aula/evolutionScenarios";
+import type { GenerationsState } from "@/simulation/aula/GenerationsWorld";
 import EvolutionApp, { EvolutionConfig, Message } from "./EvolutionApp";
 import { Activity } from "./AulaUi";
 import type { AulaLang } from "./aulaLang";
@@ -13,6 +14,12 @@ import type { AulaLang } from "./aulaLang";
 at the end of each generation only those in the safe zone have children, which inherit their genes
 with the odd mutation. The student picks where the zone is and how big, and watches the share
 that reaches it grow from what chance gives to nearly all.
+
+Two more phases on the same page: how many mutations there are (none, normal, many), and a climate
+change, a button that moves the safe zone to the other side during a run. Without mutations the
+population adapts as well at first, from the variation of generation 1, but cannot follow the zone
+when it moves; with many it follows it in a few generations, but fewer reach the zone before
+(experiments/climate-tune.ts).
 */
 
 const MAX_GENERATIONS = 40;
@@ -23,6 +30,21 @@ const firstAt = (history: readonly (SelectionScore & { generation: number })[], 
   history.find((point) => point.survivalPercent >= threshold)?.generation;
 
 type Config = EvolutionConfig<SelectionOptions, SelectionScore>;
+
+type History = GenerationsState<SelectionScore>["history"];
+
+/** the milestones of a run: before the climate change, and after it */
+function milestones(state: GenerationsState<SelectionScore>) {
+  const change = state.mapChangedAt;
+  const before: History = change === null ? state.history : state.history.filter((point) => point.generation < change);
+  const after: History = change === null ? [] : state.history.filter((point) => point.generation > change);
+  return {
+    change,
+    half: firstAt(before, 50),
+    most: firstAt(before, 90),
+    back: after.find((point) => point.survivalPercent >= 50)?.generation,
+  };
+}
 
 /** what does not depend on the language */
 const SHARED = {
@@ -57,7 +79,19 @@ const ES: Config = {
       title: "📏 Tamaño de la zona segura",
       options: [{ value: "large", label: "Grande" }, { value: "small", label: "Pequeña" }],
     },
+    {
+      key: "mutation",
+      title: "🧬 Mutaciones",
+      help: "Cambios al azar en los genes al pasar de madres o padres a hijos.",
+      options: [{ value: "none", label: "Ninguna" }, { value: "normal", label: "Normales" }, { value: "high", label: "Muchas" }],
+    },
   ],
+  mapChange: {
+    label: "🌡️ Cambio climático",
+    help: "La zona segura pasa al otro lado (desde las esquinas, a la izquierda). Púlsalo cuando casi todas lleguen a la zona.",
+    overrides: (options) => selectionOverrides({ ...options, zone: climateChangeZone(options.zone) }),
+    marker: "Cambio climático",
+  },
   series: [{ key: "survivalPercent", label: "Criaturas que llegan a la zona segura", color: "#1f8a1f" }],
   chartLabel: "Gráfica del porcentaje de criaturas que llegan a la zona segura en cada generación",
   counters: (last, state) => [
@@ -65,7 +99,7 @@ const ES: Config = {
     { label: "Llegan a la zona (última)", value: last ? percent(last.survivalPercent) : "…" },
     { label: "Criaturas", value: String(SELECTION_POPULATION) },
   ],
-  messages: (state) => {
+  messages: (state, options) => {
     const messages: Message[] = [];
     const { history } = state;
     if (history.length > 0) {
@@ -74,15 +108,25 @@ const ES: Config = {
         text: <>En la generación 1 ha llegado a la zona segura el <b>{percent(history[0].survivalPercent)}</b>. Sus genes son al azar: las que llegan, llegan por casualidad.</>,
       });
     }
-    const half = firstAt(history, 50);
+    const { change, half, most, back } = milestones(state);
     if (half !== undefined && half > 1) {
       messages.push({ kind: "good", text: <>En la generación <b>{half}</b> ya llega más de la mitad.</> });
     }
-    const most = firstAt(history, 90);
     if (most !== undefined && most > 1) {
       messages.push({ kind: "good", text: <>En la generación <b>{most}</b> llegan 9 de cada 10.</> });
     }
-    if (state.extinct) {
+    if (change !== null) {
+      messages.push({
+        kind: "warning",
+        text: <>🌡️ En la generación <b>{change}</b> ha cambiado el clima: la zona segura está ahora a la {climateChangeZone(options.zone) === "left" ? "izquierda" : "derecha"}.</>,
+      });
+    }
+    if (back !== undefined) {
+      messages.push({ kind: "good", text: <>En la generación <b>{back}</b> vuelve a llegar más de la mitad, ahora a la nueva zona.</> });
+    }
+    if (state.extinct && change !== null) {
+      messages.push({ kind: "bad", text: <>Ninguna criatura ha llegado a la nueva zona segura: la población se ha extinguido. Pulsa <b>Preparar otra prueba</b>.</> });
+    } else if (state.extinct) {
       messages.push({ kind: "bad", text: <>Ninguna criatura ha llegado a la zona segura: la población se ha extinguido. Pulsa <b>Preparar otra prueba</b>.</> });
     } else if (state.finished) {
       messages.push({ kind: "info", text: <>La prueba ha terminado después de {MAX_GENERATIONS} generaciones. Cambia una opción y empieza de nuevo para comparar.</> });
@@ -141,6 +185,30 @@ const ES: Config = {
       >
         <p>Prueba con <b>Esquinas</b>, y después con una zona <b>Pequeña</b>.</p>
       </Activity>
+      <Activity
+        number={5}
+        title="¿Hacen falta las mutaciones?"
+        questions={[
+          "Sin mutaciones, ¿se adapta la población? Si los hijos son copias exactas, ¿de dónde sale la variación?",
+          "Con muchas mutaciones, ¿llegan tantas a la zona al final? ¿Por qué algunos hijos de las que llegan ya no llegan?",
+        ]}
+      >
+        <p>Con <b>Izquierda</b> y <b>Grande</b>, prueba <b>Mutaciones: Ninguna</b> y después <b>Muchas</b>. Compara con la línea gris.</p>
+      </Activity>
+      <Activity
+        number={6}
+        title="El clima cambia"
+        questions={[
+          "Justo después del cambio, ¿cuántas llegan a la nueva zona? ¿Por qué?",
+          "¿Con qué mutaciones se recupera la población? ¿Con cuáles se extingue?",
+          "Un rasgo que era una ventaja, ¿lo sigue siendo? ¿Por qué es importante la variación cuando el ambiente cambia?",
+        ]}
+      >
+        <p>
+          Con <b>Mutaciones: Normales</b>, empieza y, cuando casi todas lleguen a la zona (hacia la generación 15), pulsa
+          <b> Cambio climático</b>. Repite con <b>Ninguna</b> y con <b>Muchas</b>.
+        </p>
+      </Activity>
     </>
   ),
   teacher: (
@@ -149,7 +217,8 @@ const ES: Config = {
         Mundo de {SELECTION_SIZE} × {SELECTION_SIZE} casillas, {SELECTION_POPULATION} criaturas y {SELECTION_STEPS} pasos
         por generación; {MAX_GENERATIONS} generaciones por prueba. La primera generación tiene genes al azar (4 genes, hasta 6).
         Al final de cada generación tienen descendencia las criaturas que están dentro de la zona segura (método de selección
-        <i> Inside Reproduction Area</i>), con mutaciones (probabilidad 0,02 por gen). Sin metabolismo: nadie muere por el camino.
+        <i> Inside Reproduction Area</i>). Mutaciones: ninguna; normales, probabilidad {SELECTION_MUTATION.normal.gene.toLocaleString("es-ES")} por gen;
+        muchas, {SELECTION_MUTATION.high.gene.toLocaleString("es-ES")} por gen. Sin metabolismo: nadie muere por el camino.
       </p>
       <p>
         Sentidos: posición horizontal y vertical, edad, oscilador, azar y distancia a los bordes. Acciones: moverse en los
@@ -160,6 +229,13 @@ const ES: Config = {
         poco después. Con las esquinas, la mitad tarda entre 6 y 20 generaciones y se queda entre el 50 y el 70 %: para ir a
         la esquina más cercana hacen falta genes que combinen las dos posiciones. La zona pequeña cambia sobre todo la
         primera generación (menos llegan por azar).
+      </p>
+      <p>
+        Mutaciones: sin ellas la población se adapta igual al principio, porque la primera generación ya es muy variada (la
+        selección actúa sobre la variación que hay); con muchas se queda alrededor del 85 % en vez del 95 %, porque parte de
+        los hijos pierde lo que heredó. El cambio climático mueve la zona sin empezar de nuevo. Justo después casi ninguna
+        llega: sin mutaciones la población no se recupera (1–2 %) o se extingue; con mutaciones normales se extingue en más
+        de la mitad de las pruebas y, si no, tarda 8–25 generaciones; con muchas se recupera siempre, en 5–10 generaciones.
       </p>
       <p>
         Limitaciones del modelo: reproducción asexual, sin competencia por la comida, y la selección es todo o nada al final
@@ -193,7 +269,19 @@ const EN: Config = {
       title: "📏 Size of the safe zone",
       options: [{ value: "large", label: "Large" }, { value: "small", label: "Small" }],
     },
+    {
+      key: "mutation",
+      title: "🧬 Mutations",
+      help: "Random changes in the genes from parent to child.",
+      options: [{ value: "none", label: "None" }, { value: "normal", label: "Normal" }, { value: "high", label: "Many" }],
+    },
   ],
+  mapChange: {
+    label: "🌡️ Climate change",
+    help: "The safe zone moves to the other side (from the corners, to the left). Press it when nearly all of them reach the zone.",
+    overrides: (options) => selectionOverrides({ ...options, zone: climateChangeZone(options.zone) }),
+    marker: "Climate change",
+  },
   series: [{ key: "survivalPercent", label: "Creatures that reach the safe zone", color: "#1f8a1f" }],
   chartLabel: "Chart of the percentage of creatures that reach the safe zone in each generation",
   counters: (last, state) => [
@@ -201,7 +289,7 @@ const EN: Config = {
     { label: "Reach the zone (last)", value: last ? percent(last.survivalPercent) : "…" },
     { label: "Creatures", value: String(SELECTION_POPULATION) },
   ],
-  messages: (state) => {
+  messages: (state, options) => {
     const messages: Message[] = [];
     const { history } = state;
     if (history.length > 0) {
@@ -210,15 +298,25 @@ const EN: Config = {
         text: <>In generation 1, <b>{percent(history[0].survivalPercent)}</b> reached the safe zone. Their genes are random: those that get there, get there by chance.</>,
       });
     }
-    const half = firstAt(history, 50);
+    const { change, half, most, back } = milestones(state);
     if (half !== undefined && half > 1) {
       messages.push({ kind: "good", text: <>By generation <b>{half}</b>, more than half get there.</> });
     }
-    const most = firstAt(history, 90);
     if (most !== undefined && most > 1) {
       messages.push({ kind: "good", text: <>By generation <b>{most}</b>, 9 out of 10 get there.</> });
     }
-    if (state.extinct) {
+    if (change !== null) {
+      messages.push({
+        kind: "warning",
+        text: <>🌡️ In generation <b>{change}</b> the climate changed: the safe zone is now on the {climateChangeZone(options.zone)}.</>,
+      });
+    }
+    if (back !== undefined) {
+      messages.push({ kind: "good", text: <>By generation <b>{back}</b>, more than half get there again, now to the new zone.</> });
+    }
+    if (state.extinct && change !== null) {
+      messages.push({ kind: "bad", text: <>No creature reached the new safe zone: the population has died out. Press <b>Set up another test</b>.</> });
+    } else if (state.extinct) {
       messages.push({ kind: "bad", text: <>No creature reached the safe zone: the population has died out. Press <b>Set up another test</b>.</> });
     } else if (state.finished) {
       messages.push({ kind: "info", text: <>The test has ended after {MAX_GENERATIONS} generations. Change an option and start again to compare.</> });
@@ -277,6 +375,30 @@ const EN: Config = {
       >
         <p>Try <b>Corners</b>, and then a <b>Small</b> zone.</p>
       </Activity>
+      <Activity
+        number={5}
+        title="Are mutations needed?"
+        questions={[
+          "Without mutations, does the population adapt? If children are exact copies, where does the variation come from?",
+          "With many mutations, do as many reach the zone in the end? Why do some children of those that get there no longer get there?",
+        ]}
+      >
+        <p>With <b>Left</b> and <b>Large</b>, try <b>Mutations: None</b> and then <b>Many</b>. Compare with the grey line.</p>
+      </Activity>
+      <Activity
+        number={6}
+        title="The climate changes"
+        questions={[
+          "Right after the change, how many reach the new zone? Why?",
+          "With which mutations does the population recover? With which does it die out?",
+          "Is a trait that was an advantage still one? Why does variation matter when the environment changes?",
+        ]}
+      >
+        <p>
+          With <b>Mutations: Normal</b>, start and, when nearly all of them reach the zone (around generation 15), press
+          <b> Climate change</b>. Repeat with <b>None</b> and with <b>Many</b>.
+        </p>
+      </Activity>
     </>
   ),
   teacher: (
@@ -285,7 +407,8 @@ const EN: Config = {
         A world of {SELECTION_SIZE} × {SELECTION_SIZE} cells, {SELECTION_POPULATION} creatures and {SELECTION_STEPS} steps
         per generation; {MAX_GENERATIONS} generations per test. The first generation has random genes (4 genes, up to 6).
         At the end of each generation the creatures inside the safe zone have offspring (selection method
-        <i> Inside Reproduction Area</i>), with mutations (probability 0.02 per gene). No metabolism: nobody dies on the way.
+        <i> Inside Reproduction Area</i>). Mutations: none; normal, probability {SELECTION_MUTATION.normal.gene} per gene; many,
+        {SELECTION_MUTATION.high.gene} per gene. No metabolism: nobody dies on the way.
       </p>
       <p>
         Senses: horizontal and vertical position, age, oscillator, random and distance to the edges. Actions: move in the
@@ -296,6 +419,13 @@ const EN: Config = {
         90 % soon after. With the corners, half takes between 6 and 20 generations and it stays between 50 and 70 %: going to
         the nearest corner needs genes that combine both positions. The small zone mainly changes the first generation (fewer
         get there by chance).
+      </p>
+      <p>
+        Mutations: without them the population adapts as well at first, because the first generation is already very varied
+        (selection acts on the variation there is); with many it stays around 85 % instead of 95 %, because some children lose
+        what they inherited. The climate change moves the zone without starting again. Right after it hardly any get there:
+        without mutations the population does not recover (1–2 %) or dies out; with normal mutations it dies out in more
+        than half of the tests and otherwise takes 8–25 generations; with many it always recovers, in 5–10 generations.
       </p>
       <p>
         Limitations of the model: asexual reproduction, no competition for food, and selection is all or nothing at the end

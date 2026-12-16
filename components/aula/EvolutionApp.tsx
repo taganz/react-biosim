@@ -18,7 +18,9 @@ messages it shows and its activities. Each page has a config per language (/aula
 /en/aula/... in English); the texts of this layout are in TEXT.
 
 The previous run stays on the chart in grey, with the options it had, so that the student can
-compare two options. Nothing the student writes is saved.
+compare two options. Nothing the student writes is saved. A page may offer a button that changes
+the map once during a run (mapChange, the climate change of /aula/seleccion); the chart marks the
+generation of the change.
 
 The world is never hidden: before each run it shows the first generation, paused (a preview), and
 follows the options while the student chooses them. Empezar runs that same world.
@@ -69,6 +71,19 @@ export type EvolutionConfig<O extends Record<string, string>, S extends Score, I
   teacher: ReactNode;
   /** a button that shows the best creature when the run is paused or over */
   best?: BestConfig<S, I>;
+  /** a button that changes the map once during a run, without starting again: a climate change */
+  mapChange?: MapChangeConfig<O>;
+};
+
+export type MapChangeConfig<O> = {
+  /** the text of the button */
+  label: string;
+  /** what it does, next to the button */
+  help: ReactNode;
+  /** the scenario after the change */
+  overrides: (options: O) => SimulationOverrides;
+  /** the label of the line that marks the change on the chart */
+  marker: string;
 };
 
 /** the texts of the layout, in each language; those of each experiment are in its config */
@@ -154,7 +169,9 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
   // the options of the world on screen, a preview or a run: the preview of the defaults at first
   const [runOptions, setRunOptions] = useState<O>(config.defaultOptions);
   // the run before it, in grey on the chart
-  const [previous, setPrevious] = useState<{ history: readonly GenerationPoint<S>[]; options: O } | null>(null);
+  const [previous, setPrevious] = useState<{
+    history: readonly GenerationPoint<S>[]; options: O; mapChangedAt: number | null;
+  } | null>(null);
   const [speed, setSpeed] = useState<GenerationsSpeed>("normal");
   const [startError, setStartError] = useState<string | null>(null);
   // the best creature the student asked to see, with the settings of its run for the copies
@@ -197,7 +214,9 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
       setStartError(reason(error));
       return;
     }
-    if (runOptions && current.history.length > 0) setPrevious({ history: current.history, options: runOptions });
+    if (runOptions && current.history.length > 0) {
+      setPrevious({ history: current.history, options: runOptions, mapChangedAt: current.mapChangedAt });
+    }
     setStartError(null);
     setRunOptions(next);
     setShownBest(null);
@@ -227,6 +246,10 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
     const best = worldRef.current?.getBest() ?? null;
     setNoBest(best === null);
     setShownBest(best && { best, overrides: config.overrides(runOptions) });
+  };
+
+  const changeMap = () => {
+    if (config.mapChange) worldRef.current?.changeMap(config.mapChange.overrides(runOptions));
   };
 
   const changeSpeed = (value: GenerationsSpeed) => {
@@ -377,9 +400,19 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
                 <div className="h-full bg-[#9a9a9a]" style={{ width: `${(state.step / state.stepsPerGen) * 100}%` }} />
               </div>
             )}
+            {config.mapChange && started && !ended && state.mapChangedAt === null && (
+              <div className="mb-3 flex flex-wrap items-center gap-3">
+                <button type="button" onClick={changeMap} className={BUTTON_SECONDARY}>{config.mapChange.label}</button>
+                <p className="min-w-48 flex-1 text-sm text-[#444]">{config.mapChange.help}</p>
+              </div>
+            )}
             <GenerationChart
               history={state?.history ?? []}
               previous={previous?.history ?? null}
+              markers={config.mapChange ? [
+                ...(state?.mapChangedAt != null ? [{ generation: state.mapChangedAt, label: config.mapChange.marker }] : []),
+                ...(previous?.mapChangedAt != null ? [{ generation: previous.mapChangedAt, label: config.mapChange.marker, previous: true }] : []),
+              ] : undefined}
               series={config.series}
               maxGenerations={config.maxGenerations}
               label={config.chartLabel}

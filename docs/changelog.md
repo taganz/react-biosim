@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.5
+
+- **`/aula/seleccion` has two more phases: mutations and a climate change.** A *Mutaciones* option (*Ninguna*, *Normales*, *Muchas*) sets the mutation rate, and during a run a *Cambio climático* button moves the safe zone to the other side without starting again; the chart marks the generation of the change. Two more activities and the teacher sheets cover them. See [Classroom pages about evolution](user/classroom-evolution-pages.md). The engine is unchanged, so are brains and species.
+
 ## 0.8.4
 
 - **New classroom page, `/aula/poblaciones` (*¿Cuántos caben?*), in English at `/en/aula/poblaciones`.** The ecosystem of `/aula` without carnivores, starting from a few plants, shows a J curve, then an S curve that levels off at the carrying capacity K, which the student marks on the chart; the rain sets K. With herbivores and no predators the herbivores overshoot and crash. See [Classroom page about population growth](user/classroom-growth-page.md). The engine and the scenario file of `/aula` are unchanged, so are brains and species.

@@ -6,6 +6,23 @@ import type { SimulationOverrides } from "@/simulation/headless/runHeadless";
 import Genome, { Gene } from "@/simulation/creature/brain/Genome";
 import { evolutionSimulationData } from "./evolutionScenarios";
 import { BestCreature, BestRule, TrailRecorder } from "./bestCreature";
+import worldControllerSimDataHotChange from "@/simulation/world/worldControllerSimDataHotChange";
+
+/**
+ * Replaces the objects of the map (areas and walls) of the run in the controller with those of these
+ * overrides, without starting again: the creatures stay where they are, in the same generation, as
+ * Update simulation does in the main app. Call it between two steps, not from a step's event.
+ */
+export function changeWorldObjects(controller: WorldController, overrides: SimulationOverrides): void {
+  const current = controller.simData;
+  const objects = evolutionSimulationData(controller, overrides).worldObjects;
+  worldControllerSimDataHotChange(controller, {
+    ...current,
+    worldObjects: objects,
+    worldGenerationsData: { ...current.worldGenerationsData },
+    worldControllerData: { ...current.worldControllerData },
+  });
+}
 
 /*
 The engine as the classroom pages about evolution use it (/aula/seleccion, /aula/laberinto): one
@@ -45,6 +62,8 @@ export type GenerationsState<S> = {
   finished: boolean;
   /** the world of preview(), paused before its first step: resume() runs it */
   preview: boolean;
+  /** the generation in which changeMap() changed the map of this run, if it did */
+  mapChangedAt: number | null;
 };
 
 export type GenerationsWorldOptions<S, I> = {
@@ -65,6 +84,9 @@ export default class GenerationsWorld<S extends object, I = unknown> {
   private extinct = false;
   private finished = false;
   private previewing = false;
+  private mapChangedAt: number | null = null;
+  /** changeMap() is replacing the world: its initializeWorld is not a new run nor an extinction */
+  private changingMap = false;
   private frame = 0;
   private listeners = new Set<(state: GenerationsState<S>) => void>();
   private state: GenerationsState<S>;
@@ -119,6 +141,23 @@ export default class GenerationsWorld<S extends object, I = unknown> {
     this.notify();
   }
 
+  /**
+   * Changes the map of the run on screen to that of these overrides, in the middle of the
+   * generation, without starting again (a climate change). Only during a run that has not ended
+   */
+  changeMap(overrides: SimulationOverrides): void {
+    if (!this.started || this.previewing || this.extinct || this.finished) return;
+    this.changingMap = true;
+    try {
+      changeWorldObjects(this.controller, overrides);
+    } finally {
+      this.changingMap = false;
+    }
+    this.mapChangedAt = this.controller.currentGen;
+    this.canvas.redraw();
+    this.notify();
+  }
+
   /** the best creature of the generation in the world, or of the last one that ended; see bestCreature.ts */
   getBest(): BestCreature<I> | null {
     return this.trails?.best(this.controller, this.finished) ?? null;
@@ -158,11 +197,12 @@ export default class GenerationsWorld<S extends object, I = unknown> {
   }
 
   /**
-   * Redraws the world now, for example after the canvas changed size. Not after the run finished:
-   * the engine already holds the next generation, and the world on screen is how the last one ended
+   * Redraws the world now, for example after the canvas changed size. Not after the run finished or
+   * died out: the engine already holds the next generation (or a new run), and the world on screen is
+   * how the last one ended
    */
   redraw(): void {
-    if (!this.finished) this.canvas.redraw();
+    if (!this.finished && !this.extinct) this.canvas.redraw();
   }
 
   private newRun(overrides: SimulationOverrides, seed: number | undefined, paused: boolean): void {
@@ -187,6 +227,7 @@ export default class GenerationsWorld<S extends object, I = unknown> {
   }
 
   private onInitialize = () => {
+    if (this.changingMap) return;
     // the first one is our start; any later one is the engine starting again because no creature
     // survived: stop there and keep the history
     if (this.started) {
@@ -198,6 +239,7 @@ export default class GenerationsWorld<S extends object, I = unknown> {
     this.started = true;
     this.extinct = false;
     this.finished = false;
+    this.mapChangedAt = null;
     this.history = [];
     this.trails?.reset();
     this.applySpeed();
@@ -231,9 +273,9 @@ export default class GenerationsWorld<S extends object, I = unknown> {
 
   private buildState(): GenerationsState<S> {
     const controller = this.controller;
-    // when the run finishes the engine has already made the next generation, which never runs:
-    // report the last one, whose end the world shows
-    const finishedAt = this.finished ? this.history[this.history.length - 1]?.generation : undefined;
+    // when the run finishes the engine has already made the next generation, which never runs, and
+    // when it dies out it has started a new run: report the last one, whose end the world shows
+    const finishedAt = this.finished || this.extinct ? this.history[this.history.length - 1]?.generation : undefined;
     return {
       running: !controller.isPaused,
       generation: finishedAt ?? (this.started ? controller.currentGen : 0),
@@ -243,6 +285,7 @@ export default class GenerationsWorld<S extends object, I = unknown> {
       extinct: this.extinct,
       finished: this.finished,
       preview: this.previewing,
+      mapChangedAt: this.mapChangedAt,
     };
   }
 

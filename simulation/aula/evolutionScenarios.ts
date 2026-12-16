@@ -47,9 +47,25 @@ export type SelectionOptions = {
   zone: "left" | "right" | "corners";
   /** how big it is */
   size: "large" | "small";
+  /** how often genes change from parent to child */
+  mutation: "none" | "normal" | "high";
 };
 
-export const SELECTION_DEFAULT_OPTIONS: SelectionOptions = { zone: "left", size: "large" };
+export const SELECTION_DEFAULT_OPTIONS: SelectionOptions = { zone: "left", size: "large", mutation: "normal" };
+
+/**
+ * mutationProbability (per gene) and geneInsertionDeletionProbability (per genome) of each option.
+ * See experiments/climate-tune.ts.
+ */
+export const SELECTION_MUTATION: Record<SelectionOptions["mutation"], { gene: number; insertionDeletion: number }> = {
+  none: { gene: 0, insertionDeletion: 0 },
+  normal: { gene: 0.02, insertionDeletion: 0.01 },
+  high: { gene: 0.15, insertionDeletion: 0.05 },
+};
+
+/** where the safe zone goes with the climate change: to the other side; from the corners, to the left */
+export const climateChangeZone = (zone: SelectionOptions["zone"]): SelectionOptions["zone"] =>
+  zone === "left" ? "right" : "left";
 
 export const SELECTION_SIZE = 64;
 export const SELECTION_POPULATION = 300;
@@ -93,8 +109,8 @@ export function selectionOverrides(options: SelectionOptions): SimulationOverrid
       initialGenomeSize: 4,
       maxGenomeSize: 6,
       maxNumberNeurons: 1,
-      mutationProbability: 0.02,
-      geneInsertionDeletionProbability: 0.01,
+      mutationProbability: SELECTION_MUTATION[options.mutation].gene,
+      geneInsertionDeletionProbability: SELECTION_MUTATION[options.mutation].insertionDeletion,
       enabledSensors: [
         "HorizontalPosition", "VerticalPosition", "Age", "Oscillator", "Random",
         "HorizontalBorderDistance", "VerticalBorderDistance", "BorderDistance",

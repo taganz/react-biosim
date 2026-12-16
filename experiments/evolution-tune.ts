@@ -2,7 +2,7 @@
  * Runs the scenarios of the classroom pages about evolution (simulation/aula/evolutionScenarios.ts)
  * without the browser and prints what each generation scored, to tune them.
  *
- *   npx tsx experiments/evolution-tune.ts exp=selection zone=left size=large [generations=40] [seed=1] [quiet=1]
+ *   npx tsx experiments/evolution-tune.ts exp=selection zone=left size=large [mutation=normal] [generations=40] [seed=1] [quiet=1]
  *   npx tsx experiments/evolution-tune.ts exp=maze maze=easy [generations=60] [seed=1] [quiet=1]
  *   [tuning='{"worldGenerationsData":{...}}'] is applied on top of the scenario.
  */
@@ -25,7 +25,7 @@ const tuning = args.tuning ? JSON.parse(args.tuning) : {};
 
 const scenario = exp === "maze"
   ? mazeOverrides({ maze: (args.maze ?? "easy") as MazeOptions["maze"] })
-  : selectionOverrides({ zone: (args.zone ?? "left") as SelectionOptions["zone"], size: (args.size ?? "large") as SelectionOptions["size"] });
+  : selectionOverrides({ zone: (args.zone ?? "left") as SelectionOptions["zone"], size: (args.size ?? "large") as SelectionOptions["size"], mutation: (args.mutation ?? "normal") as SelectionOptions["mutation"] });
 
 const controller = new WorldController(startUpScenarioSimulationData);
 const sim = evolutionSimulationData(controller, applyOverrides(scenario, tuning), seed);

@@ -4,7 +4,8 @@
 Line charts of one value per generation for the classroom pages about evolution, all on a 0-100 %
 scale and on the same generation axis, which goes to the last generation of the run from the start,
 so the line grows from left to right. Under each line, in grey, the same value of the previous run,
-to compare two options without writing numbers down.
+to compare two options without writing numbers down. Optional markers: a vertical line at a
+generation, such as a climate change.
 */
 
 export type GenerationSeries<K extends string> = { key: K; label: string; color: string };
@@ -20,7 +21,10 @@ const TITLE = 24;
 const GAP = 14;
 const BOTTOM = 38;
 
-export default function GenerationChart<K extends string>({ history, previous, series, maxGenerations, label, axisLabel }: {
+/** a generation marked with a vertical dashed line, such as a climate change; previous ones in grey */
+export type GenerationMarker = { generation: number; label: string; previous?: boolean };
+
+export default function GenerationChart<K extends string>({ history, previous, series, maxGenerations, label, axisLabel, markers }: {
   history: readonly GenerationValues<K>[];
   /** the previous run, drawn in grey; null when there is none */
   previous: readonly GenerationValues<K>[] | null;
@@ -30,6 +34,7 @@ export default function GenerationChart<K extends string>({ history, previous, s
   label: string;
   /** the title of the generation axis */
   axisLabel: string;
+  markers?: GenerationMarker[];
 }) {
   const height = series.length * (TITLE + ROW + GAP) + BOTTOM;
   const plotWidth = WIDTH - LEFT - RIGHT;
@@ -56,6 +61,26 @@ export default function GenerationChart<K extends string>({ history, previous, s
                 ? <circle cx={x(previous[0].generation)} cy={top + ROW - (previous[0][key] / 100) * ROW} r="3" fill="#9a9a9a" />
                 : <polyline points={line(previous, key, top)} fill="none" stroke="#a8a8a8" strokeWidth="2" strokeDasharray="5 3" strokeLinejoin="round" />
             )}
+            {markers?.map((marker, index) => {
+              const color = marker.previous ? "#a8a8a8" : "#c06000";
+              // between the generation before the change and the one it happened in
+              const at = x(marker.generation - 0.5);
+              return (
+                <g key={index}>
+                  <line x1={at} x2={at} y1={top} y2={top + ROW} stroke={color} strokeWidth="1.5" strokeDasharray="6 3" />
+                  {row === 0 && !marker.previous && (
+                    <text
+                      x={at > LEFT + plotWidth * 0.6 ? at - 4 : at + 4}
+                      y={top + ROW - 6}
+                      textAnchor={at > LEFT + plotWidth * 0.6 ? "end" : "start"}
+                      fontSize="13" fill={color} stroke="#f6f6f6" strokeWidth="3" paintOrder="stroke"
+                    >
+                      {marker.label}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
             {history.length === 1 && (
               <circle cx={x(history[0].generation)} cy={top + ROW - (Math.min(100, history[0][key]) / 100) * ROW} r="3.5" fill={color} />
             )}
