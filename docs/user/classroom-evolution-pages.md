@@ -61,8 +61,6 @@ Even the small zones hold the whole population. A zone in the centre is not offe
 
 With fewer steps the creatures that find the way have no time to finish it; with more creatures they jam against the first wall; narrower gaps or a third wall got stuck in every run.
 
-Rectangles that reach the right or bottom edge are made a little wider than the map, because of a [known issue](../known-issues.md): otherwise they miss the last column.
-
 ## Code
 
 | File | Role |

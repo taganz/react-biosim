@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.3
+
+- **Rectangles and ellipses that reach the right or bottom edge cover the last column or row.** A relative object was turned into cells by rounding its position and its size down separately, so one whose both had a fraction ended a cell short: on a 64-cell world, an area at x 0.85 with width 0.15 covered columns 54 to 62, not 63. Now its edges are rounded, from x and from x + width. Brains and species are unchanged, but some saved maps cover a column or row more than before (always one that was drawn as covered), so a seeded run of such a map does not repeat an older one exactly. The classroom evolution pages no longer make those rectangles wider.
+
 ## 0.8.2
 
 - **Saved files keep the view options.** *Files → Save* also saves **Show objects**, **Show water**, **Show radiation in cells**, **Show mutations** and **Show bitten plants** with its colour (`viewOptions`), in full saves and in setups, and loading the file sets them again. Files without them leave the options as they are. Brains and species are unchanged.

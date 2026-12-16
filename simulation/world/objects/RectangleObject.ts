@@ -1,5 +1,6 @@
 import { CONSTANTS_DEFAULT } from "@/simulation/constantsDefault";
 import WorldObject from "./WorldObject";
+import { toCell } from "./toCell";
 import objectColor, { ObjectColors } from "./objectColor";
 
 export default class RectangleObject implements WorldObject {
@@ -79,13 +80,14 @@ export default class RectangleObject implements WorldObject {
     width: number,
     height: number
   ) {
-    // Calculate worldController coordinates
-    const absoluteWidth = Math.floor(width * worldSize);
-    const absoluteHeight = Math.floor(height * worldSize);
-    left = Math.floor(left * worldSize);
-    top = Math.floor(top * worldSize);
+    // Round the edges, not the position and the size apart: a rectangle that ends at 1 then
+    // reaches the last column or row whatever fractions its position and size have.
+    const cellLeft = toCell(left, worldSize);
+    const cellTop = toCell(top, worldSize);
+    const cellRight = toCell(left + width, worldSize);
+    const cellBottom = toCell(top + height, worldSize);
 
-    this.setWorldTransform(worldSize, left, top, absoluteWidth, absoluteHeight);
+    this.setWorldTransform(worldSize, cellLeft, cellTop, cellRight - cellLeft, cellBottom - cellTop);
   }
 
   setWorldTransform(

@@ -27,21 +27,9 @@ Plain TypeScript, no React: the pages, the tests and the tuning script share it.
 /** a rectangle in fractions of the world size, as the map editor saves it */
 type Box = { x: number; y: number; width: number; height: number };
 
-/**
- * A rectangle that reaches the right or bottom edge is made a little longer: a relative rectangle
- * is turned into cells by rounding its position and its size down separately, so one that ends
- * exactly at 1 can miss the last column or row (docs/known-issues.md). The cells beyond the world
- * are left out anyway.
- */
-const EDGE = 0.999;
 const rect = (type: string, { x, y, width, height }: Box, extra: Record<string, unknown> = {}) => ({
   type,
-  data: {
-    x, y,
-    width: x + width >= EDGE ? width + 0.05 : width,
-    height: y + height >= EDGE ? height + 0.05 : height,
-    relative: true, ...extra,
-  },
+  data: { x, y, width, height, relative: true, ...extra },
 });
 
 const WALL_COLOR = "rgb(60, 60, 60)";
