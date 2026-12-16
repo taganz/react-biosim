@@ -1,9 +1,7 @@
 {
   "version": 7,
-  "appVersion": "0.1.0",
+  "appVersion": "0.8.2",
   "constants": {
-    "PRETTIFY_OUTPUT_TO_COPY": true,
-    "PRETTIFY_OUTPUT_TO_FILE": true,
     "LOG_SPECIES": true,
     "LOG_CREATURES": false,
     "LOG_INCLUDE_DEAD": true,
@@ -13,40 +11,55 @@
     "LOG_LOCALE_STRING": "es-ES",
     "LOG_MAX_ROWS": 1000000,
     "GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
-    "GREATEST_MASS_SELECTION_TOP_SURVIVORS": 0.05,
     "GOAL_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
     "POPULATION_DEFAULT_SPECIES": [
       {
         "name": "Planta",
-        "share": 300,
+        "share": 200,
         "genome": [
-          -2122194944,
-          -2122129408
-        ]
+          -2105417728,
+          -2105373164,
+          -2138812088,
+          -2105379717
+        ],
+        "zone": 1,
+        "labId": "lab-mxmw0u2q-0"
       },
       {
         "name": "Herbivoro",
-        "share": 90,
         "genome": [
-          -2105344000,
-          -2122276864,
-          -2138914816,
-          -2121957376
-        ]
+          -1769761260,
+          -2105502761,
+          -2122149315,
+          -2105114624,
+          8544256,
+          -2138801848,
+          -1752856822,
+          -2138522255
+        ],
+        "generation1": true,
+        "labId": "lab-mxmw0u2q-1",
+        "share": 8,
+        "zone": 3
       },
       {
         "name": "Carnivoro",
-        "share": 8,
         "genome": [
-          -2105212929,
-          -2105344000,
-          -2122276864,
-          -2138914816,
-          -2121939354
-        ]
+          -1752841257,
+          -1769761260,
+          -2105503662,
+          -2122149806,
+          -2105096602,
+          8544256,
+          -2138804060,
+          -2138598441
+        ],
+        "generation1": true,
+        "labId": "lab-mxmw0u2q-2",
+        "share": 4,
+        "zone": 2
       }
     ],
-    "POPULATION_DEFAULT_GENUS": [],
     "SIM_CODE_LENGTH": 3,
     "colors": {
       "reproduction": "rgba(0,0,255,0.1)",
@@ -55,14 +68,15 @@
       "spawn": "rgba(255, 255, 0, 0.1)",
       "radiation": "rgba(170, 0, 255, 0.12)"
     },
-    "DETECT_RADIUS": 10
+    "DETECT_RADIUS": 3,
+    "SELECTION_TOP_SURVIVORS": 0.05
   },
   "worldGenerationsData": {
     "simulationType": "continuous",
     "maxAge": 1000,
     "populationStrategy": "DefaultSpeciesPopulation",
     "selectionMethod": "InsideReproductionAreaSelection",
-    "initialPopulation": 398,
+    "initialPopulation": 2000,
     "initialGenomeSize": 4,
     "maxGenomeSize": 8,
     "maxNumberNeurons": 1,
@@ -70,10 +84,18 @@
     "mutationProbability": 0,
     "deletionRatio": 0.5,
     "geneInsertionDeletionProbability": 0,
-    "radiationHalfLife": 100,
+    "radiationHalfLife": 1,
+    "weightDriftProbability": 0,
+    "weightDriftStep": 0,
+    "speciesWeightThreshold": 0,
     "enabledSensors": [
+      "HorizontalPosition",
       "Oscillator",
       "Random",
+      "HorizontalBorderDistance",
+      "VerticalBorderDistance",
+      "PreyDistance",
+      "PreyProximity",
       "Threat"
     ],
     "enabledActions": [
@@ -81,35 +103,38 @@
       "Photosynthesis",
       "Reproduction",
       "Attack",
+      "Stamina",
       "FleeOrChase",
-      "BirthMass"
+      "BirthMass",
+      "DetectRadius",
+      "OscillatorPeriod"
     ],
     "metabolismEnabled": true,
     "phenotypeColorMode": "trophicLevel",
     "plantGenes": [
-      -2071543808,
-      -2071486464
+      -2105491456,
+      -2105434112
     ],
-    "lastCreatureIdCreated": 0,
-    "lastCreatureCount": 0,
-    "startCreatureCount": 0,
-    "lastSurvivorsCount": 0,
-    "lastFitnessMaxValue": 0,
-    "lastSurvivalRate": 0
+    "lastCreatureIdCreated": 16960,
+    "lastCreatureCount": 5081,
+    "startCreatureCount": 2000,
+    "lastSurvivorsCount": 5081,
+    "lastFitnessMaxValue": 5081,
+    "lastSurvivalRate": 0.9048975957257347
   },
   "worldControllerData": {
-    "size": 40,
+    "size": 100,
     "stepsPerGen": 100,
-    "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP": 0.25,
+    "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP": 1,
     "MASS_AT_BIRTH_PLANT": 1,
     "MASS_AT_BIRTH_ATTACK_PLANT": 3,
     "MASS_MAX_MULTIPLE_MASS_AT_BIRT": 5,
     "BIRTH_VARIATION": 0.2,
-    "MASS_BASAL_CONSUMPTION_PER_MASS": 0.002,
+    "MASS_BASAL_CONSUMPTION_PER_MASS": 0,
     "MASS_BASAL_EXPONENT": 1,
     "SENSOR_COSTS": {},
     "ACTION_COSTS": {},
-    "THINK_COST_PER_CONNECTION": 0.005,
+    "THINK_COST_PER_CONNECTION": 0,
     "SEARCH_COST_PER_CELL": 0,
     "DETECT_RADIUS_MUTATION_STEP": 0.5,
     "STAMINA_DEFAULT": 1,
@@ -117,46 +142,313 @@
     "STAMINA_MUTATION_STEP": 0.05,
     "MASS_AT_BIRTH_GENE_RANGE": 4,
     "MASS_AT_BIRTH_MUTATION_STEP": 0.1,
-    "REPRODUCTION_COST_PER_MASS_TRY": 0.1,
-    "REPRODUCTION_COST_PER_MASS_DO": 0.25,
+    "REPRODUCTION_COST_PER_MASS_TRY": 0,
+    "REPRODUCTION_COST_PER_MASS_DO": 0.31,
     "REPRODUCTION_MULTIPLE_MASS_AT_BIRTH": 3,
-    "REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT": 4,
+    "REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT": 7,
     "ACTION_ATTACK_OFFSET": 0.6,
-    "MOVE_COST_PER_MASS": 0.04,
+    "MOVE_COST_PER_MASS": 0.001,
     "MOVE_MULTIPLE_MASS_AT_BIRTH": 0,
-    "ATTACK_COST_PER_MASS": 0.007,
-    "ATTACK_MIN_PREY_MASS_FACTOR": 0.5,
+    "ATTACK_COST_PER_MASS": 0.0001,
+    "ATTACK_MIN_PREY_MASS_FACTOR": 1,
     "ASSIMILATION_EFFICIENCY": {
       "plant": {
-        "photosynthesis": 1
+        "photosynthesis": 0.15
       },
       "animal_small": {
         "photosynthesis": 0,
-        "prey": 1
+        "prey": 0.2
       },
       "animal_large": {
         "photosynthesis": 0,
-        "prey": 1
+        "prey": 0.25
       }
     },
     "ANIMAL_LARGE_BIRTH_FACTOR": 2,
-    "pauseBetweenSteps": 10,
+    "pauseBetweenSteps": 50,
     "immediateSteps": 1,
     "pauseBetweenGenerations": 0,
-    "restartWhen": "extinct",
-    "simCode": "XXX",
+    "restartWhen": "noAnimals",
+    "simCode": "aula6",
     "currentGen": 1,
     "currentStep": 1,
     "lastGenerationDuration": 0,
-    "totalTime": 0
+    "totalTime": 0,
+    "seed": 1916888843
   },
   "waterData": {
-    "waterFirstRainPerCell": 8,
-    "waterCellCapacity": 400,
-    "waterRainMaxPerCell": 8,
-    "waterTotalPerCell": 16,
-    "waterEvaporationPerCellPerGeneration": 10,
-    "rainType": "rainTypeUniform"
+    "waterFirstRainPerCell": 5,
+    "waterCellCapacity": 10,
+    "waterRainMaxPerCell": 10,
+    "waterTotalPerCell": 10,
+    "waterEvaporationPerCellPerGeneration": 3,
+    "rainType": "rainTypeZones"
   },
-  "worldObjects": []
+  "worldObjects": [
+    {
+      "data": {
+        "x": 0.03333333333333333,
+        "y": 0.02857142857142857,
+        "width": 0.9380952380952381,
+        "height": 0.9214285714285712,
+        "relative": true,
+        "zone": 1
+      },
+      "type": "RectangleSpawnArea"
+    },
+    {
+      "data": {
+        "x": 0.8,
+        "y": 0.32857142857142857,
+        "width": 0.13333333333333341,
+        "height": 0.14285714285714285,
+        "relative": true,
+        "zone": 2
+      },
+      "type": "RectangleSpawnArea"
+    },
+    {
+      "data": {
+        "x": 0.5142857142857142,
+        "y": 0.7428571428571429,
+        "width": 0.13333333333333341,
+        "height": 0.14285714285714285,
+        "relative": true,
+        "zone": 3
+      },
+      "type": "RectangleSpawnArea"
+    },
+    {
+      "data": {
+        "x": 0.12857142857142856,
+        "y": 0.2,
+        "width": 0.13333333333333341,
+        "height": 0.14285714285714285,
+        "relative": true,
+        "zone": 3
+      },
+      "type": "RectangleSpawnArea"
+    },
+    {
+      "data": {
+        "x": 0.7714285714285715,
+        "y": 0.5285714285714286,
+        "width": 0.13333333333333341,
+        "height": 0.14285714285714285,
+        "relative": true,
+        "zone": 3
+      },
+      "type": "RectangleSpawnArea"
+    },
+    {
+      "data": {
+        "x": 0.34285714285714286,
+        "y": 0.37142857142857144,
+        "width": 0.3428571428571429,
+        "height": 0.24285714285714283,
+        "relative": true,
+        "individualPixels": true,
+        "color": "rgb(60, 60, 60)"
+      },
+      "type": "EllipseObject"
+    },
+    {
+      "data": {
+        "x": 0.3,
+        "y": 0.04285714285714286,
+        "width": 0.6,
+        "height": 0.2857142857142857,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    },
+    {
+      "data": {
+        "x": 0.07142857142857142,
+        "y": 0.05714285714285714,
+        "width": 0.9142857142857144,
+        "height": 0.9142857142857143,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    },
+    {
+      "data": {
+        "x": 0.04285714285714286,
+        "y": 0.3142857142857143,
+        "width": 0.28571428571428575,
+        "height": 0.21428571428571425,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    },
+    {
+      "data": {
+        "x": 0.6714285714285714,
+        "y": 0.5428571428571428,
+        "width": 0.28571428571428575,
+        "height": 0.21428571428571425,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    },
+    {
+      "data": {
+        "x": 0.7571428571428571,
+        "y": 0.8,
+        "width": 0.28571428571428575,
+        "height": 0.21428571428571425,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    },
+    {
+      "data": {
+        "x": -0.05714285714285714,
+        "y": -0.02857142857142857,
+        "width": 0.28571428571428575,
+        "height": 0.21428571428571425,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    },
+    {
+      "data": {
+        "x": 0.04285714285714286,
+        "y": 0.6428571428571429,
+        "width": 0.6,
+        "height": 0.2857142857142857,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "EllipseRainArea"
+    }
+  ],
+  "lab": {
+    "sensors": [
+      "HorizontalPosition",
+      "VerticalPosition",
+      "Age",
+      "Oscillator",
+      "Random",
+      "HorizontalSpeed",
+      "VerticalSpeed",
+      "HorizontalBorderDistance",
+      "VerticalBorderDistance",
+      "BorderDistance",
+      "TouchNorth",
+      "TouchEast",
+      "TouchSouth",
+      "TouchWest",
+      "PopulationDensity",
+      "Mass",
+      "PreyDistance",
+      "PreyNorth",
+      "PreyEast",
+      "PreySouth",
+      "PreyWest",
+      "PredatorProximity",
+      "PreyProximity",
+      "Threat",
+      "Radiation",
+      "PredatorNorth",
+      "PredatorEast",
+      "PredatorSouth",
+      "PredatorWest"
+    ],
+    "actions": [
+      "MoveNorth",
+      "MoveSouth",
+      "MoveEast",
+      "MoveWest",
+      "RandomMove",
+      "MoveForward",
+      "Photosynthesis",
+      "Reproduction",
+      "Attack",
+      "Stamina",
+      "MoveToPrey",
+      "FleeOrChase",
+      "BirthMass",
+      "DetectRadius",
+      "OscillatorPeriod"
+    ],
+    "species": [
+      {
+        "id": "lab-mxmw0u2q-0",
+        "name": "Planta",
+        "genes": [
+          -2071535616,
+          -2071491052,
+          -2138484408,
+          -2071497605
+        ],
+        "originalGenes": [
+          -2071535616,
+          -2071470080
+        ],
+        "maxNeurons": 1,
+        "source": "the scenario"
+      },
+      {
+        "id": "lab-mxmw0u2q-1",
+        "name": "Herbivoro",
+        "genes": [
+          -1769433580,
+          -2071686185,
+          -2088267203,
+          -2071166976,
+          8871936,
+          -2138474168,
+          -1752463606,
+          -2138129039
+        ],
+        "originalGenes": [
+          -1752694784,
+          -2071683072,
+          -2088255488,
+          -2071166976
+        ],
+        "maxNeurons": 1,
+        "source": "the scenario"
+      },
+      {
+        "id": "lab-mxmw0u2q-2",
+        "name": "Carnivoro",
+        "genes": [
+          -1752448041,
+          -1769433580,
+          -2071687086,
+          -2088267694,
+          -2071148954,
+          8871936,
+          -2138476380,
+          -2138205225
+        ],
+        "originalGenes": [
+          -1752432641,
+          -1752694784,
+          -2071683072,
+          -2088255488,
+          -2071148954
+        ],
+        "maxNeurons": 1,
+        "source": "the scenario"
+      }
+    ]
+  },
+  "viewOptions": {
+    "showObjects": false,
+    "showWater": false,
+    "showRadiation": false,
+    "showMutations": true,
+    "showBittenPlants": true,
+    "bittenPlantsColor": "#808080"
+  }
 }
