@@ -11,7 +11,7 @@ import WorldLegend from "./WorldLegend";
 import { placeOnWorld } from "./placeOnWorld";
 import MutationRings from "@/simulation/world/MutationRings";
 import { drawBittenPlants } from "@/simulation/world/BittenPlantMarks";
-import { showWaterAtom, showRadiationAtom, showMutationsAtom, showBittenPlantsAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
+import { showWaterAtom, showRadiationAtom, showMutationsAtom, showBittenPlantsAtom, bittenPlantsColorAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
 import { Species } from "@/simulation/creature/Species";
 import Creature from "@/simulation/creature/Creature";
 import type { Gene } from "@/simulation/creature/brain/Genome";
@@ -48,6 +48,7 @@ export default function SimulationCanvas({ className }: Props) {
   const showRadiation = useAtomValue(showRadiationAtom);
   const showMutations = useAtomValue(showMutationsAtom);
   const showBittenPlants = useAtomValue(showBittenPlantsAtom);
+  const bittenPlantsColor = useAtomValue(bittenPlantsColorAtom);
   const radiationTool = useAtomValue(radiationToolAtom);
   const pulseRadius = useAtomValue(radiationPulseRadiusAtom);
   const pulseIntensity = useAtomValue(radiationPulseIntensityAtom);
@@ -286,7 +287,7 @@ export default function SimulationCanvas({ className }: Props) {
         const now = performance.now();
         worldCanvas.drawSelectionOverlay(overlay, selectedCreature, selectedCell,
           (ctx, cellWidth, cellHeight) => {
-            if (showBittenPlants) drawBittenPlants(ctx, worldController, cellWidth, cellHeight);
+            if (showBittenPlants) drawBittenPlants(ctx, worldController, cellWidth, cellHeight, bittenPlantsColor);
             mutationRings.draw(ctx, cellWidth, cellHeight, now);
           });
         if (!frame && mutationRings.isActive(now)) frame = requestAnimationFrame(animate);
@@ -308,7 +309,7 @@ export default function SimulationCanvas({ className }: Props) {
         events.forEach((event) => worldController.events.removeEventListener(event, onRedraw));
       };
     },
-    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, showBittenPlants, mutationRings]
+    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, showBittenPlants, bittenPlantsColor, mutationRings]
   );
 
   return (

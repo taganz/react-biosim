@@ -13,6 +13,7 @@ import {
   SimulationChart,
   evolutionChartAtom,
   showBittenPlantsAtom,
+  bittenPlantsColorAtom,
   showMutationsAtom,
   showWaterAtom,
   simulationChartAtom,
@@ -45,6 +46,7 @@ export default function SimulationPanel() {
   const [showWater, setShowWater] = useAtom(showWaterAtom);
   const [showMutations, setShowMutations] = useAtom(showMutationsAtom);
   const [showBittenPlants, setShowBittenPlants] = useAtom(showBittenPlantsAtom);
+  const [bittenPlantsColor, setBittenPlantsColor] = useAtom(bittenPlantsColorAtom);
   const autoRestarts = useWorldValue((world) => world.autoRestarts, 0);
   const restartWhen = useWorldValue<RestartCriterion>((world) => world.restartWhen, "extinct");
   const isSeedFixed = seed !== undefined;
@@ -191,10 +193,20 @@ export default function SimulationPanel() {
         <OptionRow
           title="Show bitten plants"
           htmlFor="showBittenPlants"
-          description="A red outline, fading out over 20 steps, around every plant an animal has just bitten and every cell where it ate a whole plant."
-          help="The outline goes around the cell, so it can be seen with the animal that is eating standing on the plant. A plant eaten whole leaves the world, so its cell is marked instead. At a high speed the outlines fade sooner. It is not saved with the simulation, and saved images and GIFs leave the outlines out."
+          description="An outline, grey by default, fading out over 20 steps, around every plant an animal has just bitten and every cell where it ate a whole plant."
+          help="The outline goes around the cell, so it can be seen with the animal that is eating standing on the plant. A plant eaten whole leaves the world, so its cell is marked instead. At a high speed the outlines fade sooner. The square next to the checkbox chooses its colour. A saved file keeps both, and saved images and GIFs leave the outlines out."
         >
-          <CheckboxInput id="showBittenPlants" checked={showBittenPlants} onChange={setShowBittenPlants} />
+          <div className="flex items-center gap-2">
+            <CheckboxInput id="showBittenPlants" checked={showBittenPlants} onChange={setShowBittenPlants} />
+            <input
+              type="color"
+              aria-label="Colour of the bitten plants outline"
+              title="Colour of the outline"
+              value={bittenPlantsColor}
+              onChange={(e) => setBittenPlantsColor(e.target.value)}
+              className="h-6 w-8 cursor-pointer bg-transparent"
+            />
+          </div>
         </OptionRow>
         <OptionRow
           title="Phenotype mode"

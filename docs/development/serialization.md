@@ -94,6 +94,8 @@ Two other serializers write the same format, in [simulationDataSerialization.ts]
 
 `serializeSetup` takes the full file and drops what belongs to the run with `setupOf()` ([setupData.ts](../../simulation/serialization/setupData.ts)).
 
+A file saved from the Files tab, full or setup, also has `viewOptions`: `showObjects`, `showWater`, `showRadiation`, `showMutations` and `showBittenPlants`, true or false, and `bittenPlantsColor`, `#rrggbb`. They are UI state (Jotai atoms, and `WorldController.showObjects`), so `SavePanel` adds them, not `serializeSetup`, and `useSimulationLoader` sets them after loading any file that has them, with `loadViewOptions()` ([viewOptions.ts](../../simulation/serialization/viewOptions.ts)), which skips missing or invalid values. The deserializers ignore the field.
+
 `startGenomes` are the genomes of the creatures that started the current generation. `WorldGenerations.startGenomes` records them each time a generation is populated (`populate`, `selectionAndRepopulate`, `populateWithGenomes`), and `resumeRun` keeps or rebuilds them. Creatures that share a genome are saved once with a `count`.
 
 `WorldController.startGeneration(sim)` builds the world like `startRun`, keeps `simCode` and `currentGen` from the file, copies `stats` if present, and calls `WorldGenerations.populateWithGenomes()`. That places one creature per genome, without mutation, split among the spawn areas by size if there are any and at random otherwise, the same way the first generation of *Asexual Zone* does. The population strategy is not called, so a strategy with its own placement rules (plants and animals, for example) is not followed for that one generation.

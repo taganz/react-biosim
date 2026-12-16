@@ -4,6 +4,7 @@ import Button from "@/components/global/Button";
 import { labSpeciesAtom, worldControllerAtom } from "../../store";
 import { saveLab } from "@/simulation/lab/labSpecies";
 import { useAtomValue } from "jotai";
+import { bittenPlantsColorAtom, showBittenPlantsAtom, showMutationsAtom, showRadiationAtom, showWaterAtom } from "../../store/guiControlsAtoms";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import type WorldController from "@/simulation/world/WorldController";
 import CopyToClipboardTextarea from "@/components/global/inputs/CopyToClipboardTextarea";
@@ -27,12 +28,22 @@ export default function SavePanel() {
   const labSpecies = useAtomValue(labSpeciesAtom);
   const [includeLab, setIncludeLab] = useState(true);
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
+  // a saved file keeps what the world shows, so that loading it looks the same
+  const showWater = useAtomValue(showWaterAtom);
+  const showRadiation = useAtomValue(showRadiationAtom);
+  const showMutations = useAtomValue(showMutationsAtom);
+  const showBittenPlants = useAtomValue(showBittenPlantsAtom);
+  const bittenPlantsColor = useAtomValue(bittenPlantsColorAtom);
 
   const toJson = (worldController: WorldController) => {
     const savedWorld : SavedSimulationData = setupOnly
       ? serializeSetup(worldController)
       : serializeSimulationData(worldController, includeStats);
     if (includeLab && labSpecies.length > 0) savedWorld.lab = saveLab(labSpecies);
+    savedWorld.viewOptions = {
+      showObjects: worldController.showObjects, showWater, showRadiation, showMutations, showBittenPlants,
+      bittenPlantsColor,
+    };
     return JSON.stringify(savedWorld, null, 2);
   };
 
@@ -79,7 +90,8 @@ export default function SavePanel() {
     <div className="flex flex-col gap-2">
       <p>
         Save the current simulation state, or only its setup, to load it later with Load .sim file,
-        or show it as JSON code to copy somewhere else.
+        or show it as JSON code to copy somewhere else. Both keep the view options of the Simulation tab
+        (Show objects, Show water…).
       </p>
       <CheckboxInput
         id="save-setup-only"

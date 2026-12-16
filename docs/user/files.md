@@ -15,6 +15,7 @@ Loading a `.sim` file **resumes** the saved run: it continues from the saved gen
 
 - **Save to file** downloads the whole simulation as `sim <code> generation <n>.sim`: settings, map, creatures, species and stats. It does not show the file's content.
 - **Setup only** (off by default) saves only the settings and the map, as `sim <code> setup.sim`: no creatures, water or stats. Loading it starts a new run from generation 1 with the simulation code of the file.
+- **View options:** every saved file, full or setup, also keeps the view options of the [Simulation](settings-and-stats.md#simulation) tab: **Show objects**, **Show water**, **Show radiation in cells**, **Show mutations** and **Show bitten plants**, with the colour of its outline. Loading it sets them as they were saved. Files saved before version 0.8.2 do not have them and leave the options as they are.
 - **Show JSON to copy** shows the same content as text, so you can paste it into a message or an issue. It cannot be loaded back by pasting: save it as a `.sim` file first.
 - **Include the stats history** (off by default) adds the fitness history of every generation. It has one short row per generation, about 70 KB for 500 generations, while the genomes usually take far more: in a save with about 5,000 creatures it was 4% of the file. Without it the fitness chart starts empty when you load the file.
 

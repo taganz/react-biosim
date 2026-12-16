@@ -12,6 +12,11 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.2
+
+- **Saved files keep the view options.** *Files → Save* also saves **Show objects**, **Show water**, **Show radiation in cells**, **Show mutations** and **Show bitten plants** with its colour (`viewOptions`), in full saves and in setups, and loading the file sets them again. Files without them leave the options as they are. Brains and species are unchanged.
+- **Bitten plants are marked in grey.** The outline of **Show bitten plants** is grey by default instead of red, so it does not stand out, and a colour square next to the checkbox changes it.
+
 ## 0.8.1
 
 - **Bitten plants are marked on the world.** A red outline, fading out over 20 steps, goes around every plant an animal has just bitten, and around every cell where it ate a whole plant (*Simulation* tab → **Show bitten plants**, on by default). It is drawn above the world, so saved images and GIFs leave it out. Brains and species are unchanged.

@@ -3,6 +3,9 @@ import type WorldController from "./WorldController";
 /** how many steps the mark of a bitten plant lasts, fading out */
 export const BITTEN_MARK_STEPS = 20;
 
+/** the colour of the marks when none is chosen: a grey, so they do not stand out over the world */
+export const BITTEN_MARK_COLOR_DEFAULT = "#808080";
+
 /** the step of the world now */
 export interface WorldStep { currentGen: number; currentStep: number; stepsPerGen: number }
 
@@ -24,14 +27,15 @@ export function stepsSinceBitten(
 }
 
 /**
- * Draws a red outline, fading out over BITTEN_MARK_STEPS steps, around every living plant a
+ * Draws an outline of the given colour, fading out over BITTEN_MARK_STEPS steps, around every living plant a
  * predator bit and every cell where a bite killed a plant (WorldGenerations.recentPlantKills).
  * The outline goes around the cell, so it can be seen with the herbivore that is eating standing
  * on it. Drawn on the overlay of the world view (cells cellWidth by cellHeight pixels), so saved
  * images and GIFs leave it out.
  */
 export function drawBittenPlants(
-  ctx: CanvasRenderingContext2D, world: WorldController, cellWidth: number, cellHeight: number
+  ctx: CanvasRenderingContext2D, world: WorldController, cellWidth: number, cellHeight: number,
+  color: string = BITTEN_MARK_COLOR_DEFAULT
 ): void {
   const generations = world.generations;
   const continuous = generations.isContinuous;
@@ -39,7 +43,7 @@ export function drawBittenPlants(
   const lineWidth = Math.max(Math.min(cellWidth, cellHeight) * 0.15, 1);
   ctx.save();
   ctx.lineWidth = lineWidth;
-  ctx.strokeStyle = "#e0001b";
+  ctx.strokeStyle = color;
   const mark = (x: number, y: number, steps: number) => {
     ctx.globalAlpha = 1 - steps / BITTEN_MARK_STEPS;
     // the line is centred on the rectangle: it goes half a line outside the cell

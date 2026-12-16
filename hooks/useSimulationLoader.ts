@@ -8,6 +8,10 @@ import { unlinkChanged } from "@/simulation/lab/labGeneration1";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
 import { firstGenerationSpeciesNames, summarizeLoadedSpecies } from "@/simulation/creature/speciesSummary";
 import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
+import { loadViewOptions } from "@/simulation/serialization/viewOptions";
+import {
+  bittenPlantsColorAtom, showBittenPlantsAtom, showMutationsAtom, showRadiationAtom, showWaterAtom,
+} from "@/components/simulation/store/guiControlsAtoms";
 
 export type LoadStatus =
   | { state: "idle" }
@@ -59,6 +63,15 @@ export default function useSimulationLoader() {
         store.set(labUndoAtom, {});
         store.set(labSelectedIdAtom, null);
         if (store.get(placeModeAtom)?.labId) store.set(placeModeAtom, null);
+
+        // a setup brings what the world shows; an option the file does not have keeps its value
+        const view = text.includes('"viewOptions"') ? loadViewOptions(JSON.parse(text).viewOptions) : {};
+        if (view.showObjects !== undefined) worldController.setRunOptions({ showObjects: view.showObjects });
+        if (view.showWater !== undefined) store.set(showWaterAtom, view.showWater);
+        if (view.showRadiation !== undefined) store.set(showRadiationAtom, view.showRadiation);
+        if (view.showMutations !== undefined) store.set(showMutationsAtom, view.showMutations);
+        if (view.showBittenPlants !== undefined) store.set(showBittenPlantsAtom, view.showBittenPlants);
+        if (view.bittenPlantsColor !== undefined) store.set(bittenPlantsColorAtom, view.bittenPlantsColor);
 
         // its species of generation 1 keep the link to a lab species only if it has their genes; the
         // others are found in the lab by their genes or added to it (syncGeneration1Atom)

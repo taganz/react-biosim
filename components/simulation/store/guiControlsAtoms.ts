@@ -1,5 +1,6 @@
 import { atom } from "jotai";
 import { RADIATION_PULSE_INTENSITY_DEFAULT, RADIATION_PULSE_RADIUS_DEFAULT } from "@/simulation/radiation/radiationDefaults";
+import { BITTEN_MARK_COLOR_DEFAULT } from "@/simulation/world/BittenPlantMarks";
 
 export const pauseBetweenStepsAtom = atom(0);
 export const pauseBetweenGenerationsAtom = atom(0);
@@ -10,8 +11,10 @@ export const showWaterAtom = atom(false);
 export const showRadiationAtom = atom(false);
 // a ring on the world for every birth with a mutated genome, in continuous runs (Simulation → Show mutations)
 export const showMutationsAtom = atom(true);
-// a red outline, fading out, around every plant bitten in the last steps (Simulation → Show bitten plants)
+// an outline, fading out, around every plant bitten in the last steps (Simulation → Show bitten plants)
 export const showBittenPlantsAtom = atom(true);
+// the colour of that outline; grey by default, so it does not stand out over the world
+export const bittenPlantsColorAtom = atom(BITTEN_MARK_COLOR_DEFAULT);
 // a click on the world sends a radiation pulse instead of selecting (Simulation → Radiation)
 export const radiationToolAtom = atom(false);
 export const radiationPulseRadiusAtom = atom(RADIATION_PULSE_RADIUS_DEFAULT);
