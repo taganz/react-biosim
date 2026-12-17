@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FaCheck, FaClipboard, FaCode, FaTimes, FaTrash } from "react-icons/fa";
+import { FaCheck, FaClipboard, FaCode, FaLock, FaLockOpen, FaTimes, FaTrash } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import NetworkInfluenceTable from "@/components/simulation/tabs/population/NetworkInfluenceTable";
 import { computeInfluences } from "@/simulation/creature/brain/Helpers/networkInfluence";
@@ -50,6 +50,9 @@ interface Props {
   copied: string | null;
   onCopyHex: () => void;
   onCopyJson: () => void;
+  /** the locked sensors and actions, by name; with onToggleLock, each sensor and action chip has a lock */
+  locks?: { sensors: string[]; actions: string[] };
+  onToggleLock?: (kind: "sensor" | "action", name: string) => void;
 }
 
 // endpoints in the selects: "s<id>" a sensor, "n<id>" a neuron, "a<id>" an action
@@ -77,7 +80,7 @@ const TRAIT_ROLE_ACTIONS: Partial<Record<GeneRow["role"], string>> = {
 export default function GenomeEditor({
   title, copyKey, creatures = 0, speciesId, genes, context, controller, maxDetectRadius, maxGenomeSize,
   revertTitle = "Back to the first genes", pasteSource = "the scenario", translatePasted = (pasted) => pasted,
-  edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson,
+  edited, canUndo, onChange, onUndo, onRevert, copied, onCopyHex, onCopyJson, locks, onToggleLock,
 }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const view = describeGenome(genes, context);
@@ -222,17 +225,28 @@ export default function GenomeEditor({
 
       <section className="flex flex-col gap-2">
         <h3 className="font-bold">Parts</h3>
-        <p className="text-xs">Removing a part deletes every gene that connects it.</p>
+        <p className="text-xs">
+          Removing a part deletes every gene that connects it.
+          {onToggleLock && " A locked sensor or action is never taken from the genome by a mutation: the species and its descendants keep at least one gene of it."}
+        </p>
         <div className="flex flex-wrap gap-1 text-sm">
-          {Array.from(usedSensors).sort((a, b) => a - b).map((id) => (
-            <PartChip key={`s${id}`} kind="sensor" label={sensorLabels[id]} onRemove={() => change(removeSensor(genes, context, id))} />
-          ))}
+          {Array.from(usedSensors).sort((a, b) => a - b).map((id) => {
+            const name = context.sensors.enabledSensors[id];
+            return (
+              <PartChip key={`s${id}`} kind="sensor" label={sensorLabels[id]} onRemove={() => change(removeSensor(genes, context, id))}
+                locked={locks?.sensors.includes(name)} onToggleLock={onToggleLock && (() => onToggleLock("sensor", name))} />
+            );
+          })}
           {usedNeurons.map((id) => (
             <PartChip key={`n${id}`} kind="neuron" label={`N${id}`} onRemove={() => change(removeNeuron(genes, context, id))} />
           ))}
-          {Array.from(usedActions).sort((a, b) => a - b).map((id) => (
-            <PartChip key={`a${id}`} kind="action" label={actionLabels[id]} onRemove={() => change(removeAction(genes, context, id))} />
-          ))}
+          {Array.from(usedActions).sort((a, b) => a - b).map((id) => {
+            const name = context.actions.enabledActions[id];
+            return (
+              <PartChip key={`a${id}`} kind="action" label={actionLabels[id]} onRemove={() => change(removeAction(genes, context, id))}
+                locked={locks?.actions.includes(name)} onToggleLock={onToggleLock && (() => onToggleLock("action", name))} />
+            );
+          })}
         </div>
       </section>
 
@@ -402,9 +416,28 @@ export default function GenomeEditor({
 
 const PART_COLORS = { sensor: NETWORK_COLORS.sensor, neuron: NETWORK_COLORS.neuron, action: NETWORK_COLORS.action };
 
-function PartChip({ kind, label, onRemove }: { kind: keyof typeof PART_COLORS; label: string; onRemove: () => void }) {
+function PartChip({ kind, label, onRemove, locked = false, onToggleLock }: {
+  kind: keyof typeof PART_COLORS; label: string; onRemove: () => void; locked?: boolean; onToggleLock?: () => void;
+}) {
   return (
-    <span className="flex items-center gap-1 rounded border px-2 py-0.5" style={{ borderColor: PART_COLORS[kind] }}>
+    <span
+      className={`flex items-center gap-1 rounded px-2 py-0.5 ${locked ? "border-2 font-bold" : "border"}`}
+      style={{ borderColor: PART_COLORS[kind] }}
+    >
+      {onToggleLock && (
+        <button
+          type="button"
+          aria-label={`Lock ${kind} ${label}`}
+          aria-pressed={locked}
+          title={locked
+            ? `${label} is locked: mutations never take its last gene. Click to unlock it`
+            : `Lock ${label}: mutations will never take its last gene`}
+          onClick={onToggleLock}
+          className={locked ? "" : "opacity-50 hover:opacity-100"}
+        >
+          {locked ? <FaLock className="inline-block" /> : <FaLockOpen className="inline-block" />}
+        </button>
+      )}
       {label}
       <button type="button" aria-label={`Remove ${kind} ${label}`} title={`Remove ${label}: delete its genes`} onClick={onRemove}>
         <FaTimes className="inline-block" />

@@ -33,7 +33,7 @@ export function placeOnWorld(world: WorldController, mode: PlaceMode, x: number,
     };
   }
   const genes = translateGenome(mode.genes, mode.decoding, decoding).genes;
-  const result = world.placeCreature(x, y, genes, mode.label);
+  const result = world.placeCreature(x, y, genes, mode.label, mode.locks ?? null);
   if (result.error) return { stop: false, message: { error: true, text: REFUSALS[result.error] } };
   const { creature, replaced } = result;
   return {

@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.0
+
+- **Locked sensors and actions.** In the Lab editor, each sensor and action under **Parts** has a lock. A locked one is never taken from the genome by a mutation: a point mutation (whole gene, single bit or hex digit) that would leave no gene reading that sensor or driving that action is dropped, and a deletion never picks the last such gene. Weight drift, insertions and the other genes mutate as before. The locks belong to the lab species: they go to its entry of `POPULATION_DEFAULT_SPECIES` (`locks: { sensors, actions }`, by name), so its creatures of generation 1 and its fixed copies get them, and so do creatures placed from the Lab. Every descendant inherits them (`Creature.locks`, saved with each creature). The genome is protected, not the brain built from it: a locked sensor whose genes lead to a neuron with no way to an action is still pruned. Species without locks mutate as before, and seeded runs without locks repeat as before. See [Locking sensors and actions](user/lab.md#locking-sensors-and-actions).
+
 ## 0.8.6
 
 - **The headless runner stops at a target or when it stalls.** New options `--metric` (fitness or survival), `--target`, `--window`, `--stall` and `--stall-gain`, also as `stopWhen` in a config file; the statuses `reached` and `stalled`, and a `stop` entry in `summary.json`. See [Stopping at a target](user/headless-runner.md#stopping-at-a-target-or-when-it-stalls).

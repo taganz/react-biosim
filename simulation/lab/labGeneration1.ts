@@ -2,14 +2,15 @@ import { Gene } from "@/simulation/creature/brain/Genome";
 import { GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
 import { decodeGene } from "@/simulation/creature/brain/buildNetwork";
 import { LabSpecies, fromLabSpecies, toLabSpecies } from "./labSpecies";
+import { GeneLocks, readLocks, sameLocks } from "@/simulation/creature/brain/geneLocks";
 
 /*
 The species of generation 1 of the Lab Species strategy are marked in the lab. The scenario keeps
 a copy of them in constants.POPULATION_DEFAULT_SPECIES, because that is what .sim files, config files
 and the headless runner read, while the lab lives in the page. Each entry of the copy has the id of
 its lab species (labId), and the lab is the source: the name and genes of a linked entry are those of
-its lab species, rewritten for the sensors and actions the scenario enables. Its share stays in the
-entry. A lab species is marked when an entry links to it.
+its lab species, rewritten for the sensors and actions the scenario enables, and so are its locks. Its
+share stays in the entry. A lab species is marked when an entry links to it.
 */
 
 /**
@@ -28,14 +29,14 @@ export function sameBrainGenes(a: readonly Gene[], b: readonly Gene[], decoding:
   });
 }
 
-export type Generation1Entry = { name: string; genome: Gene[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; mutates?: boolean; labId?: string };
+export type Generation1Entry = { name: string; genome: Gene[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; mutates?: boolean; locks?: GeneLocks; labId?: string };
 
 /**
  * The entries with each one linked to a lab species, and the lab with the species that were missing:
  * - an entry whose labId is in the lab (and not taken by an earlier entry) keeps it, and gets the name
  *   and genes of that lab species;
  * - otherwise it links to a lab species not linked yet whose genes, as the scenario reads them, are the
- *   same as its genome;
+ *   same as its genome, with the same locks;
  * - otherwise its genome becomes a new lab species, with its labId if the lab does not use it.
  * Returns the same arrays when nothing changes, so it can run after every change without a loop.
  */
@@ -67,21 +68,24 @@ export function linkGeneration1(
       ? currentLab().find((item) => item.id === entry.labId)
       : undefined;
     if (!species) {
-      species = currentLab().find((item) => !linked.has(item.id) && sameBrainGenes(genesOf(item), entry.genome, decoding));
+      species = currentLab().find((item) => !linked.has(item.id) && sameBrainGenes(genesOf(item), entry.genome, decoding)
+        && sameLocks(item.locks, entry.locks));
     }
     if (!species) {
       const usedIds = new Set(currentLab().map((item) => item.id));
       const id = entry.labId !== undefined && !usedIds.has(entry.labId) ? entry.labId : newId();
-      species = toLabSpecies(entry.genome, decoding, { id, name: entry.name || `Species ${index + 1}`, source });
+      species = toLabSpecies(entry.genome, decoding, { id, name: entry.name || `Species ${index + 1}`, source }, readLocks(entry.locks));
       nextLab = [...currentLab(), species];
       added++;
     }
     linked.add(species.id);
     // the genome of the entry stays while it builds the same brain
     const genome = sameBrainGenes(entry.genome, genesOf(species), decoding) ? entry.genome : genesOf(species);
-    if (entry.labId !== species.id || entry.name !== species.name || genome !== entry.genome) {
+    const locks = readLocks(species.locks);
+    if (entry.labId !== species.id || entry.name !== species.name || genome !== entry.genome || !sameLocks(entry.locks, locks)) {
       nextEntries ??= entries.slice();
-      nextEntries[index] = { ...entry, name: species.name, genome, labId: species.id };
+      const { locks: _locks, ...rest } = entry;
+      nextEntries[index] = { ...rest, name: species.name, genome, labId: species.id, ...(locks ? { locks } : {}) };
     }
   });
 
@@ -89,8 +93,8 @@ export function linkGeneration1(
 }
 
 /**
- * The entries of a file just loaded, with the labId of those whose lab species has other genes taken
- * away: the genes of the file are kept, and linkGeneration1() finds or adds the lab species they are.
+ * The entries of a file just loaded, with the labId of those whose lab species has other genes or locks
+ * taken away: the genes of the file are kept, and linkGeneration1() finds or adds the lab species they are.
  */
 export function unlinkChanged(
   lab: readonly LabSpecies[],
@@ -100,7 +104,8 @@ export function unlinkChanged(
   return entries.map((entry) => {
     if (entry.labId === undefined) return entry;
     const species = lab.find((item) => item.id === entry.labId);
-    if (species && sameBrainGenes(fromLabSpecies(species, decoding).genes, entry.genome, decoding)) return entry;
+    if (species && sameBrainGenes(fromLabSpecies(species, decoding).genes, entry.genome, decoding)
+      && sameLocks(species.locks, entry.locks)) return entry;
     const { labId: _labId, ...rest } = entry;
     return rest;
   });

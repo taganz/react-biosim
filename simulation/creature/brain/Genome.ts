@@ -13,6 +13,7 @@ import { NeuronType } from "./Neuron";
 import WorldGenerations from "@/simulation/generations/WorldGenerations";
 import { decodeGene } from "./buildNetwork";
 import { shiftGeneWeight } from "./geneWeight";
+import type { LockRules } from "./geneLocks";
 
 const logMutations = false;
 const logBeforeAndAfter = false;
@@ -86,7 +87,8 @@ export default class Genome {
     geneInsertionDeletionProbability: number = 0,
     deletionRate: number = 0,
     traitRules?: TraitGeneRules,
-    weightDrift?: WeightDrift
+    weightDrift?: WeightDrift,
+    lockRules?: LockRules
   ): Genome {
     const newGenes = this.genes.slice();
 
@@ -175,6 +177,11 @@ export default class Genome {
             && traitRules.isTraitGene(newGenes[geneIndex])) {
           newGenes[geneIndex] = originalGene;
         }
+
+        // a mutation that takes the last gene of a locked sensor or action is dropped
+        if (lockRules && newGenes[geneIndex] !== originalGene && lockRules.losesLock(this.genes, newGenes)) {
+          newGenes[geneIndex] = originalGene;
+        }
       }
 
       // Weight drift: the weight of one gene, not a trait gene, moves a random step. Without it no
@@ -195,7 +202,14 @@ export default class Genome {
           // Deletion: never the trait genes, and at least one other gene stays
           const isTrait = (gene: Gene) => traitRules?.isTraitGene(gene) ?? false;
           const deletable = traitRules ? newGenes.filter((gene) => !isTrait(gene)).length : newGenes.length;
-          if (deletable > 1) {
+          if (lockRules) {
+            // nor the last gene of a locked sensor or action
+            const removable = lockRules.removable(newGenes);
+            const candidates = newGenes.map((_, index) => index).filter((index) => removable[index] && !isTrait(newGenes[index]));
+            if (deletable > 1 && candidates.length > 0) {
+              newGenes.splice(candidates[Math.floor(random() * candidates.length)], 1);
+            }
+          } else if (deletable > 1) {
             let randomIndex = Math.floor(random() * newGenes.length);
             while (isTrait(newGenes[randomIndex])) randomIndex = (randomIndex + 1) % newGenes.length;
             newGenes.splice(randomIndex, 1);

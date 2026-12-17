@@ -1,3 +1,4 @@
+import type { GeneLocks } from "./brain/geneLocks";
 import WorldGenerations from "../generations/WorldGenerations";
 import Genome from "./brain/Genome";
 import { probabilityToBool } from "../helpers/helpers";
@@ -82,6 +83,9 @@ export default class Creature {
   // false for the lineage of a species of the scenario marked not to mutate: its children are exact
   // copies of it, and inherit the mark
   mutates : boolean = true;
+  // the sensors and actions a mutation never takes from its genome (see geneLocks.ts), from its
+  // species of the scenario or the lab species it was placed from; inherited by its children
+  locks : GeneLocks | null = null;
   childrenCount : number = 0;
   attackCount : number = 0;          // every attack action, including the ones without enough mass
   // bites that took mass from a prey, and prey left without mass by its bite (killed), split like

@@ -1,3 +1,4 @@
+import { readLocks } from "@/simulation/creature/brain/geneLocks";
 import { SimulationData } from "@/simulation/SimulationData";
 import { serializeObjects } from "@/simulation/serialization/formatters/objectsSerialization";
 
@@ -23,8 +24,8 @@ const WORLD_CONTROLLER_KEYS: Record<string, ScenarioSection> = {
 
 // the species of generation 1 as the run reads them: their names and lab links do not change it
 const generation1 = (data: SimulationData) =>
-  ((data.constants?.POPULATION_DEFAULT_SPECIES ?? []) as { genome: number[]; share?: number; generation1?: boolean; fixed?: number; mutates?: boolean }[])
-    .map(({ genome, share, generation1, fixed, mutates }) => ({ genome, share, generation1, fixed, mutates }));
+  ((data.constants?.POPULATION_DEFAULT_SPECIES ?? []) as { genome: number[]; share?: number; generation1?: boolean; fixed?: number; mutates?: boolean; locks?: unknown }[])
+    .map(({ genome, share, generation1, fixed, mutates, locks }) => ({ genome, share, generation1, fixed, mutates, locks: readLocks(locks) }));
 
 /**
  * The sections of the Scenario tab whose fields differ between the draft and the running

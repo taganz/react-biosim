@@ -4,6 +4,7 @@ import {GridPosition} from "../../world/grid/Grid";
 import Genome from "../../creature/brain/Genome";
 import Creature from "../../creature/Creature";
 import PopulationStrategy from "./PopulationStrategy";
+import type { GeneLocks } from "../../creature/brain/geneLocks";
 import { planPlacement, positionInArea, spawnAreas, zoneOfCreature } from "./spawnZones";
 
 /**
@@ -23,6 +24,11 @@ export default class AsexualZonePopulation implements PopulationStrategy {
     return true;
   }
 
+  /** The sensors and actions the index-th creature of generation 1 and its descendants keep */
+  protected firstGenerationLocks(_generations: WorldGenerations, _index: number): GeneLocks | null {
+    return null;
+  }
+
   /** The spawn zone number of the index-th creature of generation 1; null for any zone */
   protected firstGenerationZone(_generations: WorldGenerations, _index: number): number | null {
     return null;
@@ -40,6 +46,7 @@ export default class AsexualZonePopulation implements PopulationStrategy {
           if (position != null) {
             const creature = generations.newCreature(position, true, this.firstGenerationGenome(generations, i));
             creature.mutates = this.firstGenerationMutates(generations, i);
+            creature.locks = this.firstGenerationLocks(generations, i);
           }
           else {
             console.warn("no position for creature");
@@ -54,6 +61,7 @@ export default class AsexualZonePopulation implements PopulationStrategy {
         const position = positionInArea(grid, areas[area], plan.counts[area]);
         const creature = generations.newCreature(position, true, this.firstGenerationGenome(generations, i));
         creature.mutates = this.firstGenerationMutates(generations, i);
+        creature.locks = this.firstGenerationLocks(generations, i);
         creature.spawnZone = plan.zone[i];
       });
 

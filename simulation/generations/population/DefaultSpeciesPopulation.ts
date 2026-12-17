@@ -3,10 +3,11 @@ import Genome from "../../creature/brain/Genome";
 import Creature from "../../creature/Creature";
 import AsexualZonePopulation from "./AsexualZonePopulation";
 import { countsByWeight, interleave } from "./shares";
-import { isGeneration1, scenarioSpecies, speciesMutates } from "./fixedSpecies";
+import { isGeneration1, scenarioSpecies, speciesLocks, speciesMutates } from "./fixedSpecies";
+import type { GeneLocks } from "../../creature/brain/geneLocks";
 import { speciesZone } from "./spawnZones";
 
-export { fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed, speciesMutates } from "./fixedSpecies";
+export { fixedCreaturesBySpecies, isFixed, isGeneration1, speciesFixed, speciesLocks, speciesMutates } from "./fixedSpecies";
 
 /** The share of a species: its `share` if it is a number of at least 0, otherwise 1 */
 export function speciesShare(species: { share?: unknown }): number {
@@ -66,6 +67,14 @@ export default class DefaultSpeciesPopulation extends AsexualZonePopulation {
     if (marked.length === 0) return true;
     const entry = this.order[index] !== undefined ? species[this.order[index]] : marked[index % marked.length];
     return speciesMutates(entry);
+  }
+
+  protected firstGenerationLocks(generations: WorldGenerations, index: number): GeneLocks | null {
+    const species = scenarioSpecies(generations);
+    const marked = species.filter(isGeneration1);
+    if (marked.length === 0) return null;
+    const entry = this.order[index] !== undefined ? species[this.order[index]] : marked[index % marked.length];
+    return speciesLocks(entry);
   }
 
   protected firstGenerationZone(generations: WorldGenerations, index: number): number | null {
