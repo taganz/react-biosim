@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.1
+
+- **Loading a run with fixed species no longer lets their copies breed.** A `.sim` file saved during a run, loaded in the app or resumed with the headless runner (`--resume`), rebuilt its fixed copies as ordinary creatures: they could be chosen as parents, so their species spread and could take over the population (for example, fixed carnivores ate the herbivores within two generations). They now stay marked, as in the run that saved the file. A hot change of the running simulation keeps each creature's spawn zone too. Brains and species are unchanged, and runs that are not loaded from a file repeat as before.
+
 ## 0.9.0
 
 - **Locked sensors and actions.** In the Lab editor, each sensor and action under **Parts** has a lock. A locked one is never taken from the genome by a mutation: a point mutation (whole gene, single bit or hex digit) that would leave no gene reading that sensor or driving that action is dropped, and a deletion never picks the last such gene. Weight drift, insertions and the other genes mutate as before. The locks belong to the lab species: they go to its entry of `POPULATION_DEFAULT_SPECIES` (`locks: { sensors, actions }`, by name), so its creatures of generation 1 and its fixed copies get them, and so do creatures placed from the Lab. Every descendant inherits them (`Creature.locks`, saved with each creature). The genome is protected, not the brain built from it: a locked sensor whose genes lead to a neuron with no way to an action is still pruned. Species without locks mutate as before, and seeded runs without locks repeat as before. See [Locking sensors and actions](user/lab.md#locking-sensors-and-actions).

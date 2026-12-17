@@ -480,6 +480,9 @@ export default class WorldGenerations {
       ?? (sameGenes(source.speciesGenes, source.brain.genome.genes) ? creature.brain.genome.genes : source.speciesGenes);
     creature.mutates = source.mutates;
     creature.locks = source.locks;
+    // a fixed copy stays one: otherwise it could be a parent, and its species would spread
+    creature.fixedCopy = source.fixedCopy;
+    creature.spawnZone = source.spawnZone;
     creature.thinkCount = source.thinkCount;
     creature.childrenCount = source.childrenCount;
     creature.attackCount = source.attackCount;
