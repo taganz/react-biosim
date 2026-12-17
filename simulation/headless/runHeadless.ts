@@ -7,6 +7,7 @@ import { SimulationData } from "@/simulation/SimulationData";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { withOneDetectRadius, withRenamedConstants } from "@/simulation/serialization/migrateSavedSimulationData";
+import { StopCondition, StopTracker } from "@/simulation/headless/stopCondition";
 
 /*
  * Runs a simulation without the browser, as fast as the CPU allows.
@@ -33,6 +34,10 @@ export type HeadlessOptions = {
   maxRestarts?: number;
   /** stop after this many seconds (default: no limit) */
   maxSeconds?: number;
+  /** stop when a metric reaches a target or stops improving (see stopCondition.ts) */
+  stopWhen?: StopCondition;
+  /** aborting it stops the run at the next step, with status "stopped" */
+  signal?: AbortSignal;
   onGeneration?: (row: GenerationRow) => void;
 };
 
@@ -55,7 +60,7 @@ export type GenerationRow = {
   nextUnknown: number;
 };
 
-export type HeadlessStatus = "completed" | "extinct" | "timeout";
+export type HeadlessStatus = "completed" | "extinct" | "timeout" | "reached" | "stalled" | "stopped";
 
 export type HeadlessResult = {
   status: HeadlessStatus;
@@ -63,6 +68,8 @@ export type HeadlessResult = {
   /** the settings and map the run started with, loadable in the app */
   setup: SavedSimulationData;
   rows: GenerationRow[];
+  /** with stopWhen: the metric's tracking at the end */
+  stopTracker?: StopTracker;
   restarts: number;
   seconds: number;
   /** override keys that do not exist in the base: probably typos */
@@ -96,7 +103,8 @@ export function withDefaultConstants(base: SavedSimulationData): SavedSimulation
 
 export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
   // WorldController schedules its loop with window.setTimeout
-  if (typeof window === "undefined") (globalThis as Record<string, unknown>).window = globalThis;
+  // not `typeof window`: Next.js replaces it with "object" in browser code, workers included
+  if (!("window" in globalThis)) (globalThis as Record<string, unknown>).window = globalThis;
 
   const worldController = new WorldController(startUpScenarioSimulationData);
   // the base as a saved file, so a .sim file and the built-in bases go through the same path as loading in the app
@@ -128,13 +136,14 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
   let setup: SavedSimulationData | undefined;
   let stopReason: HeadlessStatus | undefined;
   const startTime = performance.now();
+  const stopTracker = options.stopWhen ? new StopTracker(options.stopWhen) : undefined;
 
   return new Promise((resolve) => {
     const finish = (status: HeadlessStatus) => {
       worldController.pause();
       clearTimeout(timeoutId);
       resolve({
-        status, worldController, setup: setup!, rows, restarts: run,
+        status, worldController, setup: setup!, rows, stopTracker, restarts: run,
         seconds: (performance.now() - startTime) / 1000, unknownKeys,
       });
     };
@@ -165,7 +174,8 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
     });
     // startRun() starts the loop after initializeWorld, so a stop is applied at the next step
     events.addEventListener(WorldEvents.startStep, () => {
-      if (stopReason) finish(stopReason);
+      if (options.signal?.aborted) finish("stopped");
+      else if (stopReason) finish(stopReason);
     });
     events.addEventListener(WorldEvents.endGeneration, () => {
       const registry = worldController.generationRegistry.generations;
@@ -190,7 +200,9 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
       rows.push(row);
       options.onGeneration?.(row);
       generationsDone++;
-      if (generationsDone >= options.generations) finish("completed");
+      const outcome = stopTracker?.add(row);
+      if (outcome) finish(outcome);
+      else if (generationsDone >= options.generations) finish("completed");
     });
 
     const hasCreatures = sim.startGenomes !== undefined || sim.species !== undefined;

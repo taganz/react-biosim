@@ -4,6 +4,7 @@ import TabPanel from "@/components/global/tabs/TabPanel";
 import Tabs from "@/components/global/tabs/Tabs";
 import ControlBar from "@/components/simulation/controlbar/ControlBar";
 import SimulationCanvas from "@/components/simulation/SimulationCanvas";
+import OpenPendingSimulation from "@/components/simulation/OpenPendingSimulation";
 import FilesPanel from "@/components/simulation/tabs/files/FilesPanel";
 import ScenarioPanel from "@/components/simulation/tabs/scenario/ScenarioPanel";
 import SimulationPanel from "@/components/simulation/tabs/simulation/SimulationPanel";
@@ -23,6 +24,7 @@ export default function Home() {
   return (
     <main className="bg-grey-dark text-white">
       <ControlBar />
+      <OpenPendingSimulation />
 
       <div className="min-h-screen">
         <div className="section-container py-5">
@@ -96,6 +98,10 @@ export default function Home() {
                     <li>
                       <a href="/log-analysis.html" target="_blank" rel="noopener" className="underline">Log analysis</a>
                       : charts from the log file of a run (Simulation panel).
+                    </li>
+                    <li>
+                      <a href="/headless" target="_blank" rel="noopener" className="underline">Headless launcher</a>
+                      : runs several seeds of a simulation at once, without drawing, until a target or a limit.
                     </li>
                     <li>
                       <a href="/aula" target="_blank" rel="noopener" className="underline">Aula</a>

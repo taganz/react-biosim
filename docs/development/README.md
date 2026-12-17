@@ -87,7 +87,8 @@ The reference pages are lists taken from the code. Update them in the same chang
 | The demo scenarios in `public/demo-scenarios/` | [scenarios.md](../user/scenarios.md) |
 | The save format | [serialization.md](serialization.md) |
 | A column of the log, or how species ids are made | [log-file.md](../reference/log-file.md) |
-| The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md) |
+| The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md), and [headless-launcher.md](../user/headless-launcher.md) if the launcher page shows them |
+| The launcher page `/headless` (`components/headless/`, `simulation/headless/headless.worker.ts`) | [headless-launcher.md](../user/headless-launcher.md) |
 | The Lab tab | [lab.md](../user/lab.md) |
 | The `/aula` page or its scenario (`simulation/aula/`, `public/aula/escenario.sim`) | [classroom-page.md](../user/classroom-page.md), and the teacher sheets [aula-ficha-docente.md](../user/aula-ficha-docente.md) and [aula-teacher-sheet.md](../user/aula-teacher-sheet.md) if the activities change |
 | The pages `/aula/seleccion` and `/aula/laberinto` (`simulation/aula/evolutionScenarios.ts`, `GenerationsWorld.ts`, `components/aula/`) | [classroom-evolution-pages.md](../user/classroom-evolution-pages.md), and the teacher sheets [aula-seleccion-ficha-docente.md](../user/aula-seleccion-ficha-docente.md) and [aula-laberinto-ficha-docente.md](../user/aula-laberinto-ficha-docente.md), and their English versions (`*-teacher-sheet.md`), if the activities change |

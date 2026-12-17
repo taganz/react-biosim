@@ -56,6 +56,16 @@ describe("runHeadless", () => {
     expect(result.worldController.isPaused).toBe(true);
   });
 
+  test("stops when the stop condition is met", async () => {
+    const result = await runHeadless({ base: "startup", generations: 50, overrides: small, seed: 1, stopWhen: { stall: 2, stallGain: 1e9 } });
+    expect(result.status).toBe("stalled");
+    expect(result.rows).toHaveLength(3);
+    expect(result.worldController.isPaused).toBe(true);
+    const reached = await runHeadless({ base: "startup", generations: 50, overrides: small, seed: 1, stopWhen: { target: -1 } });
+    expect(reached.status).toBe("reached");
+    expect(reached.rows).toHaveLength(1);
+  });
+
   test("the log has the species of each generation at its end, with the living creatures", async () => {
     const result = await runHeadless({ base: "startup", generations: 3, overrides: small, log: true, seed: 1 });
     const files = result.worldController.simulationLog.recordedFiles();

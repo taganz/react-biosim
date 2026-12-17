@@ -8,6 +8,7 @@ The **Files** tab is the first tab. It loads scenarios and files, saves the simu
 
 - **Demo scenarios** loads one of the [scenarios](scenarios.md) that come with the app.
 - **Load .sim file** loads a `.sim`, `.txt` or `.json` file saved with **Save to file**. A setup starts a new run from generation 1. Files from older versions of the app, such as those in `_scenarios/`, may not load: if one fails, the message explains why.
+- **Open in simulator**, on the [headless launcher](headless-launcher.md) page, opens the simulator with a result loaded the same way, at the generation where its run stopped; a message under the control bar says so.
 
 Loading a `.sim` file **resumes** the saved run: it continues from the saved generation with the saved creatures. The Scenario draft and the speed controls are updated to match. Loading keeps the simulation as it was: if it was paused, the loaded world waits paused until you press **Play**; if it was running, it goes on running. A message tells you whether the load worked or why it failed.
 
@@ -19,7 +20,7 @@ Loading a `.sim` file **resumes** the saved run: it continues from the saved gen
 - **Show JSON to copy** shows the same content as text, so you can paste it into a message or an issue. It cannot be loaded back by pasting: save it as a `.sim` file first.
 - **Include the stats history** (off by default) adds the fitness history of every generation. It has one short row per generation, about 70 KB for 500 generations, while the genomes usually take far more: in a save with about 5,000 creatures it was 4% of the file. Without it the fitness chart starts empty when you load the file.
 
-During a **pause between generations**, or the four-second wait before a restart after every creature dies, both buttons wait until the next generation has started and then save it.
+During a **pause between generations**, or the one-second wait before a restart after every creature dies, both buttons wait until the next generation has started and then save it.
 
 A saved file is plain JSON. You can open it in a text editor to change values that are not in the UI, such as the metabolism constants (see [parameters](../reference/parameters.md#not-in-the-ui)).
 

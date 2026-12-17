@@ -12,6 +12,11 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.6
+
+- **The headless runner stops at a target or when it stalls.** New options `--metric` (fitness or survival), `--target`, `--window`, `--stall` and `--stall-gain`, also as `stopWhen` in a config file; the statuses `reached` and `stalled`, and a `stop` entry in `summary.json`. See [Stopping at a target](user/headless-runner.md#stopping-at-a-target-or-when-it-stalls).
+- **Headless launcher page, `/headless`.** The runner in the browser: a form with its options, several seeds at once in Web Workers, a chart of the metric, and the files of each seed, with a button that opens `final.sim` in the simulator. See [Headless launcher](user/headless-launcher.md). The engine is unchanged, so are brains and species.
+
 ## 0.8.5
 
 - **`/aula/seleccion` has two more phases: mutations and a climate change.** A *Mutaciones* option (*Ninguna*, *Normales*, *Muchas*) sets the mutation rate, and during a run a *Cambio climático* button moves the safe zone to the other side without starting again; the chart marks the generation of the change. Two more activities and the teacher sheets cover them. See [Classroom pages about evolution](user/classroom-evolution-pages.md). The engine is unchanged, so are brains and species.
