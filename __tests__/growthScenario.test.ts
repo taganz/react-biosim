@@ -72,5 +72,6 @@ describe("population growth scenario", () => {
     const counts = countAula(worldController);
     expect(counts.plants).toBeGreaterThan(GROWTH_START.few.plants * 20);
     expect(counts.carnivores).toBe(0);
-  });
+    // it steps 300 days of a 100 x 100 world: past Jest's 5 s when every suite runs in parallel
+  }, 60000);
 });

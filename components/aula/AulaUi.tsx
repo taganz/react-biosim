@@ -69,6 +69,7 @@ export const BUTTON_SECONDARY =
 const EXPERIMENTS = [
   { path: "/aula", label: { es: "Ecosistema", en: "Ecosystem" } },
   { path: "/aula/poblaciones", label: { es: "¿Cuántos caben?", en: "How many fit?" } },
+  { path: "/aula/oasis", label: { es: "Desierto y oasis", en: "Desert and oases" } },
   { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?" } },
   { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze" } },
 ];

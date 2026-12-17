@@ -6,7 +6,7 @@ It uses the same engine as the main app, without its tabs, its store or its sett
 
 A sheet for teachers with the aims, the activities and what to look for, in Spanish ([aula-ficha-docente.md](aula-ficha-docente.md)) and in English ([aula-teacher-sheet.md](aula-teacher-sheet.md)).
 
-Links at the top lead to the other classroom experiments: population growth and carrying capacity, with this page's world and scenario ([Classroom page about population growth](classroom-growth-page.md)), and evolution ([Classroom pages about evolution](classroom-evolution-pages.md)).
+Links at the top lead to the other classroom experiments: population growth and carrying capacity, with this page's world and scenario ([Classroom page about population growth](classroom-growth-page.md)), the same food chain in a desert with oases ([Classroom page about deserts and oases](classroom-oasis-page.md)), and evolution ([Classroom pages about evolution](classroom-evolution-pages.md)).
 
 > **The scenario is not tuned yet.** With its current values the herbivores eat most of the plants and the chain does not last long. It is a `.sim` file that can be tuned in the main app: see [The scenario](#the-scenario).
 

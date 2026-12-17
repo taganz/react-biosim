@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.8.7
+
+- **New classroom page, `/aula/oasis` (*Desierto y oasis*), in English at `/en/aula/oasis`.** The food chain of `/aula` in a desert where it only rains on the oases: one large oasis, the same area broken into four small ones, or one small one, and a drought button that shrinks the oases during the run. The world shows the water of the cells, so the oases are blue and the desert grey; with four oases a line says how many still have each kind. See [Classroom page about deserts and oases](user/classroom-oasis-page.md). The page gives plants an upkeep (a cost on Photosynthesis) and a shorter seed distance in its own runs only; the engine, the scenario file of `/aula`, brains and species are unchanged.
+
 ## 0.8.6
 
 - **The headless runner stops at a target or when it stalls.** New options `--metric` (fitness or survival), `--target`, `--window`, `--stall` and `--stall-gain`, also as `stopWhen` in a config file; the statuses `reached` and `stalled`, and a `stop` entry in `summary.json`. See [Stopping at a target](user/headless-runner.md#stopping-at-a-target-or-when-it-stalls).

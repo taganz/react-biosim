@@ -12,8 +12,9 @@ store of the main app. It starts the classroom scenario (a base, see aulaScenari
 options of the page, runs it at one of three speeds, and keeps the history of plants, herbivores
 and carnivores for the chart.
 
-Other continuous classroom pages (/aula/poblaciones) use it with their own scenario: how their
-options turn the base into a run (AulaScenario).
+Other continuous classroom pages (/aula/poblaciones, /aula/oasis) use it with their own scenario:
+how their options turn the base into a run (AulaScenario). A page may also change the world in the
+middle of a run (changeWorld(), the drought of /aula/oasis).
 
 Plain TypeScript: the page only calls these methods and listens to onChange.
 */
@@ -28,6 +29,10 @@ export type AulaScenario<O> = {
   pauseWhenOnlyPlants: boolean;
   /** the run ends, paused for good, after this many steps; without it, it goes on */
   maxSteps?: (options: O) => number;
+  /** paint the water of the empty cells under the creatures (/aula/oasis: the oases and the desert) */
+  showWater?: boolean;
+  /** the colour of a full cell when showing the water */
+  waterColor?: [number, number, number];
 };
 
 /** the food chain of /aula */
@@ -71,6 +76,8 @@ export type AulaState = {
   onlyPlants: boolean;
   /** the world of preview(), paused before its first step: resume() runs it */
   preview: boolean;
+  /** the step of the last changeWorld() of the run, if any */
+  changedAt: number | undefined;
   /** the colour each kind is drawn with, kept from the last time one was alive */
   colors: Partial<Record<keyof AulaCounts, string>>;
 };
@@ -91,6 +98,9 @@ export default class AulaWorld<O = AulaOptions> {
   private maxSteps: number | undefined;
   private onlyPlants = false;
   private previewing = false;
+  private changedAt: number | undefined;
+  /** during changeWorld(): the engine announces the changed world, which is not a new run */
+  private changing = false;
   private hadAtStart: AulaCounts = { plants: 0, herbivores: 0, carnivores: 0 };
   private colors: Partial<Record<keyof AulaCounts, string>> = {};
   private frame = 0;
@@ -106,6 +116,8 @@ export default class AulaWorld<O = AulaOptions> {
     this.canvas = new WorldCanvas(this.controller, canvasElement);
     // generations mean nothing in a continuous run; the page shows the days
     this.canvas.showGeneration = false;
+    this.canvas.showWater = scenario.showWater ?? false;
+    if (scenario.waterColor) this.canvas.waterColor = scenario.waterColor;
     const events = this.controller.events;
     events.addEventListener(WorldEvents.initializeWorld, this.onInitialize);
     events.addEventListener(WorldEvents.endStep, this.onEndStep);
@@ -149,6 +161,24 @@ export default class AulaWorld<O = AulaOptions> {
     if (this.allDead || this.finished) return;
     this.previewing = false;
     this.controller.resume();
+  }
+
+  /**
+   * Changes the world of the run on screen, keeping its creatures and its days (the drought of
+   * /aula/oasis). Only during a run that has started and not ended.
+   */
+  changeWorld(change: (controller: WorldController) => void): void {
+    if (!this.started || this.previewing || this.allDead || this.finished) return;
+    this.changing = true;
+    try {
+      change(this.controller);
+    } finally {
+      this.changing = false;
+    }
+    this.changedAt = this.step;
+    this.applySpeed();
+    this.canvas.redraw();
+    this.notify();
   }
 
   setSpeed(speed: AulaSpeed): void {
@@ -201,6 +231,7 @@ export default class AulaWorld<O = AulaOptions> {
   }
 
   private onInitialize = () => {
+    if (this.changing) return;
     // the first one is our start; any later one is the engine starting again because every
     // creature died: stop there and keep the history, which is what the class wants to see
     if (this.started) {
@@ -220,6 +251,7 @@ export default class AulaWorld<O = AulaOptions> {
     this.allDead = false;
     this.finished = false;
     this.onlyPlants = false;
+    this.changedAt = undefined;
     this.step = 0;
     this.history = [];
     this.extinct = [];
@@ -278,6 +310,7 @@ export default class AulaWorld<O = AulaOptions> {
       maxSteps: this.maxSteps,
       onlyPlants: this.onlyPlants,
       preview: this.previewing,
+      changedAt: this.changedAt,
       colors: this.colors,
     };
   }

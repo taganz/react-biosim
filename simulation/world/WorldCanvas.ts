@@ -11,6 +11,8 @@ export default class WorldCanvas {
   ctx: CanvasRenderingContext2D;
   size: number;  // world size (not canvas size!), used for conversion
   showWater: boolean = false;  // paint the water of the empty cells under the creatures
+  // the colour of a full cell when showing the water; an empty one is the grey background
+  waterColor: [number, number, number] = [30, 90, 220];
   showRadiation: boolean = false;  // paint the radiation of the cells under the creatures
   showGeneration: boolean = true;  // write the generation number in the top-left corner
     
@@ -227,7 +229,7 @@ private drawWater(): void {
   const image = new ImageData(size, size);
   const data = image.data;
   const [r0, g0, b0] = [200, 200, 200];  // background grey
-  const [r1, g1, b1] = [30, 90, 220];    // full cell
+  const [r1, g1, b1] = this.waterColor;  // full cell
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

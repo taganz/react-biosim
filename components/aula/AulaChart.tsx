@@ -12,7 +12,9 @@ Optionally (/aula/poblaciones):
 - the previous run, in grey under each line, on the same scale, to compare two options;
 - a fixed time axis (maxTime) and taller charts (rowHeight);
 - a mark per kind, a dashed horizontal line with its value, that the student places by clicking the
-  chart (onMark): the carrying capacity K they read from the curve.
+  chart (onMark): the carrying capacity K they read from the curve;
+- events (/aula/oasis): a dashed vertical line across every chart on the day something happened,
+  with its name over the first chart (the drought).
 */
 
 export type AulaSeries = { key: keyof AulaCounts; label: string; color: string };
@@ -38,7 +40,7 @@ const roundMark = (value: number, max: number) => {
 };
 
 export default function AulaChart({
-  history, series, label, timeLabel, previous, marks, onMark, markLabel, rowHeight = 90, maxTime,
+  history, series, label, timeLabel, previous, marks, onMark, markLabel, rowHeight = 90, maxTime, events,
 }: {
   history: readonly AulaPoint[]; series: AulaSeries[];
   /** what the charts show, for screen readers */
@@ -57,6 +59,8 @@ export default function AulaChart({
   rowHeight?: number;
   /** a fixed end of the time axis; without it, the axis grows with the run */
   maxTime?: number;
+  /** days marked with a vertical line, and their names */
+  events?: { step: number; label: string }[];
 }) {
   const ROW = rowHeight;
   const height = series.length * (ROW + GAP) + BOTTOM;
@@ -130,6 +134,23 @@ export default function AulaChart({
           </g>
         );
       })}
+      {events?.map(({ step, label: name }) => (
+        <g key={`${step}-${name}`}>
+          <line x1={x(step)} x2={x(step)} y1={0} y2={height - BOTTOM} stroke="#8a5a00" strokeWidth="1.5" strokeDasharray="4 3" />
+          <text
+            x={x(step) + 4}
+            y={rows.length ? rows[0].top + 30 : 12}
+            fontSize="12"
+            fontWeight="bold"
+            fill="#8a5a00"
+            stroke="#f6f6f6"
+            strokeWidth="3"
+            paintOrder="stroke"
+          >
+            {name}
+          </text>
+        </g>
+      ))}
       <text x={LEFT} y={height - 14} fontSize="11" fill="#555">0</text>
       <text x={LEFT + plotWidth} y={height - 14} textAnchor="end" fontSize="11" fill="#555">{maxStep}</text>
       <text x={LEFT + plotWidth / 2} y={height - 4} textAnchor="middle" fontSize="12" fill="#333">{timeLabel}</text>
