@@ -1,5 +1,6 @@
 import WorldGenerations from "../WorldGenerations";
 import Genome from "../../creature/brain/Genome";
+import { GeneLocks, readLocks } from "../../creature/brain/geneLocks";
 import { GridPosition } from "../../world/grid/Grid";
 import { countsByWeight, interleave } from "./shares";
 import { countsByArea, planPlacement, positionInArea, spawnAreas, speciesZone } from "./spawnZones";
@@ -15,17 +16,22 @@ A species can also have a zone (a spawn zone number of the map): its creatures o
 its fixed copies are born in that zone. Without one, or with a number the map does not have, in any.
 mutates (true when missing) false: its creatures of generation 1 and their descendants never mutate,
 so its children are exact copies of it (Creature.mutates).
+locks ({ sensors, actions }, names; none when missing): its creatures of generation 1, its fixed copies
+and their descendants never lose by mutation the last gene of those sensors and actions (geneLocks.ts).
 The copies are marked (Creature.fixedCopy): they are left out of the survival rate and are never
 parents, since their species comes back every generation anyway.
 */
 
-export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown; zone?: unknown; mutates?: unknown };
+export type ScenarioSpeciesMarks = { share?: unknown; generation1?: unknown; fixed?: unknown; zone?: unknown; mutates?: unknown; locks?: unknown };
 
 /** whether the Lab Species strategy starts generation 1 with the species */
 export const isGeneration1 = (species: { generation1?: unknown }) => species.generation1 !== false;
 
 /** whether the creatures of the species and their descendants mutate: unless it is marked not to */
 export const speciesMutates = (species: { mutates?: unknown }) => species.mutates !== false;
+
+/** the sensors and actions locked in the species, null for none */
+export const speciesLocks = (species: { locks?: unknown }): GeneLocks | null => readLocks(species.locks);
 
 /** whether the species is fixed in every generation */
 export const isFixed = (species: { fixed?: unknown }) => typeof species.fixed === "number";
@@ -50,7 +56,7 @@ export function fixedCreaturesBySpecies(species: readonly { fixed?: unknown }[],
 }
 
 /** the species of the scenario */
-export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; mutates?: boolean }[] {
+export function scenarioSpecies(generations: WorldGenerations): { name: string; genome: number[]; share?: number; generation1?: boolean; fixed?: number; zone?: number; mutates?: boolean; locks?: GeneLocks }[] {
   return generations.worldController.simData.constants.POPULATION_DEFAULT_SPECIES ?? [];
 }
 
@@ -87,6 +93,7 @@ export function addFixedCreatures(generations: WorldGenerations): void {
     }
     const creature = generations.newCreature(position, true, new Genome(species[index].genome.slice()));
     creature.fixedCopy = true;
+    creature.locks = speciesLocks(species[index]);
     if (areas.length > 0) creature.spawnZone = plan.zone[i];
   });
 }

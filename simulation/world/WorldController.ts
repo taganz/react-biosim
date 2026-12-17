@@ -1,3 +1,4 @@
+import type { GeneLocks } from "../creature/brain/geneLocks";
 import { WorldEvents } from "../events/WorldEvents";
 import { sameGenes } from "../creature/speciesId";
 import { GenerationRegistry } from "./stats/GenerationRegistry";
@@ -688,9 +689,9 @@ export default class WorldController {
    * when the world is half way. Works paused and running: the loop only gives way between steps.
    * label names it in the EVENT row of the log. Redraws the world, also while paused.
    */
-  placeCreature(x: number, y: number, genes: readonly Gene[], label: string): PlaceResult {
+  placeCreature(x: number, y: number, genes: readonly Gene[], label: string, locks: GeneLocks | null = null): PlaceResult {
     if (this.isWaiting) return { error: "waiting" };
-    const result = this.generations.placeCreature([x, y], genes);
+    const result = this.generations.placeCreature([x, y], genes, locks);
     if (result.error) return result;
     const { creature, replaced } = result;
     this.simulationLog.onUserEvent(

@@ -26,8 +26,9 @@ import { sameGenes } from "@/simulation/creature/speciesId";
 import { draftWithMissingEnabled } from "@/simulation/creature/importSpecies";
 import {
   LabSpecies, basicPlant, fromLabSpecies, labDecoding, labLists, lacksSomething, missingForLab, saveSpeciesFile, speciesFileName,
-  withMaxNeurons,
+  toggleLock, withGenes, withMaxNeurons,
 } from "@/simulation/lab/labSpecies";
+import { sameLocks } from "@/simulation/creature/brain/geneLocks";
 import { GENUS_LABELS } from "../population/genusLabels";
 import { speciesColor } from "../scenario/speciesColor";
 import { Generation1Entry, entryOf } from "@/simulation/lab/labGeneration1";
@@ -150,14 +151,21 @@ export default function LabPanel() {
     const joinsLast = tag !== undefined && lastTag.current[entry.id] === tag;
     lastTag.current[entry.id] = tag;
     if (!joinsLast) setUndo((prev) => ({ ...prev, [entry.id]: [...(prev[entry.id] ?? []), entry.genes] }));
-    update(entry.id, (current) => ({ ...current, genes }));
+    // a lock goes with the last gene of its sensor or action
+    update(entry.id, (current) => withGenes(current, genes));
+  };
+
+  // Revert also takes back the locks the species had when it came into the lab
+  const revert = (entry: LabSpecies) => {
+    changeGenes(entry, entry.originalGenes);
+    update(entry.id, (current) => withGenes(current, current.genes, entry.originalLocks));
   };
 
   const undoChange = (entry: LabSpecies) => {
     const steps = undo[entry.id] ?? [];
     if (steps.length === 0) return;
     lastTag.current[entry.id] = undefined;
-    update(entry.id, (current) => ({ ...current, genes: steps[steps.length - 1] }));
+    update(entry.id, (current) => withGenes(current, steps[steps.length - 1]));
     setUndo((prev) => ({ ...prev, [entry.id]: steps.slice(0, -1) }));
   };
 
@@ -169,7 +177,11 @@ export default function LabPanel() {
   };
 
   const duplicate = (entry: LabSpecies) => {
-    const copyOf: LabSpecies = { ...entry, id: newLabId(), name: `${entry.name} (copy)`, originalGenes: entry.genes.slice() };
+    const { originalLocks: _originalLocks, ...rest } = entry;
+    const copyOf: LabSpecies = {
+      ...rest, id: newLabId(), name: `${entry.name} (copy)`, originalGenes: entry.genes.slice(),
+      ...(entry.locks ? { originalLocks: entry.locks } : {}),
+    };
     setSpecies((prev) => {
       const index = prev.findIndex((item) => item.id === entry.id);
       return [...prev.slice(0, index + 1), copyOf, ...prev.slice(index + 1)];
@@ -296,7 +308,7 @@ export default function LabPanel() {
   const enableInScenario = (missing: MissingDecoding) => setSimulationData((prev) => draftWithMissingEnabled(prev, missing));
 
   const placeModeOf = (entry: LabSpecies) => ({
-    label: entry.name, genes: entry.genes.slice(), decoding: labDecoding(entry.maxNeurons), labId: entry.id,
+    label: entry.name, genes: entry.genes.slice(), decoding: labDecoding(entry.maxNeurons), labId: entry.id, locks: entry.locks ?? null,
   });
 
   // place mode follows the edits of its species, so a click places the genes shown
@@ -304,7 +316,8 @@ export default function LabPanel() {
     if (!placeMode?.labId) return;
     const entry = species.find((item) => item.id === placeMode.labId);
     if (!entry) return setPlaceMode(null);
-    if (entry.name !== placeMode.label || entry.maxNeurons !== placeMode.decoding.maxNeurons || !sameGenes(entry.genes, placeMode.genes)) {
+    if (entry.name !== placeMode.label || entry.maxNeurons !== placeMode.decoding.maxNeurons || !sameGenes(entry.genes, placeMode.genes)
+      || !sameLocks(entry.locks, placeMode.locks)) {
       setPlaceMode(placeModeOf(entry));
     }
   }, [species, placeMode, setPlaceMode]);
@@ -660,11 +673,13 @@ export default function LabPanel() {
             revertTitle="Back to the genes it had when it came into the lab"
             pasteSource="the scenario (Scenario tab)"
             translatePasted={(genes) => translateGenome(genes, draftDecoding, labDecoding(selected.maxNeurons)).genes}
-            edited={!sameGenes(selected.genes, selected.originalGenes)}
+            edited={!sameGenes(selected.genes, selected.originalGenes) || !sameLocks(selected.locks, selected.originalLocks)}
             canUndo={(undo[selected.id] ?? []).length > 0}
             onChange={(genes, tag) => changeGenes(selected, genes, tag)}
             onUndo={() => undoChange(selected)}
-            onRevert={() => changeGenes(selected, selected.originalGenes)}
+            onRevert={() => revert(selected)}
+            locks={selected.locks}
+            onToggleLock={(kind, name) => update(selected.id, (current) => toggleLock(current, kind, name))}
             copied={copied}
             onCopyHex={() => copy(new Genome(forDraft(selected)).toHexadecimalString(), `hex:${selected.id}`)}
             onCopyJson={() => copy(JSON.stringify({ name: selected.name, genome: forDraft(selected) }), `json:${selected.id}`)}

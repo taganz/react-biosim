@@ -11,6 +11,7 @@ import SelectionMethod from "@/simulation/generations/selection/SelectionMethod"
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { setSeed } from "@/simulation/helpers/random";
 import serializeSpecies, { deserializeSpecies } from "@/simulation/serialization/formatters/speciesSerialization";
+import deserializeSimulationData, { serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
 
 /* The fixed species of the scenario: every generation of every strategy has its share of copies of them */
 
@@ -176,6 +177,26 @@ describe("fixed species", () => {
     const loaded = deserializeSpecies(worldController, saved).flatMap((species) => species.creatures);
     expect(loaded.filter((creature) => creature.fixedCopy).length).toBe(15);
     expect(loaded.length).toBe(50);
+  });
+
+  test("a loaded file keeps the fixed copies marked, so they are not parents", () => {
+    const worldController = newWorld("AsexualZonePopulation", true);
+    worldController.generations.populate();
+    // what Load does: a JSON round trip, the deserializer, then resumeRun() without its loop
+    const target = newWorld("AsexualZonePopulation", true);
+    jest.spyOn(target as unknown as { startLoop: () => void }, "startLoop").mockImplementation(() => {});
+    target.resumeRun(deserializeSimulationData(target, JSON.parse(JSON.stringify(serializeSimulationData(worldController)))));
+    const generations = target.generations;
+    expect(generations.currentCreatures.length).toBe(50);
+    expect(generations.currentCreatures.filter((creature) => creature.fixedCopy).length).toBe(15);
+    expect(generations.selectableCreatures.length).toBe(35);
+
+    // even if every creature survives, the next generation has only the 15 new fixed copies of them
+    nextGeneration(target, generations.currentCreatures.slice());
+    const copies = generations.currentCreatures.filter((creature) => creature.fixedCopy);
+    expect(copies.length).toBe(15);
+    expect(generations.currentCreatures.filter((creature) => !creature.fixedCopy
+      && (startsWith(creature.brain.genome.genes, FIXED_A) || startsWith(creature.brain.genome.genes, FIXED_B))).length).toBe(0);
   });
 
   test("selection methods never keep fixed copies, and the survival rate of the area leaves them out", () => {

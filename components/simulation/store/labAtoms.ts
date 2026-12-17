@@ -1,3 +1,4 @@
+import { GeneLocks, sameLocks } from "@/simulation/creature/brain/geneLocks";
 import { atom } from "jotai";
 import { Gene } from "@/simulation/creature/brain/Genome";
 import { decodingFromData, GeneDecoding } from "@/simulation/creature/brain/geneTranslation";
@@ -48,8 +49,8 @@ export const addLabSpeciesAtom = atom(null, (_get, set, { species, source }: { s
  * cleared with Esc or Stop. The genes are read with decoding and rewritten for the running
  * simulation at each click.
  */
-/** labId: the lab species it places, whose edits it follows */
-export type PlaceMode = { label: string; genes: Gene[]; decoding: GeneDecoding; labId?: string };
+/** labId: the lab species it places, whose edits it follows; locks: the sensors and actions its lineage keeps */
+export type PlaceMode = { label: string; genes: Gene[]; decoding: GeneDecoding; labId?: string; locks?: GeneLocks | null };
 export const placeModeAtom = atom<PlaceMode | null>(null);
 /** what the last click of place mode did, shown under the world */
 export const placeMessageAtom = atom<{ text: string; error: boolean } | null>(null);
@@ -76,7 +77,7 @@ export const syncGeneration1Atom = atom(null, (get, set) => {
     const species = result.entries.slice();
     // a draft that matched the running simulation still matches it when only names and links changed
     const controller = get(worldControllerAtom);
-    const onlyLinks = species.every((entry, index) => entry.genome === entries[index].genome);
+    const onlyLinks = species.every((entry, index) => entry.genome === entries[index].genome && sameLocks(entry.locks, entries[index].locks));
     if (controller && controller.simData === draft && onlyLinks) set(simulationDataAtom, controller.setDefaultSpeciesLinks(species));
     else set(simulationDataAtom, { ...draft, constants: { ...draft.constants, POPULATION_DEFAULT_SPECIES: species } });
   }

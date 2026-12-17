@@ -56,3 +56,6 @@ next-env.d.ts
 
 # GIF recordings of simulations
 /public/2026_11/*.gif
+
+# old saved runs and screenshots, kept locally
+/public/old/

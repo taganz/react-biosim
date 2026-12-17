@@ -57,14 +57,14 @@ A box at the top of the tab says how many species have each mark and, with fixed
 - Unticking both marks takes the species out of the scenario.
 - If the species uses sensors, actions or neurons the scenario does not enable, ticking its first mark shows a box that lists them, and **Enable and mark** enables them in the Scenario tab, raises **Max neurons** if needed and marks it. The marked species and the plant genes already there are rewritten so they keep their brains.
 - The Scenario tab keeps a copy of the marked species (`POPULATION_DEFAULT_SPECIES`), which is what is saved in `.sim` files and read by the headless runner. Edits in the lab go to it: the name, the genes and Max neurons. If an edit, or a change of the enabled sensors and actions in the Scenario tab, leaves the scenario without something a marked species uses, its copy loses those genes and a box offers **Enable in the scenario**.
-- Like every change in the Scenario tab, marking, unmarking, a share, Mutates, a percentage, a spawn zone or an edit of a marked species applies with **Restart**.
+- Like every change in the Scenario tab, marking, unmarking, a share, Mutates, a percentage, a spawn zone or an edit of a marked species (its genes or its [locks](#locking-sensors-and-actions)) applies with **Restart**.
 - Loading a file links its species to the lab species with the same genes, and adds the others to the lab, marked. A file saved in this page keeps its links as long as the lab species still have the genes of the file. Species of files saved before the two marks existed are marked for generation 1.
 
 ## Placing creatures on the world
 
 The pin button of a species in the Lab, or of the selected species in Population, starts **place mode**: each click on a cell of the world then puts one creature of that species there, instead of selecting. A bar under the world says what is being placed and what the last click did; **Stop** or **Esc** ends place mode. Turning on the radiation tool (Simulation → Radiation) also ends it.
 
-- The creature is born at once, like a creature of generation 1: without mutation and with the birth mass of its genus (and its BirthMass gene), taken from the water in the cloud. It starts a new lineage: its species is a root species, whose id comes from its genes alone (see [species](../reference/log-file.md#species)). So a creature placed from a root species of the world joins that species, and one placed from a species that came from another starts a new one.
+- The creature is born at once, like a creature of generation 1: without mutation, with the [locks](#locking-sensors-and-actions) of its lab species (placed from Population, it has none) and with the birth mass of its genus (and its BirthMass gene), taken from the water in the cloud. It starts a new lineage: its species is a root species, whose id comes from its genes alone (see [species](../reference/log-file.md#species)). So a creature placed from a root species of the world joins that species, and one placed from a species that came from another starts a new one.
 - On an obstacle it is refused. A cell holds a plant and an animal: if the place of the new creature's kind is taken, that creature dies (death cause `replaced`), returns its mass to the cell or the cloud like any death, and the new one takes its place. The creature of the other kind stays, so an animal placed on a plant stands on it.
 - It works paused and running. It is refused during the pause between generations and the wait after an extinction, when the world is half way; the bar says so.
 - The placed creature is selected, so the Population tab shows it.
@@ -86,9 +86,9 @@ Under the diagram, **What drives each action** is the same table as in the Popul
 
 ### Changing the genes
 
-Every change applies at once and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change); the undo steps last until the page is reloaded. **Revert** goes back to the genes the species had when it came into the lab.
+Every change applies at once and redraws the brain. **Undo** goes back one change (moving a weight slider counts as one change); the undo steps last until the page is reloaded. **Revert** goes back to the genes and the [locks](#locking-sensors-and-actions) the species had when it came into the lab.
 
-- **Parts** lists every sensor, neuron and action that some gene uses, also the pruned ones. The × of a part deletes every gene that connects it.
+- **Parts** lists every sensor, neuron and action that some gene uses, also the pruned ones. The × of a part deletes every gene that connects it. The lock of a sensor or an action [locks it](#locking-sensors-and-actions).
 - **Genes** is one row per gene: where it comes from (a sensor or a neuron), where it goes (a neuron or an action), its weight, its role, and the gene in hexadecimal. Change the source and target in the lists, and the weight with the slider or the number field (from −4 to almost +4, kept in steps of 1/8192, as genes store it). The trash button deletes the gene. The role is *used*, *pruned* (the brain leaves it out), *stamina* or *birth mass*. A Stamina gene only has a weight: it gives the share of steps in which the brain runs, and only the first one counts. A genome without a Stamina gene gets a new one when its creatures are born. A BirthMass gene is the same, but its weight gives the birth mass (weight 0: the birth mass of the genus; see [BirthMass](../reference/sensors-and-actions.md#birthmass)).
 - **Add Stamina gene**, **Add BirthMass gene**, **Add DetectRadius gene** and **Add OscillatorPeriod gene**, under the table, appear when the genome has no gene of that action. Stamina, BirthMass and OscillatorPeriod add it with weight 0 (stamina 0.5, the birth mass of the genus, or the usual period of about 63 steps); DetectRadius adds it with the radius `DETECT_RADIUS`, the one the genome has without the gene. Change its weight in the table. These genes cannot be added from **Add a connection**, because they are not connections.
 - **Add a connection** adds one gene. Adding a sensor or an action is adding a connection from that sensor or to that action. Every sensor and action is listed, whatever the scenario enables.
@@ -96,6 +96,17 @@ Every change applies at once and redraws the brain. **Undo** goes back one chang
 - **Replace the genes** replaces the whole genome with a pasted one: genes in hexadecimal, a JSON list of numbers, or a JSON entry with `genome` (what the copy buttons give). It is read with the sensors and actions of the scenario (Scenario tab), the ones a genome copied from the app uses.
 
 A genome always keeps at least one gene: a change that would delete all of them is refused with a message.
+
+### Locking sensors and actions
+
+Each sensor and action under **Parts** has a lock (not the neurons, nor the Stamina, BirthMass, DetectRadius and OscillatorPeriod genes, which are already kept). A click locks it: the chip gets a thick border and a closed padlock. A locked sensor or action is never taken from the genome by a **mutation**: the species and all its descendants keep at least one gene that reads that sensor or drives that action.
+
+- A point mutation that would change the last such gene into something else is dropped: the child keeps the gene of its parent. A deletion never picks it. Its weight can still drift, the other genes mutate as before, and insertions can add more genes of it.
+- The lock protects the genome, not the brain built from it. A locked sensor whose genes only lead to a neuron with no way to an action is still pruned when the brain is built (its gene shows as *pruned*).
+- It only stops mutations, not you: deleting in the editor the last gene of a locked part removes its lock too. **Undo** and **Revert** do the same with the genes they bring back.
+- The locks belong to the lab species. They go to its copy in the Scenario tab when it is marked (`locks` in `POPULATION_DEFAULT_SPECIES`), so its creatures of generation 1 and its fixed copies get them, and so do the creatures [placed](#placing-creatures-on-the-world) from the Lab. Every descendant inherits them, and they are saved with each creature in `.sim` files. Like other edits of a marked species, a change of its locks applies with **Restart**; creatures already in the world keep the locks they were born with.
+- A locked name the scenario does not enable is ignored by the run.
+- They are saved with the lab (in `.sim` files with **Include the lab species**, and in species files), and a duplicate keeps them.
 
 **Copy genome** copies the genes in hexadecimal and **Copy JSON** as an entry of the species of generation 1 (`POPULATION_DEFAULT_SPECIES`) (`{"name":"…","genome":[…]}`), both as the scenario reads them now, so they can be pasted in a config file of the [headless runner](headless-runner.md) or in another app; genes of a sensor or action the scenario does not enable are left out.
 

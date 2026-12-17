@@ -1,3 +1,5 @@
+import { GeneLocks, readLocks } from "@/simulation/creature/brain/geneLocks";
+import { decodeGene, isTraitAction } from "@/simulation/creature/brain/buildNetwork";
 import { Gene } from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { encodeGene } from "@/simulation/creature/brain/genomeEditing";
@@ -26,7 +28,55 @@ export type LabSpecies = {
   maxNeurons: number;
   /** where it came from, to show it */
   source: string;
+  /** the sensors and actions mutations never take from its genome (see geneLocks.ts); only names it uses */
+  locks?: GeneLocks;
+  /** the locks it had when it came into the lab, for Revert */
+  originalLocks?: GeneLocks;
 };
+
+/** the sensors and actions the genes of a lab species use, by name (trait genes are not connections) */
+export function usedParts(genes: readonly Gene[], maxNeurons: number): { sensors: SensorName[]; actions: ActionName[] } {
+  const { sensors, actions } = allGeneLists();
+  const counts = { sensorCount: sensors.length, actionCount: actions.length, maxNeurons: Math.max(1, maxNeurons) };
+  const usedSensors = new Set<number>(), usedActions = new Set<number>();
+  for (const gene of genes) {
+    const connection = decodeGene(gene, counts);
+    if (connection.sinkType === NeuronType.ACTION && isTraitAction(actions[connection.sinkId])) continue;
+    if (connection.sourceType === NeuronType.SENSOR) usedSensors.add(connection.sourceId);
+    if (connection.sinkType === NeuronType.ACTION) usedActions.add(connection.sinkId);
+  }
+  return {
+    sensors: sensors.filter((_, id) => usedSensors.has(id)),
+    actions: actions.filter((_, id) => usedActions.has(id)),
+  };
+}
+
+/** the locks of a lab species without the names its genes no longer use; undefined when none is left */
+export function keptLocks(locks: GeneLocks | null | undefined, genes: readonly Gene[], maxNeurons: number): GeneLocks | undefined {
+  const read = readLocks(locks);
+  if (!read) return undefined;
+  const used = usedParts(genes, maxNeurons);
+  const kept = {
+    sensors: read.sensors.filter((name) => (used.sensors as string[]).includes(name)),
+    actions: read.actions.filter((name) => (used.actions as string[]).includes(name)),
+  };
+  return kept.sensors.length > 0 || kept.actions.length > 0 ? kept : undefined;
+}
+
+/** the species with these genes, keeping only the locks they still use */
+export function withGenes(species: LabSpecies, genes: Gene[], locks: GeneLocks | null | undefined = species.locks): LabSpecies {
+  const { locks: _locks, ...rest } = species;
+  const kept = keptLocks(locks, genes, species.maxNeurons);
+  return kept ? { ...rest, genes, locks: kept } : { ...rest, genes };
+}
+
+/** the species with a sensor or action locked or unlocked; only a part its genes use can be locked */
+export function toggleLock(species: LabSpecies, kind: "sensor" | "action", name: string): LabSpecies {
+  const locks = readLocks(species.locks) ?? { sensors: [], actions: [] };
+  const key = kind === "sensor" ? "sensors" : "actions";
+  const list = locks[key].includes(name) ? locks[key].filter((item) => item !== name) : [...locks[key], name];
+  return withGenes(species, species.genes, { ...locks, [key]: list });
+}
 
 /** every sensor and every action of the tables, in table order */
 export function allGeneLists(): { sensors: SensorName[]; actions: ActionName[] } {
@@ -49,10 +99,13 @@ export function labLists(maxNeurons: number) {
 }
 
 /** a lab species from genes read with another decoding: its brain stays the same */
-export function toLabSpecies(genes: readonly Gene[], from: GeneDecoding, fields: { id: string; name: string; source: string }): LabSpecies {
+export function toLabSpecies(
+  genes: readonly Gene[], from: GeneDecoding, fields: { id: string; name: string; source: string }, locks?: GeneLocks | null
+): LabSpecies {
   const maxNeurons = Math.max(1, from.maxNeurons);
   const labGenes = translateGenome(genes, from, labDecoding(maxNeurons)).genes;
-  return { ...fields, genes: labGenes, originalGenes: labGenes.slice(), maxNeurons };
+  const kept = keptLocks(locks, labGenes, maxNeurons);
+  return { ...fields, genes: labGenes, originalGenes: labGenes.slice(), maxNeurons, ...(kept ? { locks: kept, originalLocks: kept } : {}) };
 }
 
 /** the genes of a lab species for another decoding, with what is lost on the way */
@@ -171,13 +224,19 @@ export function loadLab(saved: unknown): LabSpecies[] {
     let id = typeof entry.id === "string" && entry.id !== "" ? entry.id : `saved-${index}`;
     while (ids.has(id)) id += "+";
     ids.add(id);
+    const genes = translateGenome(entry.genes, from, to).genes;
+    const originalGenes = translateGenome(original, from, to).genes;
+    const locks = keptLocks(entry.locks, genes, maxNeurons);
+    const originalLocks = keptLocks(entry.originalLocks, originalGenes, maxNeurons);
     result.push({
       id,
       name: typeof entry.name === "string" ? entry.name : `Species ${index + 1}`,
-      genes: translateGenome(entry.genes, from, to).genes,
-      originalGenes: translateGenome(original, from, to).genes,
+      genes,
+      originalGenes,
       maxNeurons,
       source: typeof entry.source === "string" ? entry.source : "",
+      ...(locks ? { locks } : {}),
+      ...(originalLocks ? { originalLocks } : {}),
     });
   });
   return result;

@@ -112,6 +112,7 @@ Version 1 files are changed like this:
 - Files without `simulationType` or `maxAge` load as generational runs with a maximum age of 1000. A file with the removed `ContinuousSelection` loads as a continuous run, with *Inside Reproduction Area* in its place.
 - Files with a removed population strategy, `PlantHerbivorePopulation`, `RandomFixedGenePopulation` or `ContinuousPopulation`, are refused with a message that says why (version 0.3.0). `POPULATION_DEFAULT_GENUS`, which only Random Fixed Genera read, is dropped from files of any version.
 - A creature that does not mutate is saved with `mutates: false`; others have no `mutates`.
+- A creature with [locked sensors and actions](../user/lab.md#locking-sensors-and-actions) is saved with `locks: { "sensors": [...], "actions": [...] }` (names); others have no `locks` (version 0.9.0). Lab species keep theirs in `locks` and `originalLocks`.
 - The `genes` of a species are its reference genome (`Creature.speciesGenes`). A creature whose own genes differ from them, after weight drift below the **Species weight threshold**, also has its own `genes`; others have none and take the genes of their species (version 0.4.0).
 - The removed `ATTACK_MULTIPLE_MASS_AT_BIRTH` and `MASS_COST_PER_EXECUTE_ACTION` are dropped. A missing `ACTION_ATTACK_OFFSET` takes `ACTION_REPRODUCTION_OFFSET`.
 - The constants of the old event logger (`LOG_ENABLED`, `LOG_LEVEL`, `LOG_CREATURE_ID`, `LOG_STEP_TOTALS`, `LOG_EVENTLOGGER_MAX_EVENTS`, `LOG_ALLOWED_EVENTS`) are dropped from files of any version (see `migrateLogConstants`).

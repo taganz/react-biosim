@@ -19,7 +19,7 @@ export const CONSTANTS_DEFAULT = {
   GOAL_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
 
   // -- population strategy
-  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, generation1?: boolean, fixed?: number, zone?: number, mutates?: boolean, labId?: string }[],   // species of the scenario: with generation1 (default true) DefaultSpeciesPopulation starts generation 1 with it, share (default 1) weighing how many creatures each gets; with fixed (0-100) every generation of any strategy has that % as copies of it; zone (a spawn zone number of the map, any when missing) is where its creatures of generation 1 and fixed copies are born; with mutates false its creatures of generation 1 and their descendants never mutate; labId links it to its species of the Lab tab
+  POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, generation1?: boolean, fixed?: number, zone?: number, mutates?: boolean, locks?: { sensors: string[], actions: string[] }, labId?: string }[],   // species of the scenario: with generation1 (default true) DefaultSpeciesPopulation starts generation 1 with it, share (default 1) weighing how many creatures each gets; with fixed (0-100) every generation of any strategy has that % as copies of it; zone (a spawn zone number of the map, any when missing) is where its creatures of generation 1 and fixed copies are born; with mutates false its creatures of generation 1 and their descendants never mutate; locks (sensor and action names) are never taken from their genomes by a mutation; labId links it to its species of the Lab tab
 
   SIM_CODE_LENGTH : 3,
 

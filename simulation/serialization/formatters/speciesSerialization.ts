@@ -1,3 +1,4 @@
+import { readLocks } from "@/simulation/creature/brain/geneLocks";
 import WorldController from '@/simulation/world/WorldController';
 import SavedSpecies from "../data/SavedSpecies";
 import Creature from "@/simulation/creature/Creature";
@@ -45,6 +46,7 @@ export default function serializeSpecies(worldController: WorldController) : Sav
           : {}),
         ...(creature.fixedCopy ? { fixedCopy: true as const } : {}),
         ...(creature.mutates ? {} : { mutates: false as const }),
+        ...(creature.locks ? { locks: { sensors: [...creature.locks.sensors], actions: [...creature.locks.actions] } } : {}),
         ...(sameGenes(creature.brain.genome.genes, species.genes) ? {} : { genes: [...creature.brain.genome.genes] }),
       });
     }
@@ -121,6 +123,7 @@ export default function serializeSpecies(worldController: WorldController) : Sav
       }
       creature.fixedCopy = savedCreature.fixedCopy === true;
       creature.mutates = savedCreature.mutates !== false;
+      creature.locks = readLocks(savedCreature.locks);
 
       return creature;
   }

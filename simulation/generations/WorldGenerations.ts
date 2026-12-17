@@ -24,6 +24,7 @@ import { SensorName } from "../creature/brain/CreatureSensors";
 import { ActionName } from "../creature/brain/CreatureActions";
 import { SimulationType } from "./SimulationType";
 import { GeneDecoding } from "../creature/brain/geneTranslation";
+import { GeneLocks, LockRules, lockRulesFor } from "../creature/brain/geneLocks";
 import { addAnimalOldAgeDeath, computeAnimalGenomeStats, AnimalGenomeStats, AnimalOldAgeDeaths } from "./creatureQueries";
 import { planPlacement, positionInArea, spawnAreas } from "./population/spawnZones";
 import { RADIATION_HALF_LIFE_DEFAULT } from "../radiation/radiationDefaults";
@@ -353,7 +354,8 @@ export default class WorldGenerations {
         Math.min(1, this.geneInsertionDeletionProbability * radiation),
         this.deletionRatio,
         traitRules,
-        { probability: Math.min(1, this.weightDriftProbability * radiation), step: this.weightDriftStep }
+        { probability: Math.min(1, this.weightDriftProbability * radiation), step: this.weightDriftStep },
+        this.lockRules(parent?.locks ?? null, traitRules)
       )
     }
     else if (!genome && traitRules) {
@@ -378,6 +380,7 @@ export default class WorldGenerations {
       creature.parentBirthGen = parent.birthGen;
       creature.spawnZone = parent.spawnZone;
       creature.mutates = parent.mutates;
+      creature.locks = parent.locks;
       parent.childrenCount++;
       const genes = creature.brain.genome.genes;
       const lineage = speciesOfChild(genes, parent,
@@ -422,13 +425,20 @@ export default class WorldGenerations {
    * The genes must be read with the decoding of this generations (geneDecoding).
    * Not during step(), which goes through currentCreatures.
    */
-  public placeCreature(position: GridPosition, genes: readonly Gene[]): PlaceResult {
+  // the rules that keep the locked sensors and actions of a lineage, with the running decoding
+  private lockRules(locks: GeneLocks | null, traitRules?: TraitGeneRules): LockRules | undefined {
+    return lockRulesFor(locks, this.geneDecoding, traitRules?.isTraitGene);
+  }
+
+  // locks: the sensors and actions its lineage keeps (those of the lab species it is placed from)
+  public placeCreature(position: GridPosition, genes: readonly Gene[], locks: GeneLocks | null = null): PlaceResult {
     const [x, y] = position;
     if (!this.grid.isTileInsideWorld(x, y)) return { error: "outside" };
     const cell = this.grid.cell(x, y);
     if (cell.isSolid) return { error: "obstacle" };
     if (genes.length === 0) return { error: "noGenes" };
     const creature = this.buildCreature([x, y], true, new Genome(genes.slice()));
+    creature.locks = locks;
     const replaced = creature.inAnimalSlot ? cell.animal : cell.plant;
     if (replaced) {
       replaced.replacedByUser();
@@ -469,6 +479,10 @@ export default class WorldGenerations {
     creature.speciesGenes = speciesGenes
       ?? (sameGenes(source.speciesGenes, source.brain.genome.genes) ? creature.brain.genome.genes : source.speciesGenes);
     creature.mutates = source.mutates;
+    creature.locks = source.locks;
+    // a fixed copy stays one: otherwise it could be a parent, and its species would spread
+    creature.fixedCopy = source.fixedCopy;
+    creature.spawnZone = source.spawnZone;
     creature.thinkCount = source.thinkCount;
     creature.childrenCount = source.childrenCount;
     creature.attackCount = source.attackCount;
