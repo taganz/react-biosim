@@ -72,7 +72,7 @@ export default class WorldController {
   /** when the run starts again from generation 1 (worldControllerData.restartWhen) */
   restartWhen: RestartCriterion = "extinct";
   /** ms the last world stays on screen before an automatic restart goes back to generation 1 */
-  restartDelay = 4000;
+  restartDelay = 1000;
   // whether the run has had animals (large ones) alive, so that losing them restarts it
   private _hadAnimals = false;
   private _hadLargeAnimals = false;

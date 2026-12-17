@@ -114,8 +114,8 @@ describe("WorldController main loop", () => {
     worldController.untilBetweenSteps().then(() => {
       saved = serializeSimulationData(worldController);
     });
-    // the dead world stays on screen four seconds before generation 1 comes back
-    await jest.advanceTimersByTimeAsync(3900);
+    // the dead world stays on screen one second before generation 1 comes back
+    await jest.advanceTimersByTimeAsync(900);
     expect(saved).toBeUndefined();
     expect(worldController.generations.currentCreatures).toHaveLength(0);
     await jest.advanceTimersByTimeAsync(200);
