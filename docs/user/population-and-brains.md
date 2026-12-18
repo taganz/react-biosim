@@ -155,9 +155,9 @@ The table lists every sensor that affects each action, sorted by strength:
 
 - **Effect** adds up every path from the sensor to the action. Positive values push the action. Negative values hold it back.
 - **Paths** shows whether the link is *direct* or goes *via* internal neurons.
-- "Constant N2" means the input comes from a constant (bias) neuron, not from a sensor.
+- "Constant N5" means the input comes from a constant (bias) neuron, not from a sensor.
 
-The table is a linear estimate: it ignores neuron saturation and self-connections. Read it as a tendency. In the example above, **Move North** is driven up by **Horizontal Position** and held back by **Border Distance**. Creatures on the right side of the map move north unless they are close to an edge.
+The table is a linear estimate: it ignores neuron saturation and self-connections. Read it as a tendency. In the example above, **Move West** is driven up by **Horizontal Position** and held back by **Border Distance**. Creatures that have gone round the wall to the right side of the map head back west, towards the reproduction area, unless they are close to an edge.
 
 ## Genus
 

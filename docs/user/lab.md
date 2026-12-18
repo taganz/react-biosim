@@ -2,6 +2,8 @@
 
 The **Lab** tab keeps species to edit: a list of genomes, each with a name, and an editor for the brain of the one selected. Loading a `.sim` file or a demo scenario empties it (the species of generation 1 of the new scenario, and the lab saved with the file, come back in), and it lives only in the page: reloading the page empties it (see [Saving the lab in a .sim file](#saving-the-lab-in-a-sim-file)). The species marked **Generation 1 · Lab Species** are those generation 1 starts with in the *Lab Species* strategy, and those marked **Fixed species · all generations** are in every generation of any strategy. Nothing else in the lab changes the simulation until a species is placed on the world.
 
+![Lab tab: the list of species and the brain of the one selected](images/tab_lab.png)
+
 The code is in [components/simulation/tabs/lab/](../../components/simulation/tabs/lab/), with the logic in [simulation/lab/labSpecies.ts](../../simulation/lab/labSpecies.ts) and [labGeneration1.ts](../../simulation/lab/labGeneration1.ts), and the list in [labAtoms.ts](../../components/simulation/store/labAtoms.ts).
 
 ## Bringing species into the lab
