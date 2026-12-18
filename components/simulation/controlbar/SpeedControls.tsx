@@ -10,6 +10,7 @@ import {
   immediateStepsAtom,
 } from "../store/guiControlsAtoms";
 import { useAtom, useAtomValue } from "jotai";
+import { useT } from "@/components/i18n/useLang";
 
 // Passes the speed atoms to the world controller. It lives in the control bar, which is always
 // mounted, because the SpeedControls panel is not mounted on narrow screens until it is opened.
@@ -44,15 +45,19 @@ export function SpeedControls({ className, ...rest }: Props) {
   const [pauseBetweenGenerations, setPauseBetweenGenerations] = useAtom(pauseBetweenGenerationsAtom);
   const [immediateSteps, setImmediateSteps] = useAtom(immediateStepsAtom);
 
+  const t = useT();
   const finalClassName = classNames("flex flex-wrap gap-4 text-xs", className);
+  const stepsPause = t({ en: "Pause between steps (ms)", es: "Pausa entre pasos (ms)", ca: "Pausa entre passos (ms)" });
+  const generationsPause = t({ en: "Pause between generations (ms)", es: "Pausa entre generaciones (ms)", ca: "Pausa entre generacions (ms)" });
+  const immediate = t({ en: "Immediate steps", es: "Pasos inmediatos", ca: "Passos immediats" });
 
   return (
     <div className={finalClassName} {...rest}>
       <div className="flex flex-col items-start gap-1">
-        Pause between steps (ms):
+        {stepsPause}:
         <ToggleGroup
           role="group"
-          aria-label="Pause between steps (ms)"
+          aria-label={stepsPause}
           value={pauseBetweenSteps}
           onChange={(value) => setPauseBetweenSteps(value)}
         >
@@ -63,10 +68,10 @@ export function SpeedControls({ className, ...rest }: Props) {
         </ToggleGroup>
       </div>
       <div className="flex flex-col items-start gap-1">
-        Pause between generations (ms):
+        {generationsPause}:
         <ToggleGroup
           role="group"
-          aria-label="Pause between generations (ms)"
+          aria-label={generationsPause}
           value={pauseBetweenGenerations}
           onChange={(value) => setPauseBetweenGenerations(value)}
         >
@@ -76,10 +81,10 @@ export function SpeedControls({ className, ...rest }: Props) {
         </ToggleGroup>
       </div>
       <div className="flex flex-col items-start gap-1">
-        Immediate steps:
+        {immediate}:
         <ToggleGroup
           role="group"
-          aria-label="Immediate steps"
+          aria-label={immediate}
           value={immediateSteps}
           onChange={(value) => {
             setImmediateSteps(value);

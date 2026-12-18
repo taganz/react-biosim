@@ -16,6 +16,7 @@ import { Species } from "@/simulation/creature/Species";
 import Creature from "@/simulation/creature/Creature";
 import type { Gene } from "@/simulation/creature/brain/Genome";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
+import { useT } from "@/components/i18n/useLang";
 //import WorldGenerationsData from "@/simulation/generations/WorldGenerationsData";
 //import EventLogger from "@/simulation/logger/EventLogger";
 
@@ -56,6 +57,7 @@ export default function SimulationCanvas({ className }: Props) {
   const setPlaceMessage = useSetAtom(placeMessageAtom);
   const labSpecies = useAtomValue(labSpeciesAtom);
   const syncGeneration1 = useSetAtom(syncGeneration1Atom);
+  const t = useT();
 
   // the species of generation 1 of the draft are the species marked in the lab: keep them linked
   useEffect(() => syncGeneration1(), [labSpecies, simulationData, syncGeneration1]);
@@ -145,7 +147,7 @@ export default function SimulationCanvas({ className }: Props) {
         const [worldX, worldY] = worldCanvas.mouseEventPosToWorld(e);
         // place mode (Lab and Population tabs): a creature instead of a selection
         if (placeMode) {
-          const outcome = placeOnWorld(worldController, placeMode, worldX, worldY);
+          const outcome = placeOnWorld(worldController, placeMode, worldX, worldY, t);
           setPlaceMessage(outcome.message);
           if (outcome.stop) setPlaceMode(null);
           if (outcome.creature) {
@@ -192,7 +194,7 @@ export default function SimulationCanvas({ className }: Props) {
       };
     },
     [worldController, worldCanvas, userSelectCreature, setSelectedSpecies, setSelectedCell,
-      radiationTool, pulseRadius, pulseIntensity, placeMode, setPlaceMode, setPlaceMessage]
+      radiationTool, pulseRadius, pulseIntensity, placeMode, setPlaceMode, setPlaceMessage, t]
   );
 
   // Esc leaves place mode

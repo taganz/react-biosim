@@ -11,7 +11,13 @@ export type DemoScenario = {
   description: string;
   // startRun (default): start from generation 1, resumeRun: continue from the saved generation
   action: LoadAction;
+  // the text in the other languages of the interface; without one, the description is shown
+  translations?: Partial<Record<"es" | "ca", string>>;
 };
+
+/** the text of the menu in a language of the interface */
+export const demoScenarioDescription = (scenario: DemoScenario, lang: string) =>
+  (lang === "es" || lang === "ca" ? scenario.translations?.[lang] : undefined) ?? scenario.description;
 
 // Checks the index read from scenarios.json and fills in the default action
 export function parseDemoScenarioIndex(data: unknown): DemoScenario[] {
@@ -19,13 +25,17 @@ export function parseDemoScenarioIndex(data: unknown): DemoScenario[] {
   return data.map((entry, index) => {
     const position = `entry ${index + 1} of the scenario list`;
     if (typeof entry !== "object" || entry === null) throw new Error(`${position} is not an object.`);
-    const { file, description, action = "startRun" } = entry as Record<string, unknown>;
+    const { file, description, action = "startRun", translations } = entry as Record<string, unknown>;
     if (typeof file !== "string" || file === "") throw new Error(`${position} has no file.`);
     if (typeof description !== "string" || description === "") throw new Error(`${position} has no description.`);
     if (action !== "startRun" && action !== "resumeRun") {
       throw new Error(`${position} has an unknown action "${String(action)}" (use startRun or resumeRun).`);
     }
-    return { file, description, action };
+    if (translations !== undefined && (typeof translations !== "object" || translations === null
+      || Object.values(translations).some((text) => typeof text !== "string"))) {
+      throw new Error(`${position} has translations that are not texts.`);
+    }
+    return { file, description, action, translations: translations as DemoScenario["translations"] };
   });
 }
 

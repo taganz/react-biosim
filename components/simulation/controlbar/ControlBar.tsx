@@ -9,8 +9,12 @@ import Button from "@/components/global/Button";
 import { SpeedControls, useSpeedSync } from "./SpeedControls";
 import useWorldValue from "@/hooks/useWorldValue";
 import useKeyboardShortcuts from "./useKeyboardShortcuts";
+import LangSelect from "@/components/i18n/LangSelect";
+import { useT } from "@/components/i18n/useLang";
+import { fitnessText } from "@/components/i18n/engineText";
 
 export default function ControlBar() {
+  const t = useT();
   useSpeedSync();
   // Space plays or pauses, R restarts
   useKeyboardShortcuts(useRestart().restart);
@@ -33,16 +37,16 @@ export default function ControlBar() {
   );
   // methods that keep a fixed share of the creatures show their fitness instead of the survivors,
   // whose rate would always be that share. Continuous runs have no selection method
-  const fitnessLabel = useWorldValue(
+  const fitnessMethod = useWorldValue(
     (worldController) => worldController.generations.isContinuous
+      || !worldController.generations.selectionMethod.controlBarFitness
       ? null
-      : worldController.generations.selectionMethod.controlBarFitness?.label ?? null,
+      : worldController.generations.selectionMethod.name,
     null
   );
-  const fitnessUnit = useWorldValue(
-    (worldController) => worldController.generations.selectionMethod.controlBarFitness?.unit ?? "",
-    ""
-  );
+  const fitness = fitnessMethod ? fitnessText(fitnessMethod) : null;
+  const fitnessLabel = fitness ? t(fitness.label) : null;
+  const fitnessUnit = fitness?.unit ? t(fitness.unit) : "";
   const lastFitness = useWorldValue(
     (worldController) => worldController.generations.lastFitnessMaxValue,
     0
@@ -56,17 +60,17 @@ export default function ControlBar() {
     <header className="sticky top-0 z-30 h-(--control-bar-height) border-b border-grey-mid bg-grey-dark">
       <div className="section-container relative flex h-full items-center gap-4 sm:gap-8">
         <h1 className="hidden text-xl font-bold whitespace-nowrap md:block">
-          Evolution Simulation
+          {t({ en: "Evolution Simulation", es: "Simulación de evolución", ca: "Simulació d'evolució" })}
         </h1>
 
         {/* tabular numbers and fixed widths so the text does not jump while the counters change */}
         <p className="flex gap-4 text-sm whitespace-nowrap tabular-nums">
           <span>
-            <span className="hidden sm:inline">Generation </span>
+            <span className="hidden sm:inline">{t({ en: "Generation", es: "Generación", ca: "Generació" })} </span>
             <strong className="inline-block min-w-[6ch]">{currentGeneration}</strong>
           </span>
           <span>
-            <span className="hidden sm:inline">Step </span>
+            <span className="hidden sm:inline">{t({ en: "Step", es: "Paso", ca: "Pas" })} </span>
             <strong>
               <span className="inline-block text-right" style={{ minWidth: stepWidth }}>
                 {currentStep}
@@ -85,7 +89,7 @@ export default function ControlBar() {
             </span>
           ) : (
             <span className="hidden lg:inline">
-              Survivors{" "}
+              {t({ en: "Survivors", es: "Supervivientes", ca: "Supervivents" })}{" "}
               <strong>
                 {lastSurvivorCount ? `${(lastSurvivalRate * 100).toFixed(1)}%` : "-"}
               </strong>
@@ -94,15 +98,16 @@ export default function ControlBar() {
         </p>
 
         <div className="ml-auto flex items-center gap-2">
+          <LangSelect />
           <div ref={speedRef}>
             <Button
               icon={<FaSlidersH />}
               aria-expanded={speedOpen}
-              aria-label="Speed"
-              title="Speed"
+              aria-label={t({ en: "Speed", es: "Velocidad", ca: "Velocitat" })}
+              title={t({ en: "Speed", es: "Velocidad", ca: "Velocitat" })}
               onClick={() => setSpeedOpen(!speedOpen)}
             >
-              <span className="hidden sm:inline">Speed</span>
+              <span className="hidden sm:inline">{t({ en: "Speed", es: "Velocidad", ca: "Velocitat" })}</span>
             </Button>
             {speedOpen && (
               <SpeedControls className="absolute right-4 top-full z-40 mt-2 w-max max-w-[calc(100vw-2rem)] rounded-md bg-grey-mid p-4 shadow-lg" />

@@ -12,6 +12,7 @@ import { FaTrash, FaUndo } from "react-icons/fa";
 import useWorldValue from "@/hooks/useWorldValue";
 import { simulationDataAtom } from "../../../store";
 import { SimulationData } from "@/simulation/SimulationData";
+import { useT } from "@/components/i18n/useLang";
 
 // true if the draft only differs from the running simulation in its map
 const onlyMapDiffers = (draft: SimulationData, running: SimulationData) =>
@@ -25,6 +26,7 @@ export default function MapDesignerHeader() {
   const setSelectedIndex = useSetAtom(mapDesignerSelectedObjectIndexAtom);
   const [isFullscreen, setIsFullscreen] = useAtom(mapDesignerFullscreenAtom);
   const running = useWorldValue((world) => world.simData, null);
+  const t = useT();
 
   // "Reset map": back to the map of the running simulation, keeping the other draft changes.
   // The designer clones objects before changing them, so the draft can share them.
@@ -49,10 +51,10 @@ export default function MapDesignerHeader() {
   return (
     <div className="flex items-center justify-start gap-2">
       <Button variant="grey" onClick={handleReset} icon={<FaUndo />}>
-        Reset map
+{t({ en: "Reset map", es: "Restablecer el mapa", ca: "Restableix el mapa" })}
       </Button>
       <Button variant="danger" onClick={handleClear} icon={<FaTrash />}>
-        Clear map
+{t({ en: "Clear map", es: "Vaciar el mapa", ca: "Buida el mapa" })}
       </Button>
 
       <Button
@@ -60,6 +62,7 @@ export default function MapDesignerHeader() {
         className="ml-auto"
         icon={isFullscreen ? <BsFullscreenExit /> : <BsArrowsFullscreen />}
         variant="grey"
+        aria-label={t({ en: "Full screen", es: "Pantalla completa", ca: "Pantalla completa" })}
       ></Button>
     </div>
   );

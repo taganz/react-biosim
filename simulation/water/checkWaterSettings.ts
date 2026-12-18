@@ -2,11 +2,37 @@ import { SimulationData } from "@/simulation/SimulationData";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import { birthVariation } from "@/simulation/creature/birthVariation";
 
+/** what is wrong with the water settings, with the numbers its text needs */
+export type WaterIssueCode = "notEnoughWater" | "mayNotStart" | "firstRainAboveLeft" | "firstRainAboveCapacity" | "noRainAreas";
+export interface WaterIssue {
+    code: WaterIssueCode;
+    vars: Record<string, string | number>;
+}
+
+/** the text of each issue, in English; the interface has it in its other languages (components/i18n/waterText.ts) */
+export const WATER_ISSUE_TEXT: Record<WaterIssueCode, string> = {
+    notEnoughWater: "The first generation needs at least {need} water ({population} creatures × the smallest mass at birth), "
+        + "but the world has {total} ({size}² cells × Total water per cell). "
+        + "Raise Total water (per cell), or lower the initial population or the masses at birth.",
+    mayNotStart: "The first generation can need up to {need} water ({population} creatures × the largest mass at birth), "
+        + "but the world has {total}. If most creatures are of the heavier genera, the run will not start.",
+    firstRainAboveLeft: "Initial water per cell is more than what the first generation leaves: the cells will start with at most {left} each.",
+    firstRainAboveCapacity: "Initial water per cell is above Cell water capacity: the cells will start with at most {capacity}.",
+    noRainAreas: "Rain type is rainTypeZones, but the map has no rain area with a weight above 0: the cells start without water and it will never rain. "
+        + "Add a Rectangle Rain or Ellipse Rain object to the map.",
+};
+
+export const waterIssueText = (issue: WaterIssue, template = WATER_ISSUE_TEXT[issue.code]) =>
+    template.replace(/\{(\w+)\}/g, (match, name: string) => (name in issue.vars ? String(issue.vars[name]) : match));
+
 export interface WaterSettingsCheck {
     /** the run cannot start with these settings */
     errors: string[];
     /** the run starts, but the water does not behave as the settings say */
     warnings: string[];
+    /** the same, with their code and numbers, for the interface to write them in its language */
+    errorIssues: WaterIssue[];
+    warningIssues: WaterIssue[];
 }
 
 const format = (value: number) => Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -17,8 +43,8 @@ const format = (value: number) => Number.isInteger(value) ? String(value) : valu
  * population strategy, so the check uses the smallest mass at birth for errors and the largest for warnings.
  */
 export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
-    const errors: string[] = [];
-    const warnings: string[] = [];
+    const errorIssues: WaterIssue[] = [];
+    const warningIssues: WaterIssue[] = [];
     const { size, MASS_AT_BIRTH_PLANT, MASS_AT_BIRTH_ATTACK_PLANT } = sim.worldControllerData;
     const { waterTotalPerCell, waterFirstRainPerCell, waterCellCapacity } = sim.waterData;
     const population = sim.worldGenerationsData.initialPopulation;
@@ -33,28 +59,28 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
     const maximumNeed = population * Math.max(...masses) * birthMassRange * (1 + birthVariation(sim.worldControllerData));
 
     if (minimumNeed > total) {
-        errors.push(`The first generation needs at least ${format(minimumNeed)} water (${population} creatures × the smallest mass at birth), `
-            + `but the world has ${format(total)} (${size}² cells × Total water per cell). `
-            + "Raise Total water (per cell), or lower the initial population or the masses at birth.");
+        errorIssues.push({ code: "notEnoughWater", vars: { need: format(minimumNeed), population, total: format(total), size } });
     } else if (maximumNeed > total) {
-        warnings.push(`The first generation can need up to ${format(maximumNeed)} water (${population} creatures × the largest mass at birth), `
-            + `but the world has ${format(total)}. If most creatures are of the heavier genera, the run will not start.`);
+        warningIssues.push({ code: "mayNotStart", vars: { need: format(maximumNeed), population, total: format(total) } });
     }
-    if (errors.length === 0) {
+    if (errorIssues.length === 0) {
         const leftForCells = Math.max(0, total - minimumNeed);
         if (waterFirstRainPerCell * cells > leftForCells) {
-            warnings.push(`Initial water per cell is more than what the first generation leaves: the cells will start with at most `
-                + `${format(leftForCells / cells)} each.`);
+            warningIssues.push({ code: "firstRainAboveLeft", vars: { left: format(leftForCells / cells) } });
         }
     }
     // with rainTypeZones the cells get more or less than that, by the weight of their rain areas
     if (sim.waterData.rainType !== "rainTypeZones" && waterFirstRainPerCell > waterCellCapacity) {
-        warnings.push(`Initial water per cell is above Cell water capacity: the cells will start with at most ${format(waterCellCapacity)}.`);
+        warningIssues.push({ code: "firstRainAboveCapacity", vars: { capacity: format(waterCellCapacity) } });
     }
     if (sim.waterData.rainType === "rainTypeZones"
         && !sim.worldObjects.some((obj) => obj.areaType === 1 && ((obj as { rain?: number }).rain ?? 0) > 0)) {
-        warnings.push("Rain type is rainTypeZones, but the map has no rain area with a weight above 0: the cells start without water and it will never rain. "
-            + "Add a Rectangle Rain or Ellipse Rain object to the map.");
+        warningIssues.push({ code: "noRainAreas", vars: {} });
     }
-    return { errors, warnings };
+    return {
+        errors: errorIssues.map((issue) => waterIssueText(issue)),
+        warnings: warningIssues.map((issue) => waterIssueText(issue)),
+        errorIssues,
+        warningIssues,
+    };
 }

@@ -1,6 +1,6 @@
 # Headless launcher
 
-The page `/headless` runs the [headless runner](headless-runner.md) in the browser: the same options in a form, several seeds at once, and the results ready to open in the simulator. Nothing needs installing, so it also works on the published site. It is linked from the About tab of the simulator.
+The page `/headless` runs the [headless runner](headless-runner.md) in the browser: the same options in a form, several seeds at once, and the results ready to open in the simulator. Nothing needs installing, so it also works on the published site. It is linked from the About tab of the simulator. It follows the language chosen in the simulator, and has the same language selector next to its title; the files it writes, and the help it links to, are in English.
 
 ## How it runs
 

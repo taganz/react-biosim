@@ -13,6 +13,7 @@ import {
   waitForCreatureTextAtom,
   worldControllerAtom,
 } from "../../store";
+import { useT } from "@/components/i18n/useLang";
 
 // Selects a living creature by its id, like clicking it in the world. If it is not alive,
 // the simulation waits for it: SimulationCanvas selects it when it is born, and the run pauses.
@@ -26,6 +27,7 @@ export default function CreatureIdSearch() {
   const id = useId();
   const [text, setText] = useAtom(waitForCreatureTextAtom);
   const [message, setMessage] = useState("");
+  const t = useT();
   const watchedId = useWorldValue((world) => world.watchedCreatureId, null);
 
   const onSubmit = (e: FormEvent) => {
@@ -33,7 +35,7 @@ export default function CreatureIdSearch() {
     if (!worldController) return;
     const creatureId = Number(text);
     if (text.trim() === "" || !Number.isInteger(creatureId) || creatureId < 1) {
-      setMessage("Type a whole number of at least 1.");
+      setMessage(t({ en: "Type a whole number of at least 1.", es: "Escribe un número entero de al menos 1.", ca: "Escriu un nombre enter d'almenys 1." }));
       return;
     }
     const creature = findLivingCreatureById(worldController.generations, creatureId);
@@ -54,7 +56,7 @@ export default function CreatureIdSearch() {
     <form onSubmit={onSubmit} className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-sm">
-          Select creature id
+          {t({ en: "Select creature id", es: "Seleccionar criatura por id", ca: "Selecciona una criatura per id" })}
         </label>
         <input
           id={id}
@@ -69,7 +71,7 @@ export default function CreatureIdSearch() {
           aria-describedby={`${id}-message`}
           className="w-24 bg-grey-mid p-1 text-sm"
         />
-        <Button type="submit">Select</Button>
+        <Button type="submit">{t({ en: "Select", es: "Seleccionar", ca: "Selecciona" })}</Button>
         {watchedId !== null && (
           <Button
             onClick={() => {
@@ -77,14 +79,14 @@ export default function CreatureIdSearch() {
               setText("");
             }}
           >
-            Stop waiting
+            {t({ en: "Stop waiting", es: "Dejar de esperar", ca: "Deixa d'esperar" })}
           </Button>
         )}
       </div>
       <p id={`${id}-message`} role="status" className="text-xs">
         {message ||
           (watchedId !== null &&
-            `Creature #${watchedId} is not alive. It will be selected when it is born, and the simulation will pause.`)}
+            t({ en: "Creature #{id} is not alive. It will be selected when it is born, and the simulation will pause.", es: "La criatura n.º {id} no está viva. Se seleccionará cuando nazca, y la simulación se pausará.", ca: "La criatura núm. {id} no és viva. Es seleccionarà quan neixi, i la simulació es posarà en pausa." }, { id: watchedId }))}
       </p>
     </form>
   );

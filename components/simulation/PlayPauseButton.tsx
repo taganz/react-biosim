@@ -5,10 +5,16 @@ import { FaPause, FaPlay } from "react-icons/fa";
 import Button from "../global/Button";
 import { worldControllerAtom } from "./store";
 import useWorldValue from "@/hooks/useWorldValue";
+import { useT } from "@/components/i18n/useLang";
 
 export default function PlayPauseButton() {
   const worldController = useAtomValue(worldControllerAtom);
   const isPaused = useWorldValue((world) => world.isPaused, false);
+  const t = useT();
+  const label = isPaused
+    ? t({ en: "Play", es: "Iniciar", ca: "Inicia" })
+    : t({ en: "Pause", es: "Pausar", ca: "Pausa" });
+  const space = t({ en: "Space", es: "Espacio", ca: "Espai" });
 
   const handleClick = () => {
     if (!worldController) return;
@@ -26,10 +32,10 @@ export default function PlayPauseButton() {
       className="min-w-28"
       icon={isPaused ? <FaPlay /> : <FaPause />}
       onClick={handleClick}
-      title={`${isPaused ? "Play" : "Pause"} (Space)`}
+      title={`${label} (${space})`}
       aria-keyshortcuts="Space"
     >
-      {isPaused ? "Play" : "Pause"}
+      {label}
     </Button>
   );
 }

@@ -37,6 +37,7 @@ import ImportSpecies from "./ImportSpecies";
 import { speciesZone } from "@/simulation/generations/population/spawnZones";
 import { ZoneInfo, crowdedZones, mapZones, zoneMissing } from "@/simulation/lab/labZones";
 import { POPULATION_TAB_INDEX } from "./labTab";
+import { Translate, useLang, useT } from "@/components/i18n/useLang";
 
 // The spawn zone of a marked species: any zone, or one of the numbered spawn areas of the draft's map
 function ZoneRow({ entry, marked, zones, onChange }: {
@@ -44,31 +45,33 @@ function ZoneRow({ entry, marked, zones, onChange }: {
 }) {
   const zone = speciesZone(marked);
   const missing = zoneMissing(marked, zones);
+  const t = useT();
   return (
     <div className="flex flex-col gap-1 text-sm">
-      <label className="flex flex-wrap items-center gap-2" title="Where its creatures of generation 1 and its fixed copies are born">
-        Spawn zone
+      <label className="flex flex-wrap items-center gap-2" title={t({ en: "Where its creatures of generation 1 and its fixed copies are born", es: "Dónde nacen sus criaturas de la generación 1 y sus copias fijas", ca: "On neixen les seves criatures de la generació 1 i les seves còpies fixes" })}>
+        {t({ en: "Spawn zone", es: "Zona de nacimiento", ca: "Zona de naixement" })}
         <select
-          aria-label={`Spawn zone of ${entry.name}`}
+          aria-label={t({ en: "Spawn zone of {name}", es: "Zona de nacimiento de {name}", ca: "Zona de naixement de {name}" }, { name: entry.name })}
           className="min-w-0 bg-grey-mid p-1"
           value={zone === null ? "" : String(zone)}
           disabled={zones.length === 0 && zone === null}
           onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}
         >
-          <option value="">Any zone</option>
+          <option value="">{t({ en: "Any zone", es: "Cualquier zona", ca: "Qualsevol zona" })}</option>
           {zones.map((item) => (
-            <option key={item.number} value={item.number}>Zone {item.number} · {item.cells} cells</option>
+            <option key={item.number} value={item.number}>
+              {t({ en: "Zone {number} · {cells} cells", es: "Zona {number} · {cells} celdas", ca: "Zona {number} · {cells} cel·les" }, { number: item.number, cells: item.cells })}
+            </option>
           ))}
-          {missing && <option value={zone!}>Zone {zone} (not on the map)</option>}
+          {missing && <option value={zone!}>{t({ en: "Zone {zone} (not on the map)", es: "Zona {zone} (no está en el mapa)", ca: "Zona {zone} (no és al mapa)" }, { zone: zone! })}</option>}
         </select>
         {zones.length === 0 && zone === null && (
-          <span className="text-xs">The map has no spawn areas: creatures are born at random cells.</span>
+          <span className="text-xs">{t({ en: "The map has no spawn areas: creatures are born at random cells.", es: "El mapa no tiene áreas de nacimiento: las criaturas nacen en celdas al azar.", ca: "El mapa no té àrees de naixement: les criatures neixen en cel·les a l'atzar." })}</span>
         )}
       </label>
       {missing && (
         <p className="bg-red p-2 text-xs">
-          The map has no spawn zone {zone}: {entry.name} is born in any zone. Choose another zone, or add a spawn area
-          with number {zone} in Scenario → Map.
+          {t({ en: "The map has no spawn zone {zone}: {name} is born in any zone. Choose another zone, or add a spawn area with number {zone} in Scenario → Map.", es: "El mapa no tiene zona de nacimiento {zone}: {name} nace en cualquier zona. Elige otra zona o añade un área de nacimiento con el número {zone} en Escenario → Mapa.", ca: "El mapa no té zona de naixement {zone}: {name} neix en qualsevol zona. Tria una altra zona o afegeix una àrea de naixement amb el número {zone} a Escenari → Mapa." }, { zone: zone!, name: entry.name })}
         </p>
       )}
     </div>
@@ -83,11 +86,11 @@ const MAX_NEURONS_LIMIT = 128;
 type Mark = "generation1" | "fixed";
 const DEFAULT_FIXED = 10;
 
-function missingText(missing: MissingDecoding, maxNeuronsNow: number): string[] {
+function missingText(missing: MissingDecoding, maxNeuronsNow: number, t: Translate): string[] {
   return [
-    missing.sensors.length > 0 && `Sensors: ${missing.sensors.join(", ")}`,
-    missing.actions.length > 0 && `Actions: ${missing.actions.join(", ")}`,
-    missing.maxNeurons !== null && `Max neurons ${missing.maxNeurons} (now ${maxNeuronsNow})`,
+    missing.sensors.length > 0 && t({ en: "Sensors: {list}", es: "Sensores: {list}", ca: "Sensors: {list}" }, { list: missing.sensors.join(", ") }),
+    missing.actions.length > 0 && t({ en: "Actions: {list}", es: "Acciones: {list}", ca: "Accions: {list}" }, { list: missing.actions.join(", ") }),
+    missing.maxNeurons !== null && t({ en: "Max neurons {max} (now {now})", es: "Máx. neuronas {max} (ahora {now})", ca: "Màx. neurones {max} (ara {now})" }, { max: missing.maxNeurons, now: maxNeuronsNow }),
   ].filter((line): line is string => !!line);
 }
 
@@ -110,6 +113,8 @@ export default function LabPanel() {
   const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
   const startPlaceMode = useSetAtom(startPlaceModeAtom);
   const { copied, copy } = useCopy();
+  const t = useT();
+  const lang = useLang();
 
   const draft = simulationData.worldGenerationsData;
   const generation1: Generation1Entry[] = simulationData.constants?.POPULATION_DEFAULT_SPECIES ?? [];
@@ -179,7 +184,7 @@ export default function LabPanel() {
   const duplicate = (entry: LabSpecies) => {
     const { originalLocks: _originalLocks, ...rest } = entry;
     const copyOf: LabSpecies = {
-      ...rest, id: newLabId(), name: `${entry.name} (copy)`, originalGenes: entry.genes.slice(),
+      ...rest, id: newLabId(), name: t({ en: "{name} (copy)", es: "{name} (copia)", ca: "{name} (còpia)" }, { name: entry.name }), originalGenes: entry.genes.slice(),
       ...(entry.locks ? { originalLocks: entry.locks } : {}),
     };
     setSpecies((prev) => {
@@ -199,7 +204,9 @@ export default function LabPanel() {
 
   const remove = (entry: LabSpecies) => {
     const marked = !!entryOf(generation1, entry.id);
-    const question = `Delete "${entry.name}" from the lab?${marked ? " It also leaves the species of the scenario." : ""} It cannot be undone.`;
+    const question = marked
+      ? t({ en: "Delete \"{name}\" from the lab? It also leaves the species of the scenario. It cannot be undone.", es: "¿Borrar \"{name}\" del laboratorio? También sale de las especies del escenario. No se puede deshacer.", ca: "Vols esborrar \"{name}\" del laboratori? També surt de les espècies de l'escenari. No es pot desfer." }, { name: entry.name })
+      : t({ en: "Delete \"{name}\" from the lab? It cannot be undone.", es: "¿Borrar \"{name}\" del laboratorio? No se puede deshacer.", ca: "Vols esborrar \"{name}\" del laboratori? No es pot desfer." }, { name: entry.name });
     if (!window.confirm(question)) return;
     removeIds(new Set([entry.id]));
   };
@@ -220,9 +227,10 @@ export default function LabPanel() {
     if (checkedEntries.length === 0) return;
     const markedCount = checkedEntries.filter((entry) => entryOf(generation1, entry.id)).length;
     const leaves = markedCount === 0 ? ""
-      : markedCount === 1 ? " One of them is marked and also leaves the species of the scenario."
-      : ` ${markedCount} of them are marked and also leave the species of the scenario.`;
-    if (!window.confirm(`Delete ${checkedEntries.length} selected species from the lab?${leaves} It cannot be undone.`)) return;
+      : markedCount === 1 ? t({ en: " One of them is marked and also leaves the species of the scenario.", es: " Una de ellas está marcada y también sale de las especies del escenario.", ca: " Una d'elles està marcada i també surt de les espècies de l'escenari." })
+      : t({ en: " {count} of them are marked and also leave the species of the scenario.", es: " {count} de ellas están marcadas y también salen de las especies del escenario.", ca: " {count} d'elles estan marcades i també surten de les espècies de l'escenari." }, { count: markedCount });
+    const question = t({ en: "Delete {count} selected species from the lab?{leaves} It cannot be undone.", es: "¿Borrar del laboratorio {count} especies seleccionadas?{leaves} No se puede deshacer.", ca: "Vols esborrar del laboratori {count} espècies seleccionades?{leaves} No es pot desfer." }, { count: checkedEntries.length, leaves });
+    if (!window.confirm(question)) return;
     removeIds(new Set(checkedEntries.map((entry) => entry.id)));
   };
 
@@ -291,7 +299,11 @@ export default function LabPanel() {
     }));
 
   const addBasicPlant = () => {
-    const plant = basicPlant({ id: newLabId(), name: "Basic plant", source: "a new basic plant" });
+    const plant = basicPlant({
+      id: newLabId(),
+      name: t({ en: "Basic plant", es: "Planta básica", ca: "Planta bàsica" }),
+      source: t({ en: "a new basic plant", es: "una planta básica nueva", ca: "una planta bàsica nova" }),
+    });
     setSpecies((prev) => [...prev, plant]);
     setSelectedId(plant.id);
   };
@@ -352,63 +364,63 @@ export default function LabPanel() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">
-        Species to edit. They are lost when the page is reloaded: to keep them, save a .sim file in Files → Save with Include the lab species ticked (the default). Send species here with the lab buttons of Scenario → Top species in
-        the loaded file and Population → the selected species, or import them from a .sim or .species.json file at the bottom; Export selected saves species to a .species.json file. In the
-        lab a species can use any sensor and action: when it is marked for generation 1 or placed on the world, what
-        is missing is enabled after asking, and the species already there keep their brains. The pin button places
-        creatures of a species on the world, one per click on a cell; Esc stops.
+        {t({ en: "Species to edit. They are lost when the page is reloaded: to keep them, save a .sim file in Files → Save with Include the lab species ticked (the default). Send species here with the lab buttons of Scenario → Top species in the loaded file and Population → the selected species, or import them from a .sim or .species.json file at the bottom; Export selected saves species to a .species.json file. In the lab a species can use any sensor and action: when it is marked for generation 1 or placed on the world, what is missing is enabled after asking, and the species already there keep their brains. The pin button places creatures of a species on the world, one per click on a cell; Esc stops.", es: "Especies para editar. Se pierden al recargar la página: para conservarlas, guarda un archivo .sim en Archivos → Guardar con Incluir las especies del laboratorio marcado (por defecto). Envía especies aquí con los botones de laboratorio de Escenario → Especies principales del archivo cargado y de Población → la especie seleccionada, o impórtalas abajo desde un archivo .sim o .species.json; Exportar seleccionadas guarda especies en un archivo .species.json. En el laboratorio una especie puede usar cualquier sensor y acción: cuando se marca para la generación 1 o se coloca en el mundo, lo que falta se activa tras preguntar, y las especies que ya están allí conservan sus cerebros. El botón de la chincheta coloca criaturas de una especie en el mundo, una por clic en una celda; Esc para.", ca: "Espècies per editar. Es perden en recarregar la pàgina: per conservar-les, desa un fitxer .sim a Fitxers → Desa amb Inclou les espècies del laboratori marcat (per defecte). Envia espècies aquí amb els botons de laboratori d'Escenari → Espècies principals del fitxer carregat i de Població → l'espècie seleccionada, o importa-les a baix des d'un fitxer .sim o .species.json; Exporta les seleccionades desa espècies en un fitxer .species.json. Al laboratori una espècie pot fer servir qualsevol sensor i acció: quan es marca per a la generació 1 o es col·loca al món, el que falta s'activa després de preguntar, i les espècies que ja hi són conserven els seus cervells. El botó de la xinxeta col·loca criatures d'una espècie al món, una per clic en una cel·la; Esc para." })}
       </p>
 
       <div className="flex flex-col gap-1 rounded-md border border-grey-mid p-3 text-sm">
-        <h4 className="font-bold">Species of the scenario</h4>
+        <h4 className="font-bold">{t({ en: "Species of the scenario", es: "Especies del escenario", ca: "Espècies de l'escenari" })}</h4>
         <p className="text-xs">
-          Two marks, each on its own. <b>Generation 1 · Lab Species</b>: the Lab Species strategy starts
-          generation 1 with it, with a number of creatures in proportion to its Share (2 gets twice as many as 1, 0
-          gets none). <b>Mutates</b> (ticked by default): its descendants mutate as usual; unticked, its children are
-          exact copies of their parent in every generation, and so are theirs. <b>Fixed species · all generations</b>: with any population strategy, every generation, the
-          first one included, has that percentage of the population as copies of it, whatever the selection method
-          keeps; the strategy makes the rest. Both are copied without mutation. <b>Spawn zone</b>: where they are born,
-          among the numbered spawn areas of the map (Scenario → Map); Any zone shares all of them, by size. The scenario keeps a copy of the
-          marked species, saved in .sim files, and edits made here go to it. Like any change in the Scenario tab, it
-          applies with Restart.
-          {isContinuous && " The scenario is a continuous run, which only creates generation 1: the fixed mark is hidden, since it would only add copies to generation 1."}
+          {lang === "es" ? (
+            <>Dos marcas, cada una por separado. <b>Generación 1 · Especies del laboratorio</b>: la estrategia Especies del laboratorio empieza la generación 1 con ella, con un número de criaturas proporcional a su Parte (2 recibe el doble que 1, 0 no recibe ninguna). <b>Muta</b> (marcado por defecto): sus descendientes mutan como siempre; desmarcado, sus hijos son copias exactas de su progenitor en cada generación, y también los de ellos. <b>Especie fija · todas las generaciones</b>: con cualquier estrategia de población, cada generación, incluida la primera, tiene ese porcentaje de la población como copias suyas, conserve lo que conserve el método de selección; la estrategia crea el resto. Ambas se copian sin mutación. <b>Zona de nacimiento</b>: dónde nacen, entre las áreas de nacimiento numeradas del mapa (Escenario → Mapa); Cualquier zona las reparte todas, según su tamaño. El escenario guarda una copia de las especies marcadas, guardada en los archivos .sim, y las ediciones hechas aquí van a ella. Como cualquier cambio en la pestaña Escenario, se aplica con Reiniciar.</>
+          ) : lang === "ca" ? (
+            <>Dues marques, cadascuna per separat. <b>Generació 1 · Espècies del laboratori</b>: l&apos;estratègia Espècies del laboratori comença la generació 1 amb ella, amb un nombre de criatures proporcional a la seva Part (2 en rep el doble que 1, 0 no en rep cap). <b>Muta</b> (marcat per defecte): els seus descendents muten com sempre; desmarcat, els seus fills són còpies exactes del seu progenitor en cada generació, i també els d&apos;ells. <b>Espècie fixa · totes les generacions</b>: amb qualsevol estratègia de població, cada generació, inclosa la primera, té aquest percentatge de la població com a còpies seves, conservi el que conservi el mètode de selecció; l&apos;estratègia crea la resta. Totes dues es copien sense mutació. <b>Zona de naixement</b>: on neixen, entre les àrees de naixement numerades del mapa (Escenari → Mapa); Qualsevol zona les reparteix totes, segons la mida. L&apos;escenari guarda una còpia de les espècies marcades, desada als fitxers .sim, i les edicions fetes aquí hi van. Com qualsevol canvi a la pestanya Escenari, s&apos;aplica amb Reinicia.</>
+          ) : (
+            <>
+              Two marks, each on its own. <b>Generation 1 · Lab Species</b>: the Lab Species strategy starts
+              generation 1 with it, with a number of creatures in proportion to its Share (2 gets twice as many as 1, 0
+              gets none). <b>Mutates</b> (ticked by default): its descendants mutate as usual; unticked, its children are
+              exact copies of their parent in every generation, and so are theirs. <b>Fixed species · all generations</b>: with any population strategy, every generation, the
+              first one included, has that percentage of the population as copies of it, whatever the selection method
+              keeps; the strategy makes the rest. Both are copied without mutation. <b>Spawn zone</b>: where they are born,
+              among the numbered spawn areas of the map (Scenario → Map); Any zone shares all of them, by size. The scenario keeps a copy of the
+              marked species, saved in .sim files, and edits made here go to it. Like any change in the Scenario tab, it
+              applies with Restart.
+            </>
+          )}
+          {isContinuous && t({ en: " The scenario is a continuous run, which only creates generation 1: the fixed mark is hidden, since it would only add copies to generation 1.", es: " El escenario es una ejecución continua, que solo crea la generación 1: la marca de especie fija está oculta, porque solo añadiría copias a la generación 1.", ca: " L'escenari és una execució contínua, que només crea la generació 1: la marca d'espècie fixa està amagada, perquè només afegiria còpies a la generació 1." })}
         </p>
         <p className="text-xs tabular-nums">
           {generation1.length === 0
-            ? "No species is marked."
-            : isContinuous ? `${generation1Count} species in generation 1 of Lab Species.`
-            : `${generation1Count} species in generation 1 of Lab Species, ${fixedCount} fixed.`}
-          {fixedTotal > 0 && !isContinuous && ` Every generation has ${fixedTotal} fixed copies and ${draft.initialPopulation - fixedTotal} creatures of the strategy.`}
+            ? t({ en: "No species is marked.", es: "No hay ninguna especie marcada.", ca: "No hi ha cap espècie marcada." })
+            : isContinuous ? t({ en: "{count} species in generation 1 of Lab Species.", es: "{count} especies en la generación 1 de Especies del laboratorio.", ca: "{count} espècies a la generació 1 d'Espècies del laboratori." }, { count: generation1Count })
+            : t({ en: "{count} species in generation 1 of Lab Species, {fixed} fixed.", es: "{count} especies en la generación 1 de Especies del laboratorio, {fixed} fijas.", ca: "{count} espècies a la generació 1 d'Espècies del laboratori, {fixed} fixes." }, { count: generation1Count, fixed: fixedCount })}
+          {fixedTotal > 0 && !isContinuous && t({ en: " Every generation has {fixed} fixed copies and {rest} creatures of the strategy.", es: " Cada generación tiene {fixed} copias fijas y {rest} criaturas de la estrategia.", ca: " Cada generació té {fixed} còpies fixes i {rest} criatures de l'estratègia." }, { fixed: fixedTotal, rest: draft.initialPopulation - fixedTotal })}
         </p>
         {isContinuous && fixedCount > 0 && (
           <p className="bg-grey-mid p-2 text-xs">
-            {fixedCount === 1 ? "1 species keeps" : `${fixedCount} species keep`} a fixed percentage, hidden in a continuous
-            run: generation 1 still gets {fixedTotal} fixed {fixedTotal === 1 ? "copy" : "copies"}. Switch Scenario →
-            Generations → Simulation type to Generational to see or change {fixedCount === 1 ? "it" : "them"}.
+            {t({ en: "{count} species keep a fixed percentage, hidden in a continuous run: generation 1 still gets {fixed} fixed copies. Switch Scenario → Generations → Simulation type to Generational to see or change it.", es: "{count} especies conservan un porcentaje fijo, oculto en una ejecución continua: la generación 1 sigue recibiendo {fixed} copias fijas. Cambia Escenario → Generaciones → Tipo de simulación a Generacional para verlo o cambiarlo.", ca: "{count} espècies conserven un percentatge fix, amagat en una execució contínua: la generació 1 continua rebent {fixed} còpies fixes. Canvia Escenari → Generacions → Tipus de simulació a Generacional per veure'l o canviar-lo." }, { count: fixedCount, fixed: fixedTotal })}
           </p>
         )}
         {crowded.map((zone) => (
           <p key={zone.number} className="bg-red p-2 text-xs">
-            Spawn zone {zone.number} has {zone.cells} cells and the species set to it put {zone.creatures} creatures
-            there: they are placed around it, outside the zone.
+            {t({ en: "Spawn zone {number} has {cells} cells and the species set to it put {creatures} creatures there: they are placed around it, outside the zone.", es: "La zona de nacimiento {number} tiene {cells} celdas y las especies asignadas ponen allí {creatures} criaturas: se colocan a su alrededor, fuera de la zona.", ca: "La zona de naixement {number} té {cells} cel·les i les espècies assignades hi posen {creatures} criatures: es col·loquen al voltant, fora de la zona." }, { number: zone.number, cells: zone.cells, creatures: zone.creatures })}
           </p>
         ))}
         {fixedSum > 100 && (
           <p className="bg-red p-2 text-xs">
-            The fixed percentages add up to {fixedSum}%, more than 100%: every generation is only fixed copies, shared in
-            proportion to them, and nothing evolves.
+            {t({ en: "The fixed percentages add up to {sum}%, more than 100%: every generation is only fixed copies, shared in proportion to them, and nothing evolves.", es: "Los porcentajes fijos suman {sum}%, más del 100%: cada generación son solo copias fijas, repartidas en proporción a ellos, y nada evoluciona.", ca: "Els percentatges fixos sumen {sum}%, més del 100%: cada generació són només còpies fixes, repartides en proporció a ells, i res no evoluciona." }, { sum: fixedSum })}
           </p>
         )}
         {!usesGeneration1 && generation1Count > 0 && (
           <p className="bg-grey-mid p-2 text-xs">
-            The scenario uses another population strategy, so the species marked for generation 1 are not used (the
-            fixed ones are). Choose Lab Species in Scenario → Generations to use them.
+            {t({ en: "The scenario uses another population strategy, so the species marked for generation 1 are not used (the fixed ones are). Choose Lab Species in Scenario → Generations to use them.", es: "El escenario usa otra estrategia de población, así que las especies marcadas para la generación 1 no se usan (las fijas sí). Elige Especies del laboratorio en Escenario → Generaciones para usarlas.", ca: "L'escenari fa servir una altra estratègia de població, així que les espècies marcades per a la generació 1 no s'utilitzen (les fixes sí). Tria Espècies del laboratori a Escenari → Generacions per utilitzar-les." })}
           </p>
         )}
         {usesGeneration1 && generation1Count === 0 && (
           <p className="bg-red p-2 text-xs">
-            The scenario uses the Lab Species strategy and no species is marked for generation 1, so generation 1
-            gets random genomes{fixedTotal > 0 ? " besides the fixed copies" : ""}.
+            {fixedTotal > 0
+              ? t({ en: "The scenario uses the Lab Species strategy and no species is marked for generation 1, so generation 1 gets random genomes besides the fixed copies.", es: "El escenario usa la estrategia Especies del laboratorio y ninguna especie está marcada para la generación 1, así que la generación 1 recibe genomas al azar además de las copias fijas.", ca: "L'escenari fa servir l'estratègia Espècies del laboratori i cap espècie no està marcada per a la generació 1, així que la generació 1 rep genomes a l'atzar a més de les còpies fixes." })
+              : t({ en: "The scenario uses the Lab Species strategy and no species is marked for generation 1, so generation 1 gets random genomes.", es: "El escenario usa la estrategia Especies del laboratorio y ninguna especie está marcada para la generación 1, así que la generación 1 recibe genomas al azar.", ca: "L'escenari fa servir l'estratègia Espècies del laboratori i cap espècie no està marcada per a la generació 1, així que la generació 1 rep genomes a l'atzar." })}
           </p>
         )}
       </div>
@@ -420,7 +432,7 @@ export default function LabPanel() {
           title="N0 → Photosynthesis, N0 → Reproduction, stamina 0.2"
           onClick={addBasicPlant}
         >
-          New basic plant
+          {t({ en: "New basic plant", es: "Nueva planta básica", ca: "Nova planta bàsica" })}
         </Button>
       </div>
 
@@ -432,35 +444,35 @@ export default function LabPanel() {
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
-              aria-label="Select all species"
+              aria-label={t({ en: "Select all species", es: "Seleccionar todas las especies", ca: "Selecciona totes les espècies" })}
               checked={allChecked}
               ref={(input) => {
                 if (input) input.indeterminate = checkedEntries.length > 0 && !allChecked;
               }}
               onChange={() => setChecked(allChecked ? new Set() : new Set(species.map((entry) => entry.id)))}
             />
-            Select all
+            {t({ en: "Select all", es: "Seleccionar todas", ca: "Selecciona-les totes" })}
           </label>
-          <span className="text-xs tabular-nums">{checkedEntries.length} selected</span>
+          <span className="text-xs tabular-nums">{t({ en: "{count} selected", es: "{count} seleccionadas", ca: "{count} seleccionades" }, { count: checkedEntries.length })}</span>
           <Button
             variant="dark"
             icon={<FaTrash className="inline-block" />}
             disabled={checkedEntries.length === 0}
             onClick={removeChecked}
           >
-            Delete selected
+            {t({ en: "Delete selected", es: "Borrar seleccionadas", ca: "Esborra les seleccionades" })}
           </Button>
           <Button
             variant="dark"
             icon={<FaFileExport className="inline-block" />}
             disabled={checkedEntries.length === 0}
-            title="Download the selected species as a .species.json file, to import them in another scenario"
+            title={t({ en: "Download the selected species as a .species.json file, to import them in another scenario", es: "Descargar las especies seleccionadas como archivo .species.json, para importarlas en otro escenario", ca: "Baixa les espècies seleccionades com a fitxer .species.json, per importar-les en un altre escenari" })}
             onClick={exportChecked}
           >
-            Export selected
+            {t({ en: "Export selected", es: "Exportar seleccionadas", ca: "Exporta les seleccionades" })}
           </Button>
         </div>
-        <ol className="flex flex-col gap-2" aria-label="Lab species">
+        <ol className="flex flex-col gap-2" aria-label={t({ en: "Lab species", es: "Especies del laboratorio", ca: "Espècies del laboratori" })}>
           {species.map((entry) => {
             const genes = forDraft(entry);
             const genus = genusOfGenes(genes, draftContext);
@@ -480,8 +492,8 @@ export default function LabPanel() {
                   <input
                     type="checkbox"
                     className="mt-1 shrink-0"
-                    aria-label={`Select ${entry.name}`}
-                    title="Select for Delete selected and Export selected"
+                    aria-label={t({ en: "Select {name}", es: "Seleccionar {name}", ca: "Selecciona {name}" }, { name: entry.name })}
+                    title={t({ en: "Select for Delete selected and Export selected", es: "Seleccionar para Borrar seleccionadas y Exportar seleccionadas", ca: "Selecciona per a Esborra les seleccionades i Exporta les seleccionades" })}
                     checked={checked.has(entry.id)}
                     onChange={() => toggleChecked(entry.id)}
                   />
@@ -498,44 +510,46 @@ export default function LabPanel() {
                   >
                     <span className="break-all">{entry.name}</span>
                     <span className="text-xs tabular-nums">
-                      {genus !== "unknown" && `${GENUS_LABELS[genus]} · `}
-                      {entry.genes.length} {entry.genes.length === 1 ? "gene" : "genes"} · Max neurons {entry.maxNeurons}
-                      {entry.source && ` · from ${entry.source}`}
+                      {genus !== "unknown" && `${t(GENUS_LABELS[genus])} · `}
+                      {entry.genes.length === 1
+                        ? t({ en: "1 gene · Max neurons {max}", es: "1 gen · Máx. neuronas {max}", ca: "1 gen · Màx. neurones {max}" }, { max: entry.maxNeurons })
+                        : t({ en: "{count} genes · Max neurons {max}", es: "{count} genes · Máx. neuronas {max}", ca: "{count} gens · Màx. neurones {max}" }, { count: entry.genes.length, max: entry.maxNeurons })}
+                      {entry.source && t({ en: " · from {source}", es: " · de {source}", ca: " · de {source}" }, { source: entry.source })}
                     </span>
                   </button>
                   <PlaceButton label={entry.name} onClick={() => requestPlace(entry)} />
                   <Button
                     variant="dark"
                     icon={<FaClone className="inline-block" />}
-                    aria-label={`Duplicate ${entry.name}`}
-                    title="Duplicate"
+                    aria-label={t({ en: "Duplicate {name}", es: "Duplicar {name}", ca: "Duplica {name}" }, { name: entry.name })}
+                    title={t({ en: "Duplicate", es: "Duplicar", ca: "Duplica" })}
                     className="shrink-0"
                     onClick={() => duplicate(entry)}
                   />
                   <Button
                     variant="dark"
                     icon={<FaTrash className="inline-block" />}
-                    aria-label={`Delete ${entry.name}`}
-                    title="Delete from the lab"
+                    aria-label={t({ en: "Delete {name}", es: "Borrar {name}", ca: "Esborra {name}" }, { name: entry.name })}
+                    title={t({ en: "Delete from the lab", es: "Borrar del laboratorio", ca: "Esborra del laboratori" })}
                     className="shrink-0"
                     onClick={() => remove(entry)}
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-sm">
-                  <label className="flex items-center gap-2" title="The Lab Species strategy starts generation 1 with it">
+                  <label className="flex items-center gap-2" title={t({ en: "The Lab Species strategy starts generation 1 with it", es: "La estrategia Especies del laboratorio empieza la generación 1 con ella", ca: "L'estratègia Espècies del laboratori comença la generació 1 amb ella" })}>
                     <input
                       type="checkbox"
-                      aria-label={`${entry.name} in generation 1 of Lab Species`}
+                      aria-label={t({ en: "{name} in generation 1 of Lab Species", es: "{name} en la generación 1 de Especies del laboratorio", ca: "{name} a la generació 1 d'Espècies del laboratori" }, { name: entry.name })}
                       checked={(!!marked && isGeneration1(marked)) || pendingMark === "generation1"}
                       onChange={() => (pendingMark === "generation1" ? setPending(null) : toggleMark(entry, "generation1"))}
                     />
-                    Generation 1 · Lab Species
+                    {t({ en: "Generation 1 · Lab Species", es: "Generación 1 · Especies del laboratorio", ca: "Generació 1 · Espècies del laboratori" })}
                   </label>
                   {marked && isGeneration1(marked) && (
                     <>
                       <div className="w-20">
                         <NumberInput
-                          label={<span className="sr-only">Share of {entry.name}</span>}
+                          label={<span className="sr-only">{t({ en: "Share of {name}", es: "Parte de {name}", ca: "Part de {name}" }, { name: entry.name })}</span>}
                           value={speciesShare(marked)}
                           onChange={(value) => setShare(entry, value)}
                           step={1}
@@ -543,37 +557,37 @@ export default function LabPanel() {
                         />
                       </div>
                       <span className="text-xs tabular-nums">
-                        Share · {counts[generationIndex]} creatures
+                        {t({ en: "Share · {count} creatures", es: "Parte · {count} criaturas", ca: "Part · {count} criatures" }, { count: counts[generationIndex] })}
                         {shareSum > 0 && ` (${(100 * speciesShare(marked) / shareSum).toFixed(1)}%)`}
                       </span>
-                      <label className="flex items-center gap-2" title="Unticked, its descendants never mutate: every child is an exact copy of its parent">
+                      <label className="flex items-center gap-2" title={t({ en: "Unticked, its descendants never mutate: every child is an exact copy of its parent", es: "Desmarcado, sus descendientes nunca mutan: cada hijo es una copia exacta de su progenitor", ca: "Desmarcat, els seus descendents mai no muten: cada fill és una còpia exacta del seu progenitor" })}>
                         <input
                           type="checkbox"
-                          aria-label={`${entry.name} mutates`}
+                          aria-label={t({ en: "{name} mutates", es: "{name} muta", ca: "{name} muta" }, { name: entry.name })}
                           checked={speciesMutates(marked)}
                           onChange={(event) => setMutates(entry, event.target.checked)}
                         />
-                        Mutates
+                        {t({ en: "Mutates", es: "Muta", ca: "Muta" })}
                       </label>
                     </>
                   )}
                 </div>
                 {!isContinuous && (
                 <div className="flex flex-wrap items-center gap-3 text-sm">
-                  <label className="flex items-center gap-2" title="Every generation, the first one included, has this part of the population as copies of it, with any population strategy">
+                  <label className="flex items-center gap-2" title={t({ en: "Every generation, the first one included, has this part of the population as copies of it, with any population strategy", es: "Cada generación, incluida la primera, tiene esta parte de la población como copias suyas, con cualquier estrategia de población", ca: "Cada generació, inclosa la primera, té aquesta part de la població com a còpies seves, amb qualsevol estratègia de població" })}>
                     <input
                       type="checkbox"
-                      aria-label={`${entry.name} fixed in all generations`}
+                      aria-label={t({ en: "{name} fixed in all generations", es: "{name} fija en todas las generaciones", ca: "{name} fixa en totes les generacions" }, { name: entry.name })}
                       checked={(!!marked && isFixed(marked)) || pendingMark === "fixed"}
                       onChange={() => (pendingMark === "fixed" ? setPending(null) : toggleMark(entry, "fixed"))}
                     />
-                    Fixed species · all generations
+                    {t({ en: "Fixed species · all generations", es: "Especie fija · todas las generaciones", ca: "Espècie fixa · totes les generacions" })}
                   </label>
                   {marked && isFixed(marked) && (
                     <>
                       <div className="w-20">
                         <NumberInput
-                          label={<span className="sr-only">Fixed percentage of {entry.name}</span>}
+                          label={<span className="sr-only">{t({ en: "Fixed percentage of {name}", es: "Porcentaje fijo de {name}", ca: "Percentatge fix de {name}" }, { name: entry.name })}</span>}
                           value={speciesFixed(marked)}
                           onChange={(value) => setFixed(entry, value)}
                           step={1}
@@ -581,7 +595,7 @@ export default function LabPanel() {
                           max={100}
                         />
                       </div>
-                      <span className="text-xs tabular-nums">% · {fixedCounts[generationIndex]} creatures in every generation</span>
+                      <span className="text-xs tabular-nums">{t({ en: "% · {count} creatures in every generation", es: "% · {count} criaturas en cada generación", ca: "% · {count} criatures a cada generació" }, { count: fixedCounts[generationIndex] })}</span>
                     </>
                   )}
                 </div>
@@ -593,13 +607,13 @@ export default function LabPanel() {
                   <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
                     <p className="flex items-center gap-2 font-bold">
                       <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
-                      Generation 1 gets it without some genes: the scenario lacks
+                      {t({ en: "Generation 1 gets it without some genes: the scenario lacks", es: "La generación 1 la recibe sin algunos genes: al escenario le falta", ca: "La generació 1 la rep sense alguns gens: a l'escenari li falta" })}
                     </p>
                     <ul className="list-inside list-disc text-xs">
-                      {missingText(markedMissing, draft.maxNumberNeurons).map((line) => <li key={line}>{line}</li>)}
+                      {missingText(markedMissing, draft.maxNumberNeurons, t).map((line) => <li key={line}>{line}</li>)}
                     </ul>
                     <Button variant="primary" icon={<FaCheck className="inline-block" />} onClick={() => enableInScenario(markedMissing)}>
-                      Enable in the scenario
+                      {t({ en: "Enable in the scenario", es: "Activar en el escenario", ca: "Activa a l'escenari" })}
                     </Button>
                   </div>
                 )}
@@ -607,16 +621,18 @@ export default function LabPanel() {
                   <div role="alert" className="flex flex-col items-start gap-2 rounded-md border-2 border-red p-3 text-sm">
                     <p className="flex items-center gap-2 font-bold">
                       <FaExclamationTriangle className="shrink-0 text-red" aria-hidden />
-                      {target === "scenario" ? "Marking it enables in the scenario" : "Placing it enables in the running simulation"}
+                      {target === "scenario"
+                        ? t({ en: "Marking it enables in the scenario", es: "Marcarla activa en el escenario", ca: "Marcar-la activa a l'escenari" })
+                        : t({ en: "Placing it enables in the running simulation", es: "Colocarla activa en la simulación en marcha", ca: "Col·locar-la activa a la simulació en marxa" })}
                     </p>
                     <ul className="list-inside list-disc text-xs">
-                      {missingText(missing, target === "scenario" ? draft.maxNumberNeurons : worldController?.generations.maxNumberNeurons ?? 0)
+                      {missingText(missing, target === "scenario" ? draft.maxNumberNeurons : worldController?.generations.maxNumberNeurons ?? 0, t)
                         .map((line) => <li key={line}>{line}</li>)}
                     </ul>
                     <p className="text-xs">
                       {target === "scenario"
-                        ? "The marked species and the plant genes already in the scenario are rewritten, so they keep their brains. Like any change in the Scenario tab, it applies with Restart."
-                        : "It is applied now, as Update simulation does: the living creatures are rewritten, so they keep their brains. The Scenario tab gets the same change; other changes waiting there are not applied."}
+                        ? t({ en: "The marked species and the plant genes already in the scenario are rewritten, so they keep their brains. Like any change in the Scenario tab, it applies with Restart.", es: "Las especies marcadas y los genes de planta que ya están en el escenario se reescriben, así que conservan sus cerebros. Como cualquier cambio en la pestaña Escenario, se aplica con Reiniciar.", ca: "Les espècies marcades i els gens de planta que ja són a l'escenari es reescriuen, així que conserven els seus cervells. Com qualsevol canvi a la pestanya Escenari, s'aplica amb Reinicia." })
+                        : t({ en: "It is applied now, as Update simulation does: the living creatures are rewritten, so they keep their brains. The Scenario tab gets the same change; other changes waiting there are not applied.", es: "Se aplica ahora, como hace Actualizar simulación: las criaturas vivas se reescriben, así que conservan sus cerebros. La pestaña Escenario recibe el mismo cambio; otros cambios pendientes allí no se aplican.", ca: "S'aplica ara, com fa Actualitza la simulació: les criatures vives es reescriuen, així que conserven els seus cervells. La pestanya Escenari rep el mateix canvi; altres canvis pendents allà no s'apliquen." })}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <Button
@@ -624,9 +640,11 @@ export default function LabPanel() {
                         icon={<FaCheck className="inline-block" />}
                         onClick={() => (target === "scenario" ? mark(entry, missing, pendingMark ?? "generation1") : requestPlace(entry, missing))}
                       >
-                        {target === "scenario" ? "Enable and mark" : "Enable and place"}
+                        {target === "scenario"
+                          ? t({ en: "Enable and mark", es: "Activar y marcar", ca: "Activa i marca" })
+                          : t({ en: "Enable and place", es: "Activar y colocar", ca: "Activa i col·loca" })}
                       </Button>
-                      <Button variant="grey" onClick={() => setPending(null)}>Cancel</Button>
+                      <Button variant="grey" onClick={() => setPending(null)}>{t({ en: "Cancel", es: "Cancelar", ca: "Cancel·la" })}</Button>
                     </div>
                   </div>
                 )}
@@ -643,7 +661,7 @@ export default function LabPanel() {
             <div className="min-w-48 flex-1">
               <TextInput
                 key={selected.id}
-                label={<span className="text-sm">Name</span>}
+                label={<span className="text-sm">{t({ en: "Name", es: "Nombre", ca: "Nom" })}</span>}
                 value={selected.name}
                 onChange={(name) => update(selected.id, (current) => ({ ...current, name }))}
               />
@@ -651,7 +669,7 @@ export default function LabPanel() {
             <div className="w-32">
               <NumberInput
                 key={selected.id}
-                label={<span className="text-sm">Max neurons</span>}
+                label={<span className="text-sm">{t({ en: "Max neurons", es: "Máx. neuronas", ca: "Màx. neurones" })}</span>}
                 value={selected.maxNeurons}
                 onChange={(value) => setMaxNeurons(selected, value)}
                 step={1}
@@ -670,8 +688,8 @@ export default function LabPanel() {
             controller={simulationData.worldControllerData}
             maxDetectRadius={simulationData.constants.DETECT_RADIUS}
             maxGenomeSize={draft.maxGenomeSize}
-            revertTitle="Back to the genes it had when it came into the lab"
-            pasteSource="the scenario (Scenario tab)"
+            revertTitle={t({ en: "Back to the genes it had when it came into the lab", es: "Volver a los genes que tenía al entrar en el laboratorio", ca: "Torna als gens que tenia en entrar al laboratori" })}
+            pasteSource={t({ en: "the scenario (Scenario tab)", es: "el escenario (pestaña Escenario)", ca: "l'escenari (pestanya Escenari)" })}
             translatePasted={(genes) => translateGenome(genes, draftDecoding, labDecoding(selected.maxNeurons)).genes}
             edited={!sameGenes(selected.genes, selected.originalGenes) || !sameLocks(selected.locks, selected.originalLocks)}
             canUndo={(undo[selected.id] ?? []).length > 0}
@@ -685,8 +703,7 @@ export default function LabPanel() {
             onCopyJson={() => copy(JSON.stringify({ name: selected.name, genome: forDraft(selected) }), `json:${selected.id}`)}
           />
           <p className="text-xs">
-            Copy genome and Copy JSON give the genes for the sensors and actions the scenario enables now; genes of a
-            sensor or action it does not enable are left out.
+            {t({ en: "Copy genome and Copy JSON give the genes for the sensors and actions the scenario enables now; genes of a sensor or action it does not enable are left out.", es: "Copiar genoma y Copiar JSON dan los genes para los sensores y acciones que el escenario activa ahora; los genes de un sensor o acción que no activa se omiten.", ca: "Copia el genoma i Copia el JSON donen els gens per als sensors i accions que l'escenari activa ara; els gens d'un sensor o acció que no activa s'ometen." })}
           </p>
         </div>
       )}
@@ -706,11 +723,12 @@ function EmptyLab() {
   const { setCurrentIndex } = useContext(tabsContext);
   // a species selected in Population that is still in the running world
   const canAddSelected = worldController !== null && worldController !== undefined && selectedSpecies !== undefined;
+  const t = useT();
 
   return (
     <div className="flex flex-col gap-2 bg-grey-mid p-3 text-sm">
-      <p className="font-bold">The lab is empty.</p>
-      <p>Bring a species here to edit it:</p>
+      <p className="font-bold">{t({ en: "The lab is empty.", es: "El laboratorio está vacío.", ca: "El laboratori és buit." })}</p>
+      <p>{t({ en: "Bring a species here to edit it:", es: "Trae aquí una especie para editarla:", ca: "Porta aquí una espècie per editar-la:" })}</p>
       <div className="flex flex-wrap gap-2">
         {canAddSelected ? (
           <Button
@@ -721,19 +739,19 @@ function EmptyLab() {
                 genes: selectedSpecies.genome.genes,
                 decoding: worldController.generations.geneDecoding,
                 name: speciesName(selectedSpecies.id),
-                source: `Population, generation ${worldController.currentGen}`,
+                source: t({ en: "Population, generation {gen}", es: "Población, generación {gen}", ca: "Població, generació {gen}" }, { gen: worldController.currentGen }),
               })
             }
           >
-            Add {speciesName(selectedSpecies.id)}, selected in Population
+            {t({ en: "Add {name}, selected in Population", es: "Añadir {name}, seleccionada en Población", ca: "Afegeix {name}, seleccionada a Població" }, { name: speciesName(selectedSpecies.id) })}
           </Button>
         ) : (
           <Button variant="dark" icon={<FaUsers className="inline-block" />} onClick={() => setCurrentIndex(POPULATION_TAB_INDEX)}>
-            Choose a species in Population
+            {t({ en: "Choose a species in Population", es: "Elegir una especie en Población", ca: "Tria una espècie a Població" })}
           </Button>
         )}
       </div>
-      <p className="text-xs">Or import species from a .sim or .species.json file below.</p>
+      <p className="text-xs">{t({ en: "Or import species from a .sim or .species.json file below.", es: "O importa especies desde un archivo .sim o .species.json abajo.", ca: "O importa espècies des d'un fitxer .sim o .species.json a baix." })}</p>
     </div>
   );
 }

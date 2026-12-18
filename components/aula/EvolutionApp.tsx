@@ -15,7 +15,7 @@ A classroom page about evolution: the same layout and controls as /aula, for an 
 runs by generations (GenerationsWorld). Each page (/aula/seleccion, /aula/laberinto) is a config:
 its texts, its options, how its scenario is built from them, what it measures each generation, the
 messages it shows and its activities. Each page has a config per language (/aula/... in Spanish,
-/en/aula/... in English); the texts of this layout are in TEXT.
+/en/aula/... in English, /ca/aula/... in Catalan); the texts of this layout are in TEXT.
 
 The previous run stays on the chart in grey, with the options it had, so that the student can
 compare two options. Nothing the student writes is saved. A page may offer a button that changes
@@ -151,6 +151,38 @@ const TEXT = {
     activitiesIntro: "Before each test, write what you think will happen. Then check it and write down what you saw. What you write here is not saved: copy it into your notebook before closing the page.",
     chance: "Every time you start, the creatures are different: their genes are chosen at random. If a result surprises you, repeat the test.",
     teacher: "For teachers: the model",
+  },
+  ca: {
+    speeds: [{ value: "slow", label: "Lenta" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Ràpida" }] as { value: GenerationsSpeed; label: string }[],
+    world: "El món",
+    worldMap: "Mapa del món amb les criatures",
+    previewNote: <><b>Vista prèvia:</b> així comença. Prem <b>▶ Comença</b>.</>,
+    howItGoes: "Com va la prova",
+    bestBox: "La millor criatura",
+    bestOf: (generation: number) => `La millor de la generació ${generation}`,
+    close: "Tanca",
+    trail: "Al mapa, la línia blanca és el seu camí: surt del punt blanc i acaba al cercle.",
+    copiesTitle: (copies: number) => `Ho fa sempre igual? ${copies} còpies dels seus gens`,
+    copiesHelp: "Les còpies tenen exactament els seus gens, sense mutacions, i comencen on comencen totes. Si gairebé totes fan el mateix, la seva manera de moure's és als gens; si no, va tenir sort.",
+    controls: "Controls i gràfiques",
+    prepareTitle: "1. Prepara l'experiment",
+    start: "▶ Comença",
+    again: "↺ Prepara una altra prova",
+    pause: "⏸ Pausa",
+    resume: "▶ Continua",
+    showBest: "👀 Mira la millor",
+    noBest: "Encara no hi ha cap criatura per comparar: deixa córrer la prova uns quants passos.",
+    pending: <>Has canviat les opcions. Prem <b>Prepara una altra prova</b> per provar-les.</>,
+    startError: "No s'ha pogut començar. Torna-ho a provar, o avisa el teu professor o professora.",
+    observe: "2. Observa",
+    generationOf: (generation: number, max: number) => <>Generació <b>{generation}</b> de {max}</>,
+    speed: "Velocitat",
+    generation: "Generació",
+    previous: "Prova anterior",
+    activities: "Activitats",
+    activitiesIntro: "Abans de cada prova, escriu què creus que passarà. Després comprova-ho i anota el que has vist. El que escrius aquí no es desa: copia-ho al teu quadern abans de tancar la pàgina.",
+    chance: "Cada vegada que comences, les criatures són diferents: els seus gens es trien a l'atzar. Si un resultat et sorprèn, repeteix la prova.",
+    teacher: "Per al professorat: el model",
   },
 };
 

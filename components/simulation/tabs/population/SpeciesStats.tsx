@@ -7,6 +7,7 @@ import { Species } from "@/simulation/creature/Species";
 import { computeSpeciesStats, SpeciesStats as Stats } from "@/simulation/generations/creatureQueries";
 import { DEATH_CAUSE_LABELS } from "./speciesComparison";
 import { CostFields, Field, formatMass, GeneFields, Group, MassBalanceFields } from "./InfoFields";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   species: Species;
@@ -17,6 +18,7 @@ export default function SpeciesStats({ species }: Props) {
   // a string, so the snapshot is a primitive. As with the counts of the selected species, with
   // Immediate steps above 1 it is only redone when the canvas is redrawn
   const cache = useRef<{ species: Species; redrawCount: number; value: string }>(undefined);
+  const t = useT();
   const value = useWorldValue((world) => {
     const cached = cache.current;
     const throttled = world.immediateSteps > 1 && !world.isPaused;
@@ -44,7 +46,7 @@ export default function SpeciesStats({ species }: Props) {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4">
       <Group title="Population">
-        <Field label="Alive">{alive} of {started + bornSince} this generation</Field>
+        <Field label="Alive">{t({ en: "{alive} of {total} this generation", es: "{alive} de {total} en esta generación", ca: "{alive} de {total} en aquesta generació" }, { alive, total: started + bornSince })}</Field>
         <Field label="Started generation">{started}</Field>
         <Field label="Born since">{bornSince}</Field>
         <Field label="Died">{died}</Field>
@@ -54,7 +56,7 @@ export default function SpeciesStats({ species }: Props) {
         <Group title="Life (average of the living)">
           {/* nothing lowers health at present (docs/known-issues.md): shown only when it is not full */}
           {living.health < maxHealth && <Field label="Health">{living.health.toFixed(1)} / {maxHealth}</Field>}
-          <Field label="Age">{living.age.toFixed(1)} steps</Field>
+          <Field label="Age">{living.age.toFixed(1)} {t({ en: "steps", es: "pasos", ca: "passos" })}</Field>
         </Group>
       )}
 
@@ -65,12 +67,12 @@ export default function SpeciesStats({ species }: Props) {
           {metabolismEnabled ? (
             <CostFields creature={member} />
           ) : (
-            <Field label="Metabolism">off: mass does not change</Field>
+            <Field label="Metabolism">{t({ en: "off: mass does not change", es: "desactivado: la masa no cambia", ca: "desactivat: la massa no canvia" })}</Field>
           )}
           {living && (
             <>
-              <Field label="Enough mass to move">{living.canMove.toFixed(0)}% of the living</Field>
-              <Field label="Enough mass to reproduce">{living.canReproduce.toFixed(0)}% of the living</Field>
+              <Field label="Enough mass to move">{living.canMove.toFixed(0)}% {t({ en: "of the living", es: "de las vivas", ca: "de les vives" })}</Field>
+              <Field label="Enough mass to reproduce">{living.canReproduce.toFixed(0)}% {t({ en: "of the living", es: "de las vivas", ca: "de les vives" })}</Field>
             </>
           )}
         </Group>

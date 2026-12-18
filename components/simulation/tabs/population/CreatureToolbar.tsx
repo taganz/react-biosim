@@ -12,6 +12,7 @@ import {
   worldControllerAtom,
 } from "../../store";
 import LogMarkButton from "../simulation/LogMarkButton";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   creature: Creature;
@@ -22,6 +23,7 @@ export default function CreatureToolbar({ creature }: Props) {
   const worldController = useAtomValue(worldControllerAtom);
   const setSelectedCreature = useSetAtom(userSelectCreatureAtom);
   const setSelectedSpecies = useSetAtom(selectedSpeciesAtom);
+  const t = useT();
 
   // "index,count": a string, so the snapshot is a primitive
   const position = useWorldValue((world) => {
@@ -62,28 +64,32 @@ export default function CreatureToolbar({ creature }: Props) {
         <Button
           onClick={() => selectSibling(-1)}
           disabled={others === 0}
-          aria-label="Previous creature of this species"
-          title="Previous creature of this species"
+          aria-label={t({ en: "Previous creature of this species", es: "Criatura anterior de esta especie", ca: "Criatura anterior d'aquesta espècie" })}
+          title={t({ en: "Previous creature of this species", es: "Criatura anterior de esta especie", ca: "Criatura anterior d'aquesta espècie" })}
         >
           ◀
         </Button>
         <span className="text-sm tabular-nums">
-          {index >= 0 ? `${index + 1} of ${count} in its species` : `${count} alive in its species`}
+          {index >= 0
+            ? t({ en: "{n} of {count} in its species", es: "{n} de {count} en su especie", ca: "{n} de {count} a la seva espècie" }, { n: index + 1, count })
+            : t({ en: "{count} alive in its species", es: "{count} vivas en su especie", ca: "{count} vives a la seva espècie" }, { count })}
         </span>
         <Button
           onClick={() => selectSibling(1)}
           disabled={others === 0}
-          aria-label="Next creature of this species"
-          title="Next creature of this species"
+          aria-label={t({ en: "Next creature of this species", es: "Criatura siguiente de esta especie", ca: "Criatura següent d'aquesta espècie" })}
+          title={t({ en: "Next creature of this species", es: "Criatura siguiente de esta especie", ca: "Criatura següent d'aquesta espècie" })}
         >
           ▶
         </Button>
         <Button
           onClick={selectParent}
           disabled={!hasParent}
-          title={hasParent ? "Select the parent of this creature" : "The parent is not alive"}
+          title={hasParent
+            ? t({ en: "Select the parent of this creature", es: "Seleccionar el progenitor de esta criatura", ca: "Selecciona el progenitor d'aquesta criatura" })
+            : t({ en: "The parent is not alive", es: "El progenitor no está vivo", ca: "El progenitor no és viu" })}
         >
-          Select parent
+          {t({ en: "Select parent", es: "Seleccionar progenitor", ca: "Selecciona el progenitor" })}
         </Button>
         <LogMarkButton kind="creature" creature={creature} />
       </div>

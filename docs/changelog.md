@@ -12,6 +12,11 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.5
+
+- **The app is in English, Spanish and Catalan.** A **Language** selector in the control bar changes the simulator, and the browser remembers the choice; the first visit takes the browser's language. The gallery (`/galeria`) and the headless launcher (`/headless`) follow the same choice and have the same selector. The demo scenarios have their names in each language (`translations` in `scenarios.json`). Sensor and action names, species names and saved files stay in English. See [Getting started](user/getting-started.md#language) and [Known issues](known-issues.md#translations). Brains, species and the engine are unchanged.
+- **Classroom pages in Catalan**, at `/ca/aula`, `/ca/aula/poblaciones`, `/ca/aula/oasis`, `/ca/aula/seleccion` and `/ca/aula/laberinto`. Each page links to the other two languages.
+
 ## 0.9.4
 
 - **New page, `/galeria` (*Galería de simulaciones*).** Tested simulations, each with a thumbnail, a title and a sentence on the index, and a page of its own: the world with Reanudar / Pausa and four speeds, buttons to jump to later stages of the same run, its goal, its initial conditions (read from its file), how it develops, and a button that opens it in the simulator. The first one is a stand-in. See [Simulation gallery](user/gallery.md). The engine, brains and species are unchanged.

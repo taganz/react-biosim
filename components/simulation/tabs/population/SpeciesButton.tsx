@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { Species } from "../../../../simulation/creature/Species";
 import { GENUS_INITIALS, GENUS_LABELS } from "./genusLabels";
 import { speciesName } from "./speciesName";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   species: Species;
@@ -13,11 +14,15 @@ export default function SpeciesButton({ species, isSelected, onClick }: Props) {
   const { creatures } = species;
   // every member shares the genome, so they all have the same genus
   const genus = creatures[0]?.genus ?? "unknown";
+  const t = useT();
+  const genes = species.genome.genes.length;
   const description = [
     speciesName(species.id),
-    genus !== "unknown" && GENUS_LABELS[genus],
-    `${creatures.length} creature${creatures.length === 1 ? "" : "s"}`,
-    `${species.genome.genes.length} gene${species.genome.genes.length === 1 ? "" : "s"}`,
+    genus !== "unknown" && t(GENUS_LABELS[genus]),
+    creatures.length === 1
+      ? t({ en: "1 creature", es: "1 criatura", ca: "1 criatura" })
+      : t({ en: "{n} creatures", es: "{n} criaturas", ca: "{n} criatures" }, { n: creatures.length }),
+    genes === 1 ? t({ en: "1 gene", es: "1 gen", ca: "1 gen" }) : t({ en: "{n} genes", es: "{n} genes", ca: "{n} gens" }, { n: genes }),
   ]
     .filter(Boolean)
     .join(" · ");

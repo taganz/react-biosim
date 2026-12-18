@@ -1,6 +1,6 @@
 # Classroom pages about evolution (/aula/seleccion, /aula/laberinto)
 
-Two pages for secondary-school students, in Spanish (with English versions at `/en/aula/seleccion` and `/en/aula/laberinto`), like the [classroom page](classroom-page.md) `/aula`, but about evolution instead of ecology. Their runs go **by generations**: random creatures move about, and at the end of each generation a rule picks which ones have children. The student picks an option or two, presses **Empezar** and watches a value per generation grow.
+Two pages for secondary-school students, in Spanish (with English versions at `/en/aula/seleccion` and `/en/aula/laberinto`, and Catalan ones under `/ca/aula/`), like the [classroom page](classroom-page.md) `/aula`, but about evolution instead of ecology. Their runs go **by generations**: random creatures move about, and at the end of each generation a rule picks which ones have children. The student picks an option or two, presses **Empezar** and watches a value per generation grow.
 
 | Page | Question | Options | Selection | Teacher sheet |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ With fewer steps the creatures that find the way have no time to finish it; with
 
 | File | Role |
 |---|---|
-| [app/aula/seleccion/page.tsx](../../app/aula/seleccion/page.tsx), [app/aula/laberinto/page.tsx](../../app/aula/laberinto/page.tsx), and the same under [app/en/aula/](../../app/en/aula/) | The routes in Spanish and in English, and their titles |
+| [app/aula/seleccion/page.tsx](../../app/aula/seleccion/page.tsx), [app/aula/laberinto/page.tsx](../../app/aula/laberinto/page.tsx), and the same under [app/en/aula/](../../app/en/aula/) and [app/ca/aula/](../../app/ca/aula/) | The routes in Spanish, English and Catalan, and their titles |
 | [components/aula/EvolutionApp.tsx](../../components/aula/EvolutionApp.tsx) | The page of an experiment by generations, from a config: texts, options, scenario, measure, chart series, counters, messages, activities and teachers' section. Keeps the previous run for the chart |
 | [components/aula/SelectionApp.tsx](../../components/aula/SelectionApp.tsx), [components/aula/MazeApp.tsx](../../components/aula/MazeApp.tsx) | The config of each page in each language (`ES` and `EN`), with all its text |
 | [components/aula/GenerationChart.tsx](../../components/aula/GenerationChart.tsx) | The charts: one line per value, 0–100 %, with the previous run dashed in grey, and optional markers at a generation (the climate change) |

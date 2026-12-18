@@ -3,6 +3,7 @@
 import Creature from "@/simulation/creature/Creature";
 import useWorldValue from "@/hooks/useWorldValue";
 import NetworkDiagram, { NetworkActivity, NetworkLegend } from "./NetworkDiagram";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   creature: Creature;
@@ -15,6 +16,7 @@ interface Props {
 export default function LiveNetworkDiagram({ creature, sensorLabels, actionLabels }: Props) {
   // the value is only read to re-render on every step; it stays 0 when Immediate steps is not 1
   useWorldValue((world) => (world.immediateSteps === 1 ? world.currentStep : 0), 0);
+  const t = useT();
 
   // the network updates these values in place every step, so read them on each render
   const network = creature.brain.brain;
@@ -27,7 +29,7 @@ export default function LiveNetworkDiagram({ creature, sensorLabels, actionLabel
   return (
     <div className="flex flex-col gap-2">
       <div className="text-sm">
-        <p>Pause or slow down the simulation to follow it step by step.</p>
+        <p>{t({ en: "Pause or slow down the simulation to follow it step by step.", es: "Pausa o ralentiza la simulación para seguirla paso a paso.", ca: "Posa en pausa o alenteix la simulació per seguir-la pas a pas." })}</p>
       </div>
       <NetworkDiagram
         network={network}

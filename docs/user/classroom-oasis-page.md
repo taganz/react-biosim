@@ -1,6 +1,6 @@
 # Classroom page about deserts and oases (/aula/oasis)
 
-`/aula/oasis`, *Desierto y oasis: ¿dónde hay vida?*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/oasis`. The food chain of `/aula` lives in a desert where it only rains on the oases. Plants grow only there, and the animals stay near them. The student compares one large oasis, the same area broken into four small ones, and one small one, and can bring a drought that shrinks the oases in the middle of a run.
+`/aula/oasis`, *Desierto y oasis: ¿dónde hay vida?*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/oasis` and a Catalan one at `/ca/aula/oasis`. The food chain of `/aula` lives in a desert where it only rains on the oases. Plants grow only there, and the animals stay near them. The student compares one large oasis, the same area broken into four small ones, and one small one, and can bring a drought that shrinks the oases in the middle of a run.
 
 It fits the *Ecología y sostenibilidad* block of Biología y Geología in 1.º and 3.º de ESO (LOMLOE): abiotic factors (water) as limiting factors, the distribution of living things, habitat size and fragmentation, desertification. It is a continuous page like [/aula](classroom-page.md) and [/aula/poblaciones](classroom-growth-page.md): same layout, same food chain. Teacher sheets: [aula-oasis-ficha-docente.md](aula-oasis-ficha-docente.md), in English [aula-oasis-teacher-sheet.md](aula-oasis-teacher-sheet.md).
 
@@ -69,4 +69,4 @@ npx tsx experiments/oasis-where.ts oases=large life=plants upkeep=0.02 seed_d=2
 | [simulation/world/WorldCanvas.ts](../../simulation/world/WorldCanvas.ts) | `showWater` and `waterColor`, the colour of a full cell |
 | [components/aula/OasisApp.tsx](../../components/aula/OasisApp.tsx) | The page, its texts in both languages, the activities |
 | [components/aula/AulaChart.tsx](../../components/aula/AulaChart.tsx) | The charts, with the previous run and the line of the drought (`events`) |
-| [app/aula/oasis/page.tsx](../../app/aula/oasis/page.tsx), [app/en/aula/oasis/page.tsx](../../app/en/aula/oasis/page.tsx) | The routes |
+| [app/aula/oasis/page.tsx](../../app/aula/oasis/page.tsx), [app/en/aula/oasis/page.tsx](../../app/en/aula/oasis/page.tsx), [app/ca/aula/oasis/page.tsx](../../app/ca/aula/oasis/page.tsx) | The routes |

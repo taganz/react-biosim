@@ -9,7 +9,7 @@ import { Activity, AulaNav, BUTTON_PRIMARY, BUTTON_SECONDARY, Note, Panel, Segme
 import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
-/aula/poblaciones (and /en/aula/poblaciones), "¿Cuántos caben?": population growth and carrying
+/aula/poblaciones (and /en/aula/poblaciones, /ca/aula/poblaciones), "¿Cuántos caben?": population growth and carrying
 capacity. The ecosystem of /aula without carnivores (simulation/aula/growthScenario.ts) starts from a
 few plants: they grow in a J, then level off in an S at the carrying capacity K, which the rain sets.
 With herbivores, which nothing eats, the herbivores overshoot what the plants can feed and crash.
@@ -37,7 +37,7 @@ const SCENARIO: AulaScenario<GrowthOptions> = {
   simulationData: growthSimulationData, pauseWhenOnlyPlants: false, maxSteps: (options) => DAYS[options.life],
 };
 
-/** a number with a dot every three digits, as the Spanish texts of these pages write them (1.500) */
+/** a number with a dot every three digits, as the Spanish and Catalan texts of these pages write them (1.500) */
 const esNumber = (value: number) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -185,6 +185,75 @@ const TEXT = {
     teacher: "For teachers: the model",
     builtIn: "The page's scenario could not be loaded; the built-in one is used, which is not tuned for this activity.",
   },
+  ca: {
+    title: "Quants n'hi caben? El creixement de les poblacions",
+    intro: (
+      <>
+        <p>
+          Cada quadrat verd és una planta: creix amb l’aigua de la pluja i, quan és gran, té
+          descendència al costat. Els herbívors (blaus) es mengen les plantes. Aquí no hi ha carnívors.
+        </p>
+        <p>Tria com comença, prem <b>Comença</b> i observa com creix la població.</p>
+      </>
+    ),
+    names: { plants: "Plantes", herbivores: "Herbívors" } as Record<Kind, string>,
+    none: { plants: "No queda cap planta", herbivores: "No queda cap herbívor" } as Record<Kind, string>,
+    choices: {
+      life: {
+        title: "🌱 Qui hi viu",
+        help: "Els herbívors mengen plantes.",
+        options: [{ value: "plants", label: "Només plantes" }, { value: "herbivores", label: "Plantes i herbívors" }],
+      },
+      rain: {
+        title: "🌧️ Pluja",
+        help: "Les plantes necessiten aigua per créixer.",
+        options: [{ value: "low", label: "Poca" }, { value: "normal", label: "Normal" }, { value: "high", label: "Molta" }],
+      },
+      start: {
+        title: "🔢 Quants en començar",
+        help: "Pocs: 20 plantes (i 4 herbívors). Molts: 1.500 plantes (i 150 herbívors).",
+        options: [{ value: "few", label: "Pocs" }, { value: "many", label: "Molts" }],
+      },
+    } as { [K in keyof GrowthOptions]: Choice<K> },
+    speeds: [
+      { value: "slow", label: "Lenta" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Ràpida" },
+    ] as { value: AulaSpeed; label: string }[],
+    world: "El món",
+    worldMap: "Mapa del món amb les plantes i els herbívors",
+    previewNote: <><b>Vista prèvia:</b> així comença. Prem <b>▶ Comença</b>.</>,
+    allDeadOn: (step: number) => `Han desaparegut tots els éssers vius el dia ${step}.`,
+    countsNow: "Quants n'hi ha ara",
+    day: "Dia",
+    controls: "Controls i gràfiques",
+    prepareTitle: "1. Prepara la prova",
+    loading: "Carregant…",
+    start: "▶ Comença",
+    again: "↺ Prepara una altra prova",
+    pause: "⏸ Pausa",
+    resume: "▶ Continua",
+    pending: <>Has canviat les opcions. Prem <b>Prepara una altra prova</b> per provar-les.</>,
+    startError: "No s'ha pogut començar amb aquestes opcions. Prova'n d'altres, o avisa el teu professor o professora.",
+    observe: "2. Observa",
+    speed: "Velocitat",
+    chart: { label: "Gràfiques del nombre de plantes i d'herbívors al llarg del temps", time: "Temps (dies)" },
+    previous: "Prova anterior",
+    markTitle: "3. Marca la capacitat de càrrega (K)",
+    markHelp: "Quan la població deixi de créixer, fes clic a la gràfica a l'altura on es queda. També pots escriure el número.",
+    markInput: (name: string) => `K de ${name.toLowerCase()}`,
+    clearMark: "Esborra",
+    markLabel: (value: number) => `K ≈ ${esNumber(value)}`,
+    extinct: (none: string, step: number) => `${none}: s'han extingit el dia ${step}.`,
+    allDead: <>Han desaparegut tots els éssers vius. Prem <b>Prepara una altra prova</b>.</>,
+    finished: (days: number) => <>La prova ha acabat: han passat {esNumber(days)} dies. Marca K si no ho has fet, canvia una opció i prem <b>Prepara una altra prova</b> per comparar.</>,
+    dayOf: (day: number, days: number) => <>Dia <b>{day}</b> de {esNumber(days)}</>,
+    describe: (o: GrowthOptions) =>
+      `${o.life === "plants" ? "només plantes" : "plantes i herbívors"}, pluja ${{ low: "poca", normal: "normal", high: "molta" }[o.rain]}, ${o.start === "few" ? "pocs" : "molts"} en començar`,
+    activities: "Activitats",
+    activitiesIntro: "Abans de cada prova, escriu què creus que passarà. Després comprova-ho i anota el que has vist. El que escrius aquí no es desa: copia-ho al teu quadern abans de tancar la pàgina. Cada prova dura 2.000 dies (3.000 amb herbívors).",
+    chance: "Cada vegada que comences, el món és una mica diferent: els éssers vius es col·loquen a l'atzar. Si un resultat et sorprèn, repeteix la prova.",
+    teacher: "Per al professorat: el model",
+    builtIn: "No s'ha pogut carregar l'escenari de la pàgina; es fa servir l'integrat, que no està ajustat per a aquesta activitat.",
+  },
 };
 
 const ACTIVITIES: Record<AulaLang, ReactNode> = {
@@ -298,6 +367,61 @@ const ACTIVITIES: Record<AulaLang, ReactNode> = {
       </Activity>
     </>
   ),
+  ca: (
+    <>
+      <Activity
+        number={1}
+        title="Creix sense parar?"
+        questions={[
+          "Al principi, la població creix sempre igual de de pressa, o cada vegada més de pressa? Per què?",
+          "Què passa després? Dibuixa la corba al teu quadern. A quina lletra s'assembla?",
+        ]}
+      >
+        <p>Tria <b>Només plantes</b>, pluja <b>Normal</b> i <b>Pocs</b> en començar.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="La capacitat de càrrega"
+        questions={[
+          "Quantes plantes caben en aquest món (K)?",
+          "Queden caselles buides: quin recurs s'ha acabat? Pista: els éssers vius estan fets sobretot d'aigua.",
+        ]}
+      >
+        <p>Quan les plantes deixin d’augmentar, marca K a la gràfica.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="La pluja, un factor limitant"
+        questions={[
+          "Fes una taula amb la pluja i la K de cada prova. Com canvia K amb la pluja?",
+          "Canvia també la rapidesa amb què creixen al principi?",
+        ]}
+      >
+        <p>Repeteix la prova amb pluja <b>Poca</b> i amb pluja <b>Molta</b>, i marca K a cadascuna.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="Importa quantes n'hi ha en començar?"
+        questions={[
+          "Les plantes arriben a la mateixa K que començant amb poques? Compara-ho amb la prova anterior, en gris.",
+          "Aleshores, de què depèn la capacitat de càrrega: de la població o de l'ambient?",
+        ]}
+      >
+        <p>Amb pluja <b>Normal</b>, prova <b>Molts</b> en començar.</p>
+      </Activity>
+      <Activity
+        number={5}
+        title="Quan una població es passa"
+        questions={[
+          "Els herbívors es queden en una K, com les plantes? Què els passa a les plantes?",
+          "Per què desapareixen al final els herbívors, si al principi hi havia moltes plantes?",
+          "Busca què els va passar als rens de l'illa de St. Matthew (Alaska) entre 1944 i 1966. S'hi assembla?",
+        ]}
+      >
+        <p>Tria <b>Plantes i herbívors</b>, pluja <b>Normal</b> i <b>Pocs</b> en començar.</p>
+      </Activity>
+    </>
+  ),
 };
 
 const TEACHER: Record<AulaLang, ReactNode> = {
@@ -357,6 +481,36 @@ const TEACHER: Record<AulaLang, ReactNode> = {
         Teacher sheet (in Spanish): <code>docs/user/aula-poblaciones-ficha-docente.md</code>. The scenario
         is the one of <code>/aula</code> (<code>public/aula/escenario.sim</code>); if you change it, check
         this page too.
+      </p>
+    </>
+  ),
+  ca: (
+    <>
+      <p>
+        És l’ecosistema de <code>/aula</code> sense carnívors. Al simulador els éssers vius estan
+        fets d’aigua, i l’aigua total del món no canvia: la pluja només torna a les caselles
+        l’aigua que s’evapora o que deixen anar els éssers vius en gastar i en morir. Per això la població de
+        plantes deixa de créixer quan gairebé tota l’aigua és dins de les plantes, encara que quedin caselles
+        lliures: K és, més o menys, l’aigua del món dividida per l’aigua que té cada planta.
+      </p>
+      <p>
+        L’opció de pluja canvia l’aigua total del món (i la pluja de cada dia) en la mateixa
+        proporció. Valors de K mesurats amb 100×100 caselles, només plantes: pluja poca ≈ 3.000–3.500,
+        normal ≈ 5.000–5.700, molta ≈ 6.000–7.000. Amb <i>Pocs</i> en començar, la població arriba a K
+        cap al dia 1.300 amb poca pluja, el 700 amb pluja normal i el 500 amb molta. Amb <i>Molts</i>
+        sobrepassa una mica K al principi i baixa cap al dia 1.000, quan moren de velles les primeres
+        plantes (viuen 1.000 dies).
+      </p>
+      <p>
+        Sense depredadors, els herbívors sempre sobrepassen el que les plantes poden alimentar: es mengen
+        totes les plantes i després moren de gana. Amb poca pluja i pocs en començar solen morir
+        abans que hi hagi prou plantes per a ells. A <code>/aula</code> es pot veure com els
+        carnívors eviten aquest final.
+      </p>
+      <p>
+        Fitxa per al professorat (en castellà): <code>docs/user/aula-poblaciones-ficha-docente.md</code>.
+        L’escenari es canvia amb el de <code>/aula</code> (<code>public/aula/escenario.sim</code>); si el
+        canvies, comprova també aquesta pàgina.
       </p>
     </>
   ),

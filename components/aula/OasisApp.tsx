@@ -9,7 +9,7 @@ import { Activity, AulaNav, BUTTON_PRIMARY, BUTTON_SECONDARY, Note, Panel, Segme
 import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
-/aula/oasis (and /en/aula/oasis), "Desierto y oasis": water as a limiting factor and where living
+/aula/oasis (and /en/aula/oasis, /ca/aula/oasis), "Desierto y oasis": water as a limiting factor and where living
 things live. The food chain of /aula in a desert where it rains only on the oases
 (simulation/aula/oasisScenario.ts): plants grow only there, and the animals stay near them. The
 student compares one large oasis, the same area broken into four small ones, and one small one,
@@ -183,6 +183,74 @@ const TEXT = {
     teacher: "For teachers: the model",
     builtIn: "The page's scenario could not be loaded; the built-in one is used, which is not tuned for this activity.",
   },
+  ca: {
+    title: "Desert i oasis: on hi ha vida?",
+    intro: (
+      <>
+        <p>
+          En aquest món només plou als oasis (blaus). La resta és desert (gris). Les plantes
+          (verdes) creixen amb l’aigua de la seva casella; els herbívors (blau fosc) mengen plantes, i els
+          carnívors (vermells), herbívors.
+        </p>
+        <p>Tria els oasis i qui hi viu, prem <b>Comença</b> i observa on és la vida.</p>
+      </>
+    ),
+    names: { plants: "Plantes", herbivores: "Herbívors", carnivores: "Carnívors" } as Record<keyof AulaCounts, string>,
+    none: {
+      plants: "No queda cap planta", herbivores: "No queda cap herbívor", carnivores: "No queda cap carnívor",
+    } as Record<keyof AulaCounts, string>,
+    choices: {
+      oases: {
+        title: "🏝️ Oasis",
+        help: "Els quatre petits junts ocupen el mateix que el gran. El petit és com un d'ells.",
+        options: [{ value: "large", label: "Un de gran" }, { value: "four", label: "Quatre de petits" }, { value: "small", label: "Un de petit" }],
+      },
+      life: {
+        title: "🌱 Qui hi viu",
+        help: "Els herbívors mengen plantes; els carnívors, herbívors.",
+        options: [{ value: "plants", label: "Només plantes" }, { value: "herbivores", label: "Plantes i herbívors" }, { value: "all", label: "Les tres" }],
+      },
+    } as { [K in keyof OasisOptions]: Choice<K> },
+    speeds: [
+      { value: "slow", label: "Lenta" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Ràpida" },
+    ] as { value: AulaSpeed; label: string }[],
+    world: "El món",
+    worldMap: "Mapa del món: els oasis en blau, el desert en gris, i els éssers vius",
+    previewNote: <><b>Vista prèvia:</b> així comença. Prem <b>▶ Comença</b>.</>,
+    allDeadOn: (step: number) => `Han desaparegut tots els éssers vius el dia ${step}.`,
+    countsNow: "Quants n'hi ha ara",
+    day: "Dia",
+    byOasis: "Oasis on queden…",
+    ofFour: (n: number) => `${n} de 4`,
+    controls: "Controls i gràfiques",
+    prepareTitle: "1. Prepara la prova",
+    loading: "Carregant…",
+    start: "▶ Comença",
+    again: "↺ Prepara una altra prova",
+    pause: "⏸ Pausa",
+    resume: "▶ Continua",
+    drought: "☀️ Sequera",
+    droughtHelp: "Durant la prova: els oasis s'encongeixen a la meitat d'amplada. Fora d'ells deixa de ploure.",
+    droughtOn: (step: number) => `Ha arribat la sequera el dia ${step}.`,
+    droughtLabel: "Sequera",
+    pending: <>Has canviat les opcions. Prem <b>Prepara una altra prova</b> per provar-les.</>,
+    startError: "No s'ha pogut començar amb aquestes opcions. Prova'n d'altres, o avisa el teu professor o professora.",
+    observe: "2. Observa",
+    speed: "Velocitat",
+    chart: { label: "Gràfiques del nombre de plantes, herbívors i carnívors al llarg del temps", time: "Temps (dies)" },
+    previous: "Prova anterior",
+    extinct: (none: string, step: number) => `${none}: s'han extingit el dia ${step}.`,
+    allDead: <>Han desaparegut tots els éssers vius. Prem <b>Prepara una altra prova</b>.</>,
+    finished: <>La prova ha acabat: han passat 2.000 dies. Canvia una opció i prem <b>Prepara una altra prova</b> per comparar.</>,
+    dayOf: (day: number) => <>Dia <b>{day}</b> de 2.000</>,
+    describe: (o: OasisOptions, drought: boolean) =>
+      `${{ large: "un oasi gran", four: "quatre oasis petits", small: "un oasi petit" }[o.oases]}, ${{ plants: "només plantes", herbivores: "plantes i herbívors", all: "les tres" }[o.life]}${drought ? ", amb sequera" : ""}`,
+    activities: "Activitats",
+    activitiesIntro: "Abans de cada prova, escriu què creus que passarà. Després comprova-ho i anota el que has vist. El que escrius aquí no es desa: copia-ho al teu quadern abans de tancar la pàgina. Cada prova dura 2.000 dies.",
+    chance: "Cada vegada que comences, el món és una mica diferent: els éssers vius es col·loquen a l'atzar. Si un resultat et sorprèn, repeteix la prova.",
+    teacher: "Per al professorat: el model",
+    builtIn: "No s'ha pogut carregar l'escenari de la pàgina; es fa servir l'integrat, que no està ajustat per a aquesta activitat.",
+  },
 };
 
 const ACTIVITIES: Record<AulaLang, ReactNode> = {
@@ -302,6 +370,64 @@ const ACTIVITIES: Record<AulaLang, ReactNode> = {
       </Activity>
     </>
   ),
+  ca: (
+    <>
+      <Activity
+        number={1}
+        title="On creixen les plantes?"
+        questions={[
+          "On creixen les plantes? N'hi ha cap al desert?",
+          "Mira la vora de l'oasi: hi apareixen plantes petites a fora i desapareixen. D'on surten? Per què no creixen?",
+          "Quin factor de l'ambient decideix on hi pot haver plantes?",
+        ]}
+      >
+        <p>Tria <b>Un de gran</b> i <b>Només plantes</b>.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="Els animals segueixen el menjar"
+        questions={[
+          "On són els herbívors i els carnívors? Se'n van al desert?",
+          "Els animals no necessiten pluja: per què no viuen al desert?",
+        ]}
+      >
+        <p>Amb <b>Un de gran</b>, tria <b>Les tres</b>.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="Un oasi petit"
+        questions={[
+          "Quants n'hi ha de cadascun, comparat amb l'oasi gran (en gris)?",
+          "Aguanta la cadena els 2.000 dies? Què desapareix primer i què passa després? Repeteix la prova: passa sempre?",
+          "Per què una població petita desapareix amb més facilitat? Per què els grans depredadors, com el linx o el llop, necessiten espais naturals grans?",
+        ]}
+      >
+        <p>Amb <b>Les tres</b>, prova <b>Un de petit</b> just després del gran.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="Un oasi trencat en quatre"
+        questions={[
+          "Els quatre oasis junts són tan grans com l'oasi gran. Hi ha tants éssers vius? Compara-ho amb la prova anterior.",
+          "Mira sota el món quants oasis conserven cada espècie. Quan un oasi es queda sense plantes, hi tornen a créixer? Per què?",
+          "Una carretera o uns camps de conreu poden partir un bosc a trossos. Què els passaria als seus animals? Per a què serveix un corredor ecològic?",
+        ]}
+      >
+        <p>Amb <b>Les tres</b>, tria <b>Quatre de petits</b>.</p>
+      </Activity>
+      <Activity
+        number={5}
+        title="La sequera"
+        questions={[
+          "Abans de prémer: què creus que passarà amb cada espècie?",
+          "Què passa amb les plantes de la vora? I amb els herbívors i els carnívors? En quin ordre baixen?",
+          "Quina relació té amb la desertificació i el canvi climàtic?",
+        ]}
+      >
+        <p>Amb <b>Un de gran</b> i <b>Les tres</b>, prem <b>Sequera</b> cap al dia 800.</p>
+      </Activity>
+    </>
+  ),
 };
 
 const TEACHER: Record<AulaLang, ReactNode> = {
@@ -360,6 +486,36 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       <p>
         Teacher sheet: <code>docs/user/aula-oasis-teacher-sheet.md</code>. The scenario is the one of
         <code> /aula</code> (<code>public/aula/escenario.sim</code>); if you change it, check this page too.
+      </p>
+    </>
+  ),
+  ca: (
+    <>
+      <p>
+        És l’ecosistema de <code>/aula</code> en un món on només plou als oasis. Al
+        simulador els éssers vius estan fets d’aigua: les plantes la prenen de la seva casella, i els
+        animals, del que mengen. Fora dels oasis les caselles són seques, així que les llavors
+        que cauen al desert (les plantes tenen fills fins a 2 caselles) no creixen i moren al cap
+        d’un temps, i els animals que s’allunyen no troben menjar.
+      </p>
+      <p>
+        L’oasi gran ocupa una quarta part del món (100×100 caselles); cada oasi petit, una
+        quarta part del gran. Entre els quatre oasis hi ha unes 20 caselles de desert que les
+        llavors no poden travessar: un oasi que es queda sense plantes ja no les recupera. La sequera
+        encongeix cada oasi a la meitat d’amplada (una quarta part de superfície); les caselles de fora
+        s’assequen a poc a poc.
+      </p>
+      <p>
+        El que sol passar, amb les tres espècies i en 2.000 dies: amb l’oasi gran, les tres
+        aguanten; amb el petit n’hi ha, des del principi, unes quatre vegades menys de cadascuna, i gairebé sempre els
+        herbívors acaben amb les plantes i després s’enfonsa tota la cadena; amb quatre oasis cadascun puja i baixa pel seu compte, i al
+        final solen quedar plantes només en un, dos o tres d’ells. Amb només plantes i herbívors, els herbívors es mengen les plantes i després
+        moren de gana, com a <code>/aula/poblaciones</code>.
+      </p>
+      <p>
+        Fitxa per al professorat (en castellà): <code>docs/user/aula-oasis-ficha-docente.md</code>. L’escenari es
+        canvia amb el de <code>/aula</code> (<code>public/aula/escenario.sim</code>); si el canvies,
+        comprova també aquesta pàgina.
       </p>
     </>
   ),

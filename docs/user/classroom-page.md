@@ -1,8 +1,8 @@
 # Classroom page (/aula)
 
-`/aula` is a separate page for secondary-school students: a food chain of plants, herbivores and carnivores that a student can run without help. It is in Spanish, with an English version at `/en/aula`, has three settings, and shows the world, a chart per kind and a guide with four activities. It fits the *Ecología y sostenibilidad* block of Biología y Geología in the ESO (LOMLOE): trophic levels, relations between species, population dynamics and abiotic factors.
+`/aula` is a separate page for secondary-school students: a food chain of plants, herbivores and carnivores that a student can run without help. It is in Spanish, with an English version at `/en/aula` and a Catalan one at `/ca/aula`, has three settings, and shows the world, a chart per kind and a guide with four activities. It fits the *Ecología y sostenibilidad* block of Biología y Geología in the ESO (LOMLOE): trophic levels, relations between species, population dynamics and abiotic factors.
 
-It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula` in development and at `/aula` wherever the app is deployed; the English version is at `/en/aula`. A link at the top right of each page goes to the same page in the other language. The tables below give the Spanish labels; the English page has the same parts.
+It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula` in development and at `/aula` wherever the app is deployed; the English version is at `/en/aula` and the Catalan one at `/ca/aula`. The links at the top right of each page go to the same page in the other two languages. The tables below give the Spanish labels; the English and Catalan pages have the same parts. These pages keep their language in their address, so they do not follow the language chosen in the simulator.
 
 A sheet for teachers with the aims, the activities and what to look for, in Spanish ([aula-ficha-docente.md](aula-ficha-docente.md)) and in English ([aula-teacher-sheet.md](aula-teacher-sheet.md)).
 
@@ -87,7 +87,7 @@ npx tsx experiments/aula-tune.ts carnivores=none quiet=1 \
 | File | Role |
 |---|---|
 | [app/aula/page.tsx](../../app/aula/page.tsx) | The route and its title |
-| [app/aula/page.tsx](../../app/aula/page.tsx), [app/en/aula/page.tsx](../../app/en/aula/page.tsx) | The route in Spanish and in English, with its title |
+| [app/aula/page.tsx](../../app/aula/page.tsx), [app/en/aula/page.tsx](../../app/en/aula/page.tsx), [app/ca/aula/page.tsx](../../app/ca/aula/page.tsx) | The route in Spanish, English and Catalan, with its title |
 | [components/aula/AulaApp.tsx](../../components/aula/AulaApp.tsx) | The page: loads the scenario file; settings, buttons, counts, messages, activities and the teachers' section. All its text, in both languages, is in `TEXT` |
 | [components/aula/AulaChart.tsx](../../components/aula/AulaChart.tsx) | The three stacked SVG charts |
 | [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Pieces shared with the other classroom pages: the option buttons, the links between the experiments and to the other language |

@@ -41,22 +41,31 @@ import { RADIATION_HALF_LIFE_DEFAULT } from "@/simulation/radiation/radiationDef
 import {
   SPECIES_WEIGHT_THRESHOLD_DEFAULT, WEIGHT_DRIFT_PROBABILITY_DEFAULT, WEIGHT_DRIFT_STEP_DEFAULT,
 } from "@/simulation/creature/brain/geneWeight";
+import { Translate, useT } from "@/components/i18n/useLang";
+import { POPULATION_TEXT, RAIN_TEXT, SELECTION_TEXT, translateOptions } from "@/components/i18n/engineText";
+import { waterErrorText } from "@/components/i18n/waterText";
+import { useLang } from "@/components/i18n/useLang";
 
 // the reference of every sensor and action, on GitHub
 const SENSORS_AND_ACTIONS_DOC = "https://github.com/taganz/react-biosim/blob/main/docs/reference/sensors-and-actions.md";
 
 const getPrettyName = (name: string) => name.replace(/([A-Z])/g, " $1").trim();
 
-const getSensorLabel = (sensor: Sensor) =>
-  `${getPrettyName(sensor.name)} (${sensor.neuronCount} ${
-    sensor.neuronCount == 1 ? "neuron" : "neurons"
-  })`;
+const NEURON = { en: "neuron", es: "neurona", ca: "neurona" };
+const NEURONS = { en: "neurons", es: "neuronas", ca: "neurones" };
 
-const getActionLabel = (action: Action) => `${getPrettyName(action.name)} (1 neuron)`;
+const getSensorLabel = (sensor: Sensor, t: Translate) =>
+  `${getPrettyName(sensor.name)} (${sensor.neuronCount} ${t(sensor.neuronCount == 1 ? NEURON : NEURONS)})`;
+
+const getActionLabel = (action: Action, t: Translate) => `${getPrettyName(action.name)} (1 ${t(NEURON)})`;
 
 // Edits a draft (simulationDataAtom), the settings of the Scenario tab. The running simulation keeps its own
 // simulationData until the draft is applied with "Update simulation" or "Restart".
 export default function ScenarioSettings() {
+  const t = useT();
+  const lang = useLang();
+  const selectionOptions = translateOptions(selectionMethodOptions, Object.fromEntries(
+    Object.entries(SELECTION_TEXT).map(([key, text]) => [key, text.label])), lang);
   const worldController = useAtomValue(worldControllerAtom);
   const [simulationData, setDraft] = useAtom(simulationDataAtom);
   // every edit here goes through this: one that changes the enabled sensors, the enabled actions or
@@ -88,8 +97,8 @@ export default function ScenarioSettings() {
   // in continuous runs, new creatures only come from the Reproduction action
   const continuousWarnings = !isContinuous ? [] : [
     !worldGenerationsData.metabolismEnabled &&
-      "Metabolism is off, so mass never changes and the Reproduction action never succeeds.",
-    !enabledActions.includes("Reproduction") && "The Reproduction action is not enabled.",
+      t({ en: "Metabolism is off, so mass never changes and the Reproduction action never succeeds.", es: "El metabolismo está desactivado, así que la masa nunca cambia y la acción Reproduction nunca tiene éxito.", ca: "El metabolisme està desactivat, així que la massa no canvia mai i l'acció Reproduction mai no té èxit." }),
+    !enabledActions.includes("Reproduction") && t({ en: "The Reproduction action is not enabled.", es: "La acción Reproduction no está activada.", ca: "L'acció Reproduction no està activada." }),
   ].filter((warning): warning is string => Boolean(warning));
   const waterCheck = checkWaterSettings(simulationData);
   const sensors = Object.values(worldController?.generations.sensors.data ?? {});
@@ -156,14 +165,13 @@ export default function ScenarioSettings() {
   const noteMetabolismOn = () => {
     const current = worldGenerationsData.selectionMethod.name;
     if (!isSelectionAllowed(current, true)) {
-      setReplacedSelection(selectionMethodOptions.find((option) => option.value === current)?.label ?? current);
+      setReplacedSelection(selectionOptions.find((option) => option.value === current)?.label ?? current);
     }
   };
   const showReplacedSelection = replacedSelection !== null && worldGenerationsData.metabolismEnabled
     && worldGenerationsData.selectionMethod.name === METABOLISM_FALLBACK_SELECTION;
-  const fallbackLabel = selectionMethodOptions.find((option) => option.value === METABOLISM_FALLBACK_SELECTION)?.label;
-  const selectionOption = selectionMethodOptions.find(
-    (option) => option.value === worldGenerationsData.selectionMethod.name);
+  const fallbackLabel = selectionOptions.find((option) => option.value === METABOLISM_FALLBACK_SELECTION)?.label;
+  const selectionDescription = SELECTION_TEXT[worldGenerationsData.selectionMethod.name]?.description;
   // a loaded file can still have a combination the selector does not allow
   const selectionNotAllowed = !isSelectionAllowed(
     worldGenerationsData.selectionMethod.name, worldGenerationsData.metabolismEnabled);
@@ -197,33 +205,32 @@ export default function ScenarioSettings() {
       >
         <p className="font-bold">
           {hasPendingChanges
-            ? "You have changes that are not applied yet."
-            : "These settings match the running simulation."}
+            ? t({ en: "You have changes that are not applied yet.", es: "Tienes cambios que aún no se han aplicado.", ca: "Tens canvis que encara no s'han aplicat." })
+            : t({ en: "These settings match the running simulation.", es: "Estos ajustes coinciden con la simulación en marcha.", ca: "Aquests ajustos coincideixen amb la simulació en marxa." })}
         </p>
         {hasPendingChanges && (
           <div className="flex flex-wrap gap-2">
             <UpdateParametersButton />
             <RestartButton />
             <Button variant="dark" onClick={handleDiscard}>
-              Discard changes
+{t({ en: "Discard changes", es: "Descartar cambios", ca: "Descarta els canvis" })}
             </Button>
           </div>
         )}
         {hasPendingChanges && <BrainChangeNotice draft={worldGenerationsData} />}
         {waterCheck.errors.length > 0 && (
-          <p className="bg-red p-2 text-sm">Update simulation and Restart are disabled: the water settings are not valid (see World → Water).</p>
+          <p className="bg-red p-2 text-sm">{t({ en: "Update simulation and Restart are disabled: the water settings are not valid (see World → Water).", es: "Actualizar simulación y Reiniciar están desactivados: los ajustes del agua no son válidos (ver Mundo → Agua).", ca: "Actualitza la simulació i Reinicia estan desactivats: els ajustos de l'aigua no són vàlids (vegeu Món → Aigua)." })}</p>
         )}
         <p className="text-xs">
-          &quot;Update simulation&quot; applies the changes and keeps the current creatures.
-          &quot;Restart&quot; starts again from generation 1.
+{t({ en: "\"Update simulation\" applies the changes and keeps the current creatures. \"Restart\" starts again from generation 1.", es: "«Actualizar simulación» aplica los cambios y conserva las criaturas actuales. «Reiniciar» vuelve a empezar desde la generación 1.", ca: "«Actualitza la simulació» aplica els canvis i conserva les criatures actuals. «Reinicia» torna a començar des de la generació 1." })}
         </p>
       </div>
 
       {/* === WORLD === */}
-      <ScenarioSection id="world" changed={changedSections} title="World">
+      <ScenarioSection id="world" changed={changedSections} title={t({ en: "World", es: "Mundo", ca: "Món" })}>
         <div className={FIELDS_GRID}>
           <NumberInput
-            label="World size"
+            label={t({ en: "World size", es: "Tamaño del mundo", ca: "Mida del món" })}
             value={worldControllerData.size}
             onChange={(value) => setWorldValue("size", value)}
             integer
@@ -232,64 +239,64 @@ export default function ScenarioSettings() {
           />
         </div>
 
-        <h4 className="font-bold">Water</h4>
+        <h4 className="font-bold">{t({ en: "Water", es: "Agua", ca: "Aigua" })}</h4>
         {waterCheck.errors.length > 0 && (
           <div className="bg-red p-2 text-sm">
-            <p>The simulation cannot start with these settings:</p>
+            <p>{t({ en: "The simulation cannot start with these settings:", es: "La simulación no puede empezar con estos ajustes:", ca: "La simulació no pot començar amb aquests ajustos:" })}</p>
             <ul className="list-disc pl-5">
-              {waterCheck.errors.map((error) => <li key={error}>{error}</li>)}
+              {waterCheck.errorIssues.map((issue) => <li key={issue.code}>{t(waterErrorText(issue))}</li>)}
             </ul>
           </div>
         )}
-        {waterCheck.warnings.length > 0 && (
+        {waterCheck.warningIssues.length > 0 && (
           <div className="border border-red p-2 text-sm">
             <ul className="list-disc pl-5">
-              {waterCheck.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+              {waterCheck.warningIssues.map((issue) => <li key={issue.code}>{t(waterErrorText(issue))}</li>)}
             </ul>
           </div>
         )}
         <div className={FIELDS_GRID}>
           <NumberInput
-            label="Cell water capacity"
+            label={t({ en: "Cell water capacity", es: "Capacidad de agua de la celda", ca: "Capacitat d'aigua de la cel·la" })}
             value={waterData.waterCellCapacity}
             onChange={(value) => setWaterValue("waterCellCapacity", value)}
             step={1}
             min={0}
           />
           <NumberInput
-            label="Total water (per cell)"
+            label={t({ en: "Total water (per cell)", es: "Agua total (por celda)", ca: "Aigua total (per cel·la)" })}
             value={waterData.waterTotalPerCell}
             onChange={(value) => setWaterValue("waterTotalPerCell", value)}
             step={1}
             min={0}
           />
           <NumberInput
-            label="Rain max per cell"
+            label={t({ en: "Rain max per cell", es: "Lluvia máxima por celda", ca: "Pluja màxima per cel·la" })}
             value={waterData.waterRainMaxPerCell}
             onChange={(value) => setWaterValue("waterRainMaxPerCell", value)}
             step={1}
             min={0}
           />
           <NumberInput
-            label="Initial water per cell"
+            label={t({ en: "Initial water per cell", es: "Agua inicial por celda", ca: "Aigua inicial per cel·la" })}
             value={waterData.waterFirstRainPerCell}
             onChange={(value) => setWaterValue("waterFirstRainPerCell", value)}
             step={1}
             min={0}
           />
           <NumberInput
-            label="Evaporation"
+            label={t({ en: "Evaporation", es: "Evaporación", ca: "Evaporació" })}
             value={waterData.waterEvaporationPerCellPerGeneration}
             onChange={(value) => setWaterValue("waterEvaporationPerCellPerGeneration", value)}
             step={1}
             min={0}
           />
           <SelectInput
-            label="Rain type"
+            label={t({ en: "Rain type", es: "Tipo de lluvia", ca: "Tipus de pluja" })}
             value={waterData.rainType}
             onChange={(value: string) => setWaterValue("rainType", value as RainType)}
           >
-            {rainTypeOptions.map((option) => (
+            {translateOptions(rainTypeOptions, RAIN_TEXT, lang).map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -297,16 +304,16 @@ export default function ScenarioSettings() {
           </SelectInput>
         </div>
 
-        <h4 className="font-bold">Map</h4>
-        <p className="text-xs">Obstacles and areas. Like the other settings, changes are applied with Update simulation or Restart.</p>
+        <h4 className="font-bold">{t({ en: "Map", es: "Mapa", ca: "Mapa" })}</h4>
+        <p className="text-xs">{t({ en: "Obstacles and areas. Like the other settings, changes are applied with Update simulation or Restart.", es: "Obstáculos y áreas. Como los demás ajustes, los cambios se aplican con Actualizar simulación o Reiniciar.", ca: "Obstacles i àrees. Com els altres ajustos, els canvis s'apliquen amb Actualitza la simulació o Reinicia." })}</p>
         <MapDesigner />
       </ScenarioSection>
 
       {/* === GENERATIONS === */}
-      <ScenarioSection id="generations" changed={changedSections} title="Generations">
+      <ScenarioSection id="generations" changed={changedSections} title={t({ en: "Generations", es: "Generaciones", ca: "Generacions" })}>
         <div className={FIELDS_GRID}>
           <NumberInput
-            label="Initial population"
+            label={t({ en: "Initial population", es: "Población inicial", ca: "Població inicial" })}
             value={worldGenerationsData.initialPopulation}
             onChange={(value) => setGenerationsValue("initialPopulation", value)}
             integer
@@ -315,7 +322,7 @@ export default function ScenarioSettings() {
             max={worldControllerData.size * worldControllerData.size - 1}
           />
           <NumberInput
-            label="Steps per generation"
+            label={t({ en: "Steps per generation", es: "Pasos por generación", ca: "Passos per generació" })}
             value={worldControllerData.stepsPerGen}
             onChange={(value) => setWorldValue("stepsPerGen", value)}
             integer
@@ -325,7 +332,7 @@ export default function ScenarioSettings() {
         <div className="flex flex-col gap-1">
           <CheckboxInput
             id="metabolismEnabled"
-            label="Metabolism"
+            label={t({ en: "Metabolism", es: "Metabolismo", ca: "Metabolisme" })}
             checked={worldGenerationsData.metabolismEnabled}
             onChange={(checked) => {
               if (checked) noteMetabolismOn();
@@ -337,72 +344,69 @@ export default function ScenarioSettings() {
             }}
           />
           <p className="text-xs">
-            On: creatures gain mass by photosynthesis or by eating prey, and spend it every step
-            and when they move, attack or reproduce. They die when it reaches 0. Off: mass never
-            changes, so the Reproduction action never succeeds.
+{t({ en: "On: creatures gain mass by photosynthesis or by eating prey, and spend it every step and when they move, attack or reproduce. They die when it reaches 0. Off: mass never changes, so the Reproduction action never succeeds.", es: "Activado: las criaturas ganan masa por fotosíntesis o comiendo presas, y la gastan en cada paso y al moverse, atacar o reproducirse. Mueren cuando llega a 0. Desactivado: la masa nunca cambia, así que la acción Reproduction nunca tiene éxito.", ca: "Activat: les criatures guanyen massa per fotosíntesi o menjant preses, i la gasten a cada pas i en moure's, atacar o reproduir-se. Moren quan arriba a 0. Desactivat: la massa no canvia mai, així que l'acció Reproduction mai no té èxit." })}
           </p>
           {showReplacedSelection && (
             <p className="border border-red p-2 text-sm">
-              {replacedSelection} is not possible with metabolism, so the selection method was changed
-              to {fallbackLabel}.
+{t({ en: "{replaced} is not possible with metabolism, so the selection method was changed to {fallback}.", es: "{replaced} no es posible con metabolismo, así que el método de selección ha cambiado a {fallback}.", ca: "{replaced} no és possible amb metabolisme, així que el mètode de selecció ha canviat a {fallback}." }, { replaced: replacedSelection ?? "", fallback: fallbackLabel ?? "" })}
             </p>
           )}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <SelectInput
-              label="Simulation type"
+              label={t({ en: "Simulation type", es: "Tipo de simulación", ca: "Tipus de simulació" })}
               value={worldGenerationsData.simulationType}
               onChange={(value: string) => setGenerationsValue("simulationType", value as SimulationType)}
             >
-              <option value="generational">Generational</option>
-              <option value="continuous">Continuous</option>
+              <option value="generational">{t({ en: "Generational", es: "Por generaciones", ca: "Per generacions" })}</option>
+              <option value="continuous">{t({ en: "Continuous", es: "Continua", ca: "Contínua" })}</option>
             </SelectInput>
             <ul className="text-xs">
-              <li><b>Generational:</b> at the end of each generation the selection method picks the survivors, and the next generation is made of their children.</li>
-              <li><b>Continuous:</b> creatures carry on from one generation to the next. They are born with the Reproduction action and die of hunger, attacks or old age. A generation is only a time window for the stats.</li>
+              <li><b>{t({ en: "Generational:", es: "Por generaciones:", ca: "Per generacions:" })}</b> {t({ en: "at the end of each generation the selection method picks the survivors, and the next generation is made of their children.", es: "al final de cada generación el método de selección escoge a los supervivientes, y la generación siguiente está formada por sus hijos.", ca: "al final de cada generació el mètode de selecció tria els supervivents, i la generació següent està formada pels seus fills." })}</li>
+              <li><b>{t({ en: "Continuous:", es: "Continua:", ca: "Contínua:" })}</b> {t({ en: "creatures carry on from one generation to the next. They are born with the Reproduction action and die of hunger, attacks or old age. A generation is only a time window for the stats.", es: "las criaturas continúan de una generación a la siguiente. Nacen con la acción Reproduction y mueren de hambre, por ataques o de vejez. Una generación es solo un intervalo de tiempo para las estadísticas.", ca: "les criatures continuen d'una generació a la següent. Neixen amb l'acció Reproduction i moren de gana, per atacs o de vellesa. Una generació és només un interval de temps per a les estadístiques." })}</li>
             </ul>
           </div>
           <div className="flex flex-col gap-1">
             <NumberInput
-              label="Maximum age (steps)"
+              label={t({ en: "Maximum age (steps)", es: "Edad máxima (pasos)", ca: "Edat màxima (passos)" })}
               value={worldGenerationsData.maxAge}
               onChange={(value) => setGenerationsValue("maxAge", value)}
               integer
               min={1}
             />
             <p className="text-xs">
-              A creature older than this, give or take up to 10% drawn at birth, dies, so creatures born together do not all die in the same step.
-              {!isContinuous && " In generational runs it only matters if it is shorter than the generation."}
+{t({ en: "A creature older than this, give or take up to 10% drawn at birth, dies, so creatures born together do not all die in the same step.", es: "Una criatura más vieja que esto, con hasta un 10 % más o menos sorteado al nacer, muere, para que las criaturas nacidas a la vez no mueran todas en el mismo paso.", ca: "Una criatura més vella que això, amb fins a un 10 % més o menys sortejat en néixer, mor, perquè les criatures nascudes alhora no morin totes en el mateix pas." })}
+              {!isContinuous && " " + t({ en: "In generational runs it only matters if it is shorter than the generation.", es: "En las ejecuciones por generaciones solo importa si es más corta que la generación.", ca: "En les execucions per generacions només importa si és més curta que la generació." })}
             </p>
           </div>
           <div className="flex flex-col gap-1">
             <SelectInput
-              label="Population strategy"
+              label={t({ en: "Population strategy", es: "Estrategia de población", ca: "Estratègia de població" })}
               value={worldGenerationsData.populationStrategy.name}
               onChange={handlePopulationStrategyChange}
             >
-              {populationStrategyOptions.map((option) => (
+              {translateOptions(populationStrategyOptions, POPULATION_TEXT, lang).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </SelectInput>
             {isContinuous && (
-              <p className="text-xs">Continuous runs use it only to create generation 1.</p>
+              <p className="text-xs">{t({ en: "Continuous runs use it only to create generation 1.", es: "Las ejecuciones continuas solo la usan para crear la generación 1.", ca: "Les execucions contínues només la fan servir per crear la generació 1." })}</p>
             )}
           </div>
           {!isContinuous && (
             <div className="flex flex-col gap-1">
               <SelectInput
-                label="Selection method"
+                label={t({ en: "Selection method", es: "Método de selección", ca: "Mètode de selecció" })}
                 value={worldGenerationsData.selectionMethod.name}
                 onChange={(value: string) => {
                   setReplacedSelection(null);
                   setGenerationsValue("selectionMethod", selectSelectionMethod(value));
                 }}
               >
-                {selectionMethodOptions.map((option) => (
+                {selectionOptions.map((option) => (
                   <option
                     key={option.value}
                     value={option.value}
@@ -412,10 +416,10 @@ export default function ScenarioSettings() {
                   </option>
                 ))}
               </SelectInput>
-              {selectionOption && <p className="text-xs">{selectionOption.description}</p>}
+              {selectionDescription && <p className="text-xs">{t(selectionDescription)}</p>}
               {selectionNotAllowed && (
                 <p className="bg-red p-2 text-sm">
-                  This method does not work with metabolism. Choose another one, or turn metabolism off.
+{t({ en: "This method does not work with metabolism. Choose another one, or turn metabolism off.", es: "Este método no funciona con metabolismo. Elige otro o desactiva el metabolismo.", ca: "Aquest mètode no funciona amb metabolisme. Tria'n un altre o desactiva el metabolisme." })}
                 </p>
               )}
             </div>
@@ -424,7 +428,7 @@ export default function ScenarioSettings() {
         <Generation1Summary defaultSpecies={worldGenerationsData.populationStrategy.name === "DefaultSpeciesPopulation"} />
         {continuousWarnings.length > 0 && (
           <div className="bg-red p-2 text-sm">
-            <p>No creature can be born in this continuous run:</p>
+            <p>{t({ en: "No creature can be born in this continuous run:", es: "Ninguna criatura puede nacer en esta ejecución continua:", ca: "Cap criatura no pot néixer en aquesta execució contínua:" })}</p>
             <ul className="list-disc pl-5">
               {continuousWarnings.map((warning) => <li key={warning}>{warning}</li>)}
             </ul>
@@ -433,10 +437,10 @@ export default function ScenarioSettings() {
       </ScenarioSection>
 
       {/* === NEURONAL NETWORKS === */}
-      <ScenarioSection id="networks" changed={changedSections} title="Neural networks">
+      <ScenarioSection id="networks" changed={changedSections} title={t({ en: "Neural networks", es: "Redes neuronales", ca: "Xarxes neuronals" })}>
         <div className={FIELDS_GRID}>
           <NumberInput
-            label="Initial genome size"
+            label={t({ en: "Initial genome size", es: "Tamaño inicial del genoma", ca: "Mida inicial del genoma" })}
             value={worldGenerationsData.initialGenomeSize}
             onChange={(value) => setGenerationsValue("initialGenomeSize", value)}
             integer
@@ -444,14 +448,14 @@ export default function ScenarioSettings() {
             max={worldGenerationsData.maxGenomeSize}
           />
           <NumberInput
-            label="Max genome size"
+            label={t({ en: "Max genome size", es: "Tamaño máximo del genoma", ca: "Mida màxima del genoma" })}
             value={worldGenerationsData.maxGenomeSize}
             onChange={(value) => setGenerationsValue("maxGenomeSize", value)}
             integer
             min={worldGenerationsData.initialGenomeSize}
           />
           <NumberInput
-            label="Max neurons"
+            label={t({ en: "Max neurons", es: "Máximo de neuronas", ca: "Màxim de neurones" })}
             value={worldGenerationsData.maxNumberNeurons}
             onChange={(value) => setGenerationsValue("maxNumberNeurons", value)}
             integer
@@ -461,19 +465,19 @@ export default function ScenarioSettings() {
       </ScenarioSection>
 
       {/* === MUTATIONS === */}
-      <ScenarioSection id="mutations" changed={changedSections} title="Mutations">
+      <ScenarioSection id="mutations" changed={changedSections} title={t({ en: "Mutations", es: "Mutaciones", ca: "Mutacions" })}>
         <div className={FIELDS_GRID}>
           <SelectInput
-            label="Mutation mode"
+            label={t({ en: "Mutation mode", es: "Modo de mutación", ca: "Mode de mutació" })}
             value={worldGenerationsData.mutationMode}
             onChange={(value: string) => setGenerationsValue("mutationMode", value as MutationMode)}
           >
-            <option value="wholeGene">Whole Genes</option>
-            <option value="singleBit">Single Bits</option>
-            <option value="singleHexDigit">Single Hexadecimal Digits</option>
+            <option value="wholeGene">{t({ en: "Whole Genes", es: "Genes enteros", ca: "Gens sencers" })}</option>
+            <option value="singleBit">{t({ en: "Single Bits", es: "Bits sueltos", ca: "Bits solts" })}</option>
+            <option value="singleHexDigit">{t({ en: "Single Hexadecimal Digits", es: "Dígitos hexadecimales sueltos", ca: "Dígits hexadecimals solts" })}</option>
           </SelectInput>
           <NumberInput
-            label="Mutation probability (0 - 1)"
+            label={t({ en: "Mutation probability (0 - 1)", es: "Probabilidad de mutación (0 - 1)", ca: "Probabilitat de mutació (0 - 1)" })}
             value={worldGenerationsData.mutationProbability}
             onChange={(value) => setGenerationsValue("mutationProbability", value)}
             step={0.01}
@@ -481,7 +485,7 @@ export default function ScenarioSettings() {
             max={1}
           />
           <NumberInput
-            label="Insertion/Deletion probability (0 - 1)"
+            label={t({ en: "Insertion/Deletion probability (0 - 1)", es: "Probabilidad de inserción/eliminación (0 - 1)", ca: "Probabilitat d'inserció/eliminació (0 - 1)" })}
             value={worldGenerationsData.geneInsertionDeletionProbability}
             onChange={(value) => setGenerationsValue("geneInsertionDeletionProbability", value)}
             step={0.001}
@@ -489,14 +493,14 @@ export default function ScenarioSettings() {
             max={1}
           />
           <NumberInput
-            label="Radiation half-life (steps)"
+            label={t({ en: "Radiation half-life (steps)", es: "Semivida de la radiación (pasos)", ca: "Semivida de la radiació (passos)" })}
             value={worldGenerationsData.radiationHalfLife ?? RADIATION_HALF_LIFE_DEFAULT}
             onChange={(value) => setGenerationsValue("radiationHalfLife", Math.max(1, value))}
             step={10}
             min={1}
           />
           <NumberInput
-            label="Weight drift probability (0 - 1)"
+            label={t({ en: "Weight drift probability (0 - 1)", es: "Probabilidad de deriva del peso (0 - 1)", ca: "Probabilitat de deriva del pes (0 - 1)" })}
             value={worldGenerationsData.weightDriftProbability ?? WEIGHT_DRIFT_PROBABILITY_DEFAULT}
             onChange={(value) => setGenerationsValue("weightDriftProbability", Math.min(1, Math.max(0, value)))}
             step={0.01}
@@ -504,7 +508,7 @@ export default function ScenarioSettings() {
             max={1}
           />
           <NumberInput
-            label="Weight drift step (0 - 8)"
+            label={t({ en: "Weight drift step (0 - 8)", es: "Paso de deriva del peso (0 - 8)", ca: "Pas de deriva del pes (0 - 8)" })}
             value={worldGenerationsData.weightDriftStep ?? WEIGHT_DRIFT_STEP_DEFAULT}
             onChange={(value) => setGenerationsValue("weightDriftStep", Math.min(8, Math.max(0, value)))}
             step={0.05}
@@ -512,7 +516,7 @@ export default function ScenarioSettings() {
             max={8}
           />
           <NumberInput
-            label="Species weight threshold (0 = any change)"
+            label={t({ en: "Species weight threshold (0 = any change)", es: "Umbral de peso de especie (0 = cualquier cambio)", ca: "Llindar de pes d'espècie (0 = qualsevol canvi)" })}
             value={worldGenerationsData.speciesWeightThreshold ?? SPECIES_WEIGHT_THRESHOLD_DEFAULT}
             onChange={(value) => setGenerationsValue("speciesWeightThreshold", Math.min(8, Math.max(0, value)))}
             step={0.1}
@@ -525,16 +529,16 @@ export default function ScenarioSettings() {
       {/* === SENSORS === */}
       <ScenarioSection
         id="sensors" changed={changedSections}
-        title="Sensors"
-        description={<>At least one sensor must stay enabled. See the{" "}
-          <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#sensors`} target="_blank" rel="noopener">sensors in the documentation</a>.</>}
+        title={t({ en: "Sensors", es: "Sensores", ca: "Sensors" })}
+        description={<>{t({ en: "At least one sensor must stay enabled. See the", es: "Al menos un sensor debe quedar activado. Consulta los", ca: "Almenys un sensor ha de quedar activat. Consulta els" })}{" "}
+          <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#sensors`} target="_blank" rel="noopener">{t({ en: "sensors in the documentation", es: "sensores en la documentación", ca: "sensors a la documentació" })}</a>.</>}
       >
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {sensors.map((sensor) => (
             <div key={sensor.name} className="flex flex-col gap-1">
               <CheckboxInput
                 id={sensor.name}
-                label={getSensorLabel(sensor)}
+                label={getSensorLabel(sensor, t)}
                 checked={enabledSensors.includes(sensor.name)}
                 onChange={(checked) => handleSensorChange(sensor.name, checked)}
               />
@@ -552,16 +556,16 @@ export default function ScenarioSettings() {
       {/* === ACTIONS === */}
       <ScenarioSection
         id="actions" changed={changedSections}
-        title="Actions"
-        description={<>At least one action must stay enabled. See the{" "}
-          <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#actions`} target="_blank" rel="noopener">actions in the documentation</a>.</>}
+        title={t({ en: "Actions", es: "Acciones", ca: "Accions" })}
+        description={<>{t({ en: "At least one action must stay enabled. See the", es: "Al menos una acción debe quedar activada. Consulta las", ca: "Almenys una acció ha de quedar activada. Consulta les" })}{" "}
+          <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#actions`} target="_blank" rel="noopener">{t({ en: "actions in the documentation", es: "acciones en la documentación", ca: "accions a la documentació" })}</a>.</>}
       >
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {actions.map((action) => (
             <div key={action.name} className="flex flex-col gap-1">
               <CheckboxInput
                 id={action.name}
-                label={getActionLabel(action)}
+                label={getActionLabel(action, t)}
                 checked={enabledActions.includes(action.name)}
                 onChange={(checked) => handleActionChange(action.name, checked)}
               />
@@ -585,10 +589,11 @@ export default function ScenarioSettings() {
 
 // the cost of a sensor or an action
 function CostInput({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const t = useT();
   return (
     <div className="ml-6 w-32 text-xs">
       <NumberInput
-        label={<span className="text-xs">Cost</span>}
+        label={<span className="text-xs">{t({ en: "Cost", es: "Coste", ca: "Cost" })}</span>}
         value={value}
         onChange={onChange}
         step={0.01}

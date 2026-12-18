@@ -5,6 +5,7 @@ import useWorldValue from "@/hooks/useWorldValue";
 import LinearGraph, { GraphMarker, GraphSeries } from "@/components/global/graphs/LinearGraph";
 import { PopulationSample, RainEvent, populationSampleInterval } from "@/simulation/world/stats/GenerationRegistry";
 import useStepFormatter, { formatStep } from "./useStepFormatter";
+import { useT } from "@/components/i18n/useLang";
 
 const NO_SAMPLES: PopulationSample[] = [];
 const NO_RAINS: RainEvent[] = [];
@@ -63,35 +64,36 @@ export default function WaterChart() {
   const last = waterSamples.length > 0 ? waterSamples[waterSamples.length - 1] : undefined;
 
   const stepFormatter = useStepFormatter();
+  const t = useT();
   const waterFormatter = useCallback((value: number) => Math.round(value).toString(), []);
 
   if (!last) {
-    return <p className="text-sm">{`No water counts yet: they are taken every ${sampleInterval} steps. Files saved before the water was counted have none.`}</p>;
+    return <p className="text-sm">{t({ en: "No water counts yet: they are taken every {n} steps. Files saved before the water was counted have none.", es: "Aún no hay recuentos de agua: se toman cada {n} pasos. Los archivos guardados antes de que se contara el agua no tienen.", ca: "Encara no hi ha recomptes d'aigua: es prenen cada {n} passos. Els fitxers desats abans que es comptés l'aigua no en tenen." }, { n: sampleInterval })}</p>;
   }
 
   return (
     <>
       <p className="text-sm">
-        {`At ${formatStep(last.step, stepsPerGen)}: `}
-        <span style={{ color: CLOUD_COLOR }}>cloud {Math.round(last.cloud!)}</span>{", "}
-        <span style={{ color: CELLS_COLOR }}>cells {Math.round(last.cells!)}</span>{", "}
-        <span style={{ color: PLANTS_COLOR }}>plants {Math.round(last.plantWater!)}</span>{", "}
-        <span style={{ color: ANIMALS_COLOR }}>animals {Math.round(last.animalWater!)}</span>
-        {`. Counted every ${sampleInterval} steps.`}
+        {t({ en: "At {step}: ", es: "En {step}: ", ca: "A {step}: " }, { step: formatStep(last.step, stepsPerGen, t) })}
+        <span style={{ color: CLOUD_COLOR }}>{t({ en: "cloud", es: "nube", ca: "núvol" })} {Math.round(last.cloud!)}</span>{", "}
+        <span style={{ color: CELLS_COLOR }}>{t({ en: "cells", es: "celdas", ca: "cel·les" })} {Math.round(last.cells!)}</span>{", "}
+        <span style={{ color: PLANTS_COLOR }}>{t({ en: "plants", es: "plantas", ca: "plantes" })} {Math.round(last.plantWater!)}</span>{", "}
+        <span style={{ color: ANIMALS_COLOR }}>{t({ en: "animals", es: "animales", ca: "animals" })} {Math.round(last.animalWater!)}</span>
+        {t({ en: ". Counted every {n} steps.", es: ". Contados cada {n} pasos.", ca: ". Comptats cada {n} passos." }, { n: sampleInterval })}
       </p>
       <p className="text-sm">
-        {`It rains a little every step, at most ${(rainPerCell / stepsPerGen).toFixed(3)} per cell`}
-        {last.rain !== undefined && `: ${Math.round(last.rain)} in the last ${sampleInterval} steps`}
+        {t({ en: "It rains a little every step, at most {rain} per cell", es: "Llueve un poco en cada paso, como mucho {rain} por celda", ca: "Plou una mica a cada pas, com a màxim {rain} per cel·la" }, { rain: (rainPerCell / stepsPerGen).toFixed(3) })}
+        {last.rain !== undefined && t({ en: ": {rain} in the last {n} steps", es: ": {rain} en los últimos {n} pasos", ca: ": {rain} en els últims {n} passos" }, { rain: Math.round(last.rain), n: sampleInterval })}
         {". "}
         {dryStepsTotal > 0
-          ? <><span style={{ color: NO_RAIN_COLOR }}>Dashed red</span>{`: the rain fell short in ${dryStepsTotal} steps, because the cloud had too little water; it shared what it had.`}</>
-          : "So far the whole rain has fallen in every step."}
+          ? <><span style={{ color: NO_RAIN_COLOR }}>{t({ en: "Dashed red", es: "Rojo discontinuo", ca: "Vermell discontinu" })}</span>{t({ en: ": the rain fell short in {n} steps, because the cloud had too little water; it shared what it had.", es: ": la lluvia no ha llegado entera en {n} pasos, porque la nube tenía muy poca agua; ha repartido la que tenía.", ca: ": la pluja no ha arribat sencera en {n} passos, perquè el núvol tenia molt poca aigua; ha repartit la que tenia." }, { n: dryStepsTotal })}</>
+          : t({ en: "So far the whole rain has fallen in every step.", es: "Hasta ahora ha caído toda la lluvia en cada paso.", ca: "Fins ara ha caigut tota la pluja a cada pas." })}
         {markers.length > 0 && <>
-          {" "}<span style={{ color: CELLS_COLOR }}>Vertical lines</span>
+          {" "}<span style={{ color: CELLS_COLOR }}>{t({ en: "Vertical lines", es: "Líneas verticales", ca: "Línies verticals" })}</span>
           {rainedBetweenGenerations
-            ? `: rains between generations (${markers.length}), as files saved before version 0.7.0 had them.`
-            : `: first rains, at the start and after each reset of the water (${markers.length}).`}
-          {skipped > 0 && ` ${skipped} of them fell short.`}
+            ? t({ en: ": rains between generations ({n}), as files saved before version 0.7.0 had them.", es: ": lluvias entre generaciones ({n}), como las tenían los archivos guardados antes de la versión 0.7.0.", ca: ": pluges entre generacions ({n}), com les tenien els fitxers desats abans de la versió 0.7.0." }, { n: markers.length })
+            : t({ en: ": first rains, at the start and after each reset of the water ({n}).", es: ": primeras lluvias, al principio y después de cada reinicio del agua ({n}).", ca: ": primeres pluges, al principi i després de cada reinici de l'aigua ({n})." }, { n: markers.length })}
+          {skipped > 0 && " " + t({ en: "{n} of them fell short.", es: "{n} de ellas no llegaron enteras.", ca: "{n} d'elles no van arribar senceres." }, { n: skipped })}
         </>}
       </p>
       <LinearGraph
