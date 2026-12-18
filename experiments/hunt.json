@@ -1,0 +1,117 @@
+{
+  "name": "hunt",
+  "base": "startup",
+  "overrides": {
+    "constants": {
+      "POPULATION_DEFAULT_SPECIES": [
+        {
+          "name": "Herbívoro",
+          "fixed": 83.33333333333334,
+          "generation1": false,
+          "zone": 2,
+          "mutates": false,
+          "genome": [
+            -1937661952,
+            -1904173056,
+            -1920753664,
+            -1887264768,
+            -2071687168,
+            -2071592960,
+            -2071453486
+          ]
+        },
+        {
+          "name": "Cazador",
+          "share": 1,
+          "zone": 1,
+          "locks": {
+            "sensors": [],
+            "actions": [
+              "Attack"
+            ]
+          },
+          "genome": [
+            -2071468442,
+            -2071527425,
+            -2071683072,
+            -2071396353
+          ]
+        }
+      ],
+      "SELECTION_TOP_SURVIVORS": 0.3,
+      "DETECT_RADIUS": 40
+    },
+    "worldControllerData": {
+      "size": 60,
+      "stepsPerGen": 300
+    },
+    "worldGenerationsData": {
+      "simulationType": "generational",
+      "metabolismEnabled": false,
+      "populationStrategy": "DefaultSpeciesPopulation",
+      "selectionMethod": "PreyCaughtSelection",
+      "initialPopulation": 60,
+      "initialGenomeSize": 6,
+      "maxGenomeSize": 16,
+      "maxNumberNeurons": 2,
+      "mutationProbability": 0.3,
+      "geneInsertionDeletionProbability": 0.2,
+      "deletionRatio": 0.3,
+      "weightDriftProbability": 0.2,
+      "enabledSensors": [
+        "HorizontalPosition",
+        "VerticalPosition",
+        "Age",
+        "Oscillator",
+        "Random",
+        "HorizontalBorderDistance",
+        "VerticalBorderDistance",
+        "PreyNorth",
+        "PreyEast",
+        "PreySouth",
+        "PreyWest",
+        "PreyProximity",
+        "PredatorNorth",
+        "PredatorEast",
+        "PredatorSouth",
+        "PredatorWest"
+      ],
+      "enabledActions": [
+        "MoveNorth",
+        "MoveSouth",
+        "MoveEast",
+        "MoveWest",
+        "RandomMove",
+        "MoveForward",
+        "Attack",
+        "BirthMass",
+        "DetectRadius"
+      ]
+    },
+    "worldObjects": [
+      {
+        "type": "RectangleSpawnArea",
+        "data": {
+          "x": 0,
+          "y": 0.35,
+          "width": 0.1,
+          "height": 0.3,
+          "relative": true,
+          "zone": 1
+        }
+      },
+      {
+        "type": "RectangleSpawnArea",
+        "data": {
+          "x": 0.4,
+          "y": 0.4,
+          "width": 0.2,
+          "height": 0.2,
+          "relative": true,
+          "zone": 2
+        }
+      }
+    ]
+  },
+  "progressEvery": 10
+}

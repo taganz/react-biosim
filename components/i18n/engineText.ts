@@ -17,6 +17,7 @@ const FITNESS: Record<string, Fitness> = {
   AnimalMassEatenSelection: { label: { en: "Animal mass eaten", es: "Masa animal comida", ca: "Massa animal menjada" } },
   GreatestDistanceSelection: { label: { en: "Distance index", es: "Índice de distancia", ca: "Índex de distància" } },
   PlantMassEatenSelection: { label: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" } },
+  PreyCaughtSelection: { label: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" } },
 };
 
 /** what the control bar shows of the fitness of a selection method, by its class name */
@@ -125,6 +126,19 @@ export const SELECTION_TEXT: Record<string, SelectionText> = {
       ca: "sobreviuen les criatures nascudes durant la generació.",
     },
   },
+  PreyCaughtSelection: {
+    label: { en: "Prey Caught", es: "Presas cazadas", ca: "Preses caçades" },
+    description: {
+      en: "The living creatures that killed the most animals survive, as many as 5% of the creatures that evolve; if too few killed any, the rest are picked at random. The fitness is the prey caught by all of them. Meant for hunters among fixed prey.",
+      es: "Sobreviven las criaturas vivas que han matado más animales, tantas como el 5 % de las criaturas que evolucionan; si pocas han matado alguno, el resto se elige al azar. La aptitud son las presas cazadas por todas ellas. Pensado para cazadores entre presas fijas.",
+      ca: "Sobreviuen les criatures vives que han matat més animals, tantes com el 5 % de les criatures que evolucionen; si poques n'han matat algun, la resta s'escull a l'atzar. L'aptitud són les preses caçades per totes elles. Pensat per a caçadors entre preses fixes.",
+    },
+    goal: {
+      en: "the 5% of hunters that catch the most prey survive.",
+      es: "sobrevive el 5 % de los cazadores que cazan más presas.",
+      ca: "sobreviu el 5 % dels caçadors que cacen més preses.",
+    },
+  },
   GeneTraitSelection: {
     label: { en: "Gene Trait", es: "Gen de rasgo", ca: "Gen de tret" },
     description: {
@@ -215,4 +229,5 @@ export const FITNESS_VALUE_TEXT: Record<string, Words> = {
   InsideReproductionAreaSelection: { en: "Survival rate (%)", es: "Tasa de supervivencia (%)", ca: "Taxa de supervivència (%)" },
   ReproductionSelection: { en: "Reproduction", es: "Reproducción", ca: "Reproducció" },
   PlantMassEatenSelection: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" },
+  PreyCaughtSelection: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" },
 };

@@ -9,6 +9,7 @@ import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMas
 import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
 import AliveSelection from "@/simulation/generations/selection/AliveSelection";
 import GeneTraitSelection from "@/simulation/generations/selection/GeneTraitSelection";
+import PreyCaughtSelection from "@/simulation/generations/selection/PreyCaughtSelection";
 
 export interface SelectionMethodOption extends Option {
   description: string;
@@ -33,6 +34,8 @@ export const selectionMethodOptions: SelectionMethodOption[] = [
     description: "Every creature alive at the last step of the generation survives, wherever it is. Use it with metabolism: the creatures that do not get enough water or food die before the end."},
   {value: "GeneTraitSelection", label: "Gene Trait",
     description: "The living creatures with the highest (or lowest) value of a trait gene (Stamina, Mass at birth, Detect radius or Oscillator period) survive, as many as 5% of all creatures. The trait's action must be enabled, or every creature has the same value and the survivors are picked at random."},
+  {value: "PreyCaughtSelection", label: "Prey Caught",
+    description: "The living creatures that killed the most animals survive, as many as 5% of the creatures that evolve; if too few killed any, the rest are picked at random. The fitness is the prey caught by all of them. Meant for hunters among fixed prey."},
   {value: "ReproductionSelection", label: "Reproduction",
     description: "Creatures born during the generation with the Reproduction action survive. The water is not reset between generations."},
 ];
@@ -52,6 +55,7 @@ export const selectionMap: { [key: string]: () => SelectionMethod } = {
   "GreatestMassSelection": () => new GreatestMassSelection(),
   "PlantMassEatenSelection": () => new PlantMassEatenSelection(),
   "AnimalMassEatenSelection": () => new AnimalMassEatenSelection(),
+  "PreyCaughtSelection": () => new PreyCaughtSelection(),
   "ReproductionSelection": () => new ReproductionSelection(),
   "AliveSelection": () => new AliveSelection(),
   "GeneTraitSelection": () => new GeneTraitSelection(),
