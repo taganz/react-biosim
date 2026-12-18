@@ -240,3 +240,53 @@ describe('WorldWater - rainTypeZones', () => {
         expect(serializeObjects(objects).map((obj) => obj.type)).toEqual(["RectangleRainArea", "EllipseRainArea"]);
     });
 })
+
+describe('WorldWater - rainTypeSine', () => {
+    function water(rainType: WaterData["rainType"], rainSinePeriod?: number) {
+        const waterData: WaterData = {
+            ...TEST_SIMULATION_DATA.waterData,
+            waterRainMaxPerCell: 0.5, waterFirstRainPerCell: 0, waterCellCapacity: 1000,
+            waterTotalPerCell: 100, waterEvaporationPerCellPerGeneration: 0, rainType, rainSinePeriod,
+        };
+        return new WorldWater(10, waterData);
+    }
+
+    test('other rain types rain the same every step', () => {
+        const worldWater = water("rainTypeUniform", 0.25);
+        expect(worldWater.stepRainFraction(0, 20)).toBe(1 / 20);
+        expect(worldWater.stepRainFraction(7, 20)).toBe(1 / 20);
+    });
+
+    test('follows 1 + sin over a period of a fraction of a generation', () => {
+        // a quarter of 20 steps: a period of 5 steps
+        const worldWater = water("rainTypeSine", 0.25);
+        expect(worldWater.stepRainFraction(0, 20)).toBeCloseTo(1 / 20, 12);
+        expect(worldWater.stepRainFraction(5, 20)).toBeCloseTo(1 / 20, 12);
+        expect(worldWater.stepRainFraction(1.25, 20)).toBeCloseTo(2 / 20, 12);
+        expect(worldWater.stepRainFraction(3.75, 20)).toBeCloseTo(0, 12);
+    });
+
+    test('a period of several generations, and the same rain as a uniform one on average', () => {
+        // two generations of 10 steps: a period of 20 steps
+        const worldWater = water("rainTypeSine", 2);
+        expect(worldWater.stepRainFraction(5, 10)).toBeCloseTo(2 / 10, 12);
+        expect(worldWater.stepRainFraction(15, 10)).toBeCloseTo(0, 12);
+        let total = 0;
+        for (let step = 0; step < 20; step++) total += worldWater.stepRainFraction(step, 10);
+        expect(total).toBeCloseTo(2, 10);
+    });
+
+    test('a missing period is one generation', () => {
+        const worldWater = water("rainTypeSine");
+        expect(worldWater.stepRainFraction(2.5, 10)).toBeCloseTo(2 / 10, 12);
+    });
+
+    test('rains the same on every cell', () => {
+        const worldWater = water("rainTypeSine", 1);
+        const grid = new Grid(10, [], 1000);
+        const rained = worldWater.rain(grid, worldWater.stepRainFraction(2.5, 10));
+        expect(rained).toBeCloseTo(0.5 * 0.2 * 100, 6);
+        expect(grid.cell(0, 0).water).toBeCloseTo(0.1, 6);
+        expect(grid.cell(9, 3).water).toBeCloseTo(0.1, 6);
+    });
+})

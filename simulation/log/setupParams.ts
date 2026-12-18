@@ -1,4 +1,5 @@
 import WorldController from "../world/WorldController";
+import { RAIN_SINE_PERIOD_DEFAULT } from "../water/RainType";
 
 /** A row of the settings file of the log: a Settings value or a constant */
 export interface SetupParam {
@@ -71,6 +72,7 @@ export default function setupParams(worldController: WorldController): SetupPara
     ["waterFirstRainPerCell", waterData.waterFirstRainPerCell],
     ["waterEvaporationPerCellPerGeneration", waterData.waterEvaporationPerCellPerGeneration],
     ["rainType", waterData.rainType],
+    ["rainSinePeriod", waterData.rainSinePeriod ?? RAIN_SINE_PERIOD_DEFAULT],
   ];
 
   const params: SetupParam[] = settings.map(([name, value]) => ({ eventType: "SETTING", name, value: toValue(value) }));

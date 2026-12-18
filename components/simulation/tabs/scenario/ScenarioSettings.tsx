@@ -20,7 +20,7 @@ import { Action, ActionName } from "@/simulation/creature/brain/CreatureActions"
 import { isTraitAction } from "@/simulation/creature/brain/buildNetwork";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import { SimulationType } from "@/simulation/generations/SimulationType";
-import { RainType, rainTypeOptions } from "@/simulation/water/RainType";
+import { RAIN_SINE_PERIOD_DEFAULT, RainType, rainSinePeriodOptions, rainTypeOptions } from "@/simulation/water/RainType";
 import WorldControllerData from "@/simulation/world/WorldControllerData";
 import WorldGenerationsData from "@/simulation/generations/WorldGenerationsData";
 import { WaterData } from "@/simulation/water/WaterData";
@@ -295,6 +295,26 @@ export default function ScenarioSettings() {
               </option>
             ))}
           </SelectInput>
+          {waterData.rainType === "rainTypeSine" && (() => {
+            const period = waterData.rainSinePeriod ?? RAIN_SINE_PERIOD_DEFAULT;
+            // a period set in a file or with the headless runner can be outside the list
+            const options = rainSinePeriodOptions.some((option) => option.value === period)
+              ? rainSinePeriodOptions
+              : [...rainSinePeriodOptions, { value: period, label: `${period} generations` }].sort((a, b) => a.value - b.value);
+            return (
+              <SelectInput
+                label="Rain period"
+                value={period}
+                onChange={(value: string) => setWaterValue("rainSinePeriod", Number(value))}
+              >
+                {options.map((option) => (
+                  <option key={option.value} value={option.value.toString()}>
+                    {option.label} ({Number((option.value * worldControllerData.stepsPerGen).toFixed(1))} steps)
+                  </option>
+                ))}
+              </SelectInput>
+            );
+          })()}
         </div>
 
         <h4 className="font-bold">Map</h4>

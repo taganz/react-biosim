@@ -1,6 +1,7 @@
 import { SimulationData } from "@/simulation/SimulationData";
 import CreatureBrain from "@/simulation/creature/brain/CreatureBrain";
 import { birthVariation } from "@/simulation/creature/birthVariation";
+import { RAIN_SINE_PERIOD_DEFAULT } from "@/simulation/water/RainType";
 
 export interface WaterSettingsCheck {
     /** the run cannot start with these settings */
@@ -55,6 +56,16 @@ export function checkWaterSettings(sim: SimulationData): WaterSettingsCheck {
         && !sim.worldObjects.some((obj) => obj.areaType === 1 && ((obj as { rain?: number }).rain ?? 0) > 0)) {
         warnings.push("Rain type is rainTypeZones, but the map has no rain area with a weight above 0: the cells start without water and it will never rain. "
             + "Add a Rectangle Rain or Ellipse Rain object to the map.");
+    }
+    if (sim.waterData.rainType === "rainTypeSine") {
+        const period = sim.waterData.rainSinePeriod ?? RAIN_SINE_PERIOD_DEFAULT;
+        const periodSteps = period * sim.worldControllerData.stepsPerGen;
+        if (!(period > 0)) {
+            warnings.push("Rain type is rainTypeSine, but the rain period is not above 0: it rains the same every step.");
+        } else if (periodSteps < 4) {
+            warnings.push(`Rain type is rainTypeSine, but its period is only ${format(periodSteps)} steps `
+                + "(the rain period × Steps per generation): the wave is too short to follow. Choose a longer period.");
+        }
     }
     return { errors, warnings };
 }

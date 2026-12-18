@@ -1,5 +1,6 @@
 import { Grid, GridCell } from "../world/grid/Grid";
 import { WaterData } from "@/simulation/water/WaterData";
+import { RAIN_SINE_PERIOD_DEFAULT } from "@/simulation/water/RainType";
 
 /* 
     manages the water amount in the world (should be constant)
@@ -152,6 +153,17 @@ export default class WorldWater {
         return true;
     }
 
+    // the fraction of Rain max per cell that falls in step `step` of the run (0 for the first step
+    // of generation 1). It is 1 / stepsPerGen for every rain type but rainTypeSine, which multiplies it
+    // by 1 + sin(2π step / period): from 0 to twice as much, the same on average over a whole period
+    stepRainFraction(step: number, stepsPerGen: number): number {
+        const fraction = 1 / stepsPerGen;
+        if (this.waterData.rainType !== "rainTypeSine") return fraction;
+        const periodSteps = (this.waterData.rainSinePeriod ?? RAIN_SINE_PERIOD_DEFAULT) * stepsPerGen;
+        if (!(periodSteps > 0)) return fraction;
+        return fraction * (1 + Math.sin(2 * Math.PI * step / periodSteps));
+    }
+
     // water from cloud go to cells
     // fraction scales the rain: continuous runs rain every step with 1 / steps per generation
     //TODO functions....
@@ -188,6 +200,7 @@ export default class WorldWater {
                 break;
             case "rainTypeUniform":
             case "rainTypeUniformNE":
+            case "rainTypeSine":
                 break;
             default:
                 throw new Error ("unknown rainType: ".concat(rainType as string));
@@ -199,7 +212,7 @@ export default class WorldWater {
                 let waterToAdd: number;
                 if (sines !== null) waterToAdd = rainValue * sines[x] * sines[y];
                 else if (shares !== null) waterToAdd = rainValue * shares[y * grid._size + x];
-                else if (rainType === "rainTypeUniform") waterToAdd = rainValue;
+                else if (rainType !== "rainTypeUniformNE") waterToAdd = rainValue;
                 else waterToAdd = (x > half && y < half) ? rainValue : (rainValue * 0.5);
                 waterToAdd = Math.min(waterToAdd, this.waterInCloud);
                 // same as grid.addWater

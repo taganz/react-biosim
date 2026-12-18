@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.5
+
+- **New rain type, *Sine* (`rainTypeSine`).** It rains the same on every cell, but the amount rises and falls as a sine wave, from nothing to twice the uniform rain, with the same water on average. Its period, **Rain period** (`waterData.rainSinePeriod`, 1 by default), is a fraction or a multiple of the steps of a generation. See [World](model/world.md#water). The other rain types, brains and species are unchanged, and files without the setting load with a period of 1.
+
 ## 0.9.4
 
 - **New page, `/galeria` (*Galería de simulaciones*).** Tested simulations, each with a thumbnail, a title and a sentence on the index, and a page of its own: the world with Reanudar / Pausa and four speeds, buttons to jump to later stages of the same run, its goal, its initial conditions (read from its file), how it develops, and a button that opens it in the simulator. The first one is a stand-in. See [Simulation gallery](user/gallery.md). The engine, brains and species are unchanged.
