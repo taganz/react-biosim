@@ -125,6 +125,27 @@ export const SELECTION_TEXT: Record<string, SelectionText> = {
       ca: "sobreviuen les criatures nascudes durant la generació.",
     },
   },
+  GeneTraitSelection: {
+    label: { en: "Gene Trait", es: "Gen de rasgo", ca: "Gen de tret" },
+    description: {
+      en: "The living creatures with the highest (or lowest) value of a trait gene (Stamina, Mass at birth, Detect radius or Oscillator period) survive, as many as 5% of all creatures. The trait's action must be enabled, or every creature has the same value and the survivors are picked at random.",
+      es: "Sobreviven las criaturas vivas con el valor más alto (o más bajo) de un gen de rasgo (resistencia, masa al nacer, radio de detección o periodo del oscilador), tantas como el 5 % de todas las criaturas. La acción del rasgo debe estar activada; si no, todas las criaturas tienen el mismo valor y los supervivientes se eligen al azar.",
+      ca: "Sobreviuen les criatures vives amb el valor més alt (o més baix) d'un gen de tret (resistència, massa en néixer, radi de detecció o període de l'oscil·lador), tantes com el 5 % de totes les criatures. L'acció del tret ha d'estar activada; si no, totes les criatures tenen el mateix valor i els supervivents s'escullen a l'atzar.",
+    },
+    goal: {
+      en: "the 5% of creatures with the highest (or lowest) value of a trait gene survive.",
+      es: "sobrevive el 5 % de las criaturas con el valor más alto (o más bajo) de un gen de rasgo.",
+      ca: "sobreviu el 5 % de les criatures amb el valor més alt (o més baix) d'un gen de tret.",
+    },
+  },
+};
+
+/** the trait genes of the Gene Trait selection method (GENE_TRAITS), by action name */
+export const GENE_TRAIT_TEXT: Record<string, Words> = {
+  Stamina: { en: "Stamina", es: "Resistencia", ca: "Resistència" },
+  BirthMass: { en: "Mass at birth", es: "Masa al nacer", ca: "Massa en néixer" },
+  DetectRadius: { en: "Detect radius", es: "Radio de detección", ca: "Radi de detecció" },
+  OscillatorPeriod: { en: "Oscillator period", es: "Periodo del oscilador", ca: "Període de l'oscil·lador" },
 };
 
 export const CONTINUOUS_GOAL: Words = {

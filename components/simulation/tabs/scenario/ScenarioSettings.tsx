@@ -18,7 +18,8 @@ import Button from "@/components/global/Button";
 import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { ACTION_GROUPS, SENSOR_GROUPS } from "@/simulation/creature/brain/sensorActionGroups";
-import { isTraitAction } from "@/simulation/creature/brain/buildNetwork";
+import { isTraitAction, TRAIT_NAMES, TraitName } from "@/simulation/creature/brain/buildNetwork";
+import { GeneTraitOrder, geneTraitSettings } from "@/simulation/generations/selection/GeneTraitSelection";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import { SimulationType } from "@/simulation/generations/SimulationType";
 import { RAIN_SINE_PERIOD_DEFAULT, RainType, rainSinePeriodOptions, rainTypeOptions } from "@/simulation/water/RainType";
@@ -44,7 +45,8 @@ import {
   SPECIES_WEIGHT_THRESHOLD_DEFAULT, WEIGHT_DRIFT_PROBABILITY_DEFAULT, WEIGHT_DRIFT_STEP_DEFAULT,
 } from "@/simulation/creature/brain/geneWeight";
 import { useT } from "@/components/i18n/useLang";
-import { POPULATION_TEXT, RAIN_TEXT, SELECTION_TEXT, translateOptions } from "@/components/i18n/engineText";
+import { GENE_TRAIT_TEXT, POPULATION_TEXT, RAIN_TEXT, SELECTION_TEXT, translateOptions } from "@/components/i18n/engineText";
+import { fill } from "@/components/i18n/lang";
 import { waterErrorText } from "@/components/i18n/waterText";
 import { useLang } from "@/components/i18n/useLang";
 
@@ -147,6 +149,11 @@ export default function ScenarioSettings() {
   // a loaded file can still have a combination the selector does not allow
   const selectionNotAllowed = !isSelectionAllowed(
     worldGenerationsData.selectionMethod.name, worldGenerationsData.metabolismEnabled);
+
+  // Gene Trait: the trait gene and the order, kept in the constants
+  const geneTrait = geneTraitSettings(simulationData.constants);
+  const setSelectionConstant = (key: "SELECTION_GENE_TRAIT" | "SELECTION_GENE_TRAIT_ORDER", value: string) =>
+    setSimulationData((prev) => ({ ...prev, constants: { ...prev.constants, [key]: value } }));
 
   const handlePopulationStrategyChange = (value: string) =>
     setSimulationData((prev) => ({
@@ -414,6 +421,36 @@ export default function ScenarioSettings() {
                 ))}
               </SelectInput>
               {selectionDescription && <p className="text-xs">{t(selectionDescription)}</p>}
+              {worldGenerationsData.selectionMethod.name === "GeneTraitSelection" && (
+                <>
+                  <SelectInput
+                    label={t({ en: "Trait gene", es: "Gen de rasgo", ca: "Gen de tret" })}
+                    value={geneTrait.trait}
+                    onChange={(value: string) => setSelectionConstant("SELECTION_GENE_TRAIT", value as TraitName)}
+                  >
+                    {TRAIT_NAMES.map((trait) => (
+                      <option key={trait} value={trait}>{t(GENE_TRAIT_TEXT[trait])}</option>
+                    ))}
+                  </SelectInput>
+                  <SelectInput
+                    label={t({ en: "Survivors", es: "Supervivientes", ca: "Supervivents" })}
+                    value={geneTrait.order}
+                    onChange={(value: string) => setSelectionConstant("SELECTION_GENE_TRAIT_ORDER", value as GeneTraitOrder)}
+                  >
+                    <option value="highest">{t({ en: "Highest values", es: "Valores más altos", ca: "Valors més alts" })}</option>
+                    <option value="lowest">{t({ en: "Lowest values", es: "Valores más bajos", ca: "Valors més baixos" })}</option>
+                  </SelectInput>
+                  {!enabledActions.includes(geneTrait.trait) && (
+                    <p className="bg-red p-2 text-sm">
+                      {fill(t({
+                        en: "The {action} action is not enabled, so every creature has the same value and the survivors are picked at random. Enable it in Actions.",
+                        es: "La acción {action} no está activada, así que todas las criaturas tienen el mismo valor y los supervivientes se eligen al azar. Actívala en Acciones.",
+                        ca: "L'acció {action} no està activada, així que totes les criatures tenen el mateix valor i els supervivents s'escullen a l'atzar. Activa-la a Accions.",
+                      }), { action: geneTrait.trait })}
+                    </p>
+                  )}
+                </>
+              )}
               {selectionNotAllowed && (
                 <p className="bg-red p-2 text-sm">
 {t({ en: "This method does not work with metabolism. Choose another one, or turn metabolism off.", es: "Este método no funciona con metabolismo. Elige otro o desactiva el metabolismo.", ca: "Aquest mètode no funciona amb metabolisme. Tria'n un altre o desactiva el metabolisme." })}

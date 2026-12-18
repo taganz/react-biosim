@@ -305,7 +305,7 @@ export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSe
               max={1}
             />
           </ConstantRow>
-          <ConstantRow name="SELECTION_TOP_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that the selection methods without a share of their own select: Greatest Mass and Plant Mass Eaten.", es: "Parte de las criaturas (0 - 1) que seleccionan los métodos de selección sin una parte propia: Mayor masa y Masa vegetal comida.", ca: "Part de les criatures (0 - 1) que seleccionen els mètodes de selecció sense una part pròpia: Massa més gran i Massa vegetal menjada." })}>
+          <ConstantRow name="SELECTION_TOP_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that the selection methods without a share of their own select: Greatest Mass, Plant Mass Eaten, Animal Mass Eaten and Gene Trait.", es: "Parte de las criaturas (0 - 1) que seleccionan los métodos de selección sin una parte propia: Mayor masa, Masa vegetal comida, Masa animal comida y Gen de rasgo.", ca: "Part de les criatures (0 - 1) que seleccionen els mètodes de selecció sense una part pròpia: Massa més gran, Massa vegetal menjada, Massa animal menjada i Gen de tret." })}>
             <NumberInput
               value={constants.SELECTION_TOP_SURVIVORS}
               onChange={(value) => setConstant("SELECTION_TOP_SURVIVORS", value)}
