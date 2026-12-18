@@ -1,0 +1,254 @@
+{
+  "version": 7,
+  "appVersion": "0.9.2",
+  "constants": {
+    "LOG_SPECIES": true,
+    "LOG_CREATURES": false,
+    "LOG_INCLUDE_DEAD": true,
+    "LOG_EVERY_N_STEPS": 0,
+    "LOG_CREATURE_GENOME": false,
+    "LOG_SPECIES_CREATURE_LIST": false,
+    "LOG_LOCALE_STRING": "es-ES",
+    "LOG_MAX_ROWS": 1000000,
+    "GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
+    "SELECTION_TOP_SURVIVORS": 0.05,
+    "GOAL_DISTANCE_SELECTION_TOP_SURVIVORS": 0.05,
+    "POPULATION_DEFAULT_SPECIES": [],
+    "SIM_CODE_LENGTH": 3,
+    "colors": {
+      "reproduction": "rgba(0,0,255,0.1)",
+      "obstacle": "rgb(60, 60, 60)",
+      "rain": "rgba(0, 200, 255, 0.15)",
+      "spawn": "rgba(255, 255, 0, 0.1)",
+      "radiation": "rgba(170, 0, 255, 0.12)"
+    },
+    "DETECT_RADIUS": 10
+  },
+  "worldGenerationsData": {
+    "simulationType": "generational",
+    "maxAge": 1000,
+    "populationStrategy": "AsexualRandomPopulation",
+    "selectionMethod": "InsideReproductionAreaSelection",
+    "initialPopulation": 1000,
+    "initialGenomeSize": 3,
+    "maxGenomeSize": 6,
+    "maxNumberNeurons": 1,
+    "mutationMode": "wholeGene",
+    "mutationProbability": 0.05,
+    "deletionRatio": 0.5,
+    "geneInsertionDeletionProbability": 0.015,
+    "radiationHalfLife": 100,
+    "weightDriftProbability": 0,
+    "weightDriftStep": 0.25,
+    "speciesWeightThreshold": 0,
+    "enabledSensors": [
+      "Age",
+      "Oscillator",
+      "Random",
+      "Mass"
+    ],
+    "enabledActions": [
+      "Photosynthesis",
+      "Stamina",
+      "BirthMass"
+    ],
+    "metabolismEnabled": true,
+    "phenotypeColorMode": "greenPlants",
+    "plantGenes": [
+      -2071543808,
+      -2071486464
+    ],
+    "lastCreatureIdCreated": 0,
+    "lastCreatureCount": 0,
+    "startCreatureCount": 0,
+    "lastSurvivorsCount": 0,
+    "lastFitnessMaxValue": 0,
+    "lastSurvivalRate": 0
+  },
+  "worldControllerData": {
+    "size": 100,
+    "stepsPerGen": 300,
+    "PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP": 0.1,
+    "MASS_AT_BIRTH_PLANT": 1,
+    "MASS_AT_BIRTH_ATTACK_PLANT": 3,
+    "MASS_MAX_MULTIPLE_MASS_AT_BIRT": 5,
+    "BIRTH_VARIATION": 0.2,
+    "MASS_BASAL_CONSUMPTION_PER_MASS": 0.01,
+    "MASS_BASAL_EXPONENT": 1,
+    "MASS_MIN_MULTIPLE_MASS_AT_BIRTH": 0.1,
+    "SENSOR_COSTS": {},
+    "ACTION_COSTS": {},
+    "THINK_COST_PER_CONNECTION": 0.002,
+    "SEARCH_COST_PER_CELL": 0.0001,
+    "DETECT_RADIUS_MUTATION_STEP": 0.5,
+    "STAMINA_DEFAULT": 1,
+    "STAMINA_MIN": 0.05,
+    "STAMINA_MUTATION_STEP": 0.05,
+    "MASS_AT_BIRTH_GENE_RANGE": 4,
+    "MASS_AT_BIRTH_MUTATION_STEP": 0.1,
+    "OSCILLATOR_PERIOD_GENE_RANGE": 4,
+    "OSCILLATOR_PERIOD_MUTATION_STEP": 0.1,
+    "REPRODUCTION_COST_PER_MASS_TRY": 0.1,
+    "REPRODUCTION_COST_PER_MASS_DO": 0.25,
+    "REPRODUCTION_MULTIPLE_MASS_AT_BIRTH": 3,
+    "REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT": 4,
+    "ACTION_ATTACK_OFFSET": 0.6,
+    "MOVE_COST_PER_MASS": 0.8,
+    "MOVE_MULTIPLE_MASS_AT_BIRTH": 0,
+    "ATTACK_COST_PER_MASS": 0.007,
+    "ATTACK_MIN_PREY_MASS_FACTOR": 2,
+    "ASSIMILATION_EFFICIENCY": {
+      "plant": {
+        "photosynthesis": 1
+      },
+      "animal_small": {
+        "photosynthesis": 1,
+        "prey": 1
+      },
+      "animal_large": {
+        "photosynthesis": 1,
+        "prey": 1
+      }
+    },
+    "ANIMAL_LARGE_BIRTH_FACTOR": 2,
+    "pauseBetweenSteps": 0,
+    "immediateSteps": 1000,
+    "pauseBetweenGenerations": 0,
+    "restartWhen": "extinct",
+    "simCode": "DFQ",
+    "currentGen": 1,
+    "currentStep": 1,
+    "lastGenerationDuration": 0,
+    "totalTime": 0
+  },
+  "waterData": {
+    "waterFirstRainPerCell": 50,
+    "waterCellCapacity": 400,
+    "waterRainMaxPerCell": 50,
+    "waterTotalPerCell": 130,
+    "waterEvaporationPerCellPerGeneration": 10,
+    "rainType": "rainTypeZones"
+  },
+  "worldObjects": [
+    {
+      "data": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1,
+        "relative": true
+      },
+      "type": "RectangleReproductionArea"
+    },
+    {
+      "data": {
+        "x": 0,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 1
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.1,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.43
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.2,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.18
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.3,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.08
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.4,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.034
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.5,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.015
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.6,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.0063
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.7,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.0027
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.8,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.0012
+      },
+      "type": "RectangleRainArea"
+    },
+    {
+      "data": {
+        "x": 0.9,
+        "y": 0,
+        "width": 0.1,
+        "height": 1,
+        "relative": true,
+        "rain": 0.0005
+      },
+      "type": "RectangleRainArea"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "name": "drought-strips",
+  "base": "startup",
+  "generations": 100,
+  "overrides": {
+    "worldControllerData": {
+      "size": 100,
+      "stepsPerGen": 300,
+      "ACTION_COSTS": {}
+    },
+    "worldGenerationsData": {
+      "metabolismEnabled": true,
+      "populationStrategy": "AsexualRandomPopulation",
+      "selectionMethod": "InsideReproductionAreaSelection",
+      "initialPopulation": 1000,
+      "initialGenomeSize": 3,
+      "maxGenomeSize": 6,
+      "maxNumberNeurons": 1,
+      "enabledSensors": [
+        "Age",
+        "Oscillator",
+        "Random",
+        "Mass"
+      ],
+      "enabledActions": [
+        "Photosynthesis",
+        "Stamina",
+        "BirthMass"
+      ],
+      "phenotypeColorMode": "greenPlants"
+    },
+    "waterData": {
+      "rainType": "rainTypeZones",
+      "waterFirstRainPerCell": 50,
+      "waterRainMaxPerCell": 50,
+      "waterEvaporationPerCellPerGeneration": 10,
+      "waterCellCapacity": 400,
+      "waterTotalPerCell": 130
+    },
+    "worldObjects": [
+      {
+        "type": "RectangleReproductionArea",
+        "data": {
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "relative": true
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.0,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 1
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.1,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.43
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.2,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.18
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.3,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.08
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.4,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.034
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.5,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.015
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.6,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.0063
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.7,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.0027
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.8,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.0012
+        }
+      },
+      {
+        "type": "RectangleRainArea",
+        "data": {
+          "x": 0.9,
+          "y": 0,
+          "width": 0.1,
+          "height": 1,
+          "relative": true,
+          "rain": 0.0005
+        }
+      }
+    ]
+  },
+  "maxRestarts": 3,
+  "progressEvery": 10
+}
