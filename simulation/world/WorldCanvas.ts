@@ -15,6 +15,8 @@ export default class WorldCanvas {
   waterColor: [number, number, number] = [30, 90, 220];
   showRadiation: boolean = false;  // paint the radiation of the cells under the creatures
   showGeneration: boolean = true;  // write the generation number in the top-left corner
+  // the colour of each creature, in place of its own (Creature.getColor()): a page can colour by lineage
+  colorOf: ((creature: Creature) => string) | null = null;
     
   constructor(worldController: WorldController, canvas: HTMLCanvasElement)  {
     this.worldController = worldController;
@@ -82,7 +84,7 @@ export default class WorldCanvas {
         const creature = creatures[i];
         if (!creature.isAlive || creature.inAnimalSlot !== animals) continue;
         const position = creature.position;
-        ctx.fillStyle = creature.getColor();
+        ctx.fillStyle = this.colorOf ? this.colorOf(creature) : creature.getColor();
         ctx.fillRect((position[0] / size) * width, (position[1] / size) * height, cellWidth, cellHeight);
       }
     }

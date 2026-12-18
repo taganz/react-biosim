@@ -5,7 +5,8 @@ Line charts of one value per generation for the classroom pages about evolution,
 scale and on the same generation axis, which goes to the last generation of the run from the start,
 so the line grows from left to right. Under each line, in grey, the same value of the previous run,
 to compare two options without writing numbers down. Optional markers: a vertical line at a
-generation, such as a climate change.
+generation, such as a climate change. With together, all the lines share one chart, with their
+names above it, for shares that add up to 100 % (the lineages of /aula/deriva).
 */
 
 export type GenerationSeries<K extends string> = { key: K; label: string; color: string };
@@ -24,7 +25,7 @@ const BOTTOM = 38;
 /** a generation marked with a vertical dashed line, such as a climate change; previous ones in grey */
 export type GenerationMarker = { generation: number; label: string; previous?: boolean };
 
-export default function GenerationChart<K extends string>({ history, previous, series, maxGenerations, label, axisLabel, markers }: {
+export default function GenerationChart<K extends string>({ history, previous, series, maxGenerations, label, axisLabel, markers, together = false, title }: {
   history: readonly GenerationValues<K>[];
   /** the previous run, drawn in grey; null when there is none */
   previous: readonly GenerationValues<K>[] | null;
@@ -35,7 +36,14 @@ export default function GenerationChart<K extends string>({ history, previous, s
   /** the title of the generation axis */
   axisLabel: string;
   markers?: GenerationMarker[];
+  /** every line in one chart */
+  together?: boolean;
+  /** the title of the chart when together */
+  title?: string;
 }) {
+  if (together) {
+    return <TogetherChart history={history} previous={previous} series={series} maxGenerations={maxGenerations} label={label} axisLabel={axisLabel} title={title} />;
+  }
   const height = series.length * (TITLE + ROW + GAP) + BOTTOM;
   const plotWidth = WIDTH - LEFT - RIGHT;
   // generation 1 at the left edge
@@ -90,6 +98,64 @@ export default function GenerationChart<K extends string>({ history, previous, s
           </g>
         );
       })}
+      {ticks.map((tick) => (
+        <text key={tick} x={x(tick)} y={height - 20} textAnchor={tick === 1 ? "start" : tick === maxGenerations ? "end" : "middle"} fontSize="13" fill="#555">
+          {tick}
+        </text>
+      ))}
+      <text x={LEFT + plotWidth / 2} y={height - 3} textAnchor="middle" fontSize="14" fill="#333">{axisLabel}</text>
+    </svg>
+  );
+}
+
+const TOGETHER_ROW = 200;
+const LEGEND = 24;
+
+/** every series in one chart, with its name in its colour above; the previous run dashed in grey */
+function TogetherChart<K extends string>({ history, previous, series, maxGenerations, label, axisLabel, title }: {
+  history: readonly GenerationValues<K>[];
+  previous: readonly GenerationValues<K>[] | null;
+  series: GenerationSeries<K>[];
+  maxGenerations: number;
+  label: string;
+  axisLabel: string;
+  title?: string;
+}) {
+  const top = TITLE + LEGEND;
+  const height = top + TOGETHER_ROW + BOTTOM;
+  const plotWidth = WIDTH - LEFT - RIGHT;
+  const x = (generation: number) => LEFT + ((generation - 1) / Math.max(1, maxGenerations - 1)) * plotWidth;
+  const y = (value: number) => top + TOGETHER_ROW - (Math.min(100, Math.max(0, value)) / 100) * TOGETHER_ROW;
+  const line = (points: readonly GenerationValues<K>[], key: K) =>
+    points.map((point) => `${x(point.generation).toFixed(1)},${y(point[key]).toFixed(1)}`).join(" ");
+  const ticks = [1, Math.round(maxGenerations / 2), maxGenerations];
+  const slot = plotWidth / Math.max(1, series.length);
+  return (
+    <svg viewBox={`0 0 ${WIDTH} ${height}`} className="w-full" role="img" aria-label={label}>
+      {title && <text x={LEFT} y={16} fontSize="15" fontWeight="bold" fill="#333">{title}</text>}
+      {series.map(({ key, label: name, color }, index) => (
+        <g key={key}>
+          <rect x={LEFT + index * slot} y={TITLE + 4} width={14} height={10} fill={color} />
+          <text x={LEFT + index * slot + 18} y={TITLE + 14} fontSize="14" fill={color} fontWeight="bold">{name}</text>
+        </g>
+      ))}
+      <rect x={LEFT} y={top} width={plotWidth} height={TOGETHER_ROW} fill="#f6f6f6" stroke="#cfcfcf" />
+      {[25, 50, 75].map((value) => (
+        <line key={value} x1={LEFT} x2={LEFT + plotWidth} y1={y(value)} y2={y(value)} stroke="#e2e2e2" />
+      ))}
+      {[100, 75, 50, 25, 0].map((value) => (
+        <text key={value} x={LEFT - 6} y={y(value) + (value === 100 ? 10 : value === 0 ? 0 : 5)} textAnchor="end" fontSize="13" fill="#555">
+          {value === 0 ? "0" : `${value} %`}
+        </text>
+      ))}
+      {previous && previous.length > 1 && series.map(({ key }) => (
+        <polyline key={key} points={line(previous, key)} fill="none" stroke="#a8a8a8" strokeWidth="1.5" strokeDasharray="5 3" strokeLinejoin="round" />
+      ))}
+      {series.map(({ key, color }) => (
+        history.length === 1
+          ? <circle key={key} cx={x(history[0].generation)} cy={y(history[0][key])} r="3.5" fill={color} />
+          : history.length > 1 && <polyline key={key} points={line(history, key)} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
+      ))}
       {ticks.map((tick) => (
         <text key={tick} x={x(tick)} y={height - 20} textAnchor={tick === 1 ? "start" : tick === maxGenerations ? "end" : "middle"} fontSize="13" fill="#555">
           {tick}

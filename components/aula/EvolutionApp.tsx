@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 import type WorldController from "@/simulation/world/WorldController";
+import type Creature from "@/simulation/creature/Creature";
 import type { SimulationOverrides } from "@/simulation/headless/runHeadless";
 import GenerationsWorld, { GenerationPoint, GenerationsSpeed, GenerationsState } from "@/simulation/aula/GenerationsWorld";
 import type { BestCreature, BestRule } from "@/simulation/aula/bestCreature";
@@ -59,6 +60,10 @@ export type EvolutionConfig<O extends Record<string, string>, S extends Score, I
   maxGenerations: number;
   /** the lines of the chart, as % */
   series: GenerationSeries<keyof S & string>[];
+  /** all the lines in one chart, with this title, instead of one chart per line */
+  together?: string;
+  /** the colour of each creature on the world, in place of the colour of its genes */
+  colorOf?: (creature: Creature) => string;
   chartLabel: string;
   /** the boxes under the world */
   counters: (last: GenerationPoint<S> | undefined, state: GenerationsState<S>) => { label: string; value: string }[];
@@ -182,7 +187,7 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
     const canvas = canvasRef.current;
     if (!canvas) return;
     const world = new GenerationsWorld<S, I>(canvas, {
-      measure: config.measure, maxGenerations: config.maxGenerations, best: config.best?.rule,
+      measure: config.measure, maxGenerations: config.maxGenerations, best: config.best?.rule, colorOf: config.colorOf,
     });
     worldRef.current = world;
     const unsubscribe = world.subscribe(setState);
@@ -417,6 +422,8 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
               maxGenerations={config.maxGenerations}
               label={config.chartLabel}
               axisLabel={t.generation}
+              together={config.together !== undefined}
+              title={config.together}
             />
             {previous && (
               <p className="mt-1 flex items-center gap-2 text-sm text-[#555]">

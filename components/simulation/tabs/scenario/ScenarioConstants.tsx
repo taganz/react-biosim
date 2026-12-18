@@ -320,6 +320,15 @@ export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSe
               max={1}
             />
           </ConstantRow>
+          <ConstantRow name="RANDOM_SELECTION_SURVIVORS" description="Share of creatures (0 - 1) that Random keeps, drawn at random.">
+            <NumberInput
+              value={constants.RANDOM_SELECTION_SURVIVORS ?? CONSTANTS_DEFAULT.RANDOM_SELECTION_SURVIVORS}
+              onChange={(value) => setConstant("RANDOM_SELECTION_SURVIVORS", value)}
+              step={0.01}
+              min={0}
+              max={1}
+            />
+          </ConstantRow>
           <ConstantRow name="DETECT_RADIUS" description="Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect creatures. With the DetectRadius action, the largest radius its gene can give.">
             <NumberInput
               value={constants.DETECT_RADIUS}

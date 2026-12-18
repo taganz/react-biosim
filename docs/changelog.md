@@ -12,6 +12,11 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.5
+
+- **New classroom page, `/aula/deriva` (*¿Azar o selección? La deriva genética*), in English at `/en/aula/deriva`.** A population of four colours that never mutate, of 20, 100 or 1000 creatures; the children come from half of them drawn at random, or from those in a safe zone. Drawn at random, a small population soon keeps only one colour, a different one each time, and a large one keeps all four; with the safe zone the red ones always win. See [Classroom page about genetic drift](user/classroom-drift-page.md).
+- **New selection method, *Random* (`RandomSelection`).** Half of the living creatures (`RANDOM_SELECTION_SURVIVORS`), drawn at random, survive, whatever their genes: genetic drift. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
+
 ## 0.9.4
 
 - **New page, `/galeria` (*Galería de simulaciones*).** Tested simulations, each with a thumbnail, a title and a sentence on the index, and a page of its own: the world with Reanudar / Pausa and four speeds, buttons to jump to later stages of the same run, its goal, its initial conditions (read from its file), how it develops, and a button that opens it in the simulator. The first one is a stand-in. See [Simulation gallery](user/gallery.md). The engine, brains and species are unchanged.

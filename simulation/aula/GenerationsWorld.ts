@@ -6,6 +6,7 @@ import type { SimulationOverrides } from "@/simulation/headless/runHeadless";
 import Genome, { Gene } from "@/simulation/creature/brain/Genome";
 import { evolutionSimulationData } from "./evolutionScenarios";
 import { BestCreature, BestRule, TrailRecorder } from "./bestCreature";
+import type Creature from "@/simulation/creature/Creature";
 import worldControllerSimDataHotChange from "@/simulation/world/worldControllerSimDataHotChange";
 
 /**
@@ -73,6 +74,8 @@ export type GenerationsWorldOptions<S, I> = {
   maxGenerations: number;
   /** how to find the best creature of a generation; without it getBest() gives null */
   best?: BestRule<I>;
+  /** the colour of each creature on the world, in place of its own */
+  colorOf?: (creature: Creature) => string;
 };
 
 export default class GenerationsWorld<S extends object, I = unknown> {
@@ -98,6 +101,7 @@ export default class GenerationsWorld<S extends object, I = unknown> {
     this.canvas = new WorldCanvas(this.controller, canvasElement);
     // the page writes the generation next to the world, in Spanish
     this.canvas.showGeneration = false;
+    this.canvas.colorOf = options.colorOf ?? null;
     const events = this.controller.events;
     events.addEventListener(WorldEvents.initializeWorld, this.onInitialize);
     events.addEventListener(WorldEvents.endStep, this.onEndStep);
