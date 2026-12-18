@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { GALLERY, galleryEntry } from "@/simulation/gallery/catalog";
-import { describeSimulation } from "@/simulation/gallery/describeSimulation";
+import { describeSimulation, describeSimulationTexts } from "@/simulation/gallery/describeSimulation";
 import { runHeadless } from "@/simulation/headless/runHeadless";
 import type { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 
@@ -25,7 +25,16 @@ describe("gallery", () => {
     // the stages are of one run, in order
     const generations = entry.stages.map((stage) => stage.generation);
     expect([...generations].sort((a, b) => a - b)).toEqual(generations);
-    for (const text of [entry.title, entry.summary, entry.goal, ...entry.development]) expect(text.trim()).not.toBe("");
+    // every text is in the three languages, with as many paragraphs and lines in each
+    for (const lang of ["es", "en", "ca"] as const) {
+      for (const text of [entry.title[lang], entry.summary[lang], entry.goal[lang], ...entry.development[lang]]) {
+        expect(text.trim()).not.toBe("");
+      }
+      for (const stage of entry.stages) expect(stage.label[lang].trim()).not.toBe("");
+      for (const list of [entry.development, entry.tryIt, entry.legend, entry.tags]) {
+        if (list) expect(list[lang].length).toBe(list.es.length);
+      }
+    }
   });
 
   // a change to the engine can leave a saved stage unable to load or run: then it has to be made again
@@ -56,5 +65,19 @@ describe("gallery", () => {
     });
     expect(conditions.selection).toContain("zona de reproducción");
     expect(conditions.actions).toContain("MoveEast");
+  });
+
+  test("the initial conditions are written in each language", () => {
+    const { en, ca } = describeSimulationTexts(read("hacia-la-derecha", "setup.sim"));
+    expect(en).toMatchObject({
+      kind: "by generations",
+      population: "Random genes, in the spawn areas",
+      map: ["2 reproduction areas", "1 spawn area", "1 obstacle"],
+    });
+    expect(ca).toMatchObject({
+      kind: "per generacions",
+      population: "Gens a l'atzar, a les zones de naixement",
+      map: ["2 zones de reproducció", "1 zona de naixement", "1 obstacle"],
+    });
   });
 });

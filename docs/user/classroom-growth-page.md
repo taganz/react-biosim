@@ -1,6 +1,6 @@
 # Classroom page about population growth (/aula/poblaciones)
 
-`/aula/poblaciones`, *¿Cuántos caben? El crecimiento de las poblaciones*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/poblaciones`. A few plants grow into a population: first faster and faster (a J curve), then more slowly until the population levels off (an S curve) at the **carrying capacity K**, which the student marks on the chart. The rain sets K. With herbivores and no predators, the herbivores overshoot what the plants can feed, eat every plant and die out.
+`/aula/poblaciones`, *¿Cuántos caben? El crecimiento de las poblaciones*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/poblaciones` and a Catalan one at `/ca/aula/poblaciones`. A few plants grow into a population: first faster and faster (a J curve), then more slowly until the population levels off (an S curve) at the **carrying capacity K**, which the student marks on the chart. The rain sets K. With herbivores and no predators, the herbivores overshoot what the plants can feed, eat every plant and die out.
 
 It fits the *Ecología y sostenibilidad* block of Biología y Geología in 1.º and 3.º de ESO (LOMLOE): population growth, limiting factors, carrying capacity. It is the continuous companion of the [classroom page](classroom-page.md) `/aula`: same layout, same world, no carnivores. Teacher sheets: [aula-poblaciones-ficha-docente.md](aula-poblaciones-ficha-docente.md), in English [aula-poblaciones-teacher-sheet.md](aula-poblaciones-teacher-sheet.md).
 
@@ -74,4 +74,4 @@ npx tsx experiments/growth-export.ts life=plants rain=normal start=few out=.
 | [simulation/aula/AulaWorld.ts](../../simulation/aula/AulaWorld.ts) | The engine of the continuous classroom pages; this page gives it its scenario (`AulaScenario`): no pause when only plants are left, and a last day |
 | [components/aula/GrowthApp.tsx](../../components/aula/GrowthApp.tsx) | The page, its texts in both languages, the activities |
 | [components/aula/AulaChart.tsx](../../components/aula/AulaChart.tsx) | The charts, with the previous run, the fixed time axis and the K marks |
-| [app/aula/poblaciones/page.tsx](../../app/aula/poblaciones/page.tsx), [app/en/aula/poblaciones/page.tsx](../../app/en/aula/poblaciones/page.tsx) | The routes |
+| [app/aula/poblaciones/page.tsx](../../app/aula/poblaciones/page.tsx), [app/en/aula/poblaciones/page.tsx](../../app/en/aula/poblaciones/page.tsx), [app/ca/aula/poblaciones/page.tsx](../../app/ca/aula/poblaciones/page.tsx) | The routes |

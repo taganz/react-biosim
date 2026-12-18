@@ -40,12 +40,19 @@ In the first generations creatures move almost at random. After tens or hundreds
 | Immediate steps | Steps computed before the world is redrawn. **200 runs at full speed.** Choosing 20 or 200 sets both pauses to 0. |
 | Restart | Starts again from generation 1: all evolution so far is lost, so save it first in the Files tab if you want to keep it. From generation 10 on it asks first; before that it restarts straight away. If the simulation was paused, it stays paused with the new creatures on the map until you press Play. |
 | Play / Pause | Stops and resumes the simulation. |
+| Language | The language of the app: English, Español or Català. |
 
 **Keyboard:** Space plays or pauses the simulation and R restarts it, when the focus is not on a field or a button.
 
 The speed controls open from the **Speed** button, in a panel over the page. Click anywhere else to close it. Survivors (or the fitness) is shown on screens at least 1024 px wide. On phones the Speed and Restart buttons show only their icons.
 
 The time spent running the simulation is shown under the fitness chart in the **Simulation** tab.
+
+## Language
+
+The app is in English, Spanish and Catalan. The first time it opens it takes the language of the browser (Catalan or Spanish if the browser asks for them, English otherwise); the **Language** selector in the control bar changes it, and the browser remembers the choice for the next visit. The [gallery](gallery.md) and the [headless launcher](headless-launcher.md) follow the same choice and have the same selector. The [classroom pages](classroom-page.md) have their own address in each language instead.
+
+The pages are first drawn in English and switch to the chosen language as soon as they load. The names of sensors and actions (`MoveEast`, `Photosynthesis`…), the names of species, the setting names in the Constants section and some error messages stay in English in every language: see [Known issues](../known-issues.md).
 
 ## 4. Look inside a creature
 

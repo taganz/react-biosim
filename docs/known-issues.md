@@ -21,6 +21,17 @@ Checked against the code in October 2026. Each item links to the page that expla
 
 None known.
 
+### Translations
+
+The simulator, the gallery and the headless launcher are in English, Spanish and Catalan (see [Getting started](user/getting-started.md#language)). Some texts stay in English in every language:
+
+- The names of sensors and actions, the names of species, and the setting names of the Constants section and of the log columns.
+- Messages written by the engine: the reasons a file cannot be loaded, the problems the genome editor finds with a connection, and the warnings of the headless runner.
+- The log analysis page (`/log-analysis.html`), the command-line runner, the files the app writes, and this documentation.
+- The title of the browser tab of the simulator and of the launcher. The gallery's are in Spanish.
+
+The pages are drawn in English first and switch to the chosen language as soon as they load, so the English texts show for a moment. Status messages already on screen keep the language they were written in until they are replaced.
+
 ### Older reports, not re-checked
 
 - Tabs not refreshing on a simulation restart.

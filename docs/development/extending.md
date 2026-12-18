@@ -78,10 +78,30 @@ Useful helpers:
 2. Put the file in [public/demo-scenarios/](../../public/demo-scenarios/).
 3. Add an entry to [scenarios.json](../../public/demo-scenarios/scenarios.json) in the same folder. The menu lists the descriptions in the order of the file:
    ```json
-   { "file": "my scenario.sim", "description": "My scenario", "action": "resumeRun" }
+   {
+     "file": "my scenario.sim", "description": "My scenario", "action": "resumeRun",
+     "translations": { "es": "Mi escenario", "ca": "El meu escenari" }
+   }
    ```
-   `action` is optional. Leave it out (or use `startRun`) to start from generation 1 with the file's settings, or use `resumeRun` to show an evolved population. No code changes or rebuild are needed: the app reads the list when the Files tab opens. [demoScenarios.ts](../../components/simulation/tabs/files/demoScenarios.ts) checks it, and a test checks that every listed file exists.
+   `description` is the English name; `translations` gives it in Spanish and Catalan, and the menu uses the one of the chosen language (English when one is missing). `action` is optional. Leave it out (or use `startRun`) to start from generation 1 with the file's settings, or use `resumeRun` to show an evolved population. No code changes or rebuild are needed: the app reads the list when the Files tab opens. [demoScenarios.ts](../../components/simulation/tabs/files/demoScenarios.ts) checks it, and a test checks that every listed file exists.
 4. Describe it in [scenarios.md](../user/scenarios.md).
+
+## Translate the interface
+
+The simulator, the gallery and the headless launcher are in English, Spanish and Catalan. The chosen language is `langAtom` ([components/i18n/langAtom.ts](../../components/i18n/langAtom.ts)); `LangSync` sets it when a page opens, from the choice saved in the browser (`localStorage`, key `biosim-lang`) or the browser's language, and `LangSelect` is the selector. A page that follows the language renders `<LangSync />` once.
+
+A component writes each text in the three languages where it uses it:
+
+```tsx
+const t = useT(); // components/i18n/useLang.tsx
+<button title={t({ en: "Delete gene {n}", es: "Borrar gen {n}", ca: "Esborra el gen {n}" }, { n: index + 1 })} />
+```
+
+The type of `t()` asks for the three languages, so a missing one does not compile. `{name}` places are filled from the second argument. A text used outside a component, or by several, goes in a constant of type `Words` ([lang.ts](../../components/i18n/lang.ts)) and is shown with `t(words)`.
+
+- **The engine stays in English.** `simulation/` has no texts for the interface in other languages: the UI translates what the engine names by its key (the class name of a selection method, the value of an option) with the tables of [engineText.ts](../../components/i18n/engineText.ts), and the water checks return codes with their numbers (`errorIssues`, `warningIssues`) that [waterText.ts](../../components/i18n/waterText.ts) writes in each language. The gallery's own texts live with its catalog, in the three languages.
+- **Data stays in English.** The names of sensors and actions, the names of species, keys and values saved in files are not translated. Texts kept in state (a status message, the name of a new species) are written in the language of the moment and do not change when the language changes.
+- **The classroom pages are separate.** They take their language from their address (`/aula`, `/en/aula`, `/ca/aula`) through `AulaLangProvider`, and keep their texts in tables per language in each page ([components/aula/](../../components/aula/)).
 
 ## Change the startup scenario
 

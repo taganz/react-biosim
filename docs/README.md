@@ -4,7 +4,7 @@
 
 How to use the app.
 
-1. [Getting started](user/getting-started.md): the screen, loading a scenario, speed controls
+1. [Getting started](user/getting-started.md): the screen, loading a scenario, speed controls, the language (English, Spanish or Catalan)
 2. [Population and brains](user/population-and-brains.md): species, selecting creatures, reading neural networks
 3. [Scenario, simulation and tools](user/settings-and-stats.md): changing the rules, applying changes, run options, reading the fitness chart, the log
 4. [Map editor](user/map-editor.md): obstacles and areas
@@ -14,11 +14,11 @@ How to use the app.
 8. [Headless launcher](user/headless-launcher.md): `/headless`, the headless runner in the browser, with several seeds at once
 9. [Log analysis](user/log-analysis.md): the report, species tree, species comparison and energy lab of a log
 10. [Lab](user/lab.md): keep species while the page is open, edit their brains with any sensor or action, send them to the species of generation 1, and place creatures on the world with a click
-11. [Classroom page](user/classroom-page.md): `/aula`, a food chain for secondary-school students to run on their own, in Spanish and in English (`/en/aula`), with a teacher sheet in [Spanish](user/aula-ficha-docente.md) and [English](user/aula-teacher-sheet.md)
-12. [Classroom pages about evolution](user/classroom-evolution-pages.md): `/aula/seleccion` (natural selection) and `/aula/laberinto` (a maze), also in English under `/en/aula/`, with teacher sheets in both languages
-13. [Classroom page about population growth](user/classroom-growth-page.md): `/aula/poblaciones`, J and S curves and the carrying capacity, also in English at `/en/aula/poblaciones`, with a teacher sheet in [Spanish](user/aula-poblaciones-ficha-docente.md) and [English](user/aula-poblaciones-teacher-sheet.md)
-14. [Classroom page about deserts and oases](user/classroom-oasis-page.md): `/aula/oasis`, water as a limiting factor, habitat size and fragmentation, and a drought, also in English at `/en/aula/oasis`, with a teacher sheet in [Spanish](user/aula-oasis-ficha-docente.md) and [English](user/aula-oasis-teacher-sheet.md)
-15. [Simulation gallery](user/gallery.md): `/galeria`, tested simulations with their goal, initial conditions and development, to watch and open in the simulator
+11. [Classroom page](user/classroom-page.md): `/aula`, a food chain for secondary-school students to run on their own, in Spanish, English (`/en/aula`) and Catalan (`/ca/aula`), with a teacher sheet in [Spanish](user/aula-ficha-docente.md) and [English](user/aula-teacher-sheet.md)
+12. [Classroom pages about evolution](user/classroom-evolution-pages.md): `/aula/seleccion` (natural selection) and `/aula/laberinto` (a maze), also in English under `/en/aula/` and in Catalan under `/ca/aula/`, with teacher sheets in Spanish and English
+13. [Classroom page about population growth](user/classroom-growth-page.md): `/aula/poblaciones`, J and S curves and the carrying capacity, also in English at `/en/aula/poblaciones` and in Catalan at `/ca/aula/poblaciones`, with a teacher sheet in [Spanish](user/aula-poblaciones-ficha-docente.md) and [English](user/aula-poblaciones-teacher-sheet.md)
+14. [Classroom page about deserts and oases](user/classroom-oasis-page.md): `/aula/oasis`, water as a limiting factor, habitat size and fragmentation, and a drought, also in English at `/en/aula/oasis` and in Catalan at `/ca/aula/oasis`, with a teacher sheet in [Spanish](user/aula-oasis-ficha-docente.md) and [English](user/aula-oasis-teacher-sheet.md)
+15. [Simulation gallery](user/gallery.md): `/galeria`, tested simulations with their goal, initial conditions and development, to watch and open in the simulator, in English, Spanish and Catalan
 
 ## Simulation model
 

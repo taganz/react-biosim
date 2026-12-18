@@ -8,7 +8,10 @@ import { saveLang } from "./LangSync";
 
 const LABEL = { en: "Language", es: "Idioma", ca: "Idioma" };
 
-/** the language of the interface, in a select with each language named in itself */
+/**
+ * the language of the interface, in a select with each language named in itself; className replaces its
+ * colours, for a light page
+ */
 export default function LangSelect({ className }: { className?: string }) {
   const [lang, setLang] = useAtom(langAtom);
   return (
@@ -21,7 +24,7 @@ export default function LangSelect({ className }: { className?: string }) {
         setLang(event.target.value);
         saveLang(event.target.value);
       }}
-      className={classNames("rounded-sm bg-grey-mid px-1 py-1 text-sm", className)}
+      className={classNames("rounded-sm px-1 py-1 text-sm", className ?? "bg-grey-mid")}
     >
       {LANGS.map((code) => (
         <option key={code} value={code} lang={code}>
