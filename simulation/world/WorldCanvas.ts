@@ -17,6 +17,7 @@ export default class WorldCanvas {
   showGeneration: boolean = true;  // write the generation number in the top-left corner
   // the colour of each creature, in place of its own (Creature.getColor()): a page can colour by lineage
   colorOf: ((creature: Creature) => string) | null = null;
+  showZoneNumbers: boolean = true;  // write the number of each spawn zone on it
     
   constructor(worldController: WorldController, canvas: HTMLCanvasElement)  {
     this.worldController = worldController;
@@ -105,7 +106,7 @@ export default class WorldCanvas {
       if (obj.areaType === 0 && !showReproductionAreas) continue;
       obj.draw(this.ctx, this.size, this.worldController.simData.constants?.colors);
     }
-    if (showAreas) drawZoneNumbers(this.ctx, objects);
+    if (showAreas && this.showZoneNumbers) drawZoneNumbers(this.ctx, objects);
 
     // Draw generation #
     if (this.showGeneration) {

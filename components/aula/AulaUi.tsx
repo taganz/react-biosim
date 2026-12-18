@@ -73,6 +73,7 @@ const EXPERIMENTS = [
   { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?" } },
   { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze" } },
   { path: "/aula/deriva", label: { es: "¿Azar o selección?", en: "Chance or selection?" } },
+  { path: "/aula/genes", label: { es: "Genes y conducta", en: "Genes and behaviour" } },
 ];
 
 const LINK = "text-[#2348c4] underline hover:no-underline";

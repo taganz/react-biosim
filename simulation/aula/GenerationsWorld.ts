@@ -76,6 +76,8 @@ export type GenerationsWorldOptions<S, I> = {
   best?: BestRule<I>;
   /** the colour of each creature on the world, in place of its own */
   colorOf?: (creature: Creature) => string;
+  /** write the number of each spawn zone on the world (default true) */
+  showZoneNumbers?: boolean;
 };
 
 export default class GenerationsWorld<S extends object, I = unknown> {
@@ -102,6 +104,7 @@ export default class GenerationsWorld<S extends object, I = unknown> {
     // the page writes the generation next to the world, in Spanish
     this.canvas.showGeneration = false;
     this.canvas.colorOf = options.colorOf ?? null;
+    this.canvas.showZoneNumbers = options.showZoneNumbers ?? true;
     const events = this.controller.events;
     events.addEventListener(WorldEvents.initializeWorld, this.onInitialize);
     events.addEventListener(WorldEvents.endStep, this.onEndStep);
@@ -127,20 +130,22 @@ export default class GenerationsWorld<S extends object, I = unknown> {
 
   /**
    * A run of one or more generations whose first one is these copies of a genome, without
-   * mutations, placed as generation 1 would be. Starts at once. Throws if it cannot start
+   * mutations, placed as generation 1 would be. Starts at once, or paused before its first step as
+   * preview() does. Throws if it cannot start
    */
-  startCopies(overrides: SimulationOverrides, genes: Gene[], copies: number): void {
+  startCopies(overrides: SimulationOverrides, genes: Gene[], copies: number, paused = false): void {
     const sim = evolutionSimulationData(this.controller, overrides);
     sim.startGenomes = Array.from({ length: copies }, () => new Genome(genes.slice()));
     const wasStarted = this.started;
     this.started = false;
+    if (paused) this.controller.pause();
     try {
-      this.controller.startGeneration(sim);
+      this.controller.startGeneration(sim, paused);
     } catch (error) {
       this.started = wasStarted;
       throw error;
     }
-    this.previewing = false;
+    this.previewing = paused;
     this.applySpeed();
     this.notify();
   }

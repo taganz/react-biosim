@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.6
+
+- **New classroom page, `/aula/genes` (*De los genes al comportamiento*), in English at `/en/aula/genes`.** The student writes up to three genes as rules (*si siento… entonces… con fuerza…*), sees their code and the brain they build, mutates them, and runs 30 copies in a challenge: go right, go to a corner, or stay in the middle strip. See [Classroom page about genes and behaviour](user/classroom-genes-page.md). The engine, brains and species are unchanged.
+
 ## 0.9.5
 
 - **New classroom page, `/aula/deriva` (*¿Azar o selección? La deriva genética*), in English at `/en/aula/deriva`.** A population of four colours that never mutate, of 20, 100 or 1000 creatures; the children come from half of them drawn at random, or from those in a safe zone. Drawn at random, a small population soon keeps only one colour, a different one each time, and a large one keeps all four; with the safe zone the red ones always win. See [Classroom page about genetic drift](user/classroom-drift-page.md).
