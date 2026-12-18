@@ -139,6 +139,19 @@ export const SELECTION_TEXT: Record<string, SelectionText> = {
       ca: "sobreviu el 5 % dels caçadors que cacen més preses.",
     },
   },
+  RandomSelection: {
+    label: { en: "Random", es: "Al azar", ca: "A l'atzar" },
+    description: {
+      en: "Half of the living creatures, drawn at random, survive, whatever their genes: nothing is selected, so the genes change only by chance (genetic drift).",
+      es: "Sobrevive la mitad de las criaturas vivas, elegidas al azar, tengan los genes que tengan: no se selecciona nada, así que los genes solo cambian por azar (deriva genética).",
+      ca: "Sobreviu la meitat de les criatures vives, escollides a l'atzar, tinguin els gens que tinguin: no se selecciona res, així que els gens només canvien per atzar (deriva genètica).",
+    },
+    goal: {
+      en: "half of the creatures, drawn at random, survive: nothing is selected.",
+      es: "sobrevive la mitad de las criaturas, elegidas al azar: no se selecciona nada.",
+      ca: "sobreviu la meitat de les criatures, escollides a l'atzar: no se selecciona res.",
+    },
+  },
   GeneTraitSelection: {
     label: { en: "Gene Trait", es: "Gen de rasgo", ca: "Gen de tret" },
     description: {
@@ -230,4 +243,5 @@ export const FITNESS_VALUE_TEXT: Record<string, Words> = {
   ReproductionSelection: { en: "Reproduction", es: "Reproducción", ca: "Reproducció" },
   PlantMassEatenSelection: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" },
   PreyCaughtSelection: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" },
+  RandomSelection: { en: "Survival rate (%)", es: "Tasa de supervivencia (%)", ca: "Taxa de supervivència (%)" },
 };

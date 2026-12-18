@@ -10,6 +10,7 @@ import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalM
 import AliveSelection from "@/simulation/generations/selection/AliveSelection";
 import GeneTraitSelection from "@/simulation/generations/selection/GeneTraitSelection";
 import PreyCaughtSelection from "@/simulation/generations/selection/PreyCaughtSelection";
+import RandomSelection from "@/simulation/generations/selection/RandomSelection";
 
 export interface SelectionMethodOption extends Option {
   description: string;
@@ -36,6 +37,8 @@ export const selectionMethodOptions: SelectionMethodOption[] = [
     description: "The living creatures with the highest (or lowest) value of a trait gene (Stamina, Mass at birth, Detect radius or Oscillator period) survive, as many as 5% of all creatures. The trait's action must be enabled, or every creature has the same value and the survivors are picked at random."},
   {value: "PreyCaughtSelection", label: "Prey Caught",
     description: "The living creatures that killed the most animals survive, as many as 5% of the creatures that evolve; if too few killed any, the rest are picked at random. The fitness is the prey caught by all of them. Meant for hunters among fixed prey."},
+  {value: "RandomSelection", label: "Random",
+    description: "Half of the living creatures, drawn at random, survive, whatever their genes: nothing is selected, so the genes change only by chance (genetic drift)."},
   {value: "ReproductionSelection", label: "Reproduction",
     description: "Creatures born during the generation with the Reproduction action survive. The water is not reset between generations."},
 ];
@@ -59,6 +62,7 @@ export const selectionMap: { [key: string]: () => SelectionMethod } = {
   "ReproductionSelection": () => new ReproductionSelection(),
   "AliveSelection": () => new AliveSelection(),
   "GeneTraitSelection": () => new GeneTraitSelection(),
+  "RandomSelection": () => new RandomSelection(),
 };
 
 

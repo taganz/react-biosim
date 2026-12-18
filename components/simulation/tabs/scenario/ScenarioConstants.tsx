@@ -323,6 +323,15 @@ export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSe
               max={1}
             />
           </ConstantRow>
+          <ConstantRow name="RANDOM_SELECTION_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that Random keeps, drawn at random.", es: "Parte de las criaturas (0 - 1) que conserva Al azar, elegidas al azar.", ca: "Part de les criatures (0 - 1) que conserva A l'atzar, escollides a l'atzar." })}>
+            <NumberInput
+              value={constants.RANDOM_SELECTION_SURVIVORS ?? CONSTANTS_DEFAULT.RANDOM_SELECTION_SURVIVORS}
+              onChange={(value) => setConstant("RANDOM_SELECTION_SURVIVORS", value)}
+              step={0.01}
+              min={0}
+              max={1}
+            />
+          </ConstantRow>
           <ConstantRow name="DETECT_RADIUS" description={t({ en: "Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect creatures. With the DetectRadius action, the largest radius its gene can give.", es: "Radio, en celdas, al que los sensores de presa, Threat, MoveToPrey y FleeOrChase detectan criaturas. Con la acción DetectRadius, el mayor radio que puede dar su gen.", ca: "Radi, en cel·les, al qual els sensors de presa, Threat, MoveToPrey i FleeOrChase detecten criatures. Amb l'acció DetectRadius, el radi més gran que pot donar el seu gen." })}>
             <NumberInput
               value={constants.DETECT_RADIUS}

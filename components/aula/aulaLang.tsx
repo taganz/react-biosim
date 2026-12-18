@@ -9,7 +9,7 @@ under /en/aula and in Catalan under /ca/aula, with the same path after it. The l
 shared pieces (option buttons, activities, links, charts) pick their own words.
 */
 
-export { AULA_LANGS, aulaHref } from "./aulaRoutes";
+export { AULA_LANGS, aulaHref, aulaPageLangs } from "./aulaRoutes";
 export type { AulaLang } from "./aulaRoutes";
 
 const AulaLangContext = createContext<AulaLang>("es");

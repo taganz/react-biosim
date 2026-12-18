@@ -12,6 +12,23 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.9
+
+- **New classroom page, `/aula/competencia` (*¿Pueden vivir juntas? La competencia*), in English at `/en/aula/competencia`.** Two species, blue and orange, compete for a food strip with room for fewer than there are. With the same food and faster blue ones the orange ones disappear (competitive exclusion); with different food both stay. See [Classroom page about competition](user/classroom-competition-page.md). The engine, brains and species are unchanged.
+
+## 0.9.8
+
+- **New classroom page, `/aula/especies` (*¿Cómo nace una especie?*), in English at `/en/aula/especies`.** One species in a world split in two halves, with or without a mountain between them, and with the same or different safe zones on each side. With the mountain the two halves stop sharing genes; without it the children mix and they stay alike. See [Classroom page about speciation](user/classroom-speciation-page.md). The engine, brains and species are unchanged.
+
+## 0.9.7
+
+- **New classroom page, `/aula/genes` (*De los genes al comportamiento*), in English at `/en/aula/genes`.** The student writes up to three genes as rules (*si siento… entonces… con fuerza…*), sees their code and the brain they build, mutates them, and runs 30 copies in a challenge: go right, go to a corner, or stay in the middle strip. See [Classroom page about genes and behaviour](user/classroom-genes-page.md). The engine, brains and species are unchanged.
+
+## 0.9.6
+
+- **New classroom page, `/aula/deriva` (*¿Azar o selección? La deriva genética*), in English at `/en/aula/deriva`.** A population of four colours that never mutate, of 20, 100 or 1000 creatures; the children come from half of them drawn at random, or from those in a safe zone. Drawn at random, a small population soon keeps only one colour, a different one each time, and a large one keeps all four; with the safe zone the red ones always win. See [Classroom page about genetic drift](user/classroom-drift-page.md).
+- **New selection method, *Random* (`RandomSelection`).** Half of the living creatures (`RANDOM_SELECTION_SURVIVORS`), drawn at random, survive, whatever their genes: genetic drift. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
+
 ## 0.9.5
 
 - **The app is in English, Spanish and Catalan.** A **Language** selector in the control bar changes the simulator, and the browser remembers the choice; the first visit takes the browser's language. The gallery (`/galeria`) and the headless launcher (`/headless`) follow the same choice and have the same selector. The demo scenarios have their names in each language (`translations` in `scenarios.json`). Sensor and action names, species names and saved files stay in English. See [Getting started](user/getting-started.md#language) and [Known issues](known-issues.md#translations). Brains, species and the engine are unchanged.

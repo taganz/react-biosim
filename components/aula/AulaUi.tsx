@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ReactNode } from "react";
-import { AULA_LANGS, aulaHref, useAulaLang } from "./aulaLang";
+import { aulaHref, aulaPageLangs, useAulaLang } from "./aulaLang";
 
 /*
 Pieces shared by the classroom pages (/aula and its experiments), so that a student who has used
@@ -70,8 +70,12 @@ const EXPERIMENTS = [
   { path: "/aula", label: { es: "Ecosistema", en: "Ecosystem", ca: "Ecosistema" } },
   { path: "/aula/poblaciones", label: { es: "¿Cuántos caben?", en: "How many fit?", ca: "Quants n'hi caben?" } },
   { path: "/aula/oasis", label: { es: "Desierto y oasis", en: "Desert and oases", ca: "Desert i oasis" } },
+  { path: "/aula/competencia", label: { es: "¿Pueden vivir juntas?", en: "Can they live together?", ca: "Poden viure juntes?" } },
   { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?", ca: "Qui sobreviu?" } },
   { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze", ca: "El laberint" } },
+  { path: "/aula/especies", label: { es: "¿Cómo nace una especie?", en: "How is a species born?", ca: "Com neix una espècie?" } },
+  { path: "/aula/deriva", label: { es: "¿Azar o selección?", en: "Chance or selection?", ca: "Atzar o selecció?" } },
+  { path: "/aula/genes", label: { es: "Genes y conducta", en: "Genes and behaviour", ca: "Gens i conducta" } },
 ];
 
 const LINK = "text-[#2348c4] underline hover:no-underline";
@@ -83,11 +87,11 @@ const LANGS_LABEL = { es: "Idiomas", en: "Languages", ca: "Idiomes" };
 /** the links between the experiments, at the top of each page, and the same page in the other languages */
 export function AulaNav({ current }: { current: string }) {
   const lang = useAulaLang();
-  const others = AULA_LANGS.filter((code) => code !== lang);
+  const others = aulaPageLangs(current).filter((code) => code !== lang);
   return (
     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
       <nav aria-label={NAV_LABEL[lang]} className="flex flex-wrap gap-x-4 gap-y-1">
-        {EXPERIMENTS.map(({ path, label }) =>
+        {EXPERIMENTS.filter(({ path }) => aulaPageLangs(path).includes(lang)).map(({ path, label }) =>
           path === current
             ? <span key={path} aria-current="page" className="font-bold">{label[lang]}</span>
             : <Link key={path} href={aulaHref(path, lang)} className={LINK}>{label[lang]}</Link>,
