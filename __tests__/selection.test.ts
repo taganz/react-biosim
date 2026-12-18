@@ -9,6 +9,7 @@ import GreatestMassSelection
 import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMassEatenSelection";
 import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
 import AliveSelection from "@/simulation/generations/selection/AliveSelection";
+import GeneTraitSelection, { geneTraitSettings } from "@/simulation/generations/selection/GeneTraitSelection";
 import { isSelectionAllowed } from "@/simulation/generations/selection/selectionMethodOptions";
 export type SavedPopulationStrategy = string;
 
@@ -105,6 +106,53 @@ describe('selection methods', () => {
                 expect(selectionMethodFormatter.serialize(new AliveSelection())).toEqual("AliveSelection");
                 expect(selectionMethodFormatter.deserialize("AliveSelection")).toEqual(new AliveSelection());
                 expect(isSelectionAllowed("AliveSelection", true)).toBe(true);
+        });
+        describe('GeneTraitSelection', () => {
+                const generationsWith = (creatures: object[], constants: object) => ({
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.2, ...constants } } },
+                        selectableCreatures: creatures,
+                } as any);
+                const creaturesWith = (stamina: number[]) => stamina.map((value, id) => ({
+                        id, isAlive: id !== 9, massAtBirth: 10 - id,
+                        brain: { stamina: value, detectRadius: id, oscillatorPeriod: 63 },
+                }));
+                const stamina = [0.5, 0.9, 0.1, 0.7, 0.3, 0.2, 0.6, 0.4, 0.8, 1];
+
+                test('keeps the living creatures with the highest stamina', () => {
+                        const selection = new GeneTraitSelection();
+                        const result = selection.getSurvivors(generationsWith(creaturesWith(stamina), { SELECTION_GENE_TRAIT: "Stamina" }));
+                        // 9 has the highest, but it is dead; 20% of 10 creatures is 2
+                        expect(result.survivors.map((c: any) => c.id)).toEqual([1, 8]);
+                        expect(result.fitnessMaxValue).toBe(0.9);
+                        expect(selection.fitnessValueName).toBe("Stamina");
+                });
+                test('keeps the lowest values with the lowest order', () => {
+                        const selection = new GeneTraitSelection();
+                        const result = selection.getSurvivors(generationsWith(creaturesWith(stamina),
+                                { SELECTION_GENE_TRAIT: "BirthMass", SELECTION_GENE_TRAIT_ORDER: "lowest" }));
+                        // mass at birth is 10 - id; 9, the lightest, is dead
+                        expect(result.survivors.map((c: any) => c.id)).toEqual([8, 7]);
+                        expect(result.fitnessMaxValue).toBe(2);
+                        expect(selection.controlBarFitness).toEqual({ label: "Mass at birth", unit: "" });
+                        const radius = selection.getSurvivors(generationsWith(creaturesWith(stamina), { SELECTION_GENE_TRAIT: "DetectRadius" }));
+                        expect(radius.survivors.map((c: any) => c.id)).toEqual([8, 7]);
+                        expect(selection.fitnessValueName).toBe("Detect radius (cells)");
+                });
+                test('ties are broken at random, and at least one creature survives', () => {
+                        const result = new GeneTraitSelection().getSurvivors(generationsWith(creaturesWith([1, 1, 1]),
+                                { SELECTION_GENE_TRAIT: "OscillatorPeriod" }));
+                        expect(result.survivors.length).toBe(1);
+                        expect(result.fitnessMaxValue).toBe(63);
+                        const none = new GeneTraitSelection().getSurvivors(generationsWith([], {}));
+                        expect(none).toEqual({ survivors: [], fitnessMaxValue: 0 });
+                });
+                test('settings missing or invalid take the defaults', () => {
+                        expect(geneTraitSettings(undefined)).toEqual({ trait: "Stamina", order: "highest" });
+                        expect(geneTraitSettings({ SELECTION_GENE_TRAIT: "Nope", SELECTION_GENE_TRAIT_ORDER: "up" }))
+                                .toEqual({ trait: "Stamina", order: "highest" });
+                        expect(selectionMethodFormatter.deserialize("GeneTraitSelection")).toEqual(new GeneTraitSelection());
+                        expect(isSelectionAllowed("GeneTraitSelection", true)).toBe(true);
+                });
         });
         test('AliveSelection with no creature at the start', () => {
                 const generations = { selectableCreatures: [], startCount: 0, currentGen: 2 } as any;

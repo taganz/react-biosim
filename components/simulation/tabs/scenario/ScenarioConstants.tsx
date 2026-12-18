@@ -302,7 +302,7 @@ export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSe
               max={1}
             />
           </ConstantRow>
-          <ConstantRow name="SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that the selection methods without a share of their own select: Greatest Mass and Plant Mass Eaten.">
+          <ConstantRow name="SELECTION_TOP_SURVIVORS" description="Share of creatures (0 - 1) that the selection methods without a share of their own select: Greatest Mass, Plant Mass Eaten, Animal Mass Eaten and Gene Trait.">
             <NumberInput
               value={constants.SELECTION_TOP_SURVIVORS}
               onChange={(value) => setConstant("SELECTION_TOP_SURVIVORS", value)}

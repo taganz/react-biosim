@@ -17,7 +17,8 @@ import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import Button from "@/components/global/Button";
 import { Sensor, SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { Action, ActionName } from "@/simulation/creature/brain/CreatureActions";
-import { isTraitAction } from "@/simulation/creature/brain/buildNetwork";
+import { isTraitAction, TRAIT_NAMES, TraitName } from "@/simulation/creature/brain/buildNetwork";
+import { GENE_TRAITS, GeneTraitOrder, geneTraitSettings } from "@/simulation/generations/selection/GeneTraitSelection";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import { SimulationType } from "@/simulation/generations/SimulationType";
 import { RainType, rainTypeOptions } from "@/simulation/water/RainType";
@@ -167,6 +168,11 @@ export default function ScenarioSettings() {
   // a loaded file can still have a combination the selector does not allow
   const selectionNotAllowed = !isSelectionAllowed(
     worldGenerationsData.selectionMethod.name, worldGenerationsData.metabolismEnabled);
+
+  // Gene Trait: the trait gene and the order, kept in the constants
+  const geneTrait = geneTraitSettings(simulationData.constants);
+  const setSelectionConstant = (key: "SELECTION_GENE_TRAIT" | "SELECTION_GENE_TRAIT_ORDER", value: string) =>
+    setSimulationData((prev) => ({ ...prev, constants: { ...prev.constants, [key]: value } }));
 
   const handlePopulationStrategyChange = (value: string) =>
     setSimulationData((prev) => ({
@@ -413,6 +419,33 @@ export default function ScenarioSettings() {
                 ))}
               </SelectInput>
               {selectionOption && <p className="text-xs">{selectionOption.description}</p>}
+              {worldGenerationsData.selectionMethod.name === "GeneTraitSelection" && (
+                <>
+                  <SelectInput
+                    label="Trait gene"
+                    value={geneTrait.trait}
+                    onChange={(value: string) => setSelectionConstant("SELECTION_GENE_TRAIT", value as TraitName)}
+                  >
+                    {TRAIT_NAMES.map((trait) => (
+                      <option key={trait} value={trait}>{GENE_TRAITS[trait].label}</option>
+                    ))}
+                  </SelectInput>
+                  <SelectInput
+                    label="Survivors"
+                    value={geneTrait.order}
+                    onChange={(value: string) => setSelectionConstant("SELECTION_GENE_TRAIT_ORDER", value as GeneTraitOrder)}
+                  >
+                    <option value="highest">Highest values</option>
+                    <option value="lowest">Lowest values</option>
+                  </SelectInput>
+                  {!enabledActions.includes(geneTrait.trait) && (
+                    <p className="bg-red p-2 text-sm">
+                      The {getPrettyName(geneTrait.trait)} action is not enabled, so every creature has the same
+                      value and the survivors are picked at random. Enable it in Actions.
+                    </p>
+                  )}
+                </>
+              )}
               {selectionNotAllowed && (
                 <p className="bg-red p-2 text-sm">
                   This method does not work with metabolism. Choose another one, or turn metabolism off.
