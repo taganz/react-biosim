@@ -4,11 +4,13 @@ import { useAtom } from "jotai";
 import classNames from "classnames";
 import Button from "@/components/global/Button";
 import { placeMessageAtom, placeModeAtom } from "./store";
+import { useT } from "@/components/i18n/useLang";
 
 // Under the world: what place mode places and what the last click did. Shown in every tab
 export default function PlaceModeBar() {
   const [placeMode, setPlaceMode] = useAtom(placeModeAtom);
   const [message, setMessage] = useAtom(placeMessageAtom);
+  const t = useT();
   if (!placeMode && !message) return null;
 
   return (
@@ -16,16 +18,23 @@ export default function PlaceModeBar() {
       {placeMode && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-auto">
-            Placing <b className="break-all">{placeMode.label}</b>: click a cell of the world. A creature on it is replaced.
+            {t({ en: "Placing", es: "Colocando", ca: "Col·locant" })} <b className="break-all">{placeMode.label}</b>
+            {t({
+              en: ": click a cell of the world. A creature on it is replaced.",
+              es: ": haz clic en una celda del mundo. Si hay una criatura, se sustituye.",
+              ca: ": fes clic en una cel·la del món. Si hi ha una criatura, se substitueix.",
+            })}
           </span>
-          <Button variant="dark" onClick={() => setPlaceMode(null)} title="Stop placing (Esc)">Stop (Esc)</Button>
+          <Button variant="dark" onClick={() => setPlaceMode(null)} title={t({ en: "Stop placing (Esc)", es: "Dejar de colocar (Esc)", ca: "Deixa de col·locar (Esc)" })}>
+            {t({ en: "Stop (Esc)", es: "Parar (Esc)", ca: "Para (Esc)" })}
+          </Button>
         </div>
       )}
       {message && (
         <div className="flex items-center gap-2">
           <span className={classNames("mr-auto", message.error && "bg-red px-1")}>{message.text}</span>
           {!placeMode && (
-            <button type="button" className="px-1 hover:bg-grey-dark" aria-label="Close the message" onClick={() => setMessage(null)}>
+            <button type="button" className="px-1 hover:bg-grey-dark" aria-label={t({ en: "Close the message", es: "Cerrar el mensaje", ca: "Tanca el missatge" })} onClick={() => setMessage(null)}>
               ×
             </button>
           )}

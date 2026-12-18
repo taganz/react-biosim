@@ -16,6 +16,8 @@ import RectangleRadiationArea from "@/simulation/world/areas/radiation/Rectangle
 import EllipseRadiationArea from "@/simulation/world/areas/radiation/EllipseRadiationArea";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";  // RD
 import { nextZoneNumber } from "@/simulation/generations/population/spawnZones";
+import { useT } from "@/components/i18n/useLang";
+import { Words } from "@/components/i18n/lang";
 
 // default position and size for objects when created
 const defaultX = 0;
@@ -24,7 +26,7 @@ const defaultWidth = 0.2;
 const defaultHeight = 0.2;
 
 type MapPainterAddObjectPreset = {
-  name: string;
+  name: Words;
   /** objects: those of the map, before adding it */
   create: (objects: WorldObject[]) => WorldObject;
 };
@@ -32,17 +34,17 @@ type MapPainterAddObjectPreset = {
 // select input content
 const addPresets: Record<string, MapPainterAddObjectPreset> = {
   rectangle: {
-    name: "Rectangle",
+    name: { en: "Rectangle", es: "Rectángulo", ca: "Rectangle" },
     create: () =>
       new RectangleObject(defaultX, defaultY, defaultWidth, defaultHeight),
   },
   ellipse: {
-    name: "Ellipse",
+    name: { en: "Ellipse", es: "Elipse", ca: "El·lipse" },
     create: () =>
       new EllipseObject(defaultX, defaultY, defaultWidth, defaultHeight),
   },
   rectangleReproduction: {
-    name: "Rectangle Reproduction",
+    name: { en: "Rectangle Reproduction", es: "Rectángulo de reproducción", ca: "Rectangle de reproducció" },
     create: () =>
       new RectangleReproductionArea(
         defaultX,
@@ -52,7 +54,7 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
       ),
   },
   ellipseReproduction: {
-    name: "Ellipse Reproduction",
+    name: { en: "Ellipse Reproduction", es: "Elipse de reproducción", ca: "El·lipse de reproducció" },
     create: () =>
       new EllipseReproductionArea(
         defaultX,
@@ -62,7 +64,7 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
       ),
   },
   rectangleRain: {
-    name: "Rectangle Rain",
+    name: { en: "Rectangle Rain", es: "Rectángulo de lluvia", ca: "Rectangle de pluja" },
     create: () =>
       new RectangleRainArea(
         defaultX,
@@ -74,7 +76,7 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
       ),
   },
   ellipseRain: {
-    name: "Ellipse Rain",
+    name: { en: "Ellipse Rain", es: "Elipse de lluvia", ca: "El·lipse de pluja" },
     create: () =>
       new EllipseRainArea(
         defaultX,
@@ -86,7 +88,7 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
       ),
   },
   rectangleSpawn: {
-    name: "Rectangle Spawn",
+    name: { en: "Rectangle Spawn", es: "Rectángulo de nacimiento", ca: "Rectangle de naixement" },
     // a new zone: the lowest number no spawn area uses
     create: (objects) =>
       new RectangleSpawnArea(
@@ -99,12 +101,12 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
       ),
   },
   rectangleRadiation: {
-    name: "Rectangle Radiation",
+    name: { en: "Rectangle Radiation", es: "Rectángulo de radiación", ca: "Rectangle de radiació" },
     create: () =>
       new RectangleRadiationArea(defaultX, defaultY, defaultWidth, defaultHeight, true, 1),
   },
   ellipseRadiation: {
-    name: "Ellipse Radiation",
+    name: { en: "Ellipse Radiation", es: "Elipse de radiación", ca: "El·lipse de radiació" },
     create: () =>
       new EllipseRadiationArea(defaultX, defaultY, defaultWidth, defaultHeight, true, 1),
   },
@@ -113,6 +115,7 @@ const addPresets: Record<string, MapPainterAddObjectPreset> = {
 export default function MapDesignerFooter() {
   const [objects, setObjects] = useAtom(mapDesignerObjectsAtom);
   const setSelectedIndex = useSetAtom(mapDesignerSelectedObjectIndexAtom);
+  const t = useT();
 
   const handleSelect = (value: string) => {
     setObjects([...objects, addPresets[value].create(objects)]);
@@ -122,11 +125,11 @@ export default function MapDesignerFooter() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <SelectInput label="Add object" onChange={handleSelect}>
-          <option value="placeholder">Select an object...</option>
+        <SelectInput label={t({ en: "Add object", es: "Añadir objeto", ca: "Afegeix un objecte" })} onChange={handleSelect}>
+          <option value="placeholder">{t({ en: "Select an object...", es: "Elige un objeto...", ca: "Tria un objecte..." })}</option>
           {Object.entries(addPresets).map(([key, { name }]) => (
             <option value={key} key={key}>
-              {name}
+              {t(name)}
             </option>
           ))}
         </SelectInput>

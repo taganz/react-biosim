@@ -28,6 +28,8 @@ import SendToLabButton from "../lab/SendToLabButton";
 import PlaceButton from "../lab/PlaceButton";
 import { startPlaceModeAtom } from "../../store";
 import { speciesName } from "./speciesName";
+import { Translate, useT } from "@/components/i18n/useLang";
+import { Words } from "@/components/i18n/lang";
 
 interface Props {
   selectedSpecies?: Species;
@@ -44,6 +46,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
   const [networkView, setNetworkView] = useState<"live" | "structure">("live");
   const startPlaceMode = useSetAtom(startPlaceModeAtom);
   const [chosenView, setView] = useAtom(populationViewAtom);
+  const t = useT();
 
   // counted live: the species list is only grouped at the start of the generation, so it misses
   // species born later (continuous runs) and members that died since. "members,alive" is a primitive.
@@ -117,14 +120,10 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
         <ViewSelector view={view} available={available} onChange={setView} />
         <div className="flex max-w-md flex-col gap-6 text-lg">
           <p className="mb-2">
-            The colorful boxes to the right are the top species on the current
-            generation, in the order chosen above.
+            {t({ en: "The colorful boxes to the right are the top species on the current generation, in the order chosen above.", es: "Los cuadros de colores de la derecha son las especies principales de la generación actual, en el orden elegido arriba.", ca: "Els quadres de colors de la dreta són les espècies principals de la generació actual, en l'ordre triat a dalt." })}
           </p>
           <p>
-            Click one of the boxes to see more information about that species
-            (genes, neural network, etc.). Click a creature on the world to see
-            its own state, or an empty cell to see its water and map objects.
-            Choose <b>Top species</b> to compare the first species of the list.
+            {t({ en: "Click one of the boxes to see more information about that species (genes, neural network, etc.). Click a creature on the world to see its own state, or an empty cell to see its water and map objects. Choose \"Top species\" to compare the first species of the list.", es: "Haz clic en uno de los cuadros para ver más información de esa especie (genes, red neuronal, etc.). Haz clic en una criatura del mundo para ver su propio estado, o en una celda vacía para ver su agua y los objetos del mapa. Elige «Especies principales» para comparar las primeras especies de la lista.", ca: "Fes clic en un dels quadres per veure més informació d'aquesta espècie (gens, xarxa neuronal, etc.). Fes clic en una criatura del món per veure el seu propi estat, o en una cel·la buida per veure'n l'aigua i els objectes del mapa. Tria «Espècies principals» per comparar les primeres espècies de la llista." })}
           </p>
         </div>
       </div>
@@ -140,19 +139,19 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
             <span
               className="text-shadow-sm px-1 text-lg font-bold"
               style={{ backgroundColor: selectedSpecies.getColor() }}
-              title={`Colour ${selectedSpecies.genome.getHexColor()}, from its genome`}
+              title={t({ en: "Colour {color}, from its genome", es: "Color {color}, de su genoma", ca: "Color {color}, del seu genoma" }, { color: selectedSpecies.genome.getHexColor() })}
             >
               {speciesName(selectedSpecies.id)}
             </span>
-            {genus !== "unknown" && <span>{GENUS_LABELS[genus]}</span>}
+            {genus !== "unknown" && <span>{t(GENUS_LABELS[genus])}</span>}
             {aliveCreatures > 0 ? (
               <span className="tabular-nums">
-                {aliveCreatures} alive · {populationPercentage}%
+                {aliveCreatures} {t({ en: "alive", es: "vivas", ca: "vives" })} · {populationPercentage}%
               </span>
             ) : (
-              <span className="bg-red px-1">Extinct</span>
+              <span className="bg-red px-1">{t({ en: "Extinct", es: "Extinguida", ca: "Extingida" })}</span>
             )}
-            <span className="font-mono text-xs" title="Species id: its genome and the species it came from">
+            <span className="font-mono text-xs" title={t({ en: "Species id: its genome and the species it came from", es: "Id de la especie: su genoma y la especie de la que procede", ca: "Id de l'espècie: el seu genoma i l'espècie de la qual prové" })}>
               {selectedSpecies.id}
             </span>
             <LogMarkButton kind="species" id={selectedSpecies.id} />
@@ -162,7 +161,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
                 genes={selectedSpecies.genome.genes}
                 decoding={worldController.generations.geneDecoding}
                 name={speciesName(selectedSpecies.id)}
-                source={`Population, generation ${worldController.currentGen}`}
+                source={t({ en: "Population, generation {n}", es: "Población, generación {n}", ca: "Població, generació {n}" }, { n: worldController.currentGen })}
               />
             )}
             {worldController && (
@@ -182,11 +181,11 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
         )}
         {selectedCreature && (
           <div className="flex items-center gap-2 border border-grey-mid p-2">
-            <span>Creature #{selectedCreature.id}</span>
+            <span>{t({ en: "Creature #{id}", es: "Criatura n.º {id}", ca: "Criatura núm. {id}" }, { id: selectedCreature.id })}</span>
             <button
               className="px-1 hover:bg-grey-mid"
-              aria-label="Clear the selected creature"
-              title="Clear the selected creature"
+              aria-label={t({ en: "Clear the selected creature", es: "Quitar la criatura seleccionada", ca: "Treu la criatura seleccionada" })}
+              title={t({ en: "Clear the selected creature", es: "Quitar la criatura seleccionada", ca: "Treu la criatura seleccionada" })}
               onClick={() => setSelectedCreature(null)}
             >
               ×
@@ -195,11 +194,11 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
         )}
         {selectedCell && (
           <div className="flex items-center gap-2 border border-grey-mid p-2">
-            <span>Cell ({selectedCell[0]}, {selectedCell[1]})</span>
+            <span>{t({ en: "Cell", es: "Celda", ca: "Cel·la" })} ({selectedCell[0]}, {selectedCell[1]})</span>
             <button
               className="px-1 hover:bg-grey-mid"
-              aria-label="Clear the selected cell"
-              title="Clear the selected cell"
+              aria-label={t({ en: "Clear the selected cell", es: "Quitar la celda seleccionada", ca: "Treu la cel·la seleccionada" })}
+              title={t({ en: "Clear the selected cell", es: "Quitar la celda seleccionada", ca: "Treu la cel·la seleccionada" })}
               onClick={() => setSelectedCell(null)}
             >
               ×
@@ -241,16 +240,16 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
           {liveCreature ? (
             <ToggleGroup
               role="group"
-              aria-label="Network view"
+              aria-label={t({ en: "Network view", es: "Vista de la red", ca: "Vista de la xarxa" })}
               value={networkView}
               onChange={setNetworkView}
             >
-              <Toggle value="live">Live values</Toggle>
-              <Toggle value="structure">Structure</Toggle>
+              <Toggle value="live">{t({ en: "Live values", es: "Valores en directo", ca: "Valors en directe" })}</Toggle>
+              <Toggle value="structure">{t({ en: "Structure", es: "Estructura", ca: "Estructura" })}</Toggle>
             </ToggleGroup>
           ) : (
             <p className="text-xs">
-              Click a creature of this species on the world to see its live network values.
+              {t({ en: "Click a creature of this species on the world to see its live network values.", es: "Haz clic en una criatura de esta especie en el mundo para ver los valores de su red en directo.", ca: "Fes clic en una criatura d'aquesta espècie al món per veure els valors de la seva xarxa en directe." })}
             </p>
           )}
           {speciesBrain && <StaminaNote brain={speciesBrain} />}
@@ -274,7 +273,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
             </>
           )}
 
-          <h4 className="mt-2 text-xl font-bold">What drives each action</h4>
+          <h4 className="mt-2 text-xl font-bold">{t({ en: "What drives each action", es: "Qué impulsa cada acción", ca: "Què impulsa cada acció" })}</h4>
           <NetworkInfluenceTable
             influences={brainView.influences}
             sensorLabels={brainView.labels.sensors}
@@ -286,7 +285,7 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
       {view === "genome" && selectedSpecies && (
         <>
           <div>
-            <strong>Genome size:</strong> {selectedSpecies.genome.genes.length}
+            <strong>{t({ en: "Genome size:", es: "Tamaño del genoma:", ca: "Mida del genoma:" })}</strong> {selectedSpecies.genome.genes.length}
           </div>
           {speciesBrain && <StaminaNote brain={speciesBrain} />}
           {speciesBrain && <BirthMassNote brain={speciesBrain} />}
@@ -294,13 +293,13 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
           {speciesBrain && <OscillatorPeriodNote brain={speciesBrain} />}
 
           <div>
-            <strong>Hexadecimal genome:</strong>
+            <strong>{t({ en: "Hexadecimal genome:", es: "Genoma hexadecimal:", ca: "Genoma hexadecimal:" })}</strong>
             <br />
             <CopyToClipboardTextarea value={selectedSpecies.genome.toHexadecimalString()} />
           </div>
 
           <div>
-            <strong>Binary genome:</strong>
+            <strong>{t({ en: "Binary genome:", es: "Genoma binario:", ca: "Genoma binari:" })}</strong>
             <br />
             <CopyToClipboardTextarea value={selectedSpecies.genome.toBitString()} />
           </div>
@@ -310,13 +309,16 @@ export default function SelectedSpeciesPanel({ selectedSpecies, topSpecies, topC
   );
 }
 
-const VIEWS: { value: PopulationView; label: string; unavailable: string }[] = [
-  { value: "species", label: "Species stats", unavailable: "Select a species first" },
-  { value: "creature", label: "Creature", unavailable: "Click a creature on the world first" },
-  { value: "network", label: "Neural network", unavailable: "Select a species first" },
-  { value: "genome", label: "Genome", unavailable: "Select a species first" },
-  { value: "cell", label: "Cell", unavailable: "Click an empty cell on the world first" },
-  { value: "top", label: "Top species", unavailable: "" },
+const SELECT_SPECIES: Words = { en: "Select a species first", es: "Selecciona antes una especie", ca: "Selecciona abans una espècie" };
+const VIEWS: { value: PopulationView; label: Words; unavailable: Words }[] = [
+  { value: "species", label: { en: "Species stats", es: "Estadísticas de la especie", ca: "Estadístiques de l'espècie" }, unavailable: SELECT_SPECIES },
+  { value: "creature", label: { en: "Creature", es: "Criatura", ca: "Criatura" },
+    unavailable: { en: "Click a creature on the world first", es: "Haz clic antes en una criatura del mundo", ca: "Fes clic abans en una criatura del món" } },
+  { value: "network", label: { en: "Neural network", es: "Red neuronal", ca: "Xarxa neuronal" }, unavailable: SELECT_SPECIES },
+  { value: "genome", label: { en: "Genome", es: "Genoma", ca: "Genoma" }, unavailable: SELECT_SPECIES },
+  { value: "cell", label: { en: "Cell", es: "Celda", ca: "Cel·la" },
+    unavailable: { en: "Click an empty cell on the world first", es: "Haz clic antes en una celda vacía del mundo", ca: "Fes clic abans en una cel·la buida del món" } },
+  { value: "top", label: { en: "Top species", es: "Especies principales", ca: "Espècies principals" }, unavailable: { en: "", es: "", ca: "" } },
 ];
 
 // Chooses what the panel shows. An option with nothing to show is disabled
@@ -325,8 +327,9 @@ function ViewSelector({ view, available, onChange }: {
   available: Record<PopulationView, boolean>;
   onChange: (view: PopulationView) => void;
 }) {
+  const t = useT();
   return (
-    <div role="group" aria-label="What to show" className="flex flex-wrap gap-1">
+    <div role="group" aria-label={t({ en: "What to show", es: "Qué mostrar", ca: "Què mostrar" })} className="flex flex-wrap gap-1">
       {VIEWS.map(({ value, label, unavailable }) => {
         const isActive = view === value;
         const enabled = available[value];
@@ -336,7 +339,7 @@ function ViewSelector({ view, available, onChange }: {
             type="button"
             aria-pressed={isActive}
             disabled={!enabled}
-            title={enabled ? undefined : unavailable}
+            title={enabled ? undefined : t(unavailable)}
             onClick={() => onChange(value)}
             className={classNames(
               "rounded-md border-2 px-2 py-2 text-sm !leading-none",
@@ -346,7 +349,7 @@ function ViewSelector({ view, available, onChange }: {
               !enabled && "cursor-not-allowed opacity-40"
             )}
           >
-            {label}
+            {t(label)}
           </button>
         );
       })}
@@ -354,71 +357,82 @@ function ViewSelector({ view, available, onChange }: {
   );
 }
 
+// "gene 3 of 12; genes 5, 7 also drive Stamina and are ignored": where a trait gene is in the genome
+function traitGene(t: Translate, action: string, first: number, ignored: number[], total: number): string {
+  const position = t({ en: "gene {n} of {total}", es: "gen {n} de {total}", ca: "gen {n} de {total}" }, { n: first + 1, total });
+  if (ignored.length === 0) return position;
+  const list = ignored.map((index) => index + 1).join(", ");
+  return position + "; " + (ignored.length === 1
+    ? t({ en: "gene {list} also drives {action} and is ignored", es: "el gen {list} también controla {action} y se ignora", ca: "el gen {list} també controla {action} i s'ignora" }, { list, action })
+    : t({ en: "genes {list} also drive {action} and are ignored", es: "los genes {list} también controlan {action} y se ignoran", ca: "els gens {list} també controlen {action} i s'ignoren" }, { list, action }));
+}
+
 // The stamina is a gene but not a connection, so the network diagram does not draw it.
 // Nothing is shown when the Stamina action is disabled
 function StaminaNote({ brain }: { brain: CreatureBrain }) {
+  const t = useT();
   if (!brain.actions.data.Stamina.enabled) return null;
   const [first, ...ignored] = brain.staminaGeneIndexes;
   return (
     <p className="text-xs">
-      <strong>Stamina:</strong> {brain.stamina.toFixed(2)}
+      <strong>{t({ en: "Stamina:", es: "Resistencia (Stamina):", ca: "Resistència (Stamina):" })}</strong> {brain.stamina.toFixed(2)} (
       {first === undefined
-        ? " (no Stamina gene: STAMINA_DEFAULT)"
-        : ` (gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
-          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive Stamina and are ignored`
-          : ""})`}
-      . The brain runs in this share of the steps. Stamina genes are not part of the network.
+        ? t({ en: "no Stamina gene: STAMINA_DEFAULT", es: "sin gen Stamina: STAMINA_DEFAULT", ca: "sense gen Stamina: STAMINA_DEFAULT" })
+        : traitGene(t, "Stamina", first, ignored, brain.genome.genes.length)}
+      ). {t({ en: "The brain runs in this share of the steps. Stamina genes are not part of the network.", es: "El cerebro funciona en esta parte de los pasos. Los genes Stamina no forman parte de la red.", ca: "El cervell funciona en aquesta part dels passos. Els gens Stamina no formen part de la xarxa." })}
     </p>
   );
 }
 
 // The DetectRadius gene is not a connection either. Nothing is shown when the DetectRadius action is disabled
 function DetectRadiusNote({ brain }: { brain: CreatureBrain }) {
+  const t = useT();
   if (!brain.actions.data.DetectRadius.enabled) return null;
   const [first, ...ignored] = brain.detectRadiusGeneIndexes;
   return (
     <p className="text-xs">
-      <strong>Detect radius:</strong> {brain.detectRadius} of {brain.creature.generations.worldController.simData.constants.DETECT_RADIUS} cells (
+      <strong>{t({ en: "Detect radius:", es: "Radio de detección:", ca: "Radi de detecció:" })}</strong>{" "}
+      {t({ en: "{radius} of {max} cells", es: "{radius} de {max} celdas", ca: "{radius} de {max} cel·les" }, { radius: brain.detectRadius, max: brain.creature.generations.worldController.simData.constants.DETECT_RADIUS })} (
       {first === undefined
-        ? "no DetectRadius gene: DETECT_RADIUS"
-        : `gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
-          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive DetectRadius and are ignored`
-          : ""}`}
-      ). DetectRadius genes are not part of the network.
+        ? t({ en: "no DetectRadius gene: DETECT_RADIUS", es: "sin gen DetectRadius: DETECT_RADIUS", ca: "sense gen DetectRadius: DETECT_RADIUS" })
+        : traitGene(t, "DetectRadius", first, ignored, brain.genome.genes.length)}
+      ). {t({ en: "DetectRadius genes are not part of the network.", es: "Los genes DetectRadius no forman parte de la red.", ca: "Els gens DetectRadius no formen part de la xarxa." })}
     </p>
   );
 }
 
 // The OscillatorPeriod gene is not a connection either. Nothing is shown when the OscillatorPeriod action is disabled
 function OscillatorPeriodNote({ brain }: { brain: CreatureBrain }) {
+  const t = useT();
   if (!brain.actions.data.OscillatorPeriod.enabled) return null;
   const [first, ...ignored] = brain.oscillatorPeriodGeneIndexes;
   return (
     <p className="text-xs">
-      <strong>Oscillator period:</strong> {brain.oscillatorPeriod.toFixed(0)} steps (×{brain.oscillatorPeriodFactor.toFixed(2)} the usual 63
+      <strong>{t({ en: "Oscillator period:", es: "Periodo del oscilador:", ca: "Període de l'oscil·lador:" })}</strong>{" "}
+      {t({ en: "{period} steps (×{factor} the usual 63", es: "{period} pasos (×{factor} los 63 habituales", ca: "{period} passos (×{factor} els 63 habituals" }, { period: brain.oscillatorPeriod.toFixed(0), factor: brain.oscillatorPeriodFactor.toFixed(2) })}
+      {"; "}
       {first === undefined
-        ? "; no OscillatorPeriod gene"
-        : `; gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
-          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive OscillatorPeriod and are ignored`
-          : ""}`}
-      ). OscillatorPeriod genes are not part of the network.
+        ? t({ en: "no OscillatorPeriod gene", es: "sin gen OscillatorPeriod", ca: "sense gen OscillatorPeriod" })
+        : traitGene(t, "OscillatorPeriod", first, ignored, brain.genome.genes.length)}
+      ). {t({ en: "OscillatorPeriod genes are not part of the network.", es: "Los genes OscillatorPeriod no forman parte de la red.", ca: "Els gens OscillatorPeriod no formen part de la xarxa." })}
     </p>
   );
 }
 
 // The BirthMass gene is not a connection either. Nothing is shown when the BirthMass action is disabled
 function BirthMassNote({ brain }: { brain: CreatureBrain }) {
+  const t = useT();
   if (!brain.actions.data.BirthMass.enabled) return null;
   const [first, ...ignored] = brain.birthMassGeneIndexes;
   return (
     <p className="text-xs">
-      <strong>Birth mass:</strong> {brain.creature.massAtBirth.toFixed(2)} (×{brain.birthMassFactor.toFixed(2)} the birth mass of its genus, ± the birth variation
+      <strong>{t({ en: "Birth mass:", es: "Masa al nacer:", ca: "Massa en néixer:" })}</strong>{" "}
+      {t({ en: "{mass} (×{factor} the birth mass of its genus, ± the birth variation", es: "{mass} (×{factor} la masa al nacer de su género, ± la variación al nacer", ca: "{mass} (×{factor} la massa en néixer del seu gènere, ± la variació en néixer" }, { mass: brain.creature.massAtBirth.toFixed(2), factor: brain.birthMassFactor.toFixed(2) })}
+      {"; "}
       {first === undefined
-        ? "; no BirthMass gene"
-        : `; gene ${first + 1} of ${brain.genome.genes.length}${ignored.length > 0
-          ? `; ${ignored.length === 1 ? "gene" : "genes"} ${ignored.map((index) => index + 1).join(", ")} also drive BirthMass and are ignored`
-          : ""}`}
-      ). BirthMass genes are not part of the network.
+        ? t({ en: "no BirthMass gene", es: "sin gen BirthMass", ca: "sense gen BirthMass" })
+        : traitGene(t, "BirthMass", first, ignored, brain.genome.genes.length)}
+      ). {t({ en: "BirthMass genes are not part of the network.", es: "Los genes BirthMass no forman parte de la red.", ca: "Els gens BirthMass no formen part de la xarxa." })}
     </p>
   );
 }

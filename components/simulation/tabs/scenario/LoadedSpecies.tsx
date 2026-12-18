@@ -11,6 +11,7 @@ import { editorContext, genusOfGenes } from "@/simulation/creature/brain/genomeE
 import { speciesColor } from "./speciesColor";
 import { importGenome } from "@/simulation/creature/importSpecies";
 import SendToLabButton from "../lab/SendToLabButton";
+import { useT } from "@/components/i18n/useLang";
 
 // a number for each loaded file, so its section is mounted again, and open, after every load
 const loadIds = new WeakMap<object, number>();
@@ -31,6 +32,7 @@ export default function LoadedSpecies() {
     [simulationData.worldGenerationsData, simulationData.worldControllerData]
   );
   const colorMode = simulationData.worldGenerationsData.phenotypeColorMode;
+  const t = useT();
   // the genome copied last, to show it was copied
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -54,16 +56,13 @@ export default function LoadedSpecies() {
       key={getLoadId(loaded)}
       id="species"
       defaultOpen
-      title="Top species in the loaded file"
+      title={t({ en: "Top species in the loaded file", es: "Especies principales del archivo cargado", ca: "Espècies principals del fitxer carregat" })}
       description={
         summary.totalCreatures > 0
-          ? `${sourceName}: ${summary.totalCreatures} creatures of ${summary.totalSpecies} species. ` +
-            `Up to 10 with most creatures and at least 1% of them, with their share of all the creatures.`
+          ? t({ en: "{source}: {creatures} creatures of {species} species. Up to 10 with most creatures and at least 1% of them, with their share of all the creatures.", es: "{source}: {creatures} criaturas de {species} especies. Hasta 10 con más criaturas y al menos el 1 % de ellas, con su parte del total de criaturas.", ca: "{source}: {creatures} criatures de {species} espècies. Fins a 10 amb més criatures i almenys l'1 % d'elles, amb la seva part del total de criatures." }, { source: sourceName, creatures: summary.totalCreatures, species: summary.totalSpecies })
           : firstGenerationSpecies
-            ? `${sourceName} has no creatures: it is a setup. Generation 1 is made of its ` +
-              `${firstGenerationSpecies.length === 1 ? "species" : `${firstGenerationSpecies.length} species`} of the ` +
-              `Lab Species strategy: ${firstGenerationSpecies.join(", ")}.`
-            : `${sourceName} has no creatures: it is a setup, so the run starts with random genomes.`
+            ? t({ en: "{source} has no creatures: it is a setup. Generation 1 is made of its {count} species of the Lab Species strategy: {list}.", es: "{source} no tiene criaturas: es una configuración inicial. La generación 1 está formada por sus {count} especies de la estrategia Especies del laboratorio: {list}.", ca: "{source} no té criatures: és una configuració inicial. La generació 1 està formada per les seves {count} espècies de l'estratègia Espècies del laboratori: {list}." }, { source: sourceName, count: firstGenerationSpecies.length, list: firstGenerationSpecies.join(", ") })
+            : t({ en: "{source} has no creatures: it is a setup, so the run starts with random genomes.", es: "{source} no tiene criaturas: es una configuración inicial, así que la ejecución empieza con genomas aleatorios.", ca: "{source} no té criatures: és una configuració inicial, així que l'execució comença amb genomes aleatoris." }, { source: sourceName })
       }
     >
       {summary.top.length > 0 && (
@@ -81,15 +80,15 @@ export default function LoadedSpecies() {
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="tabular-nums">
-                    <strong>{percentage.toFixed(2)}%</strong> · {creatures} creatures · {genome.genes.length} genes
+                    <strong>{percentage.toFixed(2)}%</strong> · {creatures} {t({ en: "creatures", es: "criaturas", ca: "criatures" })} · {genome.genes.length} {t({ en: "genes", es: "genes", ca: "gens" })}
                   </span>
                   <code className="word-spacing-md break-all text-xs">{hex}</code>
                 </div>
                 <Button
                   variant="dark"
                   icon={copied === `hex:${hex}` ? <FaCheck className="inline-block" /> : <FaClipboard className="inline-block" />}
-                  aria-label="Copy genome"
-                  title={copied === `hex:${hex}` ? "Copied" : "Copy genome"}
+                  aria-label={t({ en: "Copy genome", es: "Copiar el genoma", ca: "Copia el genoma" })}
+                  title={copied === `hex:${hex}` ? t({ en: "Copied", es: "Copiado", ca: "Copiat" }) : t({ en: "Copy genome", es: "Copiar el genoma", ca: "Copia el genoma" })}
                   className="shrink-0"
                   onClick={() => copy(hex, `hex:${hex}`)}
                 />
@@ -101,8 +100,8 @@ export default function LoadedSpecies() {
       )}
       {summary.rest.species > 0 && (
         <p className="tabular-nums">
-          {summary.top.length > 0 ? "Other: " : "All under 1%: "}
-          {summary.rest.species} species {summary.rest.percentage.toFixed(2)}% {summary.rest.creatures} creatures
+          {summary.top.length > 0 ? t({ en: "Other: ", es: "Otras: ", ca: "Altres: " }) : t({ en: "All under 1%: ", es: "Todas por debajo del 1 %: ", ca: "Totes per sota de l'1 %: " })}
+          {summary.rest.species} {t({ en: "species", es: "especies", ca: "espècies" })} {summary.rest.percentage.toFixed(2)}% {summary.rest.creatures} {t({ en: "creatures", es: "criaturas", ca: "criatures" })}
         </p>
       )}
     </ScenarioSection>

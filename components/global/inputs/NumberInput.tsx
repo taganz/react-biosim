@@ -1,5 +1,6 @@
 import { ReactNode, useId, useState } from "react";
 import classNames from "classnames";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   value: number;
@@ -42,12 +43,13 @@ export default function NumberInput({
   };
 
   const isInvalid = isEditing && parse(text) === undefined;
+  const t = useT();
 
   const rangeMessage = [
-    integer ? "Whole number" : "Number",
-    min !== undefined && max !== undefined && `between ${min} and ${max}`,
-    min !== undefined && max === undefined && `of at least ${min}`,
-    min === undefined && max !== undefined && `up to ${max}`,
+    integer ? t({ en: "Whole number", es: "Número entero", ca: "Nombre enter" }) : t({ en: "Number", es: "Número", ca: "Nombre" }),
+    min !== undefined && max !== undefined && t({ en: "between {min} and {max}", es: "entre {min} y {max}", ca: "entre {min} i {max}" }, { min, max }),
+    min !== undefined && max === undefined && t({ en: "of at least {min}", es: "de al menos {min}", ca: "d'almenys {min}" }, { min }),
+    min === undefined && max !== undefined && t({ en: "up to {max}", es: "hasta {max}", ca: "fins a {max}" }, { max }),
   ]
     .filter(Boolean)
     .join(" ");

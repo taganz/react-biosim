@@ -8,6 +8,8 @@ import { computeSpeciesStats } from "@/simulation/generations/creatureQueries";
 import { comparisonRows, SpeciesColumn, SpeciesTraits } from "./speciesComparison";
 import { speciesName } from "./speciesName";
 import { GENUS_LABELS } from "./genusLabels";
+import { statLabel } from "./statText";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   /** the species to compare, in the order of the list */
@@ -48,6 +50,7 @@ export default function TopSpeciesComparison({ species, caption, selectedId, onS
   // a string, so the snapshot is a primitive. As in Species stats, with Immediate steps above 1
   // it is only redone when the canvas is redrawn
   const cache = useRef<{ species: Species[]; redrawCount: number; value: string }>(undefined);
+  const t = useT();
   const value = useWorldValue((world) => {
     const cached = cache.current;
     const throttled = world.immediateSteps > 1 && !world.isPaused;
@@ -64,7 +67,7 @@ export default function TopSpeciesComparison({ species, caption, selectedId, onS
   }, "");
 
   if (species.length === 0) {
-    return <p className="text-sm">No species match the filter.</p>;
+    return <p className="text-sm">{t({ en: "No species match the filter.", es: "Ninguna especie cumple el filtro.", ca: "Cap espècie no compleix el filtre." })}</p>;
   }
   if (value === "") return null;
   const rows = JSON.parse(value) as ReturnType<typeof comparisonRows>;
@@ -76,7 +79,7 @@ export default function TopSpeciesComparison({ species, caption, selectedId, onS
         <table className="text-sm tabular-nums">
           <thead>
             <tr>
-              <th scope="col" className="sr-only">Value</th>
+              <th scope="col" className="sr-only">{t({ en: "Value", es: "Valor", ca: "Valor" })}</th>
               {species.map((s) => {
                 const genus = s.creatures[0]?.genus ?? "unknown";
                 const isSelected = s.id === selectedId;
@@ -84,7 +87,7 @@ export default function TopSpeciesComparison({ species, caption, selectedId, onS
                   <th key={s.id} scope="col" className="px-2 pb-1 text-left align-bottom font-normal">
                     <button
                       className={isSelected ? "outline-2 outline-white" : undefined}
-                      title={`Select ${speciesName(s.id)}`}
+                      title={t({ en: "Select {name}", es: "Seleccionar {name}", ca: "Selecciona {name}" }, { name: speciesName(s.id) })}
                       aria-pressed={isSelected}
                       onClick={() => onSelect(s)}
                     >
@@ -92,7 +95,7 @@ export default function TopSpeciesComparison({ species, caption, selectedId, onS
                         {speciesName(s.id)}
                       </span>
                     </button>
-                    {genus !== "unknown" && <div className="text-xs">{GENUS_LABELS[genus]}</div>}
+                    {genus !== "unknown" && <div className="text-xs">{t(GENUS_LABELS[genus])}</div>}
                   </th>
                 );
               })}
@@ -104,12 +107,12 @@ export default function TopSpeciesComparison({ species, caption, selectedId, onS
                 {(index === 0 || rows[index - 1].group !== row.group) && (
                   <tr>
                     <th scope="colgroup" colSpan={species.length + 1} className="pt-3 pb-1 text-left font-bold">
-                      {row.group}
+                      {statLabel(t, row.group)}
                     </th>
                   </tr>
                 )}
                 <tr className="hover:bg-grey-mid/40">
-                  <th scope="row" className="pr-4 text-left font-normal text-grey-light">{row.label}</th>
+                  <th scope="row" className="pr-4 text-left font-normal text-grey-light">{statLabel(t, row.label)}</th>
                   {row.values.map((cell, column) => (
                     <td key={column} className="px-2 text-right">{cell}</td>
                   ))}

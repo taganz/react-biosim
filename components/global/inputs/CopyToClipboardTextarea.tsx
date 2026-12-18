@@ -5,6 +5,7 @@ import Button from "../Button";
 import TextareaAutosize, {
   TextareaAutosizeProps,
 } from "react-textarea-autosize";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props
   extends PropsWithChildren,
@@ -19,6 +20,7 @@ export default function CopyToClipboardTextarea({
   ...rest
 }: Props) {
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const t = useT();
 
   const handleClick = () => {
     if (textarea.current) {
@@ -44,8 +46,8 @@ export default function CopyToClipboardTextarea({
       <Button
         variant="dark"
         icon={<FaClipboard className="inline-block" />}
-        aria-label="Copy to clipboard"
-        title="Copy to clipboard"
+        aria-label={t({ en: "Copy to clipboard", es: "Copiar al portapapeles", ca: "Copia al porta-retalls" })}
+        title={t({ en: "Copy to clipboard", es: "Copiar al portapapeles", ca: "Copia al porta-retalls" })}
         className={classNames("absolute right-0 top-0 m-1", withScrollbar && "right-5")}
         onClick={handleClick}
       />

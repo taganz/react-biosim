@@ -3,28 +3,11 @@
 import useWorldValue from "@/hooks/useWorldValue";
 import WorldController from "@/simulation/world/WorldController";
 import objectColor from "@/simulation/world/objects/objectColor";
+import { useT } from "@/components/i18n/useLang";
+import { CONTINUOUS_GOAL, OBJECT_KIND_TEXT, SELECTION_TEXT } from "@/components/i18n/engineText";
 
-// the goal of the running selection method, in a few words for someone who has just arrived
-const GOALS: Record<string, string> = {
-  InsideReproductionAreaSelection: "creatures that are inside a reproduction area when the generation ends survive.",
-  GreatestDistanceSelection: "the 5% of creatures that travel farthest survive.",
-  GoalDistanceSelection: "the 5% of creatures that get closest to a reproduction area survive.",
-  GreatestMassSelection: "the heaviest animals survive.",
-  PlantMassEatenSelection: "the 5% of creatures that eat the most plant mass survive.",
-  AnimalMassEatenSelection: "the 5% of creatures that eat the most animal mass survive.",
-  ReproductionSelection: "creatures born during the generation survive.",
-  AliveSelection: "creatures still alive when the generation ends survive.",
-};
-const CONTINUOUS_GOAL = "creatures live, feed and reproduce: there is no selection between generations.";
-
-// the kinds of map object, by areaType (see WorldObject); "obstacle" has none
-const KINDS: { key: string; label: string }[] = [
-  { key: "0", label: "Reproduction area" },
-  { key: "2", label: "Spawn area" },
-  { key: "1", label: "Rain area" },
-  { key: "3", label: "Radiation area" },
-  { key: "obstacle", label: "Obstacle" },
-];
+// the kinds of map object, by areaType (see WorldObject), in the order of the legend
+const KINDS = ["0", "2", "1", "3", "obstacle"].map((key) => ({ key }));
 
 const kindOf = (areaType: number | undefined) => (areaType === undefined ? "obstacle" : String(areaType));
 
@@ -43,23 +26,26 @@ function presentKinds(world: WorldController): string {
 
 /** Under the world: what the run rewards, and what the coloured areas of the map are */
 export default function WorldLegend() {
-  const goal = useWorldValue(
-    (world) => (world.generations.isContinuous ? CONTINUOUS_GOAL : GOALS[world.generations.selectionMethod.name] ?? ""),
-    ""
+  const t = useT();
+  // the goal of the running selection method, in a few words for someone who has just arrived
+  const goalWords = useWorldValue(
+    (world) => (world.generations.isContinuous ? CONTINUOUS_GOAL : SELECTION_TEXT[world.generations.selectionMethod.name]?.goal ?? null),
+    null
   );
+  const goal = goalWords ? t(goalWords) : "";
   const kinds = useWorldValue(presentKinds, "");
   const swatches = kinds
     ? kinds.split("|").map((entry) => {
         const [key, color] = entry.split("=");
-        return { color, label: KINDS.find((kind) => kind.key === key)?.label ?? key };
+        return { color, label: OBJECT_KIND_TEXT[key] ? t(OBJECT_KIND_TEXT[key]) : key };
       })
     : [];
 
   return (
-    <div className="mt-2 flex flex-col gap-1 text-xs" aria-label="World legend">
+    <div className="mt-2 flex flex-col gap-1 text-xs" aria-label={t({ en: "World legend", es: "Leyenda del mundo", ca: "Llegenda del món" })}>
       {goal && (
         <p>
-          <b>Goal:</b> {goal}
+          <b>{t({ en: "Goal:", es: "Objetivo:", ca: "Objectiu:" })}</b> {goal}
         </p>
       )}
       <ul className="flex flex-wrap gap-x-3 gap-y-1">
@@ -67,7 +53,7 @@ export default function WorldLegend() {
           <span className="flex size-3 items-center justify-center bg-world" aria-hidden="true">
             <span className="size-1.5 bg-[hsl(280,70%,50%)]" />
           </span>
-          Creature
+          {t({ en: "Creature", es: "Criatura", ca: "Criatura" })}
         </li>
         {swatches.map(({ color, label }) => (
           <li key={label} className="flex items-center gap-1">

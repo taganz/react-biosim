@@ -14,6 +14,7 @@ import { useState } from "react";
 import { saveAs } from "file-saver";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import { serializeSetup, serializeSimulationData } from "@/simulation/serialization/formatters/simulationDataSerialization";
+import { useT } from "@/components/i18n/useLang";
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -21,6 +22,7 @@ function describeError(error: unknown): string {
 
 export default function SavePanel() {
   const worldController = useAtomValue(worldControllerAtom);
+  const t = useT();
   const [dataSavedWorld, setDataSavedWorld] = useState("");
   const [includeStats, setIncludeStats] = useState(false);
   // only the settings and the map: loading it starts a new run from generation 1
@@ -51,7 +53,7 @@ export default function SavePanel() {
   // wait until it is between two steps, then save
   const whenBetweenSteps = async (worldController: WorldController) => {
     if (worldController.isWaiting) {
-      setStatus({ state: "loading", message: "Waiting for the next generation to start…" });
+      setStatus({ state: "loading", message: t({ en: "Waiting for the next generation to start…", es: "Esperando a que empiece la siguiente generación…", ca: "Esperant que comenci la generació següent…" }) });
       await worldController.untilBetweenSteps();
     }
   };
@@ -63,7 +65,7 @@ export default function SavePanel() {
       setDataSavedWorld(toJson(worldController));
       setStatus({ state: "idle" });
     } catch (error) {
-      setStatus({ state: "error", message: `Could not save the simulation: ${describeError(error)}` });
+      setStatus({ state: "error", message: t({ en: "Could not save the simulation: {error}", es: "No se ha podido guardar la simulación: {error}", ca: "No s'ha pogut desar la simulació: {error}" }, { error: describeError(error) }) });
     }
   };
 
@@ -80,42 +82,40 @@ export default function SavePanel() {
         : `sim ${worldController.simCode} generation ${worldController.currentGen.toString()}.sim`;
       const blob = new Blob([jsonSavedWorld], { type: "application/json;charset=utf-8" });
       saveAs(blob, fileName);
-      setStatus({ state: "success", message: `Saved "${fileName}".` });
+      setStatus({ state: "success", message: t({ en: "Saved \"{file}\".", es: "Guardado «{file}».", ca: "S'ha desat «{file}»." }, { file: fileName }) });
     } catch (error) {
-      setStatus({ state: "error", message: `Could not save the simulation: ${describeError(error)}` });
+      setStatus({ state: "error", message: t({ en: "Could not save the simulation: {error}", es: "No se ha podido guardar la simulación: {error}", ca: "No s'ha pogut desar la simulació: {error}" }, { error: describeError(error) }) });
     }
   };
 
   return (
     <div className="flex flex-col gap-2">
       <p>
-        Save the current simulation state, or only its setup, to load it later with Load .sim file,
-        or show it as JSON code to copy somewhere else. Both keep the view options of the Simulation tab
-        (Show objects, Show water…).
+{t({ en: "Save the current simulation state, or only its setup, to load it later with Load .sim file, or show it as JSON code to copy somewhere else. Both keep the view options of the Simulation tab (Show objects, Show water…).", es: "Guarda el estado actual de la simulación, o solo su configuración, para cargarlo después con Cargar archivo .sim, o muéstralo como código JSON para copiarlo en otro sitio. Los dos conservan las opciones de vista de la pestaña Simulación (Mostrar objetos, Mostrar agua…).", ca: "Desa l'estat actual de la simulació, o només la seva configuració, per carregar-lo després amb Carrega un fitxer .sim, o mostra'l com a codi JSON per copiar-lo en un altre lloc. Tots dos conserven les opcions de visualització de la pestanya Simulació (Mostra els objectes, Mostra l'aigua…)." })}
       </p>
       <CheckboxInput
         id="save-setup-only"
         checked={setupOnly}
         onChange={setSetupOnly}
-        label="Setup only: the settings and the map, without creatures or history. Loading it starts a new run from generation 1"
+        label={t({ en: "Setup only: the settings and the map, without creatures or history. Loading it starts a new run from generation 1", es: "Solo la configuración: los ajustes y el mapa, sin criaturas ni historial. Al cargarlo empieza una ejecución nueva desde la generación 1", ca: "Només la configuració: els ajustos i el mapa, sense criatures ni historial. En carregar-lo comença una execució nova des de la generació 1" })}
       />
       {!setupOnly && (
         <CheckboxInput
           id="save-include-stats"
           checked={includeStats}
           onChange={setIncludeStats}
-          label="Include the stats history (one short row per generation)"
+          label={t({ en: "Include the stats history (one short row per generation)", es: "Incluir el historial de estadísticas (una fila corta por generación)", ca: "Inclou l'historial d'estadístiques (una fila curta per generació)" })}
         />
       )}
       <CheckboxInput
         id="save-include-lab"
         checked={includeLab}
         onChange={setIncludeLab}
-        label={`Include the lab species (${labSpecies.length}): loading the file adds them to the Lab tab`}
+        label={t({ en: "Include the lab species ({n}): loading the file adds them to the Lab tab", es: "Incluir las especies del laboratorio ({n}): al cargar el archivo se añaden a la pestaña Laboratorio", ca: "Inclou les espècies del laboratori ({n}): en carregar el fitxer s'afegeixen a la pestanya Laboratori" }, { n: labSpecies.length })}
       />
       <div className="flex flex-wrap gap-2">
-        <Button onClick={handleSaveToFile}>Save to file</Button>
-        <Button onClick={handleSave}>Show JSON to copy</Button>
+        <Button onClick={handleSaveToFile}>{t({ en: "Save to file", es: "Guardar en un archivo", ca: "Desa en un fitxer" })}</Button>
+        <Button onClick={handleSave}>{t({ en: "Show JSON to copy", es: "Mostrar JSON para copiar", ca: "Mostra el JSON per copiar" })}</Button>
       </div>
       <StatusMessage status={status} />
       {dataSavedWorld && (

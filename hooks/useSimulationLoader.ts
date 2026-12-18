@@ -12,6 +12,7 @@ import { loadViewOptions } from "@/simulation/serialization/viewOptions";
 import {
   bittenPlantsColorAtom, showBittenPlantsAtom, showMutationsAtom, showRadiationAtom, showWaterAtom,
 } from "@/components/simulation/store/guiControlsAtoms";
+import { Translate, useT } from "@/components/i18n/useLang";
 
 export type LoadStatus =
   | { state: "idle" }
@@ -20,8 +21,8 @@ export type LoadStatus =
 // startRun: start the saved simulation from generation 1, resumeRun: continue from the saved generation
 export type LoadAction = "startRun" | "resumeRun";
 
-function describeError(error: unknown): string {
-  if (error instanceof SyntaxError) return "it is not a valid simulation file (invalid JSON).";
+function describeError(error: unknown, t: Translate): string {
+  if (error instanceof SyntaxError) return t({ en: "it is not a valid simulation file (invalid JSON).", es: "no es un archivo de simulación válido (JSON no válido).", ca: "no és un fitxer de simulació vàlid (JSON no vàlid)." });
   if (error instanceof Error) return error.message;
   return String(error);
 }
@@ -33,6 +34,7 @@ export default function useSimulationLoader() {
   const setLoadedSpecies = useSetAtom(loadedSpeciesAtom);
   const setLabSpecies = useSetAtom(labSpeciesAtom);
   const store = useStore();
+  const t = useT();
   const [status, setStatus] = useState<LoadStatus>({ state: "idle" });
   // only the latest request may change the simulation, in case the user picks another file while one is loading
   const lastRequest = useRef(0);
@@ -40,12 +42,12 @@ export default function useSimulationLoader() {
   const load = useCallback(
     async (readText: () => Promise<string>, action: LoadAction, sourceName: string) => {
       if (!worldController) {
-        setStatus({ state: "error", message: "The simulation is not ready yet, try again in a moment." });
+        setStatus({ state: "error", message: t({ en: "The simulation is not ready yet, try again in a moment.", es: "La simulación aún no está lista, inténtalo de nuevo en un momento.", ca: "La simulació encara no està a punt, torna-ho a provar d'aquí a un moment." }) });
         return;
       }
 
       const request = ++lastRequest.current;
-      setStatus({ state: "loading", message: `Loading ${sourceName}…` });
+      setStatus({ state: "loading", message: t({ en: "Loading {source}…", es: "Cargando {source}…", ca: "Carregant {source}…" }, { source: sourceName }) });
 
       try {
         const text = await readText();
@@ -88,22 +90,22 @@ export default function useSimulationLoader() {
           decoding,
         });
 
-        const labNote = labAdded > 0 ? ` The Lab tab now has the ${labAdded} lab species saved with it.` : "";
+        const labNote = labAdded > 0 ? " " + t({ en: "The Lab tab now has the {n} lab species saved with it.", es: "La pestaña Laboratorio tiene ahora las {n} especies del laboratorio guardadas con él.", ca: "La pestanya Laboratori té ara les {n} espècies del laboratori desades amb ell." }, { n: labAdded }) : "";
 
         setStatus({
           state: "success",
           message:
             (action === "startRun"
-              ? `Loaded ${sourceName}.`
-              : `Loaded ${sourceName} at generation ${simulationData.worldControllerData.currentGen}.`) + labNote,
+              ? t({ en: "Loaded {source}.", es: "Cargado {source}.", ca: "S'ha carregat {source}." }, { source: sourceName })
+              : t({ en: "Loaded {source} at generation {generation}.", es: "Cargado {source} en la generación {generation}.", ca: "S'ha carregat {source} a la generació {generation}." }, { source: sourceName, generation: simulationData.worldControllerData.currentGen })) + labNote,
         });
       } catch (error) {
         if (request !== lastRequest.current) return;
         console.error(`Error loading ${sourceName}:`, error);
-        setStatus({ state: "error", message: `Could not load ${sourceName}: ${describeError(error)}` });
+        setStatus({ state: "error", message: t({ en: "Could not load {source}: {error}", es: "No se ha podido cargar {source}: {error}", ca: "No s'ha pogut carregar {source}: {error}" }, { source: sourceName, error: describeError(error, t) }) });
       }
     },
-    [worldController, setSimulationData, setLoadedSpecies, setLabSpecies, store]
+    [worldController, setSimulationData, setLoadedSpecies, setLabSpecies, store, t]
   );
 
   return { status, load };

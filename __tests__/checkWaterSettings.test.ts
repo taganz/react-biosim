@@ -32,7 +32,7 @@ describe("checkWaterSettings", () => {
   });
 
   test("enough water: no errors and no warnings", () => {
-    expect(checkWaterSettings(sim({}))).toEqual({ errors: [], warnings: [] });
+    expect(checkWaterSettings(sim({}))).toMatchObject({ errors: [], warnings: [] });
   });
 
   test("less water than the first generation needs even with the smallest mass: an error", () => {

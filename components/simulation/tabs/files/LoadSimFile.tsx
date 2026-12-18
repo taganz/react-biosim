@@ -4,9 +4,11 @@ import { ChangeEvent } from "react";
 import FileInput from "@/components/global/inputs/FileInput";
 import StatusMessage from "@/components/global/StatusMessage";
 import useSimulationLoader from "@/hooks/useSimulationLoader";
+import { useT } from "@/components/i18n/useLang";
 
 export default function LoadSimFile() {
   const { status, load } = useSimulationLoader();
+  const t = useT();
 
   const handleLoadFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -20,7 +22,7 @@ export default function LoadSimFile() {
     <div className="flex flex-col gap-2">
       <FileInput
         id="load-simulation-file"
-        label="Load .sim file"
+        label={t({ en: "Load .sim file", es: "Cargar archivo .sim", ca: "Carrega un fitxer .sim" })}
         accept=".sim,.txt,.json"
         disabled={status.state === "loading"}
         onChange={handleLoadFile}

@@ -5,8 +5,10 @@ import { PopulationSample, populationSampleInterval } from "@/simulation/world/s
 import LinearGraph, { GraphSeries } from "@/components/global/graphs/LinearGraph";
 import useWorldValue from "@/hooks/useWorldValue";
 import { GENERA, Genus } from "@/simulation/creature/genus";
-import { GENUS_LABELS } from "../../population/genusLabels";
+import { GENUS_PLURALS } from "../../population/genusLabels";
 import useStepFormatter, { formatStep } from "./useStepFormatter";
+import { Translate, useT } from "@/components/i18n/useLang";
+import { Words } from "@/components/i18n/lang";
 
 const NO_SAMPLES: PopulationSample[] = [];
 
@@ -16,15 +18,15 @@ const ANIMAL_COLOR = "red";
 /** how the population chart splits the creatures */
 type SampleView = "plantsAnimals" | "trophic" | "trophicNormalized" | "genus";
 
-const SAMPLE_VIEWS: { value: SampleView; label: string }[] = [
-  { value: "trophic", label: "Trophic levels" },
-  { value: "trophicNormalized", label: "Trophic levels normalized" },
-  { value: "plantsAnimals", label: "Plants and animals" },
-  { value: "genus", label: "Genus" },
+const SAMPLE_VIEWS: { value: SampleView; label: Words }[] = [
+  { value: "trophic", label: { en: "Trophic levels", es: "Niveles tróficos", ca: "Nivells tròfics" } },
+  { value: "trophicNormalized", label: { en: "Trophic levels normalized", es: "Niveles tróficos normalizados", ca: "Nivells tròfics normalitzats" } },
+  { value: "plantsAnimals", label: { en: "Plants and animals", es: "Plantas y animales", ca: "Plantes i animals" } },
+  { value: "genus", label: { en: "Genus", es: "Género", ca: "Gènere" } },
 ];
 
 /** a line of the chart, with its name for the counts above it */
-type NamedSeries = GraphSeries & { label: string; count: (sample: PopulationSample) => number };
+type NamedSeries = GraphSeries & { key: string; label: Words; count: (sample: PopulationSample) => number };
 
 const genusCount = (sample: PopulationSample, genus: Genus) => sample.genera?.[GENERA.indexOf(genus)] ?? 0;
 const sumOf = (...genera: Genus[]) => (sample: PopulationSample) =>
@@ -32,9 +34,12 @@ const sumOf = (...genera: Genus[]) => (sample: PopulationSample) =>
 
 const countUnknown = sumOf("unknown");
 
-function namedSeries(label: string, color: string, count: (sample: PopulationSample) => number): NamedSeries {
-  return { label, color, count, getter: (sample: PopulationSample) => [sample.step, count(sample)] };
+function namedSeries(key: string, label: Words, color: string, count: (sample: PopulationSample) => number): NamedSeries {
+  return { key, label, color, count, getter: (sample: PopulationSample) => [sample.step, count(sample)] };
 }
+
+const PLANTS: Words = { en: "plants", es: "plantas", ca: "plantes" };
+const UNKNOWN: Words = { en: "unknown", es: "desconocidos", ca: "desconeguts" };
 
 // the colours of the Genus phenotype mode (GENUS_SHADES), and grey for unknown
 const GENUS_COLORS: Record<Genus, string> = {
@@ -49,18 +54,20 @@ const GENUS_COLORS: Record<Genus, string> = {
 const SERIES: Record<SampleView, NamedSeries[]> = {
   // every creature that is not a plant is an animal here, unknown ones too
   plantsAnimals: [
-    namedSeries("plants", PLANT_COLOR, (sample) => sample.plants),
-    namedSeries("animals", ANIMAL_COLOR, (sample) => sample.animals),
+    namedSeries("plants", PLANTS, PLANT_COLOR, (sample) => sample.plants),
+    namedSeries("animals", { en: "animals", es: "animales", ca: "animals" }, ANIMAL_COLOR, (sample) => sample.animals),
   ],
   trophic: [
-    namedSeries("plants", GENUS_COLORS.plant, sumOf("plant")),
-    namedSeries("small animals", GENUS_COLORS.animal_small_mobile, sumOf("animal_small_still", "animal_small_mobile")),
-    namedSeries("large animals", GENUS_COLORS.animal_large_mobile, sumOf("animal_large_still", "animal_large_mobile")),
-    namedSeries("unknown", GENUS_COLORS.unknown, sumOf("unknown")),
+    namedSeries("plants", PLANTS, GENUS_COLORS.plant, sumOf("plant")),
+    namedSeries("small animals", { en: "small animals", es: "animales pequeños", ca: "animals petits" },
+      GENUS_COLORS.animal_small_mobile, sumOf("animal_small_still", "animal_small_mobile")),
+    namedSeries("large animals", { en: "large animals", es: "animales grandes", ca: "animals grans" },
+      GENUS_COLORS.animal_large_mobile, sumOf("animal_large_still", "animal_large_mobile")),
+    namedSeries("unknown", UNKNOWN, GENUS_COLORS.unknown, sumOf("unknown")),
   ],
   // filled in by normalized(), which needs the samples
   trophicNormalized: [],
-  genus: GENERA.map((genus) => namedSeries(genus === "unknown" ? "unknown" : `${GENUS_LABELS[genus].toLowerCase()}s`, GENUS_COLORS[genus], sumOf(genus))),
+  genus: GENERA.map((genus) => namedSeries(genus, genus === "unknown" ? UNKNOWN : GENUS_PLURALS[genus], GENUS_COLORS[genus], sumOf(genus))),
 };
 
 // the trophic lines, each divided by its own maximum over the run, so their rises and falls compare on one scale
@@ -85,8 +92,10 @@ export default function PopulationChart() {
   const lastDeaths = useWorldValue((world) => world.generations.lastDeaths, 0);
   const stepsPerGen = useWorldValue((world) => world.stepsPerGen, 1);
   const stepFormatter = useStepFormatter();
+  const t: Translate = useT();
   const countFormatter = useCallback((value: number) => Math.round(value).toString(), []);
-  const shareFormatter = useCallback((value: number) => `${Math.round(value * 100)}% of max`, []);
+  const ofMax = t({ en: "of max", es: "del máximo", ca: "del màxim" });
+  const shareFormatter = useCallback((value: number) => `${Math.round(value * 100)}% ${ofMax}`, [ofMax]);
 
   const lastSample = sampleCount > 0 ? samples[sampleCount - 1] : undefined;
   // a viewer option, not saved: files saved before the genera were counted only have plants and animals
@@ -102,7 +111,7 @@ export default function PopulationChart() {
   // a list rebuilt when the view changes or a sample arrives (the normalized lines need the new maximum)
   const shownSeries = useMemo(
     () => (view === "trophicNormalized" ? normalized(samples) : SERIES[view])
-      .filter((line) => line.label !== "unknown" || hasUnknown),
+      .filter((line) => line.key !== "unknown" || hasUnknown),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- samples grows in place: sampleCount tracks it
     [view, hasUnknown, samples, sampleCount]
   );
@@ -112,21 +121,21 @@ export default function PopulationChart() {
       <p className="text-sm">
         {lastSample
           ? <>
-              {`At ${formatStep(lastSample.step, stepsPerGen)}: `}
+              {t({ en: "At {step}: ", es: "En {step}: ", ca: "A {step}: " }, { step: formatStep(lastSample.step, stepsPerGen, t) })}
               {shownSeries.map((line, i) => (
-                <span key={line.label}>
+                <span key={line.key}>
                   {i > 0 && ", "}
-                  <span style={{ color: line.color }}>{line.count(lastSample)} {line.label}</span>
+                  <span style={{ color: line.color }}>{line.count(lastSample)} {t(line.label)}</span>
                 </span>
               ))}
-              {`. Counted every ${sampleInterval} steps.`}
+              {t({ en: ". Counted every {n} steps.", es: ". Contados cada {n} pasos.", ca: ". Comptats cada {n} passos." }, { n: sampleInterval })}
             </>
-          : `Plants and animals are counted every ${sampleInterval} steps.`}
+          : t({ en: "Plants and animals are counted every {n} steps.", es: "Las plantas y los animales se cuentan cada {n} pasos.", ca: "Les plantes i els animals es compten cada {n} passos." }, { n: sampleInterval })}
       </p>
-      {isContinuous && <p className="text-sm">{`Last generation: ${lastBirths} births and ${lastDeaths} deaths.`}</p>}
+      {isContinuous && <p className="text-sm">{t({ en: "Last generation: {births} births and {deaths} deaths.", es: "Última generación: {births} nacimientos y {deaths} muertes.", ca: "Última generació: {births} naixements i {deaths} morts." }, { births: lastBirths, deaths: lastDeaths })}</p>}
       {hasGenera && (
         <div className="flex items-center gap-2">
-          <label htmlFor="population-chart-view" className="text-sm">Show</label>
+          <label htmlFor="population-chart-view" className="text-sm">{t({ en: "Show", es: "Mostrar", ca: "Mostra" })}</label>
           <select
             id="population-chart-view"
             value={view}
@@ -134,7 +143,7 @@ export default function PopulationChart() {
             className="min-w-0 bg-grey-mid p-1 text-sm"
           >
             {SAMPLE_VIEWS.map(({ value, label }) => (
-              <option key={value} value={value}>{label}</option>
+              <option key={value} value={value}>{t(label)}</option>
             ))}
           </select>
         </div>

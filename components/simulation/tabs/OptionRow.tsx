@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, useId } from "react";
+import { useT } from "@/components/i18n/useLang";
 
 interface HelpTipProps {
   children: ReactNode;
@@ -9,12 +10,13 @@ interface HelpTipProps {
 // A "?" that shows a longer explanation while the mouse is over it or it has the focus
 export function HelpTip({ children }: HelpTipProps) {
   const id = useId();
+  const t = useT();
   return (
     <span className="group relative inline-block align-middle">
       <button
         type="button"
         aria-describedby={id}
-        aria-label="More information"
+        aria-label={t({ en: "More information", es: "Más información", ca: "Més informació" })}
         className="flex h-5 w-5 items-center justify-center rounded-full bg-grey-mid text-xs font-bold"
       >
         ?

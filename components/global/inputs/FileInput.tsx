@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useId, useState } from "react";
 import classNames from "classnames";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   /** the label above the button */
@@ -18,11 +19,12 @@ interface Props {
 // A file field with a button of the app instead of the browser's own, whose text follows the
 // language of the browser. The input stays in the page, out of sight, so the keyboard reaches it
 export default function FileInput({
-  label, buttonText = "Choose a .sim file", accept, disabled = false, onChange, id, labelClassName,
+  label, buttonText, accept, disabled = false, onChange, id, labelClassName,
 }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [fileName, setFileName] = useState("");
+  const t = useT();
 
   return (
     <div className="flex flex-col gap-2">
@@ -36,7 +38,7 @@ export default function FileInput({
             disabled && "cursor-not-allowed opacity-50"
           )}
         >
-          {buttonText}
+          {buttonText ?? t({ en: "Choose a .sim file", es: "Elegir un archivo .sim", ca: "Tria un fitxer .sim" })}
           <input
             id={inputId}
             type="file"
@@ -50,7 +52,7 @@ export default function FileInput({
             }}
           />
         </label>
-        <span className="text-xs">{fileName || "No file chosen"}</span>
+        <span className="text-xs">{fileName || t({ en: "No file chosen", es: "Ningún archivo elegido", ca: "Cap fitxer triat" })}</span>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import {worldControllerAtom} from "../../store"
 import { WorldEvents } from "@/simulation/events/WorldEvents";
 import {useAtom, useAtomValue} from 'jotai';
 import {gifWorkerAsString} from "./gifWorkerAsString"
+import { useT } from "@/components/i18n/useLang";
 
 
 const CanvasToGIF: React.FC = () => {
@@ -22,6 +23,7 @@ const CanvasToGIF: React.FC = () => {
   // delay in gif frames to keep gif duration similar to real time
   const gifFrameDelay = worldController ? Math.floor(worldController.stepsPerGen / 15) : 40;    
 
+  const t = useT();
   // states
   const [stateInitial, setStateInitial] = useAtom(stateInitialAtom);
   const [stateRecording, setStateRecording] = useAtom(stateRecordingAtom);
@@ -201,21 +203,21 @@ const CanvasToGIF: React.FC = () => {
     <div className="flex flex-col gap-2">
       <div>
         <Button onClick={handleSaveImage}>
-          Save PNG image
+{t({ en: "Save PNG image", es: "Guardar imagen PNG", ca: "Desa la imatge PNG" })}
         </Button>
       </div>
       <p role="status">
-        {stateInitial && 'Press "Record GIF" to record the next generation.'}
-        {stateStartPending && "Recording will start at the next generation…"}
-        {stateRecording && `Recording generation… ${recordedSteps} steps`}
-        {stateSavePending && `Ready to download (${recordedSteps} steps). Rendering can take some time.`}
+        {stateInitial && t({ en: "Press \"Record GIF\" to record the next generation.", es: "Pulsa «Grabar GIF» para grabar la siguiente generación.", ca: "Prem «Enregistra un GIF» per enregistrar la generació següent." })}
+        {stateStartPending && t({ en: "Recording will start at the next generation…", es: "La grabación empezará en la siguiente generación…", ca: "L'enregistrament començarà a la generació següent…" })}
+        {stateRecording && t({ en: "Recording generation… {steps} steps", es: "Grabando la generación… {steps} pasos", ca: "Enregistrant la generació… {steps} passos" }, { steps: recordedSteps })}
+        {stateSavePending && t({ en: "Ready to download ({steps} steps). Rendering can take some time.", es: "Listo para descargar ({steps} pasos). Generarlo puede tardar un poco.", ca: "A punt per baixar ({steps} passos). Generar-lo pot trigar una mica." }, { steps: recordedSteps })}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={startRecording} disabled={!(stateInitial || stateSavePending)}>
-          Record GIF
+{t({ en: "Record GIF", es: "Grabar GIF", ca: "Enregistra un GIF" })}
         </Button>
         <Button onClick={downloadGIF} disabled={!stateSavePending}>
-          Download GIF
+{t({ en: "Download GIF", es: "Descargar GIF", ca: "Baixa el GIF" })}
         </Button>
       </div>
     </div>

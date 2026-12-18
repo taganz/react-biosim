@@ -17,6 +17,7 @@ import {
   getEnabledSensorAndActionNames,
   getUsedSensorsAndActions,
 } from "@/simulation/creature/brain/Helpers/networkLabels";
+import { useT } from "@/components/i18n/useLang";
 
 const TOP_SPECIES = 5;
 
@@ -30,6 +31,7 @@ export default function PopulationPanel() {
   const [selectedCreature, setSelectedCreature] = useAtom(selectedCreatureAtom);
   const userSelectCreature = useSetAtom(userSelectCreatureAtom);
   const setSelectedCell = useSetAtom(selectedCellAtom);
+  const t = useT();
 
   // selecting a species also selects one of its creatures, so its live values and ring are
   // shown. The current creature is kept when it already belongs to the species
@@ -129,15 +131,14 @@ export default function PopulationPanel() {
   const renderedSpecies = filteredSpecies.slice(0, 42);
   // the Top species view compares the first species of the list
   const topSpecies = useMemo(() => filteredSpecies.slice(0, TOP_SPECIES), [filteredSpecies]);
-  const topCaption =
-    `The ${topSpecies.length === 1 ? "species" : `${topSpecies.length} species`} ` +
-    (order === "genomeSize"
-      ? "with the largest genomes"
-      : order === "distance"
-        ? "that travelled farthest in the last generation"
-        : "with the most creatures") +
-    (isFiltered ? " among those that match the filter" : "") +
-    ". Click a name to select that species.";
+  const topCaption = t(order === "genomeSize"
+    ? { en: "The {n} species with the largest genomes", es: "Las {n} especies con los genomas más grandes", ca: "Les {n} espècies amb els genomes més grans" }
+    : order === "distance"
+      ? { en: "The {n} species that travelled farthest in the last generation", es: "Las {n} especies que más lejos llegaron en la última generación", ca: "Les {n} espècies que més lluny van arribar a l'última generació" }
+      : { en: "The {n} species with the most creatures", es: "Las {n} especies con más criaturas", ca: "Les {n} espècies amb més criatures" },
+  { n: topSpecies.length }) +
+    (isFiltered ? " " + t({ en: "among those that match the filter", es: "entre las que cumplen el filtro", ca: "entre les que compleixen el filtre" }) : "") +
+    ". " + t({ en: "Click a name to select that species.", es: "Haz clic en un nombre para seleccionar esa especie.", ca: "Fes clic en un nom per seleccionar aquesta espècie." });
 
   // Bind worldController events
   useEffect(() => {
@@ -172,14 +173,14 @@ export default function PopulationPanel() {
         onActionChange={setActionFilter}
         message={
           isFiltered
-            ? `${filteredSpecies.length} of ${species.length} species match` +
+            ? t({ en: "{n} of {total} species match", es: "{n} de {total} especies cumplen el filtro", ca: "{n} de {total} espècies compleixen el filtre" }, { n: filteredSpecies.length, total: species.length }) +
               (filteredSpecies.length > renderedSpecies.length
-                ? `, showing the ${renderedSpecies.length} ` +
-                  (order === "genomeSize"
-                    ? "with the largest genomes."
-                    : order === "distance"
-                      ? "that travelled farthest."
-                      : "largest.")
+                ? ", " + t(order === "genomeSize"
+                  ? { en: "showing the {n} with the largest genomes.", es: "se muestran las {n} con los genomas más grandes.", ca: "es mostren les {n} amb els genomes més grans." }
+                  : order === "distance"
+                    ? { en: "showing the {n} that travelled farthest.", es: "se muestran las {n} que más lejos llegaron.", ca: "es mostren les {n} que més lluny van arribar." }
+                    : { en: "showing the {n} largest.", es: "se muestran las {n} más numerosas.", ca: "es mostren les {n} més nombroses." },
+                { n: renderedSpecies.length })
                 : ".")
             : ""
         }
@@ -198,7 +199,7 @@ export default function PopulationPanel() {
 
         <div className="flex shrink-0 flex-col gap-1">
           <p id="species-list-heading" className="max-w-24 text-xs">
-            <b>Species</b>: the number is how many creatures it has
+            <b>{t({ en: "Species", es: "Especies", ca: "Espècies" })}</b>: {t({ en: "the number is how many creatures it has", es: "el número es cuántas criaturas tiene", ca: "el nombre és quantes criatures té" })}
           </p>
           <div
             role="group"

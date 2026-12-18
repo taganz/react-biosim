@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import Button from "@/components/global/Button";
+import { useT } from "@/components/i18n/useLang";
 
 interface Props {
   sensors: string[];
@@ -24,6 +25,7 @@ export default function SpeciesFilter({
   message,
 }: Props) {
   const id = useId();
+  const t = useT();
 
   const select = (
     kind: "sensor" | "action",
@@ -33,7 +35,7 @@ export default function SpeciesFilter({
   ) => (
     <>
       <label htmlFor={`${id}-${kind}`} className="text-sm">
-        {kind === "sensor" ? "Sensor" : "Action"}
+        {kind === "sensor" ? "Sensor" : t({ en: "Action", es: "Acción", ca: "Acció" })}
       </label>
       <select
         id={`${id}-${kind}`}
@@ -42,7 +44,7 @@ export default function SpeciesFilter({
         aria-describedby={`${id}-message`}
         className="min-w-0 bg-grey-mid p-1 text-sm"
       >
-        <option value="">Any</option>
+        <option value="">{t({ en: "Any", es: "Cualquiera", ca: "Qualsevol" })}</option>
         {/* keep a chosen name that is no longer enabled, so the filter stays visible */}
         {value !== "" && !names.includes(value) && <option value={value}>{value}</option>}
         {names.map((name) => (
@@ -57,7 +59,7 @@ export default function SpeciesFilter({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm">Filter species by</span>
+        <span className="text-sm">{t({ en: "Filter species by", es: "Filtrar especies por", ca: "Filtra les espècies per" })}</span>
         {select("sensor", sensors, sensor, onSensorChange)}
         {select("action", actions, action, onActionChange)}
         {(sensor !== "" || action !== "") && (
@@ -67,7 +69,7 @@ export default function SpeciesFilter({
               onActionChange("");
             }}
           >
-            Clear filter
+            {t({ en: "Clear filter", es: "Quitar el filtro", ca: "Treu el filtre" })}
           </Button>
         )}
       </div>

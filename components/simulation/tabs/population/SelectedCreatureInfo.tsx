@@ -6,9 +6,12 @@ import Creature, { DeathCause, maxHealth } from "@/simulation/creature/Creature"
 import useWorldValue from "@/hooks/useWorldValue";
 import { getNetworkLabels } from "@/simulation/creature/brain/Helpers/networkLabels";
 import { GENUS_LABELS } from "./genusLabels";
+import { statLabel } from "./statText";
 import { formatWeight } from "./NetworkDiagram";
 import { creatureMassBalance, creatureRealMass } from "@/simulation/generations/creatureQueries";
 import { CostFields, Field, formatMass, GeneFields, Group, MassBalanceFields, Meter, YesNo } from "./InfoFields";
+import { Translate, useT } from "@/components/i18n/useLang";
+import { Words } from "@/components/i18n/lang";
 
 interface Props {
   creature: Creature;
@@ -16,24 +19,24 @@ interface Props {
 
 
 // each one starts the sentence that says when the creature died
-const DEATH_CAUSES: Record<DeathCause, string> = {
-  old: "Died of old age",
-  basalConsumption: "Ran out of mass (basal consumption)",
-  replaced: "Replaced by a creature placed on its cell",
-  attacked: "Was eaten",
-  health: "Its health reached 0",
-  unknown: "Died",
+const DEATH_CAUSES: Record<DeathCause, Words> = {
+  old: { en: "Died of old age", es: "Murió de vejez", ca: "Va morir de vellesa" },
+  basalConsumption: { en: "Ran out of mass (basal consumption)", es: "Se quedó sin masa (consumo basal)", ca: "Es va quedar sense massa (consum basal)" },
+  replaced: { en: "Replaced by a creature placed on its cell", es: "Sustituida por una criatura colocada en su celda", ca: "Substituïda per una criatura col·locada a la seva cel·la" },
+  attacked: { en: "Was eaten", es: "Fue comida", ca: "Va ser menjada" },
+  health: { en: "Its health reached 0", es: "Su salud llegó a 0", ca: "La seva salut va arribar a 0" },
+  unknown: { en: "Died", es: "Murió", ca: "Va morir" },
 };
 
-function deathText(creature: Creature): string {
+function deathText(creature: Creature, t: Translate): string {
   if (creature.deathCause === null) {
     // generational runs replace the creatures without killing them
-    return "Not in the world anymore: it was replaced by a new generation or run.";
+    return t({ en: "Not in the world anymore: it was replaced by a new generation or run.", es: "Ya no está en el mundo: la sustituyó una nueva generación o ejecución.", ca: "Ja no és al món: la va substituir una nova generació o execució." });
   }
   const killer = creature.deathCause === "attacked" && creature.killedBySpecies
-    ? ` by a creature of species ${creature.killedBySpecies}`
+    ? " " + t({ en: "by a creature of species {species}", es: "por una criatura de la especie {species}", ca: "per una criatura de l'espècie {species}" }, { species: creature.killedBySpecies })
     : "";
-  return `${DEATH_CAUSES[creature.deathCause]}${killer} at generation ${creature.deathGen}, step ${creature.deathStep}. The values are from its last step.`;
+  return t(DEATH_CAUSES[creature.deathCause]) + killer + " " + t({ en: "at generation {generation}, step {step}. The values are from its last step.", es: "en la generación {generation}, paso {step}. Los valores son de su último paso.", ca: "a la generació {generation}, pas {step}. Els valors són del seu últim pas." }, { generation: creature.deathGen ?? "", step: creature.deathStep ?? "" });
 }
 
 // Everything about one creature, read again on every step so the values stay live
@@ -47,6 +50,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
   );
 
   const actionLabels = useMemo(() => getNetworkLabels(creature).actions, [creature]);
+  const t = useT();
 
   const { genus, eatsPrey, generations } = creature;
   const massData = creature._mass;
@@ -64,7 +68,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {!isInWorld && (
-        <p className="bg-red p-2 text-sm">{deathText(creature)}</p>
+        <p className="bg-red p-2 text-sm">{deathText(creature, t)}</p>
       )}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4">
@@ -76,16 +80,16 @@ export default function SelectedCreatureInfo({ creature }: Props) {
             </span>{" "}
             <span className="font-mono text-xs">{creature.speciesId}</span>
           </Field>
-          <Field label="Genus">{GENUS_LABELS[genus]}{genus === "unknown" && " (neither plant nor animal)"}</Field>
+          <Field label="Genus">{t(GENUS_LABELS[genus])}{genus === "unknown" && " " + t({ en: "(neither plant nor animal)", es: "(ni planta ni animal)", ca: "(ni planta ni animal)" })}</Field>
           <Field label="Parent">
             {creature.parentId !== null
-              ? `#${creature.parentId}, born in generation ${creature.parentBirthGen}`
-              : "none (first generation, or loaded from a file)"}
+              ? t({ en: "#{id}, born in generation {generation}", es: "n.º {id}, nacido en la generación {generation}", ca: "núm. {id}, nascut a la generació {generation}" }, { id: creature.parentId, generation: creature.parentBirthGen ?? "" })
+              : t({ en: "none (first generation, or loaded from a file)", es: "ninguno (primera generación, o cargada de un archivo)", ca: "cap (primera generació, o carregada d'un fitxer)" })}
           </Field>
         </Group>
 
         <Group title="Life">
-          <Field label="Status">{isInWorld ? "Alive" : "Dead"}</Field>
+          <Field label="Status">{isInWorld ? t({ en: "Alive", es: "Viva", ca: "Viva" }) : t({ en: "Dead", es: "Muerta", ca: "Morta" })}</Field>
           {/* nothing lowers health at present (docs/known-issues.md): shown only when it is not full */}
           {creature.health < maxHealth && (
             <Field label="Health">
@@ -93,10 +97,10 @@ export default function SelectedCreatureInfo({ creature }: Props) {
             </Field>
           )}
           <Field label="Age">
-            <Meter value={creature._age} max={creature.maxAge} text={`${creature._age} / ${creature.maxAge} steps`} />
+            <Meter value={creature._age} max={creature.maxAge} text={`${creature._age} / ${creature.maxAge} ${t({ en: "steps", es: "pasos", ca: "passos" })}`} />
           </Field>
           <Field label="Born">
-            generation {creature.birthGen}, step {creature.stepBirth}
+            {t({ en: "generation {generation}, step {step}", es: "generación {generation}, paso {step}", ca: "generació {generation}, pas {step}" }, { generation: creature.birthGen, step: creature.stepBirth })}
           </Field>
         </Group>
 
@@ -112,7 +116,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           {metabolismEnabled ? (
             <CostFields creature={creature} />
           ) : (
-            <Field label="Metabolism">off: mass does not change</Field>
+            <Field label="Metabolism">{t({ en: "off: mass does not change", es: "desactivado: la masa no cambia", ca: "desactivat: la massa no canvia" })}</Field>
           )}
           <Field label="Enough mass to move">
             <YesNo value={creature.hasEnoughMassToMove()} />
@@ -127,15 +131,15 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           <Field label="Last movement">
             ({creature.lastMovement[0]}, {creature.lastMovement[1]})
           </Field>
-          <Field label="Direction">{creature.stepDirection ?? "stopped"}</Field>
+          <Field label="Direction">{creature.stepDirection ?? t({ en: "stopped", es: "parada", ca: "aturada" })}</Field>
           {/* the fitness of Greatest Distance selection, not the cells travelled */}
           <Field label="Distance index">{creature.distanceCovered}</Field>
           <Field label="Steps stopped">{creature.stepsStopped}</Field>
           {/* only with Goal Distance selection, on a map whose goal its birth cell can reach */}
           {creature.goalDistanceAtBirth !== null && creature.goalDistanceMin !== null && (
             <Field label="Progress to the goal">
-              {creature.goalProgress} steps (from {creature.goalDistanceAtBirth}, closest {creature.goalDistanceMin}
-              {creature.goalDistanceMin === 0 ? ", reached" : ""})
+              {t({ en: "{progress} steps (from {start}, closest {closest}", es: "{progress} pasos (desde {start}, lo más cerca {closest}", ca: "{progress} passos (des de {start}, el més a prop {closest}" }, { progress: creature.goalProgress, start: creature.goalDistanceAtBirth, closest: creature.goalDistanceMin })}
+              {creature.goalDistanceMin === 0 ? ", " + t({ en: "reached", es: "alcanzada", ca: "assolida" }) : ""})
             </Field>
           )}
           {cell && (
@@ -165,7 +169,7 @@ export default function SelectedCreatureInfo({ creature }: Props) {
             <MassBalanceFields
               balance={creatureMassBalance(creature)}
               eatsPrey={eatsPrey}
-              endLabel={isInWorld ? "= Mass now" : "= Mass at death"}
+              endLabel={statLabel(t, isInWorld ? "= Mass now" : "= Mass at death")}
               realMass={creatureRealMass(creature)}
             />
           </Group>
@@ -176,16 +180,17 @@ export default function SelectedCreatureInfo({ creature }: Props) {
           <Field label="Neurons">{network.neurons.length}</Field>
           <Field label="Connections">{network.connections.length}</Field>
           <Field label="Stamina">
-            {`${creature.brain.stamina.toFixed(2)} (thought in ${creature.thinkCount} of ${creature._age} steps)`}
+            {creature.brain.stamina.toFixed(2)}{" "}
+            {t({ en: "(thought in {n} of {age} steps)", es: "(ha pensado en {n} de {age} pasos)", ca: "(ha pensat en {n} de {age} passos)" }, { n: creature.thinkCount, age: creature._age })}
           </Field>
           <Field label="Detect radius">
-            {`${creature.brain.detectRadius} of ${creature.generations.worldController.simData.constants.DETECT_RADIUS} cells`}
+            {t({ en: "{radius} of {max} cells", es: "{radius} de {max} celdas", ca: "{radius} de {max} cel·les" }, { radius: creature.brain.detectRadius, max: creature.generations.worldController.simData.constants.DETECT_RADIUS })}
           </Field>
-          <Field label="Oscillator period">{`${creature.brain.oscillatorPeriod.toFixed(0)} steps`}</Field>
+          <Field label="Oscillator period">{creature.brain.oscillatorPeriod.toFixed(0)} {t({ en: "steps", es: "pasos", ca: "passos" })}</Field>
           <Field label="Strongest action">
             {strongestAction >= 0
               ? `${actionLabels[strongestAction] ?? `Action ${strongestAction}`} ${formatWeight(network.outputs[strongestAction])}`
-              : "none"}
+              : t({ en: "none", es: "ninguna", ca: "cap" })}
           </Field>
         </Group>
       </div>
