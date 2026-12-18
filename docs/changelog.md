@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.3
+
+- **New selection method, Prey Caught (`PreyCaughtSelection`).** The creatures that killed the most animals are the parents, as many as `SELECTION_TOP_SURVIVORS` of the creatures that evolve; ties, such as no kills at all, go to those that end closest to a prey. The fitness is the prey caught by all of them in the generation. It is meant for a pack of hunters that evolves among prey that do not (a fixed species); [experiments/hunt-build.ts](../experiments/hunt-build.ts) builds such a run. See [Population and selection](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
+
 ## 0.9.2
 
 - **New classroom page, `/aula/oasis` (*Desierto y oasis*), in English at `/en/aula/oasis`.** The food chain of `/aula` in a desert where it only rains on the oases: one large oasis, the same area broken into four small ones, or one small one, and a drought button that shrinks the oases during the run. The world shows the water of the cells, so the oases are blue and the desert grey; with four oases a line says how many still have each kind. See [Classroom page about deserts and oases](user/classroom-oasis-page.md). The page gives plants an upkeep (a cost on Photosynthesis) and a shorter seed distance in its own runs only; the engine, the scenario file of `/aula`, brains and species are unchanged.

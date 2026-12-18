@@ -69,6 +69,7 @@ Source: [simulation/generations/selection/](../../simulation/generations/selecti
 | Greatest Mass *(in dev)* | `GreatestMassSelection` | Animals only, ranked by mass. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`). With no animals left there are no survivors. | Largest mass |
 | Plant Mass Eaten | `PlantMassEatenSelection` | Living creatures ranked by the mass they gained eating plants (`waterFromPlants`, up to their maximum mass). Creatures that ate no plant are never kept. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. | Largest plant mass eaten |
 | Animal Mass Eaten | `AnimalMassEatenSelection` | Living creatures ranked by the mass they gained eating other animals (`waterFromAnimals`, up to their maximum mass), which rewards predators. Creatures that ate no animal are never kept, so if no creature catches prey there are no survivors. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. | Largest animal mass eaten |
+| Prey Caught | `PreyCaughtSelection` | Living creatures ranked by the animals they killed (`animalKillCount`). Creatures with the same kills, as when none has caught anything yet, are ranked by how close they end to a living creature they can eat (diagonal steps count as 1), so a pack that does not hunt yet is still pushed towards its prey; full ties are broken at random. The number kept is `SELECTION_TOP_SURVIVORS` of the creatures that evolve (without [fixed copies](#fixed-species-every-strategy)), at least one. Meant for hunters among fixed prey: without metabolism every attack kills its prey at the first bite, so the kills count the prey caught. | Prey caught: the animals killed in the generation by all the creatures that evolve, dead ones included |
 | Reproduction *(in dev)* | `ReproductionSelection` | Living creatures that were born during the generation. | Number of survivors |
 
 *Inside Reproduction Area* cannot be chosen with metabolism on. It ignores mass, and with the default metabolism constants most creatures starve before the last step, so the run keeps going extinct and restarting. Turning metabolism on while it is selected switches to *Reproduction*. A file loaded with both shows a warning under the selector.
@@ -91,6 +92,7 @@ The old **Continuous** strategy and selection method were replaced by the *Conti
 | Learn to travel far | Asexual Random | Greatest Distance |
 | Learn to get through a maze | Asexual Zone (start in a spawn area) | Goal Distance, with a reproduction area at the exit |
 | Plants and animals | Lab Species, with plant and animal species marked in the Lab | Greatest Mass |
+| Train hunters to catch prey that do not evolve ([experiments/hunt-build.ts](../../experiments/hunt-build.ts)) | Lab Species: the hunters in generation 1 (large animals), the prey as a [fixed species](#fixed-species-every-strategy), each in its own spawn zone | Prey Caught, without metabolism |
 | Open-ended, no generations | Continuous simulation type, any strategy for generation 1 | — |
 
 ## Adding a new strategy or method

@@ -12,6 +12,7 @@ const GOALS: Record<string, string> = {
   GreatestMassSelection: "the heaviest animals survive.",
   PlantMassEatenSelection: "the 5% of creatures that eat the most plant mass survive.",
   AnimalMassEatenSelection: "the 5% of creatures that eat the most animal mass survive.",
+  PreyCaughtSelection: "the 5% of hunters that catch the most prey survive.",
   ReproductionSelection: "creatures born during the generation survive.",
 };
 const CONTINUOUS_GOAL = "creatures live, feed and reproduce: there is no selection between generations.";

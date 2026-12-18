@@ -8,6 +8,7 @@ import GreatestMassSelection
  from "@/simulation/generations/selection/GreatestMassSelection";
 import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMassEatenSelection";
 import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
+import PreyCaughtSelection from "@/simulation/generations/selection/PreyCaughtSelection";
 export type SavedPopulationStrategy = string;
 
 /* https://jestjs.io/docs/expect  */
@@ -140,6 +141,43 @@ describe('selection methods', () => {
                 const result = new AnimalMassEatenSelection().getSurvivors(generations);
                 expect(result.survivors).toEqual([]);
                 expect(result.fitnessMaxValue).toBe(0);
+        });
+        describe('PreyCaughtSelection', () => {
+                // hunters eat every creature that is not a hunter
+                const hunter = (id: number, kills: number, position: [number, number], isAlive = true): any => ({
+                        id, animalKillCount: kills, position, isAlive,
+                        _attack: { canEat: (other: any) => other.isPrey },
+                });
+                const prey = (position: [number, number], isAlive = true) => ({ isPrey: true, position, isAlive });
+                const generationsWith = (hunters: any[], preys: any[], share: number) => ({
+                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: share } } },
+                        selectableCreatures: hunters,
+                        currentCreatures: [...hunters, ...preys],
+                } as any);
+
+                test('keeps the hunters that caught the most prey; the fitness is the prey caught by all', () => {
+                        const hunters = [hunter(0, 2, [0, 0]), hunter(1, 5, [0, 0]), hunter(2, 0, [0, 0]),
+                                hunter(3, 9, [0, 0], false), hunter(4, 3, [0, 0])];
+                        const result = new PreyCaughtSelection().getSurvivors(generationsWith(hunters, [], 0.4));
+                        // the dead hunter is not kept, but its kills count
+                        expect(result.survivors.map((c: any) => c.id)).toEqual([1, 4]);
+                        expect(result.fitnessMaxValue).toBe(19);
+                        expect(selectionMethodFormatter.deserialize("PreyCaughtSelection")).toEqual(new PreyCaughtSelection());
+                });
+                test('breaks ties by the distance to the closest living prey', () => {
+                        const hunters = [hunter(0, 0, [0, 0]), hunter(1, 0, [10, 10]), hunter(2, 0, [20, 0]), hunter(3, 1, [0, 30])];
+                        // the dead prey next to hunter 0 does not count
+                        const preys = [prey([12, 13]), prey([22, 2]), prey([1, 0], false)];
+                        const result = new PreyCaughtSelection().getSurvivors(generationsWith(hunters, preys, 0.75));
+                        expect(result.survivors.map((c: any) => c.id)).toEqual([3, 2, 1]);
+                        expect(result.fitnessMaxValue).toBe(1);
+                });
+                test('keeps one hunter even when none caught anything and no prey is left', () => {
+                        const hunters = [hunter(0, 0, [0, 0]), hunter(1, 0, [5, 5])];
+                        const result = new PreyCaughtSelection().getSurvivors(generationsWith(hunters, [], 0.05));
+                        expect(result.survivors).toHaveLength(1);
+                        expect(result.fitnessMaxValue).toBe(0);
+                });
         });
 });
 
