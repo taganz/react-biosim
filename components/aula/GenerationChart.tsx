@@ -6,7 +6,7 @@ scale and on the same generation axis, which goes to the last generation of the 
 so the line grows from left to right. Under each line, in grey, the same value of the previous run,
 to compare two options without writing numbers down. Optional markers: a vertical line at a
 generation, such as a climate change. With together, all the lines share one chart, with their
-names above it, for shares that add up to 100 % (the lineages of /aula/deriva).
+names above it, for shares that add up to 100 % (the lineages of /aula/deriva and the species of /aula/competencia).
 */
 
 export type GenerationSeries<K extends string> = { key: K; label: string; color: string };

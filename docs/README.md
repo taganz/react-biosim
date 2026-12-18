@@ -21,7 +21,8 @@ How to use the app.
 15. [Classroom page about genetic drift](user/classroom-drift-page.md): `/aula/deriva`, chance against selection with four colours, also in English at `/en/aula/deriva`, with a teacher sheet in [Spanish](user/aula-deriva-ficha-docente.md) and [English](user/aula-deriva-teacher-sheet.md)
 16. [Classroom page about genes and behaviour](user/classroom-genes-page.md): `/aula/genes`, the student writes three genes as rules, sees the brain and tries copies in a challenge, also in English at `/en/aula/genes`, with a teacher sheet in [Spanish](user/aula-genes-ficha-docente.md) and [English](user/aula-genes-teacher-sheet.md)
 17. [Classroom page about speciation](user/classroom-speciation-page.md): `/aula/especies`, one species split by a mountain into two populations that stop sharing genes, also in English at `/en/aula/especies`, with a teacher sheet in [Spanish](user/aula-especies-ficha-docente.md) and [English](user/aula-especies-teacher-sheet.md)
-18. [Simulation gallery](user/gallery.md): `/galeria`, tested simulations with their goal, initial conditions and development, to watch and open in the simulator
+18. [Classroom page about competition](user/classroom-competition-page.md): `/aula/competencia`, two species and one food or two: competitive exclusion and niches, also in English at `/en/aula/competencia`, with a teacher sheet in [Spanish](user/aula-competencia-ficha-docente.md) and [English](user/aula-competencia-teacher-sheet.md)
+19. [Simulation gallery](user/gallery.md): `/galeria`, tested simulations with their goal, initial conditions and development, to watch and open in the simulator
 
 ## Simulation model
 

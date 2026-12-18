@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.8
+
+- **New classroom page, `/aula/competencia` (*¿Pueden vivir juntas? La competencia*), in English at `/en/aula/competencia`.** Two species, blue and orange, compete for a food strip with room for fewer than there are. With the same food and faster blue ones the orange ones disappear (competitive exclusion); with different food both stay. See [Classroom page about competition](user/classroom-competition-page.md). The engine, brains and species are unchanged.
+
 ## 0.9.7
 
 - **New classroom page, `/aula/especies` (*¿Cómo nace una especie?*), in English at `/en/aula/especies`.** One species in a world split in two halves, with or without a mountain between them, and with the same or different safe zones on each side. With the mountain the two halves stop sharing genes; without it the children mix and they stay alike. See [Classroom page about speciation](user/classroom-speciation-page.md). The engine, brains and species are unchanged.

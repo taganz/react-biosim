@@ -70,6 +70,7 @@ const EXPERIMENTS = [
   { path: "/aula", label: { es: "Ecosistema", en: "Ecosystem" } },
   { path: "/aula/poblaciones", label: { es: "¿Cuántos caben?", en: "How many fit?" } },
   { path: "/aula/oasis", label: { es: "Desierto y oasis", en: "Desert and oases" } },
+  { path: "/aula/competencia", label: { es: "¿Pueden vivir juntas?", en: "Can they live together?" } },
   { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?" } },
   { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze" } },
   { path: "/aula/especies", label: { es: "¿Cómo nace una especie?", en: "How is a species born?" } },
