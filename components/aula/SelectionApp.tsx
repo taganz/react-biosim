@@ -10,7 +10,7 @@ import { Activity } from "./AulaUi";
 import type { AulaLang } from "./aulaLang";
 
 /*
-/aula/seleccion (and /en/aula/seleccion), "¿Quién sobrevive?": natural selection. Creatures with random genes move about;
+/aula/seleccion (and /en/aula/seleccion, /ca/aula/seleccion), "¿Quién sobrevive?": natural selection. Creatures with random genes move about;
 at the end of each generation only those in the safe zone have children, which inherit their genes
 with the odd mutation. The student picks where the zone is and how big, and watches the share
 that reaches it grow from what chance gives to nearly all.
@@ -435,7 +435,197 @@ const EN: Config = {
   ),
 };
 
-const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN };
+const CA: Config = {
+  ...SHARED,
+  title: "Qui sobreviu? La selecció natural",
+  intro: (
+    <>
+      <p>
+        Cada quadrat és una criatura que es mou segons els seus gens. Al final de cada generació, només
+        les que són a la <b>zona segura</b> (verda) tenen descendència. Els seus fills hereten els seus
+        gens, de vegades amb alguna mutació.
+      </p>
+      <p>Tria on és la zona segura, prem <b>Comença</b> i observa què passa generació rere generació.</p>
+    </>
+  ),
+  choices: [
+    {
+      key: "zone",
+      title: "🟩 On és la zona segura",
+      options: [{ value: "left", label: "Esquerra" }, { value: "right", label: "Dreta" }, { value: "corners", label: "Cantonades" }],
+    },
+    {
+      key: "size",
+      title: "📏 Mida de la zona segura",
+      options: [{ value: "large", label: "Gran" }, { value: "small", label: "Petita" }],
+    },
+    {
+      key: "mutation",
+      title: "🧬 Mutacions",
+      help: "Canvis a l'atzar en els gens en passar de mares o pares a fills.",
+      options: [{ value: "none", label: "Cap" }, { value: "normal", label: "Normals" }, { value: "high", label: "Moltes" }],
+    },
+  ],
+  mapChange: {
+    label: "🌡️ Canvi climàtic",
+    help: "La zona segura passa a l'altre costat (des de les cantonades, a l'esquerra). Prem-lo quan gairebé totes arribin a la zona.",
+    overrides: (options) => selectionOverrides({ ...options, zone: climateChangeZone(options.zone) }),
+    marker: "Canvi climàtic",
+  },
+  series: [{ key: "survivalPercent", label: "Criatures que arriben a la zona segura", color: "#1f8a1f" }],
+  chartLabel: "Gràfica del percentatge de criatures que arriben a la zona segura a cada generació",
+  counters: (last, state) => [
+    { label: "Generació", value: String(state.generation) },
+    { label: "Arriben a la zona (última)", value: last ? percent(last.survivalPercent) : "…" },
+    { label: "Criatures", value: String(SELECTION_POPULATION) },
+  ],
+  messages: (state, options) => {
+    const messages: Message[] = [];
+    const { history } = state;
+    if (history.length > 0) {
+      messages.push({
+        kind: "info",
+        text: <>A la generació 1 ha arribat a la zona segura el <b>{percent(history[0].survivalPercent)}</b>. Els seus gens són a l’atzar: les que hi arriben, hi arriben per casualitat.</>,
+      });
+    }
+    const { change, half, most, back } = milestones(state);
+    if (half !== undefined && half > 1) {
+      messages.push({ kind: "good", text: <>A la generació <b>{half}</b> ja hi arriba més de la meitat.</> });
+    }
+    if (most !== undefined && most > 1) {
+      messages.push({ kind: "good", text: <>A la generació <b>{most}</b> hi arriben 9 de cada 10.</> });
+    }
+    if (change !== null) {
+      messages.push({
+        kind: "warning",
+        text: <>🌡️ A la generació <b>{change}</b> ha canviat el clima: la zona segura ara és a la {climateChangeZone(options.zone) === "left" ? "esquerra" : "dreta"}.</>,
+      });
+    }
+    if (back !== undefined) {
+      messages.push({ kind: "good", text: <>A la generació <b>{back}</b> torna a arribar-hi més de la meitat, ara a la nova zona.</> });
+    }
+    if (state.extinct && change !== null) {
+      messages.push({ kind: "bad", text: <>Cap criatura no ha arribat a la nova zona segura: la població s’ha extingit. Prem <b>Prepara una altra prova</b>.</> });
+    } else if (state.extinct) {
+      messages.push({ kind: "bad", text: <>Cap criatura no ha arribat a la zona segura: la població s’ha extingit. Prem <b>Prepara una altra prova</b>.</> });
+    } else if (state.finished) {
+      messages.push({ kind: "info", text: <>La prova ha acabat després de {MAX_GENERATIONS} generacions. Canvia una opció i torna a començar per comparar.</> });
+    }
+    return messages;
+  },
+  legend: (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm border border-[#888]" style={{ background: ZONE_COLOR }} aria-hidden />
+        Zona segura
+      </span>
+      <span>Cada color de criatura és un tipus de gens: les del mateix color s’assemblen.</span>
+    </p>
+  ),
+  activities: (
+    <>
+      <Activity
+        number={1}
+        title="La primera generació"
+        questions={[
+          "Les criatures van cap a la zona segura, o es mou cadascuna a la seva manera?",
+          "Quantes arriben a la zona? Per què creus que hi arriben aquestes i no unes altres?",
+        ]}
+      >
+        <p>Tria <b>Esquerra</b> i <b>Gran</b>, posa la velocitat <b>Lenta</b> i comença. Mira només la generació 1.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="Generació rere generació"
+        questions={[
+          "Què passa amb el percentatge que arriba a la zona? Puja a poc a poc o de cop?",
+          "Canvien els colors de les criatures? Què vol dir que gairebé totes siguin del mateix color?",
+          "Les criatures aprenen el camí? Pensa què passa amb les que no hi arriben.",
+        ]}
+      >
+        <p>Deixa que la prova continuï amb la velocitat <b>Normal</b> o <b>Ràpida</b> fins al final.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="Una altra zona, un altre resultat"
+        questions={[
+          "Abans de començar: què faran les criatures al final? El mateix que abans?",
+          "Compara les dues línies de la gràfica. En què s'assemblen i en què es diferencien?",
+        ]}
+      >
+        <p>Canvia la zona a <b>Dreta</b> i torna a començar. La prova anterior es queda en gris a la gràfica.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="Un repte més difícil"
+        questions={[
+          "Amb les cantonades costa més o menys generacions arribar a la meitat? Per què?",
+          "I amb la zona petita? Canvia més la primera generació o l'última?",
+        ]}
+      >
+        <p>Prova amb <b>Cantonades</b>, i després amb una zona <b>Petita</b>.</p>
+      </Activity>
+      <Activity
+        number={5}
+        title="Calen les mutacions?"
+        questions={[
+          "Sense mutacions, s'adapta la població? Si els fills són còpies exactes, d'on surt la variació?",
+          "Amb moltes mutacions, n'arriben tantes a la zona al final? Per què alguns fills de les que hi arriben ja no hi arriben?",
+        ]}
+      >
+        <p>Amb <b>Esquerra</b> i <b>Gran</b>, prova <b>Mutacions: Cap</b> i després <b>Moltes</b>. Compara-ho amb la línia grisa.</p>
+      </Activity>
+      <Activity
+        number={6}
+        title="El clima canvia"
+        questions={[
+          "Just després del canvi, quantes arriben a la nova zona? Per què?",
+          "Amb quines mutacions es recupera la població? Amb quines s'extingeix?",
+          "Un tret que era un avantatge, ho continua sent? Per què és important la variació quan l'ambient canvia?",
+        ]}
+      >
+        <p>
+          Amb <b>Mutacions: Normals</b>, comença i, quan gairebé totes arribin a la zona (cap a la generació 15), prem
+          <b> Canvi climàtic</b>. Repeteix-ho amb <b>Cap</b> i amb <b>Moltes</b>.
+        </p>
+      </Activity>
+    </>
+  ),
+  teacher: (
+    <>
+      <p>
+        Món de {SELECTION_SIZE} × {SELECTION_SIZE} caselles, {SELECTION_POPULATION} criatures i {SELECTION_STEPS} passos
+        per generació; {MAX_GENERATIONS} generacions per prova. La primera generació té gens a l’atzar (4 gens, fins a 6).
+        Al final de cada generació tenen descendència les criatures que són dins la zona segura (mètode de selecció
+        <i> Inside Reproduction Area</i>). Mutacions: cap; normals, probabilitat {SELECTION_MUTATION.normal.gene.toLocaleString("ca")} per gen;
+        moltes, {SELECTION_MUTATION.high.gene.toLocaleString("ca")} per gen. Sense metabolisme: ningú no mor pel camí.
+      </p>
+      <p>
+        Sentits: posició horitzontal i vertical, edat, oscil·lador, atzar i distància a les vores. Accions: moure’s en els
+        quatre sentits, a l’atzar o seguir recte. El color de cada criatura surt dels seus gens.
+      </p>
+      <p>
+        Què esperar: amb la zona a l’esquerra o a la dreta, més de la meitat hi arriba en 3 o 4 generacions, i més del 90 %
+        poc després. Amb les cantonades, la meitat triga entre 6 i 20 generacions i es queda entre el 50 i el 70 %: per anar a
+        la cantonada més propera calen gens que combinin les dues posicions. La zona petita canvia sobretot la
+        primera generació (menys hi arriben per atzar).
+      </p>
+      <p>
+        Mutacions: sense elles la població s’adapta igual al principi, perquè la primera generació ja és molt variada (la
+        selecció actua sobre la variació que hi ha); amb moltes es queda al voltant del 85 % en lloc del 95 %, perquè part dels
+        fills perd el que va heretar. El canvi climàtic mou la zona sense tornar a començar. Just després gairebé cap no
+        hi arriba: sense mutacions la població no es recupera (1–2 %) o s’extingeix; amb mutacions normals s’extingeix en més
+        de la meitat de les proves i, si no, triga 8–25 generacions; amb moltes es recupera sempre, en 5–10 generacions.
+      </p>
+      <p>
+        Limitacions del model: reproducció asexual, sense competència pel menjar, i la selecció és tot o res al final
+        de cada generació.
+      </p>
+    </>
+  ),
+};
+
+const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN, ca: CA };
 
 export default function SelectionApp({ lang = "es" }: { lang?: AulaLang }) {
   return <EvolutionApp config={CONFIGS[lang]} lang={lang} />;

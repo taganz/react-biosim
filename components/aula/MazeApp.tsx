@@ -9,7 +9,7 @@ import { Activity } from "./AulaUi";
 import type { AulaLang } from "./aulaLang";
 
 /*
-/aula/laberinto (and /en/aula/laberinto), "¿Puede la evolución resolver un laberinto?": creatures born on the left of a maze
+/aula/laberinto (and /en/aula/laberinto, /ca/aula/laberinto), "¿Puede la evolución resolver un laberinto?": creatures born on the left of a maze
 with random genes; those that got closest to the exit, counted along the corridors, have children.
 Chance alone hardly gets any creature out; selection, generation after generation, gets many out.
 The hard maze sometimes gets stuck, which is part of the lesson.
@@ -401,7 +401,190 @@ const EN: Config = {
   ),
 };
 
-const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN };
+const CA: Config = {
+  ...SHARED,
+  title: "Pot l'evolució resoldre un laberint?",
+  intro: (
+    <>
+      <p>
+        Les criatures neixen a l’esquerra (zona <b>groga</b>) i la sortida és a la dreta (zona <b>verda</b>). Es mouen
+        segons els seus gens, que al principi són a l’atzar. Al final de cada generació tenen descendència les que més s’han
+        acostat a la sortida, comptant el camí pels passadissos.
+      </p>
+      <p>Tria un laberint, prem <b>Comença</b> i observa si, amb les generacions, aprenen a sortir.</p>
+    </>
+  ),
+  choices: [
+    {
+      key: "maze",
+      title: "🧱 Laberint",
+      help: "Fàcil: una paret. Mitjà: dues parets. Difícil: dues parets amb passos estrets.",
+      options: [{ value: "easy", label: "Fàcil" }, { value: "medium", label: "Mitjà" }, { value: "hard", label: "Difícil" }],
+    },
+  ],
+  series: [
+    { key: "arrivedPercent", label: "Criatures que arriben a la sortida", color: "#1f8a1f" },
+    { key: "averagePercent", label: "Camí recorregut cap a la sortida, de mitjana", color: "#2348c4" },
+  ],
+  chartLabel: "Gràfiques del percentatge de criatures que arriben a la sortida i del camí que recorren de mitjana, a cada generació",
+  counters: (last, state) => [
+    { label: "Generació", value: String(state.generation) },
+    { label: "Arriben a la sortida", value: last ? `${last.arrived} de ${MAZE_POPULATION}` : "…" },
+    { label: "Camí mitjà", value: last ? percent(last.averagePercent) : "…" },
+  ],
+  messages: (state, options) => {
+    const messages: Message[] = [];
+    const history: readonly Point[] = state.history;
+    if (history.length > 0) {
+      const first = history[0].arrived;
+      messages.push({
+        kind: "info",
+        text: first === 0
+          ? <>A la generació 1 no n’ha sortit cap criatura. Els seus gens són a l’atzar.</>
+          : <>A la generació 1 n’han sortit <b>{first}</b> criatures de {MAZE_POPULATION}, per casualitat: els seus gens són a l’atzar.</>,
+      });
+    }
+    const firstOut = history.find((point) => point.arrived > 0)?.generation;
+    if (firstOut !== undefined && firstOut > 1) {
+      messages.push({ kind: "good", text: <>La primera criatura ha trobat la sortida a la generació <b>{firstOut}</b>.</> });
+    }
+    const quarter = history.find((point) => point.arrivedPercent >= 25)?.generation;
+    if (quarter !== undefined && quarter > 1) {
+      messages.push({ kind: "good", text: <>A la generació <b>{quarter}</b> ja en surt una de cada quatre.</> });
+    }
+    if (state.extinct) {
+      messages.push({ kind: "bad", text: <>No ha quedat cap criatura. Prem <b>Prepara una altra prova</b>.</> });
+    } else if (state.finished) {
+      const out = history.some((point) => point.arrived > 0);
+      messages.push(out
+        ? { kind: "info", text: <>La prova ha acabat després de {MAX_GENERATIONS} generacions.</> }
+        : {
+          kind: "warning",
+          text: <>En {MAX_GENERATIONS} generacions cap no ha trobat la sortida: la població s’ha quedat encallada.
+            Repeteix la prova: {options.maze === "hard" ? "en aquest laberint passa sovint, i " : ""}de vegades en surten i de vegades no.</>,
+        });
+    } else if (options.maze === "hard" && history.length >= 40 && firstOut === undefined) {
+      messages.push({
+        kind: "warning",
+        text: <>Porten {history.length} generacions sense sortir. On es queden les criatures? Fixa’t en la gràfica blava.</>,
+      });
+    }
+    return messages;
+  },
+  best: {
+    rule: MAZE_BEST,
+    copies: COPIES,
+    describe: (best) => (
+      <>
+        <p>
+          {best.info.arrived
+            ? <>Ha arribat a la sortida al pas <b>{best.reachedAt}</b> de {MAZE_STEPS}.</>
+            : <>Ha recorregut el <b>{percent(best.info.percent)}</b> del camí cap a la sortida.</>}
+          {!best.complete && <> És la millor fins ara: la generació va pel pas {best.step}.</>}
+        </p>
+        <p className="text-[#444]">
+          {best.info.arrived
+            ? "De les que han arribat a la sortida, és la primera a arribar-hi."
+            : "És la que més s'ha acostat a la sortida, comptant el camí pels passadissos: el que decideix qui té descendència."}
+        </p>
+      </>
+    ),
+    replayResult: (score, copies) => score.arrived === copies
+      ? <>N’han sortit <b>totes</b> les còpies.</>
+      : <>N’han sortit <b>{score.arrived}</b> de {copies} còpies.</>,
+  },
+  legend: (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm border border-[#888]" style={{ background: START_COLOR }} aria-hidden />
+        On neixen
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm border border-[#888]" style={{ background: ZONE_COLOR }} aria-hidden />
+        Sortida
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="inline-block h-3 w-5 rounded-sm bg-[#3c3c3c]" aria-hidden />
+        Paret
+      </span>
+      <span>Cada color de criatura és un tipus de gens.</span>
+    </p>
+  ),
+  activities: (
+    <>
+      <Activity
+        number={1}
+        title="Se surt per casualitat?"
+        questions={[
+          "Quantes criatures surten a la generació 1? Com es mouen?",
+          "Si totes es moguessin sempre a l'atzar, creus que moltes trobarien la sortida?",
+        ]}
+      >
+        <p>Tria el laberint <b>Fàcil</b>, velocitat <b>Lenta</b>, i mira la primera generació.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="L'evolució no busca: selecciona"
+        questions={[
+          "Què passa amb el nombre de criatures que surten al llarg de les generacions?",
+          "Ningú no els ensenya el camí. Com és possible que cada vegada en surtin més?",
+          "Per què no en surten totes, encara que hagi passat molt de temps?",
+        ]}
+      >
+        <p>Deixa que la prova continuï amb la velocitat <b>Ràpida</b>.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="Un laberint amb dues parets"
+        questions={[
+          "Abans de començar: trigaran més o menys generacions a sortir? Per què?",
+          "Posa la velocitat Lenta en una generació avançada. Quin camí segueixen? Totes igual?",
+          "Prem ⏸ Pausa i 👀 Mira la millor. Quin camí ha seguit? El repeteixen les seves còpies?",
+        ]}
+      >
+        <p>Tria el laberint <b>Mitjà</b> i torna a començar. La prova anterior es queda en gris a la gràfica.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="Quan l'evolució s'encalla"
+        questions={[
+          "On es queden moltes criatures? Per què anar sempre cap a la dreta no n'hi ha prou?",
+          "Repeteix la prova dues o tres vegades. Surt sempre igual? Quin paper té l'atzar?",
+        ]}
+      >
+        <p>Prova el laberint <b>Difícil</b>. Potser no en surt cap: això també és un resultat.</p>
+      </Activity>
+    </>
+  ),
+  teacher: (
+    <>
+      <p>
+        Món de {MAZE_SIZE} × {MAZE_SIZE} caselles, {MAZE_POPULATION} criatures que neixen a la franja esquerra i{" "}
+        {MAZE_STEPS} passos per generació; {MAX_GENERATIONS} generacions per prova. La primera generació té gens a l’atzar
+        (10 gens, fins a 16, i fins a 3 neurones internes). Al final de cada generació té descendència el 10 % que més s’ha
+        acostat a la sortida, mesurat en passos pels passadissos (mètode de selecció <i>Goal Distance</i>): el que compta
+        és el més a prop que ha estat, no on acaba. Mutacions petites (una xifra hexadecimal d’un gen, probabilitat 0,05).
+      </p>
+      <p>
+        Sentits: posició, edat, oscil·lador, atzar, la direcció de l’últim pas i si té alguna cosa al costat en cada direcció.
+        Accions: moure’s en els quatre sentits, a l’atzar o seguir recte.
+      </p>
+      <p>
+        Què esperar (ajustat amb 6 llavors): en el fàcil en surten unes poques criatures per atzar a la generació 1 i la meitat o
+        més cap a la generació 25. En el mitjà, les primeres surten abans de la generació 20 i, cap a la 50, en surt entre una
+        cinquena part i la meitat. En el difícil, en prop de la meitat de les proves la població es queda encallada davant de
+        la segona paret: les criatures que van cap avall i a la dreta passen la primera paret i no saben tornar a pujar.
+        És un òptim local, i un bon tema per a la posada en comú.
+      </p>
+      <p>
+        Limitacions del model: reproducció asexual; les criatures no veuen el laberint ni recorden res, els seus gens fixen
+        com reaccionen al que noten; i la selecció la fa una regla, no l’ambient.
+      </p>
+    </>
+  ),
+};
+
+const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN, ca: CA };
 
 export default function MazeApp({ lang = "es" }: { lang?: AulaLang }) {
   return <EvolutionApp config={CONFIGS[lang]} lang={lang} />;

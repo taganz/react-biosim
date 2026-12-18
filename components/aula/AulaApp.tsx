@@ -12,7 +12,7 @@ import { AulaLang, AulaLangProvider } from "./aulaLang";
 /*
 The /aula page: a food chain for secondary-school students to use on their own. Three settings,
 start / pause, speed, the world, a chart per kind and a guide with activities. All its text, in
-Spanish and in English, is in TEXT; /aula shows the Spanish one and /en/aula the English one. The engine runs through AulaWorld, without the store of the main app.
+Spanish, English and Catalan, is in TEXT; /aula shows the Spanish one, /en/aula the English one and /ca/aula the Catalan one. The engine runs through AulaWorld, without the store of the main app.
 
 The scenario is public/aula/escenario.sim, loaded when the page opens: a teacher tunes it in the main
 app and saves it there. The teachers' section at the bottom shows its species and can load another
@@ -319,6 +319,142 @@ const TEXT = {
       </>
     ),
     loadFile: "Load a .sim file",
+  },
+  ca: {
+    kinds: {
+      plants: "🌱 planta", herbivores: "🐰 herbívor", carnivores: "🐺 carnívor", other: "altre (ni menja ni fa la fotosíntesi)",
+    } as Record<AulaKind, string>,
+    names: {
+      plants: { none: "No queda cap planta", many: "Plantes" },
+      herbivores: { none: "No queda cap herbívor", many: "Herbívors" },
+      carnivores: { none: "No queda cap carnívor", many: "Carnívors" },
+    } as Record<keyof AulaCounts, { none: string; many: string }>,
+    choices: {
+      carnivores: {
+        title: "🐺 Carnívors en començar",
+        help: "Mengen herbívors.",
+        options: [{ value: "none", label: "Cap" }, { value: "few", label: "Pocs" }, { value: "many", label: "Molts" }],
+      },
+      herbivores: {
+        title: "🐰 Herbívors en començar",
+        help: "Mengen plantes.",
+        options: [{ value: "few", label: "Pocs" }, { value: "normal", label: "Normal" }, { value: "many", label: "Molts" }],
+      },
+      rain: {
+        title: "🌧️ Pluja",
+        help: "Les plantes necessiten aigua per créixer.",
+        options: [{ value: "low", label: "Poca" }, { value: "normal", label: "Normal" }, { value: "high", label: "Molta" }],
+      },
+    } as { [K in keyof AulaOptions]: { title: string; help: string; options: Choice<K>[] } },
+    speeds: [
+      { value: "slow", label: "Lenta" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Ràpida" },
+    ] as { value: AulaSpeed; label: string }[],
+    builtInName: "escenari integrat",
+    notFound: (url: string, status: number) => `no es troba ${url} (${status}).`,
+    unusable: (name: string, why: string) => `${name} no serveix: ${why}`,
+    title: "Ecosistema virtual: plantes, herbívors i carnívors",
+    intro: (
+      <>
+        Cada quadrat és un ésser viu. Les plantes creixen amb l&apos;aigua de la pluja, els herbívors
+        es mengen les plantes i els carnívors es mengen els herbívors. Tria com comença
+        l&apos;ecosistema, prem <b>Comença</b> i observa què passa.
+      </>
+    ),
+    worldSection: "L'ecosistema",
+    worldMap: "Mapa de l'ecosistema",
+    preparing: "Preparant l'ecosistema…",
+    previewNote: <><b>Vista prèvia:</b> així comença. Prem <b>▶ Comença</b>.</>,
+    allDeadOn: (step: number) => `Han desaparegut tots els éssers vius el dia ${step}.`,
+    countsNow: "Quants n'hi ha ara",
+    controls: "Controls i gràfiques",
+    prepareTitle: "1. Prepara l'ecosistema",
+    loading: "Carregant…",
+    start: "▶ Comença",
+    again: "↺ Prepara una altra prova",
+    pause: "⏸ Pausa",
+    resume: "▶ Continua",
+    pending: <>Has canviat les opcions. Prem <b>Prepara una altra prova</b> per provar-les.</>,
+    startError: "No s'ha pogut començar amb aquestes opcions. Prova'n d'altres, o avisa el teu professor o professora.",
+    observe: "2. Observa",
+    day: "Dia",
+    speed: "Velocitat",
+    extinct: (none: string, step: number) => `${none}: s'han extingit el dia ${step}.`,
+    onlyPlants: (
+      <>
+        Només queden plantes: ja no hi ha animals que se les mengin. La simulació s&apos;ha posat en
+        pausa. Prem <b>Continua</b> per veure què passa o <b>Prepara una altra prova</b>.
+      </>
+    ),
+    allDead: <>Han desaparegut tots els éssers vius. Prem <b>Prepara una altra prova</b>.</>,
+    chart: { label: "Gràfiques del nombre de plantes, herbívors i carnívors al llarg del temps", time: "Temps (dies)" },
+    activities: "Activitats",
+    activitiesIntro: (
+      <>
+        Abans de cada prova, escriu al teu quadern què creus que passarà. Després comprova-ho i
+        anota el que has vist. Deixa córrer cada prova almenys 1.000 dies.
+      </>
+    ),
+    activityList: [
+      {
+        title: "Un ecosistema en equilibri",
+        task: <>Comença amb les opcions per defecte (pocs carnívors, herbívors i pluja normals).</>,
+        questions: [
+          "De què n'hi ha més: plantes, herbívors o carnívors? I de què n'hi ha menys?",
+          "Per què creus que és així? Pensa en qui es menja qui (la cadena tròfica).",
+        ],
+      },
+      {
+        title: "Què passa si traiem els carnívors?",
+        task: <>Tria <b>Carnívors: Cap</b> i torna a començar.</>,
+        questions: [
+          "Què creus que passarà amb els herbívors? I amb les plantes?",
+          "Compara-ho amb la prova 1. Els carnívors també afecten les plantes, encara que no se les mengin?",
+        ],
+      },
+      {
+        title: "Depredadors i preses",
+        task: <>Torna a posar carnívors i fixa&apos;t en les gràfiques d&apos;herbívors i carnívors.</>,
+        questions: [
+          "Quan els herbívors augmenten, què els passa als carnívors poc després?",
+          "I quan hi ha molts carnívors, què els passa als herbívors?",
+        ],
+      },
+      {
+        title: "La pluja, un factor abiòtic",
+        task: <>Prova amb <b>Pluja: Poca</b> i després amb <b>Pluja: Molta</b>.</>,
+        questions: [
+          "Com canvia el nombre de plantes?",
+          "I el d'herbívors i carnívors? Per què els afecta la pluja, si no fan la fotosíntesi?",
+        ],
+      },
+    ],
+    chance: (
+      <>
+        Cada vegada que comences, l&apos;ecosistema és una mica diferent: els éssers vius es col·loquen i
+        es mouen a l&apos;atzar. Si un resultat et sorprèn, repeteix la prova.
+      </>
+    ),
+    teacherSummary: "Per al professorat: l'escenari",
+    scenarioLabel: "Escenari",
+    builtInNote: " (el que porta la pàgina)",
+    uploadNote: " (carregat en aquest navegador; en recarregar la pàgina es torna a fer servir el de la pàgina)",
+    tableCaption: "Espècies en començar amb les opcions normals (pocs carnívors):",
+    tableHead: ["Espècie", "Tipus, segons els seus gens", "En començar"],
+    multipliers: (
+      <>
+        Les opcions de la pàgina multipliquen l&apos;escenari: herbívors ×⅓ (pocs) o ×2,2 (molts);
+        carnívors ×0 (cap) o ×3,75 (molts); l&apos;aigua total, la pluja i la primera pluja ×0,5
+        (poca) o ×2 (molta). Tota la resta és de l&apos;escenari.
+      </>
+    ),
+    howToChange: (
+      <>
+        Per canviar-lo: obre <code>{SCENARIO_URL}</code> al simulador (<i>Fitxers → Carrega un fitxer .sim</i>),
+        ajusta&apos;l, desa&apos;l (<i>Fitxers → Desa</i>) i substitueix el fitxer <code>public{SCENARIO_URL}</code>.
+        Per provar un fitxer sense publicar-lo, carrega&apos;l aquí:
+      </>
+    ),
+    loadFile: "Carrega un fitxer .sim",
   },
 };
 
