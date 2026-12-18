@@ -35,8 +35,6 @@ None known.
   - Log and plot accumulated biomass and grid water per generation
   - Genus evolution graph
   - Fitness values for continuous simulation
-- Documentation
-  - Retake the screenshots that predate the tab redesign, and name them after the current tabs: `tab_files.png` (Files tab; it still shows the old Export tab), `tab_start.png` (the demo scenarios list, now in the Files tab), `tab_settings.png` (Scenario settings) and `tab_stats.png` (fitness chart in the Simulation tab). They are in `docs/user/images/`.
 - Other
   - Remove the Google Analytics and Clarity tags
 
