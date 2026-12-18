@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom } from "jotai";
 import classNames from "classnames";
 import {
   isSelectionAllowed,
@@ -10,13 +10,14 @@ import {
   selectSelectionMethod,
 } from "@/simulation/generations/selection/selectionMethodOptions";
 import { populationStrategyOptions, selectPopulationStrategy } from "@/simulation/generations/population/populationStrategyOptions";
-import { worldControllerAtom, simulationDataAtom } from "../../store";
+import { simulationDataAtom } from "../../store";
 import NumberInput from "@/components/global/inputs/NumberInput";
 import SelectInput from "@/components/global/inputs/SelectInput";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import Button from "@/components/global/Button";
-import { Sensor, SensorName } from "@/simulation/creature/brain/CreatureSensors";
-import { Action, ActionName } from "@/simulation/creature/brain/CreatureActions";
+import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
+import { ActionName } from "@/simulation/creature/brain/CreatureActions";
+import { ACTION_GROUPS, SENSOR_GROUPS } from "@/simulation/creature/brain/sensorActionGroups";
 import { isTraitAction } from "@/simulation/creature/brain/buildNetwork";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import { SimulationType } from "@/simulation/generations/SimulationType";
@@ -34,6 +35,7 @@ import { getChangedSections, ScenarioSection as ScenarioSectionId } from "./scen
 import MapDesigner from "./map/MapDesigner";
 import ScenarioConstants from "./ScenarioConstants";
 import BrainChangeNotice from "./BrainChangeNotice";
+import ItemGroupsInput from "./ItemGroupsInput";
 import Generation1Summary from "./Generation1Summary";
 import { draftKeepingBrains } from "@/simulation/creature/importSpecies";
 import { SimulationData } from "@/simulation/SimulationData";
@@ -45,19 +47,9 @@ import {
 // the reference of every sensor and action, on GitHub
 const SENSORS_AND_ACTIONS_DOC = "https://github.com/taganz/react-biosim/blob/main/docs/reference/sensors-and-actions.md";
 
-const getPrettyName = (name: string) => name.replace(/([A-Z])/g, " $1").trim();
-
-const getSensorLabel = (sensor: Sensor) =>
-  `${getPrettyName(sensor.name)} (${sensor.neuronCount} ${
-    sensor.neuronCount == 1 ? "neuron" : "neurons"
-  })`;
-
-const getActionLabel = (action: Action) => `${getPrettyName(action.name)} (1 neuron)`;
-
 // Edits a draft (simulationDataAtom), the settings of the Scenario tab. The running simulation keeps its own
 // simulationData until the draft is applied with "Update simulation" or "Restart".
 export default function ScenarioSettings() {
-  const worldController = useAtomValue(worldControllerAtom);
   const [simulationData, setDraft] = useAtom(simulationDataAtom);
   // every edit here goes through this: one that changes the enabled sensors, the enabled actions or
   // Max neurons rewrites the genomes of the draft (species of generation 1, plant genes) so they keep their brains
@@ -92,8 +84,6 @@ export default function ScenarioSettings() {
     !enabledActions.includes("Reproduction") && "The Reproduction action is not enabled.",
   ].filter((warning): warning is string => Boolean(warning));
   const waterCheck = checkWaterSettings(simulationData);
-  const sensors = Object.values(worldController?.generations.sensors.data ?? {});
-  const actions = Object.values(worldController?.generations.actions.data ?? {});
 
   const setWorldValue = <K extends keyof WorldControllerData>(key: K, value: WorldControllerData[K]) =>
     setSimulationData((prev) => ({
@@ -123,23 +113,6 @@ export default function ScenarioSettings() {
   const setActionCost = (name: ActionName, value: number) => {
     const { [name]: _old, ...others } = worldControllerData.ACTION_COSTS ?? {};
     setWorldValue("ACTION_COSTS", value === 0 ? others : { ...others, [name]: value });
-  };
-
-  // at least one sensor and one action must stay enabled
-  const handleSensorChange = (name: SensorName, checked: boolean) => {
-    if (checked) {
-      setGenerationsValue("enabledSensors", [...enabledSensors, name]);
-    } else if (enabledSensors.length > 1) {
-      setGenerationsValue("enabledSensors", enabledSensors.filter((item) => item !== name));
-    }
-  };
-
-  const handleActionChange = (name: ActionName, checked: boolean) => {
-    if (checked) {
-      setGenerationsValue("enabledActions", [...enabledActions, name]);
-    } else if (enabledActions.length > 1) {
-      setGenerationsValue("enabledActions", enabledActions.filter((item) => item !== name));
-    }
   };
 
   // some selection methods are not allowed with metabolism: turning it on replaces them
@@ -529,24 +502,14 @@ export default function ScenarioSettings() {
         description={<>At least one sensor must stay enabled. See the{" "}
           <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#sensors`} target="_blank" rel="noopener">sensors in the documentation</a>.</>}
       >
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {sensors.map((sensor) => (
-            <div key={sensor.name} className="flex flex-col gap-1">
-              <CheckboxInput
-                id={sensor.name}
-                label={getSensorLabel(sensor)}
-                checked={enabledSensors.includes(sensor.name)}
-                onChange={(checked) => handleSensorChange(sensor.name, checked)}
-              />
-              {enabledSensors.includes(sensor.name) && (
-                <CostInput
-                  value={sensorCost(sensor.name)}
-                  onChange={(value) => setSensorCost(sensor.name, value)}
-                />
-              )}
-            </div>
-          ))}
-        </div>
+        <ItemGroupsInput
+          idPrefix="sensor"
+          groups={SENSOR_GROUPS}
+          enabled={enabledSensors}
+          onChangeEnabled={(list) => setGenerationsValue("enabledSensors", list)}
+          cost={sensorCost}
+          onChangeCost={setSensorCost}
+        />
       </ScenarioSection>
 
       {/* === ACTIONS === */}
@@ -556,44 +519,20 @@ export default function ScenarioSettings() {
         description={<>At least one action must stay enabled. See the{" "}
           <a className="underline" href={`${SENSORS_AND_ACTIONS_DOC}#actions`} target="_blank" rel="noopener">actions in the documentation</a>.</>}
       >
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {actions.map((action) => (
-            <div key={action.name} className="flex flex-col gap-1">
-              <CheckboxInput
-                id={action.name}
-                label={getActionLabel(action)}
-                checked={enabledActions.includes(action.name)}
-                onChange={(checked) => handleActionChange(action.name, checked)}
-              />
-              {/* the trait genes (Stamina, BirthMass, DetectRadius, OscillatorPeriod) are not connections: they have no cost */}
-              {enabledActions.includes(action.name) && !isTraitAction(action.name) && (
-                <CostInput
-                  value={actionCost(action.name)}
-                  onChange={(value) => setActionCost(action.name, value)}
-                />
-              )}
-            </div>
-          ))}
-        </div>
+        {/* the trait genes (Stamina, BirthMass, DetectRadius, OscillatorPeriod) are not connections: they have no cost */}
+        <ItemGroupsInput
+          idPrefix="action"
+          groups={ACTION_GROUPS}
+          enabled={enabledActions}
+          onChangeEnabled={(list) => setGenerationsValue("enabledActions", list)}
+          cost={actionCost}
+          onChangeCost={setActionCost}
+          hasCost={(name) => !isTraitAction(name)}
+        />
       </ScenarioSection>
 
       {/* === CONSTANTS === */}
       <ScenarioConstants changed={changedSections} />
-    </div>
-  );
-}
-
-// the cost of a sensor or an action
-function CostInput({ value, onChange }: { value: number; onChange: (value: number) => void }) {
-  return (
-    <div className="ml-6 w-32 text-xs">
-      <NumberInput
-        label={<span className="text-xs">Cost</span>}
-        value={value}
-        onChange={onChange}
-        step={0.01}
-        min={0}
-      />
     </div>
   );
 }
