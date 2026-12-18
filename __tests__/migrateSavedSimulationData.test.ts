@@ -376,11 +376,9 @@ describe("save format migration", () => {
 
   // the scenarios users see first
   const publicDir = path.join(__dirname, "..", "public");
-  // see docs/known-issues.md: its creatures carry more mass than the world has water
-  const notLoading = ["sim W19 generation 16_herbivores.sim"];
   const samples = ["", "demo-scenarios/"].flatMap((folder) =>
     fs.readdirSync(path.join(publicDir, folder))
-      .filter((name) => name.endsWith(".sim") && !notLoading.includes(name))
+      .filter((name) => name.endsWith(".sim"))
       .map((name) => folder + name)
   );
 
