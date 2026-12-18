@@ -94,7 +94,7 @@ The same options in a JSON file, handy for experiments you repeat. Keep them in 
 ```json
 {
   "name": "example-plants-low-mutation",
-  "base": "../public/plants_2024_05_19.sim",
+  "base": "../public/test.sim",
   "generations": 20,
   "overrides": {
     "worldGenerationsData": { "mutationProbability": 0.005 }
@@ -155,4 +155,3 @@ Claude then picks the options, runs one `npm run sim` per experiment with a diff
 - A seed repeats a run only with the same version of the engine. Seeded runs from versions before November 2026 do not repeat in the current one, and a `.sim` file saved by them still loads but continues differently. See [Random seed](../reference/parameters.md#random-seed-worldcontrollerdata).
 - Resuming `final.sim` is deterministic (the same file always continues the same way), but it does not give exactly the generations an uninterrupted run would have: restored creatures act in a different order. See [Save format](../development/serialization.md).
 - Nothing is drawn, so there are no images or GIFs. Load `final.sim` in the app to see the world.
-- `public/sim W19 generation 16_herbivores.sim` does not load, in the runner or in the app. See [Known issues](../known-issues.md).

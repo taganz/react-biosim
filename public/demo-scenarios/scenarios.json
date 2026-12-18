@@ -21,12 +21,6 @@
     "translations": { "es": "El original de Carlos", "ca": "L'original d'en Carlos" } },
   { "file": "sim NW7 generation 13780.sim", "description": "NW7 generation 13780", "action": "resumeRun",
     "translations": { "es": "NW7, generación 13780", "ca": "NW7, generació 13780" } },
-  { "file": "sim FR2 generation 81 equilibri llarg 3T.sim", "description": "Prey predator long run (FR2)", "action": "resumeRun",
-    "translations": { "es": "Presa y depredador, ejecución larga (FR2)", "ca": "Presa i depredador, execució llarga (FR2)" } },
-  { "file": "sim 8DN setup.sim", "description": "Basic predator (8DN)",
-    "translations": { "es": "Depredador básico (8DN)", "ca": "Depredador bàsic (8DN)" } },
-  { "file": "sim KB5 setup.sim", "description": "Herbivore selection (KB5)",
-    "translations": { "es": "Selección de herbívoros (KB5)", "ca": "Selecció d'herbívors (KB5)" } },
   { "file": "sim aula6 estable.sim", "description": "Plants, herbivores, carnivores stable (aula6)",
     "translations": { "es": "Plantas, herbívoros y carnívoros estables (aula6)", "ca": "Plantes, herbívors i carnívors estables (aula6)" } }
 ]

@@ -1,6 +1,6 @@
 {
   "name": "example-plants-low-mutation",
-  "base": "../public/plants_2024_05_19.sim",
+  "base": "../public/test.sim",
   "generations": 20,
   "overrides": {
     "worldGenerationsData": { "mutationProbability": 0.005 }
