@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.7
+
+- **New classroom page, `/aula/especies` (*¿Cómo nace una especie?*), in English at `/en/aula/especies`.** One species in a world split in two halves, with or without a mountain between them, and with the same or different safe zones on each side. With the mountain the two halves stop sharing genes; without it the children mix and they stay alike. See [Classroom page about speciation](user/classroom-speciation-page.md). The engine, brains and species are unchanged.
+
 ## 0.9.6
 
 - **New classroom page, `/aula/genes` (*De los genes al comportamiento*), in English at `/en/aula/genes`.** The student writes up to three genes as rules (*si siento… entonces… con fuerza…*), sees their code and the brain they build, mutates them, and runs 30 copies in a challenge: go right, go to a corner, or stay in the middle strip. See [Classroom page about genes and behaviour](user/classroom-genes-page.md). The engine, brains and species are unchanged.

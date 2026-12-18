@@ -72,6 +72,7 @@ const EXPERIMENTS = [
   { path: "/aula/oasis", label: { es: "Desierto y oasis", en: "Desert and oases" } },
   { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?" } },
   { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze" } },
+  { path: "/aula/especies", label: { es: "¿Cómo nace una especie?", en: "How is a species born?" } },
   { path: "/aula/deriva", label: { es: "¿Azar o selección?", en: "Chance or selection?" } },
   { path: "/aula/genes", label: { es: "Genes y conducta", en: "Genes and behaviour" } },
 ];

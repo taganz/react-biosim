@@ -64,6 +64,8 @@ export type EvolutionConfig<O extends Record<string, string>, S extends Score, I
   together?: string;
   /** the colour of each creature on the world, in place of the colour of its genes */
   colorOf?: (creature: Creature) => string;
+  /** false hides the numbers of the spawn zones on the world */
+  showZoneNumbers?: boolean;
   chartLabel: string;
   /** the boxes under the world */
   counters: (last: GenerationPoint<S> | undefined, state: GenerationsState<S>) => { label: string; value: string }[];
@@ -187,7 +189,7 @@ export default function EvolutionApp<O extends Record<string, string>, S extends
     const canvas = canvasRef.current;
     if (!canvas) return;
     const world = new GenerationsWorld<S, I>(canvas, {
-      measure: config.measure, maxGenerations: config.maxGenerations, best: config.best?.rule, colorOf: config.colorOf,
+      measure: config.measure, maxGenerations: config.maxGenerations, best: config.best?.rule, colorOf: config.colorOf, showZoneNumbers: config.showZoneNumbers,
     });
     worldRef.current = world;
     const unsubscribe = world.subscribe(setState);
