@@ -22,6 +22,13 @@ function sim(water: Partial<SimulationData["waterData"]>, simulationType: "gener
 }
 
 describe("checkWaterSettings", () => {
+  test("a sine rain with a period of fewer than 4 steps: a warning", () => {
+    const steps = TEST_SIMULATION_DATA.worldControllerData.stepsPerGen;
+    expect(checkWaterSettings(sim({ rainType: "rainTypeSine", rainSinePeriod: 1 / steps })).warnings)
+      .toEqual([expect.stringContaining("rainTypeSine")]);
+    expect(checkWaterSettings(sim({ rainType: "rainTypeSine", rainSinePeriod: 4 / steps })).warnings).toEqual([]);
+  });
+
   test("rain zones without a rain area with weight: a warning", () => {
     const data = sim({ rainType: "rainTypeZones" });
     expect(checkWaterSettings(data).warnings).toEqual([expect.stringContaining("rainTypeZones")]);

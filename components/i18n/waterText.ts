@@ -31,6 +31,16 @@ const TEXT: Record<WaterIssueCode, Omit<Words, "en">> = {
     ca: "El tipus de pluja és Zones, però el mapa no té cap àrea de pluja amb pes més gran que 0: les cel·les comencen sense aigua i no plourà mai. "
       + "Afegeix un objecte Rectangle de pluja o El·lipse de pluja al mapa.",
   },
+  sinePeriodNotPositive: {
+    es: "El tipo de lluvia es Seno, pero el periodo de la lluvia no es mayor que 0: llueve lo mismo en cada paso.",
+    ca: "El tipus de pluja és Sinus, però el període de la pluja no és més gran que 0: plou el mateix a cada pas.",
+  },
+  sinePeriodTooShort: {
+    es: "El tipo de lluvia es Seno, pero su periodo es de solo {steps} pasos "
+      + "(el periodo de la lluvia × Pasos por generación): la onda es demasiado corta para seguirla. Elige un periodo más largo.",
+    ca: "El tipus de pluja és Sinus, però el seu període és de només {steps} passos "
+      + "(el període de la pluja × Passos per generació): l'ona és massa curta per seguir-la. Tria un període més llarg.",
+  },
 };
 
 /** an issue of the water settings, written in every language */

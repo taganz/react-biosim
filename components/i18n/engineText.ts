@@ -161,6 +161,11 @@ export const RAIN_TEXT: Record<string, Words> = {
     es: "Zonas: solo en las áreas de lluvia del mapa",
     ca: "Zones: només a les àrees de pluja del mapa",
   },
+  rainTypeSine: {
+    en: "Sine: the same everywhere, rising and falling over time",
+    es: "Seno: la misma en todas partes, sube y baja con el tiempo",
+    ca: "Sinus: la mateixa a tot arreu, puja i baixa amb el temps",
+  },
 };
 
 /** the kinds of map object, by areaType (see WorldObject); "obstacle" has none */

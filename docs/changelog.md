@@ -16,6 +16,7 @@ Each entry lists what changes for brains and species first, then the rest.
 
 - **The app is in English, Spanish and Catalan.** A **Language** selector in the control bar changes the simulator, and the browser remembers the choice; the first visit takes the browser's language. The gallery (`/galeria`) and the headless launcher (`/headless`) follow the same choice and have the same selector. The demo scenarios have their names in each language (`translations` in `scenarios.json`). Sensor and action names, species names and saved files stay in English. See [Getting started](user/getting-started.md#language) and [Known issues](known-issues.md#translations). Brains, species and the engine are unchanged.
 - **Classroom pages in Catalan**, at `/ca/aula`, `/ca/aula/poblaciones`, `/ca/aula/oasis`, `/ca/aula/seleccion` and `/ca/aula/laberinto`. Each page links to the other two languages.
+- **New rain type, *Sine* (`rainTypeSine`).** It rains the same on every cell, but the amount rises and falls as a sine wave, from nothing to twice the uniform rain, with the same water on average. Its period, **Rain period** (`waterData.rainSinePeriod`, 1 by default), is a fraction or a multiple of the steps of a generation. See [World](model/world.md#water). The other rain types, brains and species are unchanged, and files without the setting load with a period of 1.
 
 ## 0.9.4
 

@@ -532,7 +532,9 @@ export default class WorldController {
     );
 
     // the rain of a generation is spread over its steps, in every kind of run
-    const rained = this.worldWater.rain(this.grid, 1 / this.stepsPerGen);
+    // (with rainTypeSine it follows a wave over the steps of the whole run)
+    const runStep = (this.currentGen - 1) * this.stepsPerGen + this.currentStep - 1;
+    const rained = this.worldWater.rain(this.grid, this.worldWater.stepRainFraction(runStep, this.stepsPerGen));
     this.generationRegistry.recordStepRain(rained, this.worldWater.lastRainShort);
 
     // the radiation of the pulses falls back towards the normal level of each cell

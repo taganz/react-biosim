@@ -43,7 +43,8 @@ The World section also holds the water settings and the map editor.
 | Rain max per cell | `waterData.waterRainMaxPerCell` | 50 | Maximum rain one cell receives in one generation, spread over its steps: each step rains `1 ÷ steps per generation` of it. A cloud with less water shares what it has. |
 | Initial water per cell | `waterData.waterFirstRainPerCell` | 50 | Water in each cell when the simulation starts. The creatures take their mass from the total first, so if less is left the cells get an equal share of it. With the `rainTypeZones` rain type the total is shared among the rain areas by their weights, like the rain. |
 | Evaporation | `waterData.waterEvaporationPerCellPerGeneration` | 10 | Water lost by each cell in each generation. |
-| Rain type | `waterData.rainType` | `rainTypeUniform` | How rain is spread over the map: `rainTypeUniform` (shown as *Uniform*), `rainTypeUniformNE` (*North-east*), `rainTypeSinSin` (*Centre*) or `rainTypeZones` (*Zones*: only on the rain areas of the map, see [World](../model/world.md#water)). |
+| Rain type | `waterData.rainType` | `rainTypeUniform` | How rain is spread over the map: `rainTypeUniform` (shown as *Uniform*), `rainTypeUniformNE` (*North-east*), `rainTypeSinSin` (*Centre*) or `rainTypeZones` (*Zones*: only on the rain areas of the map, see [World](../model/world.md#water)) or `rainTypeSine` (*Sine*: the same everywhere, rising and falling over time). |
+| Rain period | `waterData.rainSinePeriod` | 1 | Only with `rainTypeSine`, and only shown then. Period of the rain wave, in generations: a fraction (1/16, 1/8, 1/4, 1/3, 1/2) or a multiple (1, 2, 3, 4, 5, 10, 20) of the steps of a generation. The list also shows it in steps. Any value above 0 can be set in a file or with `--set`; a missing value counts as 1. With a period under 4 steps the Scenario tab and the headless runner warn. |
 
 Water only matters when metabolism is on and creatures use the **Photosynthesis** action.
 

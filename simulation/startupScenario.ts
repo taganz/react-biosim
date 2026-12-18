@@ -140,7 +140,8 @@ const startUpScenarioWaterData : WaterData = {
   waterRainMaxPerCell:  50,            // 2
   waterTotalPerCell: 130,       // 
   waterEvaporationPerCellPerGeneration: 10, // 0
-  rainType: "rainTypeUniform"
+  rainType: "rainTypeUniform",
+  rainSinePeriod: 1
 };
 
 const startupScenarioWorldObjectsData: WorldObject[] = [
