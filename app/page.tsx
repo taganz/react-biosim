@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Tab from "@/components/global/tabs/Tab";
 import TabList from "@/components/global/tabs/TabList";
 import TabPanel from "@/components/global/tabs/TabPanel";
@@ -102,6 +103,10 @@ export default function Home() {
                     <li>
                       <a href="/headless" target="_blank" rel="noopener" className="underline">Headless launcher</a>
                       : runs several seeds of a simulation at once, without drawing, until a target or a limit.
+                    </li>
+                    <li>
+                      <Link href="/galeria" className="underline">Galería</Link>
+                      : tested simulations, with what they show and how they develop, ready to open here.
                     </li>
                     <li>
                       <a href="/aula" target="_blank" rel="noopener" className="underline">Aula</a>

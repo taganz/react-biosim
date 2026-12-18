@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.3
+
+- **New page, `/galeria` (*Galería de simulaciones*).** Tested simulations, each with a thumbnail, a title and a sentence on the index, and a page of its own: the world with Reanudar / Pausa and four speeds, buttons to jump to later stages of the same run, its goal, its initial conditions (read from its file), how it develops, and a button that opens it in the simulator. The first one is a stand-in. See [Simulation gallery](user/gallery.md). The engine, brains and species are unchanged.
+
 ## 0.9.2
 
 - **New classroom page, `/aula/oasis` (*Desierto y oasis*), in English at `/en/aula/oasis`.** The food chain of `/aula` in a desert where it only rains on the oases: one large oasis, the same area broken into four small ones, or one small one, and a drought button that shrinks the oases during the run. The world shows the water of the cells, so the oases are blue and the desert grey; with four oases a line says how many still have each kind. See [Classroom page about deserts and oases](user/classroom-oasis-page.md). The page gives plants an upkeep (a cost on Photosynthesis) and a shorter seed distance in its own runs only; the engine, the scenario file of `/aula`, brains and species are unchanged.
