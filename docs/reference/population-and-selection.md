@@ -69,9 +69,10 @@ Source: [simulation/generations/selection/](../../simulation/generations/selecti
 | Greatest Mass *(in dev)* | `GreatestMassSelection` | Animals only, ranked by mass. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`). With no animals left there are no survivors. | Largest mass |
 | Plant Mass Eaten | `PlantMassEatenSelection` | Living creatures ranked by the mass they gained eating plants (`waterFromPlants`, up to their maximum mass). Creatures that ate no plant are never kept. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. | Largest plant mass eaten |
 | Animal Mass Eaten | `AnimalMassEatenSelection` | Living creatures ranked by the mass they gained eating other animals (`waterFromAnimals`, up to their maximum mass), which rewards predators. Creatures that ate no animal are never kept, so if no creature catches prey there are no survivors. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. | Largest animal mass eaten |
+| Alive at the End | `AliveSelection` | Every living creature at the last step of the generation, wherever it is. Meant for runs with metabolism, where creatures that do not get enough water or food starve during the generation; without metabolism nobody dies, so everybody survives. | Survival rate: survivors ÷ creatures the generation started with × 100, both without [fixed copies](#fixed-species-every-strategy) |
 | Reproduction *(in dev)* | `ReproductionSelection` | Living creatures that were born during the generation. | Number of survivors |
 
-*Inside Reproduction Area* cannot be chosen with metabolism on. It ignores mass, and with the default metabolism constants most creatures starve before the last step, so the run keeps going extinct and restarting. Turning metabolism on while it is selected switches to *Reproduction*. A file loaded with both shows a warning under the selector.
+*Inside Reproduction Area* cannot be chosen with metabolism on (use *Alive at the End* to keep the creatures that did not starve). It ignores mass, and with the default metabolism constants most creatures starve before the last step, so the run keeps going extinct and restarting. Turning metabolism on while it is selected switches to *Reproduction*. A file loaded with both shows a warning under the selector.
 
 With Goal Distance, a creature that touches the goal and walks away keeps the progress it made: what counts is the closest it got, not where it ends. On a map without a reproduction area, or for creatures born where the goal cannot be reached, the progress is always 0 and the survivors are picked at random.
 
@@ -91,6 +92,7 @@ The old **Continuous** strategy and selection method were replaced by the *Conti
 | Learn to travel far | Asexual Random | Greatest Distance |
 | Learn to get through a maze | Asexual Zone (start in a spawn area) | Goal Distance, with a reproduction area at the exit |
 | Plants and animals | Lab Species, with plant and animal species marked in the Lab | Greatest Mass |
+| Survive with little water or food (for example plants under strips of rain, [public/drought-strips.sim](../../public/drought-strips.sim)) | Asexual Random, metabolism on | Alive at the End |
 | Open-ended, no generations | Continuous simulation type, any strategy for generation 1 | — |
 
 ## Adding a new strategy or method

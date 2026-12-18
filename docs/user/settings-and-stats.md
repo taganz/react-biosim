@@ -88,6 +88,7 @@ The chart plots the **fitness value** of every generation. The selection method 
 | Goal Distance | Progress to the goal (steps) | Most steps gained towards the goal, along free cells |
 | Greatest Mass | Greatest mass | Heaviest animal |
 | Plant Mass Eaten | Plant mass eaten | Most mass gained eating plants |
+| Alive at the End | Survival rate (%) | Share of the population still alive at the end, without the copies of fixed species |
 | Reproduction | Reproduction | Number of survivors |
 | *(continuous runs)* | Population | Creatures alive at the end of the generation. The births and deaths of the last generation are shown above the chart. |
 

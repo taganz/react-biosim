@@ -8,6 +8,8 @@ import GreatestMassSelection
  from "@/simulation/generations/selection/GreatestMassSelection";
 import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMassEatenSelection";
 import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
+import AliveSelection from "@/simulation/generations/selection/AliveSelection";
+import { isSelectionAllowed } from "@/simulation/generations/selection/selectionMethodOptions";
 export type SavedPopulationStrategy = string;
 
 /* https://jestjs.io/docs/expect  */
@@ -90,6 +92,23 @@ describe('selection methods', () => {
                         currentGen: 2,
                 } as any;
                 const result = new GreatestMassSelection().getSurvivors(generations);
+                expect(result.survivors).toEqual([]);
+                expect(result.fitnessMaxValue).toBe(0);
+        });
+        test('AliveSelection keeps every living creature, wherever it is', () => {
+                const creatures = [...new Array(10)].map((_, id) => ({ id, isAlive: id % 3 !== 0 }));
+                const generations = { selectableCreatures: creatures, startCount: 10, currentGen: 2 } as any;
+                const result = new AliveSelection().getSurvivors(generations);
+                // 0, 3, 6 and 9 are dead
+                expect(result.survivors.map((c: any) => c.id)).toEqual([1, 2, 4, 5, 7, 8]);
+                expect(result.fitnessMaxValue).toBe(60);
+                expect(selectionMethodFormatter.serialize(new AliveSelection())).toEqual("AliveSelection");
+                expect(selectionMethodFormatter.deserialize("AliveSelection")).toEqual(new AliveSelection());
+                expect(isSelectionAllowed("AliveSelection", true)).toBe(true);
+        });
+        test('AliveSelection with no creature at the start', () => {
+                const generations = { selectableCreatures: [], startCount: 0, currentGen: 2 } as any;
+                const result = new AliveSelection().getSurvivors(generations);
                 expect(result.survivors).toEqual([]);
                 expect(result.fitnessMaxValue).toBe(0);
         });

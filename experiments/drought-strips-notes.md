@@ -14,13 +14,11 @@ npx tsx experiments/drought-strips.ts generations=60 every=3 seed=1
 |---|---|---|
 | World | 100 × 100, 300 steps per generation, metabolism on | Plants lose 1% of their mass each step (basal) and die below 10% of their birth mass, so a plant without water dies in about 230 steps |
 | Population | Asexual Random, 1000 | Born in random cells, in every strip |
-| Selection | Inside Reproduction Area, with one reproduction area over the whole world | The living plants at the last step survive. The Scenario tab shows this combination as not working with metabolism: here it is what is wanted (see below) |
+| Selection | Alive at the End (`AliveSelection`) | The living plants at the last step survive, wherever they are: the ones that did not get enough water starved before |
 | Actions | Photosynthesis, Stamina, BirthMass | No Attack, so no creature can be an animal; no movement or Reproduction. A genome without a Photosynthesis connection is `unknown` and starves |
 | Sensors | Age, Oscillator, Random, Mass | None tells where the plant is: what evolves is how much water a plant needs, not where it is |
 | Genome | 3 genes (+ Stamina and BirthMass), up to 6, 1 neuron | |
 | Rain | `rainTypeZones`, ten `RectangleRainArea` strips 10% wide with weights 1, 0.43, 0.18, 0.08, 0.034, 0.015, 0.0063, 0.0027, 0.0012, 0.0005 | Each strip gets about 0.43 of the one before. The water is reset every generation, so every generation each strip gets the same: from the capacity (400) on the left to about 0.3 per cell on the right |
-
-**Why Inside Reproduction Area.** It keeps the living creatures inside a reproduction area. The selector refuses it with metabolism because in the usual scenarios most creatures starve before the end; here starving is exactly the test, so a reproduction area over the whole world turns it into "alive at the end of the generation".
 
 ## What a plant can change
 

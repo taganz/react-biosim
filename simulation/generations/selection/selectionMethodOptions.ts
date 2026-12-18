@@ -7,6 +7,7 @@ import GreatestMassSelection from "@/simulation/generations/selection/GreatestMa
 import GoalDistanceSelection from "@/simulation/generations/selection/GoalDistanceSelection";
 import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMassEatenSelection";
 import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
+import AliveSelection from "@/simulation/generations/selection/AliveSelection";
 
 export interface SelectionMethodOption extends Option {
   description: string;
@@ -27,6 +28,8 @@ export const selectionMethodOptions: SelectionMethodOption[] = [
     description: "The living creatures that gained the most mass eating plants survive, as many as 5% of all creatures. Creatures that ate no plant never survive."},
   {value: "AnimalMassEatenSelection", label: "Animal Mass Eaten",
     description: "The living creatures that gained the most mass eating other animals survive, as many as 5% of all creatures. Creatures that ate no animal never survive."},
+  {value: "AliveSelection", label: "Alive at the End",
+    description: "Every creature alive at the last step of the generation survives, wherever it is. Use it with metabolism: the creatures that do not get enough water or food die before the end."},
   {value: "ReproductionSelection", label: "Reproduction",
     description: "Creatures born during the generation with the Reproduction action survive. The water is not reset between generations."},
 ];
@@ -47,6 +50,7 @@ export const selectionMap: { [key: string]: () => SelectionMethod } = {
   "PlantMassEatenSelection": () => new PlantMassEatenSelection(),
   "AnimalMassEatenSelection": () => new AnimalMassEatenSelection(),
   "ReproductionSelection": () => new ReproductionSelection(),
+  "AliveSelection": () => new AliveSelection(),
 };
 
 

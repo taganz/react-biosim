@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "appVersion": "0.9.2",
+  "appVersion": "0.9.3",
   "constants": {
     "LOG_SPECIES": true,
     "LOG_CREATURES": false,
@@ -28,7 +28,7 @@
     "simulationType": "generational",
     "maxAge": 1000,
     "populationStrategy": "AsexualRandomPopulation",
-    "selectionMethod": "InsideReproductionAreaSelection",
+    "selectionMethod": "AliveSelection",
     "initialPopulation": 1000,
     "initialGenomeSize": 3,
     "maxGenomeSize": 6,
@@ -115,7 +115,7 @@
     "immediateSteps": 1000,
     "pauseBetweenGenerations": 0,
     "restartWhen": "extinct",
-    "simCode": "DFQ",
+    "simCode": "O3P",
     "currentGen": 1,
     "currentStep": 1,
     "lastGenerationDuration": 0,
@@ -130,16 +130,6 @@
     "rainType": "rainTypeZones"
   },
   "worldObjects": [
-    {
-      "data": {
-        "x": 0,
-        "y": 0,
-        "width": 1,
-        "height": 1,
-        "relative": true
-      },
-      "type": "RectangleReproductionArea"
-    },
     {
       "data": {
         "x": 0,

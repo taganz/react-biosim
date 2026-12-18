@@ -11,7 +11,7 @@
     "worldGenerationsData": {
       "metabolismEnabled": true,
       "populationStrategy": "AsexualRandomPopulation",
-      "selectionMethod": "InsideReproductionAreaSelection",
+      "selectionMethod": "AliveSelection",
       "initialPopulation": 1000,
       "initialGenomeSize": 3,
       "maxGenomeSize": 6,
@@ -38,16 +38,6 @@
       "waterTotalPerCell": 130
     },
     "worldObjects": [
-      {
-        "type": "RectangleReproductionArea",
-        "data": {
-          "x": 0,
-          "y": 0,
-          "width": 1,
-          "height": 1,
-          "relative": true
-        }
-      },
       {
         "type": "RectangleRainArea",
         "data": {
