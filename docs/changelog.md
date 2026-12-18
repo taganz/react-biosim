@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.4
+
+- **New page, `/galeria` (*Galería de simulaciones*).** Tested simulations, each with a thumbnail, a title and a sentence on the index, and a page of its own: the world with Reanudar / Pausa and four speeds, buttons to jump to later stages of the same run, its goal, its initial conditions (read from its file), how it develops, and a button that opens it in the simulator. The first one is a stand-in. See [Simulation gallery](user/gallery.md). The engine, brains and species are unchanged.
+
 ## 0.9.3
 
 - **New selection method, *Alive at the End* (`AliveSelection`).** Every creature still alive at the last step of the generation survives, wherever it is, and its fitness is the survival rate. Unlike *Inside Reproduction Area* it can be used with metabolism, where the creatures that do not get enough water or food die before the end. Brains and species are unchanged. See [Selection methods](reference/population-and-selection.md#selection-methods).

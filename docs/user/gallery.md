@@ -1,0 +1,54 @@
+# Simulation gallery (/galeria)
+
+`/galeria` is a collection of simulations that have been tried and work, in Spanish. Each one has a card on the index, with a thumbnail, a title and a sentence, and a page of its own where the user watches it run, reads what it wants to show, and can open it in the simulator to go on working with it. The About tab of the simulator links to it.
+
+## The index
+
+A card per simulation of the catalog, in the order of the catalog: thumbnail, title, sentence and tags. A simulation marked `provisional` has a yellow *provisional* tag. A card leads to `/galeria/<slug>`.
+
+## The page of a simulation
+
+| Part | What it does |
+|---|---|
+| **The world** | The simulation, paused at its first stage. The areas of the map are shown (unless the file's view options hide them). Below it, what the colours mean, and three boxes: the generation, the step of the generation, and the share of survivors of the last generation that ended |
+| **▶ Reanudar / ⏸ Pausa** | Runs or pauses it. **↺ Volver a empezar** loads the stage on screen again |
+| **Velocidad** | *Lenta* (a step every 30 ms), *Normal* (a redraw every 2 steps), *Rápida* (every 20) and *Muy rápida* (every 300, about a generation per redraw in most simulations) |
+| **Saltar a otro momento** | A button for each stage: files of the same run saved at different generations, so that the user sees the before and the after without waiting for evolution. Loading one pauses the world there |
+| **Abrir en el simulador** | Opens the stage on screen in the simulator (`/`), in the same tab, as **Load** would: a setup starts a new run, a stage with creatures goes on from its generation. It uses the same hand-over as the [headless launcher](headless-launcher.md) (IndexedDB and `/?open=headless`) |
+| **🎯 Objetivo** | What the simulation wants to show |
+| **🧪 Condiciones iniciales** | Read from the file of the first stage when the site is built, so they are always those of the file: world size, kind of simulation and steps per generation, population, how generation 1 is born, the selection method, the mutation probability, metabolism, the objects of the map, the species of generation 1 (with lab species), and, folded, the sensors and actions |
+| **📈 Cómo se desarrolla** | What happens as it runs, written by whoever added it |
+| **🔧 Para probar en el simulador** | Optional: changes the user can try once it is open in the simulator |
+
+The world is run by [`GalleryWorld`](../../simulation/gallery/GalleryWorld.ts), a `WorldController` and a `WorldCanvas` of its own, like the classroom pages: it does not touch the simulator's store.
+
+## Adding a simulation
+
+A simulation is a folder in `public/galeria/<slug>/` and an entry in [`simulation/gallery/catalog.ts`](../../simulation/gallery/catalog.ts). The slug is the address, in lowercase words joined by hyphens (`plantas-poca-agua`).
+
+1. **Run it with a fixed seed** with the [headless runner](headless-runner.md), so that the stages are of one run and the run can be repeated:
+
+   ```bash
+   npm run sim -- --base mi-escenario.sim --generations 150 --seed 7 --name galeria-mi-escenario
+   ```
+
+   `results/galeria-mi-escenario/setup.sim` is the first stage, and `final.sim` the last one. For a stage in between, run fewer generations with the same seed (the run repeats), or continue `final.sim` with `--resume` for a later one.
+2. **Copy the stages** to `public/galeria/<slug>/`: `setup.sim`, and the later ones as `gen-<n>.sim`. A stage saved by the runner after `n` generations starts at generation `n + 1`.
+3. **Make the thumbnail**, `thumb.png`: a square picture of the world at an interesting moment, about 500 px wide. The simplest way is to open the page of the simulation with `npm run dev`, run the last stage for a moment, pause it and take a screenshot of the world.
+4. **Add the entry** to `GALLERY` in `catalog.ts`: title, sentence, goal, development, what to try, legend, stages (file, label and the generation each one starts at) and tags. Write what you saw in the run, with its numbers, not what you expected.
+5. **Check it**: `npm test` runs `__tests__/gallery.test.ts`, which checks that the files are there, that the stages are in order, and that each stage loads at its generation and runs one generation with the current engine.
+
+When a new version of the app changes what a genome does, that test tells which stages no longer load or run; the stages saved before may also behave differently. Make them again with the same command and seed, and check that the texts still say what happens.
+
+## Files
+
+| File | What it has |
+|---|---|
+| [simulation/gallery/catalog.ts](../../simulation/gallery/catalog.ts) | The simulations and their texts |
+| [simulation/gallery/describeSimulation.ts](../../simulation/gallery/describeSimulation.ts) | The initial conditions, in Spanish, from a `.sim` file |
+| [simulation/gallery/GalleryWorld.ts](../../simulation/gallery/GalleryWorld.ts) | The world of the page: load, pause, resume, speed |
+| [components/gallery/](../../components/gallery/) | The index and the page of a simulation |
+| [app/galeria/](../../app/galeria/) | The routes. The pages of the simulations are built with the site, one per entry of the catalog |
+| `public/galeria/<slug>/` | The stages and the thumbnail of each simulation |
+
+The first simulation, *Hacia la derecha*, is a stand-in (`provisional`) made from the demo scenario *turn right*, 150 generations with seed 7.
