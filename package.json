@@ -11,7 +11,6 @@
     "sim": "tsx scripts/sim.ts"
   },
   "dependencies": {
-    "@next/third-parties": "^16.3.8",
     "@types/d3": "^7.4.0",
     "@types/node": "18.15.3",
     "@types/react": "^19.3.0",
