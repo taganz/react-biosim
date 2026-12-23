@@ -56,7 +56,7 @@ export default function SimulationPanel() {
   const [chart, setChart] = useAtom(simulationChartAtom);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         <OptionRow
           title={t({ en: "Simulation code", es: "Código de simulación", ca: "Codi de simulació" })}
