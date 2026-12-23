@@ -11,11 +11,11 @@
     "sim": "tsx scripts/sim.ts"
   },
   "dependencies": {
-    "@next/third-parties": "^16.3.8",
     "@types/d3": "^7.4.0",
     "@types/node": "18.15.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vercel/analytics": "^2.0.1",
     "chart.js": "^4.4.2",
     "classnames": "^2.3.2",
     "d3": "^7.6.1",

@@ -48,7 +48,7 @@ The pages are drawn in English first and switch to the chosen language as soon a
   - Genus evolution graph
   - Fitness values for continuous simulation
 - Other
-  - Remove the Google Analytics and Clarity tags
+  - Remove the Clarity tag
 
 ## Done
 

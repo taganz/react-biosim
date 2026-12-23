@@ -26,14 +26,15 @@ npm run sim        # headless runner, see docs/user/headless-runner.md
 
 ### Environment variables (optional)
 
-`app/layout.tsx` loads Microsoft Clarity and Google Analytics with IDs read from a `.env` file:
+`app/layout.tsx` loads Microsoft Clarity with an ID read from a `.env` file:
 
 | Variable | Use |
 |---|---|
 | `REACT_APP_CLARITY_ID` | Microsoft Clarity project id |
-| `REACT_APP_GOOGLE_GA_ID` | Google Analytics id |
 
-Without them the tags load with empty ids and do nothing. You do not need them for development.
+Without it the tag loads with an empty id and does nothing. You do not need it for development.
+
+The layout also renders `<Analytics />` from `@vercel/analytics` (Vercel Web Analytics: page views, without cookies). It needs no variable, but it only records visits on Vercel deployments where Web Analytics is enabled in the project's dashboard. In development it only logs to the browser console.
 
 ## Project layout
 
