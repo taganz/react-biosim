@@ -35,6 +35,8 @@ npm run sim        # headless runner, see docs/user/headless-runner.md
 
 Without them the tags load with empty ids and do nothing. You do not need them for development.
 
+It also renders `<Analytics />` from `@vercel/analytics` (Vercel Web Analytics: page views, without cookies). It needs no variable, but it only records visits on Vercel deployments where Web Analytics is enabled in the project's dashboard. In development it only logs to the browser console.
+
 ## Project layout
 
 ```

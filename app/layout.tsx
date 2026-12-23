@@ -2,6 +2,7 @@ import JotaiProvider from "@/components/providers/JotaiProvider";
 import "@/styles/globals.css";
 import Script from 'next/script'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import { Analytics } from '@vercel/analytics/next'
 
 export const metadata = {
   title: "react-biosim",
@@ -37,6 +38,8 @@ export default function RootLayout({
       />
       <body>
         <JotaiProvider>{children}</JotaiProvider>
+        { /* Vercel Web Analytics */ }
+        <Analytics />
       </body>
       { /* Google Analytics tag */ }
       <GoogleAnalytics  gaId = {process.env.REACT_APP_GOOGLE_GA_ID !== undefined ? process.env.REACT_APP_GOOGLE_GA_ID : ""}  />
