@@ -20,7 +20,7 @@ export default function Home() {
 
       <div className="min-h-screen">
         <div className="section-container py-5">
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             {/* the world is sticky in two columns, so it never grows taller than the window,
                 with its legend below */}
             <SimulationCanvas className="aspect-square w-full bg-grey-light lg:max-w-[calc(100vh-var(--control-bar-height)-2.5rem-var(--world-legend-height))]" />

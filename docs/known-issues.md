@@ -18,9 +18,7 @@ Checked against the code in October 2026. Each item links to the page that expla
 
 ### User interface
 
-| Bug | Effect | Details |
-|---|---|---|
-| **The control bar is wider than some windows** | In Spanish, in windows of 390, 800, 1024 and 1265 px, the buttons on the right are cut off and the page scrolls sideways. | `components/simulation/controlbar/ControlBar.tsx` |
+None known.
 
 ### Translations
 
@@ -56,6 +54,7 @@ The pages are drawn in English first and switch to the chosen language as soon a
 
 These items were on the old list, or found while writing these docs, and are now fixed:
 
+- The control bar was wider than many windows, mostly in Spanish: the buttons on the right were cut off and the page scrolled sideways.
 - In windows of 1024 to 1279 px the explanations of the Simulation tab were squeezed into a column a few letters wide, and the names of the tabs did not fit in Spanish: both followed the width of the window, not that of the panel.
 - Loading a `.sim` file saved during a run with fixed species (or resuming it with the headless runner) lost the mark of the fixed copies: the file kept it, but rebuilding the creatures in the world did not copy it. The copies became ordinary creatures that could be parents, so a fixed predator could take over and wipe out its prey a generation or two after loading. They now stay fixed copies (version 0.9.1).
 - A starving creature never died: since the basal consumption became a share of the mass it never brought the mass to 0, and a creature died only at 0, so an animal that did not eat stayed on its cell, too light to move, until it died of age. A creature now starves below `MASS_MIN_MULTIPLE_MASS_AT_BIRTH × birth mass` (0.1), and a bite that leaves its prey below it kills it (version 0.2.0).

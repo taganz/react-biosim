@@ -57,17 +57,19 @@ export default function ControlBar() {
   const stepWidth = `${String(stepsPerGeneration).length}ch`;
 
   return (
+    // Everything must fit in one line, in the three languages: the title shows from xl, the names of Speed and
+    // Restart from lg, and that of Play / Pause from sm; below that the buttons are icons
     <header className="sticky top-0 z-30 h-(--control-bar-height) border-b border-grey-mid bg-grey-dark">
-      <div className="section-container relative flex h-full items-center gap-4 sm:gap-8">
-        <h1 className="hidden text-xl font-bold whitespace-nowrap md:block">
+      <div className="section-container relative flex h-full items-center gap-2 sm:gap-4 2xl:gap-8">
+        <h1 className="hidden text-xl font-bold whitespace-nowrap xl:block">
           {t({ en: "Evolution Simulation", es: "Simulación de evolución", ca: "Simulació d'evolució" })}
         </h1>
 
         {/* tabular numbers and fixed widths so the text does not jump while the counters change */}
-        <p className="flex gap-4 text-sm whitespace-nowrap tabular-nums">
+        <p className="flex gap-2 text-sm sm:gap-4 whitespace-nowrap tabular-nums">
           <span>
             <span className="hidden sm:inline">{t({ en: "Generation", es: "Generación", ca: "Generació" })} </span>
-            <strong className="inline-block min-w-[6ch]">{currentGeneration}</strong>
+            <strong className="inline-block min-w-[4ch] sm:min-w-[6ch]">{currentGeneration}</strong>
           </span>
           <span>
             <span className="hidden sm:inline">{t({ en: "Step", es: "Paso", ca: "Pas" })} </span>
@@ -97,8 +99,8 @@ export default function ControlBar() {
           )}
         </p>
 
-        <div className="ml-auto flex items-center gap-2">
-          <LangSelect />
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <LangSelect className="w-14 bg-grey-mid sm:w-auto" />
           <div ref={speedRef}>
             <Button
               icon={<FaSlidersH />}
@@ -107,7 +109,7 @@ export default function ControlBar() {
               title={t({ en: "Speed", es: "Velocidad", ca: "Velocitat" })}
               onClick={() => setSpeedOpen(!speedOpen)}
             >
-              <span className="hidden sm:inline">{t({ en: "Speed", es: "Velocidad", ca: "Velocitat" })}</span>
+              <span className="hidden lg:inline">{t({ en: "Speed", es: "Velocidad", ca: "Velocitat" })}</span>
             </Button>
             {speedOpen && (
               <SpeedControls className="absolute right-4 top-full z-40 mt-2 w-max max-w-[calc(100vw-2rem)] rounded-md bg-grey-mid p-4 shadow-lg" />
