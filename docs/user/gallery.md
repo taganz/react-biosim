@@ -54,7 +54,7 @@ When a new version of the app changes what a genome does, that test tells which 
 | [app/galeria/](../../app/galeria/) | The routes. The pages of the simulations are built with the site, one per entry of the catalog |
 | `public/galeria/<slug>/` | The stages and the thumbnail of each simulation |
 
-The first simulation, *Hacia la derecha*, is a stand-in (`provisional`) made from the demo scenario *turn right*, 150 generations with seed 7.
+The first simulation, *Giro a la derecha* (`hacia-la-derecha`), is a stand-in (`provisional`) made from the demo scenario *turn right*, 150 generations with seed 7.
 
 *Plantas, herbívoros y carnívoros estables* is the demo scenario *Plants, herbivores, carnivores stable (aula6)*, 150 generations with seed 7, with a stage after 7 generations, when the herbivores peak. Its stages hide the areas of the map (`viewOptions`):
 

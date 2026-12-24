@@ -46,7 +46,7 @@ export type GalleryEntry = {
 export const GALLERY: GalleryEntry[] = [
   {
     slug: "hacia-la-derecha",
-    title: { es: "Hacia la derecha", en: "To the right", ca: "Cap a la dreta" },
+    title: { es: "Giro a la derecha", en: "Turn right", ca: "Gir a la dreta" },
     summary: {
       es: "Las criaturas nacen arriba a la izquierda y solo se reproducen las que acaban la generación en una zona lila. En diez generaciones, un tercio aprende a ir hacia la derecha.",
       en: "The creatures are born at the top left and only those that end the generation in a lilac area reproduce. In ten generations, a third learn to go to the right.",
