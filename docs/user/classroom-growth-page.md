@@ -2,7 +2,7 @@
 
 `/aula/poblaciones`, *¿Cuántos caben? El crecimiento de las poblaciones*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/poblaciones` and a Catalan one at `/ca/aula/poblaciones`. A few plants grow into a population: first faster and faster (a J curve), then more slowly until the population levels off (an S curve) at the **carrying capacity K**, which the student marks on the chart. The rain sets K. With herbivores and no predators, the herbivores overshoot what the plants can feed, eat every plant and die out.
 
-It fits the *Ecología y sostenibilidad* block of Biología y Geología in 1.º and 3.º de ESO (LOMLOE): population growth, limiting factors, carrying capacity. It is the continuous companion of the [classroom page](classroom-page.md) `/aula`: same layout, same world, no carnivores. Teacher sheets: [aula-poblaciones-ficha-docente.md](aula-poblaciones-ficha-docente.md), in English [aula-poblaciones-teacher-sheet.md](aula-poblaciones-teacher-sheet.md).
+It fits the *Ecología y sostenibilidad* block of Biología y Geología in 1.º and 3.º de ESO (LOMLOE): population growth, limiting factors, carrying capacity. It is the continuous companion of the [classroom page](classroom-page.md) `/aula/ecosistema`: same layout, same world, no carnivores. Teacher sheets: [aula-poblaciones-ficha-docente.md](aula-poblaciones-ficha-docente.md), in English [aula-poblaciones-teacher-sheet.md](aula-poblaciones-teacher-sheet.md).
 
 ## What the student sees
 
@@ -19,7 +19,7 @@ Every run is different: the seed is new each time.
 
 ## The scenario
 
-The page uses the base of `/aula`, [public/aula/escenario.sim](../../public/aula/escenario.sim), or the built-in one of `/aula` when it is missing (the page then says it is not tuned for this activity). [`applyGrowthOptions()`](../../simulation/aula/growthScenario.ts) turns it into a run:
+The page uses the base of `/aula/ecosistema`, [public/aula/escenario.sim](../../public/aula/escenario.sim), or the built-in one of `/aula/ecosistema` when it is missing (the page then says it is not tuned for this activity). [`applyGrowthOptions()`](../../simulation/aula/growthScenario.ts) turns it into a run:
 
 | What | Value |
 |---|---|
@@ -27,11 +27,11 @@ The page uses the base of `/aula`, [public/aula/escenario.sim](../../public/aula
 | Water | `waterTotalPerCell`, `waterRainMaxPerCell` and `waterFirstRainPerCell` of the base × 0.06 (Poca), × 0.1 (Normal) or × 0.13 (Mucha) (`GROWTH_TUNING.rain`) |
 | Plant assimilation | `ASSIMILATION_EFFICIENCY.plant.photosynthesis` 1: a plant keeps all the water it takes (`GROWTH_TUNING.plantEfficiency`) |
 | Reproduction | `REPRODUCTION_MULTIPLE_MASS_AT_BIRTH` 2 for every creature: a plant reproduces at twice its birth mass (`GROWTH_TUNING.reproductionMultiple`) |
-| Everything else | As on `/aula`: the base's settings and map, a new seed every run, trophic level colours |
+| Everything else | As on `/aula/ecosistema`: the base's settings and map, a new seed every run, trophic level colours |
 
 ### Why K depends on the rain
 
-In the simulator living things are made of water and the water of a world is fixed ([World](../model/world.md)): rain only gives back to the cells the water that evaporates, or that creatures release when they spend mass and when they die. With the water of `/aula` the plants fill every free cell (about 9,170 of the 10,000 cells of the 100 × 100 world; the rest is the rock) with any rain, so K would be the space. With a tenth of it, the water runs out first: the population stops growing when nearly all the water is inside plants, with free cells left. K is then about the water of the world over the water of a plant, and the rain setting, which scales the water, sets it.
+In the simulator living things are made of water and the water of a world is fixed ([World](../model/world.md)): rain only gives back to the cells the water that evaporates, or that creatures release when they spend mass and when they die. With the water of `/aula/ecosistema` the plants fill every free cell (about 9,170 of the 10,000 cells of the 100 × 100 world; the rest is the rock) with any rain, so K would be the space. With a tenth of it, the water runs out first: the population stops growing when nearly all the water is inside plants, with free cells left. K is then about the water of the world over the water of a plant, and the rain setting, which scales the water, sets it.
 
 With so little water a plant gets little from its cell at each step, so it keeps all of it (efficiency 1 instead of 0.15) and reproduces sooner, or the J phase would take thousands of days.
 
@@ -64,7 +64,7 @@ npx tsx experiments/growth-export.ts
 npx tsx experiments/growth-export.ts life=plants rain=normal start=few out=.
 ```
 
-`rainf` replaces the water factor of the chosen rain and `wc` sets settings of `worldControllerData`. If you change `public/aula/escenario.sim` for `/aula`, run it again: this page depends on the same file.
+`rainf` replaces the water factor of the chosen rain and `wc` sets settings of `worldControllerData`. If you change `public/aula/escenario.sim` for `/aula/ecosistema`, run it again: this page depends on the same file.
 
 ## The code
 

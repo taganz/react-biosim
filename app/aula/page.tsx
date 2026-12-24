@@ -1,14 +1,14 @@
 import { Metadata } from "next";
+import AulaHome from "@/components/aula/AulaHome";
 import { aulaAlternates } from "@/components/aula/aulaRoutes";
-import AulaApp from "@/components/aula/AulaApp";
 
 export const metadata: Metadata = {
-  title: "Ecosistema virtual: plantas, herbívoros y carnívoros",
+  title: "Simuladores de biología para el aula",
   description:
-    "Simulación de una cadena trófica para Biología y Geología de la ESO: plantas, herbívoros y carnívoros, con actividades.",
+    "Simulaciones para Biología y Geología de la ESO, con actividades: ecosistemas, poblaciones, selección natural, especiación y genética.",
   alternates: aulaAlternates("/aula"),
 };
 
 export default function AulaPage() {
-  return <AulaApp />;
+  return <AulaHome />;
 }

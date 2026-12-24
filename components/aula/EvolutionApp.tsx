@@ -12,7 +12,7 @@ import { AulaNav, BUTTON_PRIMARY, BUTTON_SECONDARY, Note, Panel, Segmented } fro
 import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
-A classroom page about evolution: the same layout and controls as /aula, for an experiment that
+A classroom page about evolution: the same layout and controls as /aula/ecosistema, for an experiment that
 runs by generations (GenerationsWorld). Each page (/aula/seleccion, /aula/laberinto) is a config:
 its texts, its options, how its scenario is built from them, what it measures each generation, the
 messages it shows and its activities. Each page has a config per language (/aula/... in Spanish,

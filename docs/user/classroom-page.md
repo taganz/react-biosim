@@ -1,8 +1,10 @@
-# Classroom page (/aula)
+# Classroom page (/aula/ecosistema)
 
-`/aula` is a separate page for secondary-school students: a food chain of plants, herbivores and carnivores that a student can run without help. It is in Spanish, with an English version at `/en/aula` and a Catalan one at `/ca/aula`, has three settings, and shows the world, a chart per kind and a guide with four activities. It fits the *Ecología y sostenibilidad* block of Biología y Geología in the ESO (LOMLOE): trophic levels, relations between species, population dynamics and abiotic factors.
+> **The home of the classroom is `/aula`** (`/en/aula` in English, `/ca/aula` in Catalan): a card for each classroom experiment, with a picture of its world, a sentence and its topics, in the format of the [gallery](gallery.md). Each card opens its experiment, and every experiment has a link back to the home at the top (*← Aula*). In Catalan, the experiments that are not translated yet are shown too, with a label that gives the language they open in (Spanish). The cards and the links at the top come from one list, [components/aula/experiments.ts](../../components/aula/experiments.ts); the pictures are in `public/aula/miniaturas/`. This page describes the first experiment, the ecosystem.
 
-It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula` in development and at `/aula` wherever the app is deployed; the English version is at `/en/aula` and the Catalan one at `/ca/aula`. The links at the top right of each page go to the same page in the other two languages. The tables below give the Spanish labels; the English and Catalan pages have the same parts. These pages keep their language in their address, so they do not follow the language chosen in the simulator.
+`/aula/ecosistema` is a separate page for secondary-school students: a food chain of plants, herbivores and carnivores that a student can run without help. It is in Spanish, with an English version at `/en/aula/ecosistema` and a Catalan one at `/ca/aula/ecosistema`, has three settings, and shows the world, a chart per kind and a guide with four activities. It fits the *Ecología y sostenibilidad* block of Biología y Geología in the ESO (LOMLOE): trophic levels, relations between species, population dynamics and abiotic factors.
+
+It uses the same engine as the main app, without its tabs, its store or its settings. The page is at `http://localhost:3000/aula/ecosistema` in development and at `/aula/ecosistema` wherever the app is deployed; the English version is at `/en/aula/ecosistema` and the Catalan one at `/ca/aula/ecosistema`. The links at the top right of each page go to the same page in the other two languages. The tables below give the Spanish labels; the English and Catalan pages have the same parts. These pages keep their language in their address, so they do not follow the language chosen in the simulator.
 
 A sheet for teachers with the aims, the activities and what to look for, in Spanish ([aula-ficha-docente.md](aula-ficha-docente.md)) and in English ([aula-teacher-sheet.md](aula-teacher-sheet.md)).
 
@@ -30,7 +32,7 @@ The page starts from a saved simulation, [public/aula/escenario.sim](../../publi
 1. In the main app, **Files → Load** `public/aula/escenario.sim` (Start a new run).
 2. Change what you want in the Scenario and Lab tabs, and try it there.
 3. **Files → Save**, and replace `public/aula/escenario.sim` with the saved file. A file saved in the middle of a run is fine: the page takes its settings and species and always starts from generation 1.
-4. Reload `/aula`. The teachers' section at the bottom of the page (*Para el profesorado: el escenario*) shows the file in use and its species.
+4. Reload `/aula/ecosistema`. The teachers' section at the bottom of the page (*Para el profesorado: el escenario*) shows the file in use and its species.
 
 To try a file without replacing the published one, load it with **Cargar un archivo .sim** in the teachers' section: the page uses it until it is reloaded, in that browser only.
 

@@ -5,7 +5,7 @@ import {
   AULA_DEFAULT_OPTIONS, aulaBuiltInBase, aulaSimulationData, aulaSpecies, applyAulaOptions, countAula, readAulaBase,
 } from "@/simulation/aula/aulaScenario";
 
-/* the classroom page (/aula) starts from a saved simulation and scales it with its three settings */
+/* the classroom page (/aula/ecosistema) starts from a saved simulation and scales it with its three settings */
 
 describe("classroom scenario", () => {
   let worldController: WorldController;
