@@ -121,6 +121,91 @@ export const GALLERY: GalleryEntry[] = [
     },
     provisional: true,
   },
+  {
+    slug: "plantas-herbivoros-carnivoros",
+    title: {
+      es: "Plantas, herbívoros y carnívoros estables",
+      en: "Stable plants, herbivores and carnivores",
+      ca: "Plantes, herbívors i carnívors estables",
+    },
+    summary: {
+      es: "Una cadena alimentaria de tres especies que conviven sin que ninguna desaparezca: sus poblaciones suben y bajan, unas detrás de otras.",
+      en: "A food chain of three species that live together without any of them disappearing: their populations rise and fall, one after another.",
+      ca: "Una cadena alimentària de tres espècies que conviuen sense que en desaparegui cap: les seves poblacions pugen i baixen, les unes darrere de les altres.",
+    },
+    thumbnail: "thumb.png",
+    goal: {
+      es: "Ver que un ecosistema estable no es un ecosistema quieto: las plantas alimentan a los herbívoros, los herbívoros a los carnívoros, y cada población frena a la anterior. No hay mutaciones, así que nada evoluciona: todo lo que cambia es ecología.",
+      en: "To see that a stable ecosystem is not a still one: the plants feed the herbivores, the herbivores feed the carnivores, and each population holds back the one before it. There are no mutations, so nothing evolves: everything that changes is ecology.",
+      ca: "Veure que un ecosistema estable no és un ecosistema quiet: les plantes alimenten els herbívors, els herbívors alimenten els carnívors, i cada població frena l'anterior. No hi ha mutacions, així que res no evoluciona: tot el que canvia és ecologia.",
+    },
+    development: {
+      es: [
+        "Empieza con unas 1900 plantas, 75 herbívoros y 38 carnívoros. Con pocos animales, las plantas pasan de 5000 en tres generaciones, y los herbívoros, con comida de sobra, se multiplican hasta unos 620 en la séptima.",
+        "Son demasiados: las plantas caen a unas 1350 y casi solo quedan en la zona donde nacieron los carnívoros, que mantienen a raya a los herbívoros. Los carnívoros crecen despacio, y hacia la generación 20 ya son unos 90 y los herbívoros han bajado a unos 50. Las plantas vuelven a cubrir el mundo.",
+        "Desde entonces las tres especies siguen oscilando, con vaivenes más suaves que el del principio. Entre las generaciones 20 y 150 hay de 4800 a 9100 plantas, de 30 a 340 herbívoros y de 90 a 190 carnívoros, y no se extingue ninguna. Con otras dos semillas del azar, las tres también llegaron a la generación 150.",
+      ],
+      en: [
+        "It starts with about 1900 plants, 75 herbivores and 38 carnivores. With few animals, the plants pass 5000 in three generations, and the herbivores, with food to spare, multiply to about 620 in the seventh.",
+        "That is too many: the plants fall to about 1350 and are left almost only in the area where the carnivores were born, which keep the herbivores at bay. The carnivores grow slowly, and by around generation 20 there are about 90 of them and the herbivores have dropped to about 50. The plants cover the world again.",
+        "From then on the three species keep oscillating, with gentler swings than the one at the start. Between generations 20 and 150 there are 4800 to 9100 plants, 30 to 340 herbivores and 90 to 190 carnivores, and none dies out. With two other random seeds, all three also reached generation 150.",
+      ],
+      ca: [
+        "Comença amb unes 1900 plantes, 75 herbívors i 38 carnívors. Amb pocs animals, les plantes passen de 5000 en tres generacions, i els herbívors, amb menjar de sobres, es multipliquen fins a uns 620 a la setena.",
+        "Són massa: les plantes cauen a unes 1350 i gairebé només en queden a la zona on van néixer els carnívors, que mantenen a ratlla els herbívors. Els carnívors creixen a poc a poc, i cap a la generació 20 ja són uns 90 i els herbívors han baixat a uns 50. Les plantes tornen a cobrir el món.",
+        "Des d'aleshores les tres espècies continuen oscil·lant, amb vaivens més suaus que el del principi. Entre les generacions 20 i 150 hi ha de 4800 a 9100 plantes, de 30 a 340 herbívors i de 90 a 190 carnívors, i no se n'extingeix cap. Amb dues altres llavors de l'atzar, totes tres també van arribar a la generació 150.",
+      ],
+    },
+    tryIt: {
+      es: [
+        "En la pestaña Laboratorio, quita al carnívoro la marca «Generación 1 · Especies del laboratorio» y empieza de nuevo: ¿qué les pasa a las plantas y a los herbívoros sin nadie que los cace?",
+        "Baja la edad máxima en Escenario: los carnívoros mueren casi siempre de viejos. ¿Siguen siendo suficientes para frenar a los herbívoros?",
+        "Sube la probabilidad de mutación en Escenario: ¿se mantiene el equilibrio cuando las especies pueden cambiar?",
+      ],
+      en: [
+        "In the Lab tab, untick \u201cGeneration 1 · Lab Species\u201d for the carnivore and start again: what happens to the plants and the herbivores with nobody to hunt them?",
+        "Lower the maximum age in Scenario: the carnivores nearly always die of old age. Are there still enough of them to hold back the herbivores?",
+        "Raise the mutation probability in Scenario: does the balance hold when the species can change?",
+      ],
+      ca: [
+        "A la pestanya Laboratori, treu al carnívor la marca «Generació 1 · Espècies del laboratori» i torna a començar: què els passa a les plantes i als herbívors sense ningú que els caci?",
+        "Baixa l'edat màxima a Escenari: els carnívors moren gairebé sempre de vells. Continuen sent suficients per frenar els herbívors?",
+        "Puja la probabilitat de mutació a Escenari: es manté l'equilibri quan les espècies poden canviar?",
+      ],
+    },
+    legend: {
+      es: [
+        "Las plantas son verdes, los herbívoros azules y los carnívoros rojos.",
+        "Las zonas azul claro son de lluvia, y el óvalo oscuro del centro es un obstáculo. Los números 2 y 3 señalan dónde nacen los carnívoros (2) y los herbívoros (3) de la primera generación; las plantas (1) nacen por casi todo el mundo.",
+      ],
+      en: [
+        "The plants are green, the herbivores blue and the carnivores red.",
+        "The light blue areas are rain areas, and the dark oval in the middle is an obstacle. The numbers 2 and 3 mark where the carnivores (2) and the herbivores (3) of the first generation are born; the plants (1) are born nearly all over the world.",
+      ],
+      ca: [
+        "Les plantes són verdes, els herbívors blaus i els carnívors vermells.",
+        "Les zones blau clar són de pluja, i l'oval fosc del centre és un obstacle. Els números 2 i 3 assenyalen on neixen els carnívors (2) i els herbívors (3) de la primera generació; les plantes (1) neixen per gairebé tot el món.",
+      ],
+    },
+    stages: [
+      { file: "setup.sim", label: { es: "Inicio", en: "Start", ca: "Inici" }, generation: 1 },
+      {
+        file: "gen-7.sim",
+        label: { es: "Tras 7 generaciones", en: "After 7 generations", ca: "Després de 7 generacions" },
+        generation: 8,
+      },
+      {
+        file: "gen-150.sim",
+        label: { es: "Tras 150 generaciones", en: "After 150 generations", ca: "Després de 150 generacions" },
+        generation: 151,
+      },
+    ],
+    tags: {
+      es: ["ecología", "cadena alimentaria", "equilibrio"],
+      en: ["ecology", "food chain", "balance"],
+      ca: ["ecologia", "cadena alimentària", "equilibri"],
+    },
+  },
 ];
 
 export const galleryEntry = (slug: string): GalleryEntry | undefined => GALLERY.find((entry) => entry.slug === slug);

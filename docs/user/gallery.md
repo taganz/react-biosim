@@ -54,3 +54,11 @@ When a new version of the app changes what a genome does, that test tells which 
 | `public/galeria/<slug>/` | The stages and the thumbnail of each simulation |
 
 The first simulation, *Hacia la derecha*, is a stand-in (`provisional`) made from the demo scenario *turn right*, 150 generations with seed 7.
+
+*Plantas, herbívoros y carnívoros estables* is the demo scenario *Plants, herbivores, carnivores stable (aula6)*, 150 generations with seed 7, with a stage after 7 generations, when the herbivores peak:
+
+```bash
+npm run sim -- --base "public/demo-scenarios/sim aula6 estable.sim" --generations 150 --seed 7 --max-restarts 0 --name galeria-aula6
+```
+
+The three species also lasted 150 generations with seeds 1 and 2. Its Lotka-Volterra parameters are in [experiments/lotka-volterra-notes.md](../../experiments/lotka-volterra-notes.md).
