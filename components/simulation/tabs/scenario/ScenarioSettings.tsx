@@ -3,12 +3,7 @@
 import { CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom } from "jotai";
 import classNames from "classnames";
-import {
-  isSelectionAllowed,
-  METABOLISM_FALLBACK_SELECTION,
-  selectionMethodOptions,
-  selectSelectionMethod,
-} from "@/simulation/generations/selection/selectionMethodOptions";
+import SelectionMethodInput from "./SelectionMethodInput";
 import { populationStrategyOptions, selectPopulationStrategy } from "@/simulation/generations/population/populationStrategyOptions";
 import { simulationDataAtom } from "../../store";
 import NumberInput from "@/components/global/inputs/NumberInput";
@@ -18,8 +13,7 @@ import Button from "@/components/global/Button";
 import { SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { ACTION_GROUPS, SENSOR_GROUPS } from "@/simulation/creature/brain/sensorActionGroups";
-import { isTraitAction, TRAIT_NAMES, TraitName } from "@/simulation/creature/brain/buildNetwork";
-import { GeneTraitOrder, geneTraitSettings } from "@/simulation/generations/selection/GeneTraitSelection";
+import { isTraitAction } from "@/simulation/creature/brain/buildNetwork";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import { SimulationType } from "@/simulation/generations/SimulationType";
 import { RAIN_SINE_PERIOD_DEFAULT, RainType, rainSinePeriodOptions, rainTypeOptions } from "@/simulation/water/RainType";
@@ -45,7 +39,7 @@ import {
   SPECIES_WEIGHT_THRESHOLD_DEFAULT, WEIGHT_DRIFT_PROBABILITY_DEFAULT, WEIGHT_DRIFT_STEP_DEFAULT,
 } from "@/simulation/creature/brain/geneWeight";
 import { useT } from "@/components/i18n/useLang";
-import { GENE_TRAIT_TEXT, POPULATION_TEXT, RAIN_TEXT, SELECTION_TEXT, translateOptions } from "@/components/i18n/engineText";
+import { POPULATION_TEXT, RAIN_TEXT, translateOptions } from "@/components/i18n/engineText";
 import { fill } from "@/components/i18n/lang";
 import { waterErrorText } from "@/components/i18n/waterText";
 import { useLang } from "@/components/i18n/useLang";
@@ -58,8 +52,6 @@ const SENSORS_AND_ACTIONS_DOC = "https://github.com/taganz/react-biosim/blob/mai
 export default function ScenarioSettings() {
   const t = useT();
   const lang = useLang();
-  const selectionOptions = translateOptions(selectionMethodOptions, Object.fromEntries(
-    Object.entries(SELECTION_TEXT).map(([key, text]) => [key, text.label])), lang);
   const [simulationData, setDraft] = useAtom(simulationDataAtom);
   // every edit here goes through this: one that changes the enabled sensors, the enabled actions or
   // Max neurons rewrites the genomes of the draft (species of generation 1, plant genes) so they keep their brains
@@ -124,36 +116,6 @@ export default function ScenarioSettings() {
     const { [name]: _old, ...others } = worldControllerData.ACTION_COSTS ?? {};
     setWorldValue("ACTION_COSTS", value === 0 ? others : { ...others, [name]: value });
   };
-
-  // some selection methods are not allowed with metabolism: turning it on replaces them
-  const withMetabolism = (data: WorldGenerationsData, metabolismEnabled: boolean): WorldGenerationsData => ({
-    ...data,
-    metabolismEnabled,
-    selectionMethod: isSelectionAllowed(data.selectionMethod.name, metabolismEnabled)
-      ? data.selectionMethod
-      : selectSelectionMethod(METABOLISM_FALLBACK_SELECTION),
-  });
-  // the notice after turning metabolism on replaced the selection method; hidden once the user
-  // changes the method or turns metabolism off
-  const [replacedSelection, setReplacedSelection] = useState<string | null>(null);
-  const noteMetabolismOn = () => {
-    const current = worldGenerationsData.selectionMethod.name;
-    if (!isSelectionAllowed(current, true)) {
-      setReplacedSelection(selectionOptions.find((option) => option.value === current)?.label ?? current);
-    }
-  };
-  const showReplacedSelection = replacedSelection !== null && worldGenerationsData.metabolismEnabled
-    && worldGenerationsData.selectionMethod.name === METABOLISM_FALLBACK_SELECTION;
-  const fallbackLabel = selectionOptions.find((option) => option.value === METABOLISM_FALLBACK_SELECTION)?.label;
-  const selectionDescription = SELECTION_TEXT[worldGenerationsData.selectionMethod.name]?.description;
-  // a loaded file can still have a combination the selector does not allow
-  const selectionNotAllowed = !isSelectionAllowed(
-    worldGenerationsData.selectionMethod.name, worldGenerationsData.metabolismEnabled);
-
-  // Gene Trait: the trait gene and the order, kept in the constants
-  const geneTrait = geneTraitSettings(simulationData.constants);
-  const setSelectionConstant = (key: "SELECTION_GENE_TRAIT" | "SELECTION_GENE_TRAIT_ORDER", value: string) =>
-    setSimulationData((prev) => ({ ...prev, constants: { ...prev.constants, [key]: value } }));
 
   const handlePopulationStrategyChange = (value: string) =>
     setSimulationData((prev) => ({
@@ -338,23 +300,11 @@ export default function ScenarioSettings() {
             id="metabolismEnabled"
             label={t({ en: "Metabolism", es: "Metabolismo", ca: "Metabolisme" })}
             checked={worldGenerationsData.metabolismEnabled}
-            onChange={(checked) => {
-              if (checked) noteMetabolismOn();
-              else setReplacedSelection(null);
-              setSimulationData((prev) => ({
-                ...prev,
-                worldGenerationsData: withMetabolism(prev.worldGenerationsData, checked),
-              }));
-            }}
+            onChange={(checked) => setGenerationsValue("metabolismEnabled", checked)}
           />
           <p className="text-xs">
 {t({ en: "On: creatures gain mass by photosynthesis or by eating prey, and spend it every step and when they move, attack or reproduce. They die when it reaches 0. Off: mass never changes, so the Reproduction action never succeeds.", es: "Activado: las criaturas ganan masa por fotosíntesis o comiendo presas, y la gastan en cada paso y al moverse, atacar o reproducirse. Mueren cuando llega a 0. Desactivado: la masa nunca cambia, así que la acción Reproduction nunca tiene éxito.", ca: "Activat: les criatures guanyen massa per fotosíntesi o menjant preses, i la gasten a cada pas i en moure's, atacar o reproduir-se. Moren quan arriba a 0. Desactivat: la massa no canvia mai, així que l'acció Reproduction mai no té èxit." })}
           </p>
-          {showReplacedSelection && (
-            <p className="border border-red p-2 text-sm">
-{t({ en: "{replaced} is not possible with metabolism, so the selection method was changed to {fallback}.", es: "{replaced} no es posible con metabolismo, así que el método de selección ha cambiado a {fallback}.", ca: "{replaced} no és possible amb metabolisme, així que el mètode de selecció ha canviat a {fallback}." }, { replaced: replacedSelection ?? "", fallback: fallbackLabel ?? "" })}
-            </p>
-          )}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
@@ -401,62 +351,7 @@ export default function ScenarioSettings() {
             )}
           </div>
           {!isContinuous && (
-            <div className="flex flex-col gap-1">
-              <SelectInput
-                label={t({ en: "Selection method", es: "Método de selección", ca: "Mètode de selecció" })}
-                value={worldGenerationsData.selectionMethod.name}
-                onChange={(value: string) => {
-                  setReplacedSelection(null);
-                  setGenerationsValue("selectionMethod", selectSelectionMethod(value));
-                }}
-              >
-                {selectionOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                    disabled={!isSelectionAllowed(option.value, worldGenerationsData.metabolismEnabled)}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </SelectInput>
-              {selectionDescription && <p className="text-xs">{t(selectionDescription)}</p>}
-              {worldGenerationsData.selectionMethod.name === "GeneTraitSelection" && (
-                <>
-                  <SelectInput
-                    label={t({ en: "Trait gene", es: "Gen de rasgo", ca: "Gen de tret" })}
-                    value={geneTrait.trait}
-                    onChange={(value: string) => setSelectionConstant("SELECTION_GENE_TRAIT", value as TraitName)}
-                  >
-                    {TRAIT_NAMES.map((trait) => (
-                      <option key={trait} value={trait}>{t(GENE_TRAIT_TEXT[trait])}</option>
-                    ))}
-                  </SelectInput>
-                  <SelectInput
-                    label={t({ en: "Survivors", es: "Supervivientes", ca: "Supervivents" })}
-                    value={geneTrait.order}
-                    onChange={(value: string) => setSelectionConstant("SELECTION_GENE_TRAIT_ORDER", value as GeneTraitOrder)}
-                  >
-                    <option value="highest">{t({ en: "Highest values", es: "Valores más altos", ca: "Valors més alts" })}</option>
-                    <option value="lowest">{t({ en: "Lowest values", es: "Valores más bajos", ca: "Valors més baixos" })}</option>
-                  </SelectInput>
-                  {!enabledActions.includes(geneTrait.trait) && (
-                    <p className="bg-red p-2 text-sm">
-                      {fill(t({
-                        en: "The {action} action is not enabled, so every creature has the same value and the survivors are picked at random. Enable it in Actions.",
-                        es: "La acción {action} no está activada, así que todas las criaturas tienen el mismo valor y los supervivientes se eligen al azar. Actívala en Acciones.",
-                        ca: "L'acció {action} no està activada, així que totes les criatures tenen el mateix valor i els supervivents s'escullen a l'atzar. Activa-la a Accions.",
-                      }), { action: geneTrait.trait })}
-                    </p>
-                  )}
-                </>
-              )}
-              {selectionNotAllowed && (
-                <p className="bg-red p-2 text-sm">
-{t({ en: "This method does not work with metabolism. Choose another one, or turn metabolism off.", es: "Este método no funciona con metabolismo. Elige otro o desactiva el metabolismo.", ca: "Aquest mètode no funciona amb metabolisme. Tria'n un altre o desactiva el metabolisme." })}
-                </p>
-              )}
-            </div>
+            <SelectionMethodInput simulationData={simulationData} setSimulationData={setSimulationData} />
           )}
         </div>
         <Generation1Summary defaultSpecies={worldGenerationsData.populationStrategy.name === "DefaultSpeciesPopulation"} />

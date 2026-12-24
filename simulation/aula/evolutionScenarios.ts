@@ -104,7 +104,7 @@ export function selectionOverrides(options: SelectionOptions): SimulationOverrid
       simulationType: "generational",
       metabolismEnabled: false,
       populationStrategy: "AsexualRandomPopulation",
-      selectionMethod: "InsideReproductionAreaSelection",
+      selectionMethod: { filter: "ReproductionAreaFilter", ranking: "NoRanking" },
       initialPopulation: SELECTION_POPULATION,
       initialGenomeSize: 4,
       maxGenomeSize: 6,
@@ -168,7 +168,7 @@ export function mazeOverrides({ maze }: MazeOptions): SimulationOverrides {
       simulationType: "generational",
       metabolismEnabled: false,
       populationStrategy: "AsexualZonePopulation",
-      selectionMethod: "GoalDistanceSelection",
+      selectionMethod: { filter: "AliveFilter", ranking: "GoalDistanceRanking" },
       initialPopulation: MAZE_POPULATION,
       // a maze needs a turn, which the default 4 genes cannot express (experiments/turning-notes.md)
       initialGenomeSize: 10,
@@ -185,7 +185,7 @@ export function mazeOverrides({ maze }: MazeOptions): SimulationOverrides {
       enabledActions: ["MoveNorth", "MoveSouth", "MoveEast", "MoveWest", "RandomMove", "MoveForward"],
       phenotypeColorMode: "genome",
     },
-    constants: { GOAL_DISTANCE_SELECTION_TOP_SURVIVORS: 0.1, colors: AREA_COLORS },
+    constants: { SELECTION_TOP_SURVIVORS: 0.1, colors: AREA_COLORS },
   };
 }
 

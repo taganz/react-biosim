@@ -31,7 +31,7 @@ export const radiationPulseIntensityAtom = atom(RADIATION_PULSE_INTENSITY_DEFAUL
 export type SimulationChart = "evolution";
 export const simulationChartAtom = atom<SimulationChart>("evolution");
 // the evolution chart of the Simulation tab; null chooses it from the run (see EvolutionChart)
-export type EvolutionChartKind = "fitness" | "population" | "water";
+export type EvolutionChartKind = "fitness" | "filter" | "population" | "water";
 export const evolutionChartAtom = atom<EvolutionChartKind | null>(null);
 // what the Population tab shows below the selection. An atom, so it is kept when switching tabs
 export type PopulationView = "species" | "creature" | "cell" | "network" | "genome" | "top";

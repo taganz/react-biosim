@@ -3,7 +3,7 @@ import type { GenerationRow } from "@/simulation/headless/runHeadless";
 
 const row = (generation: number, fitness: number, survivors = 0, run = 0): GenerationRow => ({
   run, generation, startingPopulation: 10, survivorCount: survivors, births: 0, deaths: 0, maxFitnessValue: fitness,
-  durationMs: 0, nextPopulation: 10, nextPlants: 0, nextAnimalsSmall: 10, nextAnimalsLarge: 0, nextUnknown: 0,
+  durationMs: 0, nextPopulation: 10, nextPlants: 0, nextAnimalsSmall: 10, nextAnimalsLarge: 0, nextUnknown: 0, filterPassedCount: survivors,
 });
 
 describe("StopTracker", () => {

@@ -46,7 +46,8 @@ export default function setupParams(worldController: WorldController): SetupPara
     ["maxAge", wg.maxAge],
     ["populationStrategy", wg.populationStrategy.name],
     // continuous runs keep a selection method in their data but never use it
-    ["selectionMethod", wg.simulationType === "continuous" ? "none" : wg.selectionMethod.name],
+    ["selectionFilter", wg.simulationType === "continuous" ? "none" : wg.selectionMethod.filter.name],
+    ["selectionRanking", wg.simulationType === "continuous" ? "none" : wg.selectionMethod.ranking.name],
     // Neural networks
     ["initialGenomeSize", wg.initialGenomeSize],
     ["maxGenomeSize", wg.maxGenomeSize],

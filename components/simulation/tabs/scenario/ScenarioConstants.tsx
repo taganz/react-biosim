@@ -295,43 +295,7 @@ export default function ScenarioConstants({ changed }: { changed: Set<ScenarioSe
           </ConstantGroup>
         ))}
 
-        <ConstantGroup title={t({ en: "Population, selection and sensors", es: "Población, selección y sensores", ca: "Població, selecció i sensors" })}>
-          <ConstantRow name="GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that Greatest Distance selects.", es: "Parte de las criaturas (0 - 1) que selecciona Mayor distancia.", ca: "Part de les criatures (0 - 1) que selecciona Distància més gran." })}>
-            <NumberInput
-              value={constants.GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS}
-              onChange={(value) => setConstant("GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS", value)}
-              step={0.01}
-              min={0}
-              max={1}
-            />
-          </ConstantRow>
-          <ConstantRow name="SELECTION_TOP_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that the selection methods without a share of their own select: Greatest Mass, Plant Mass Eaten, Animal Mass Eaten, Gene Trait, Prey Caught, Most Children, Energy Efficiency, Hunting Efficiency, Photosynthesis and Simplest Brain.", es: "Parte de las criaturas (0 - 1) que seleccionan los métodos de selección sin una parte propia: Mayor masa, Masa vegetal comida, Masa animal comida, Gen de rasgo, Presas cazadas, Más hijos, Eficiencia energética, Eficiencia de caza, Fotosíntesis y Cerebro más simple.", ca: "Part de les criatures (0 - 1) que seleccionen els mètodes de selecció sense una part pròpia: Massa més gran, Massa vegetal menjada, Massa animal menjada, Gen de tret, Preses caçades, Més fills, Eficiència energètica, Eficiència de caça, Fotosíntesi i Cervell més simple." })}>
-            <NumberInput
-              value={constants.SELECTION_TOP_SURVIVORS}
-              onChange={(value) => setConstant("SELECTION_TOP_SURVIVORS", value)}
-              step={0.01}
-              min={0}
-              max={1}
-            />
-          </ConstantRow>
-          <ConstantRow name="GOAL_DISTANCE_SELECTION_TOP_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that Goal Distance selects.", es: "Parte de las criaturas (0 - 1) que selecciona Distancia a la meta.", ca: "Part de les criatures (0 - 1) que selecciona Distància a la meta." })}>
-            <NumberInput
-              value={constants.GOAL_DISTANCE_SELECTION_TOP_SURVIVORS ?? CONSTANTS_DEFAULT.GOAL_DISTANCE_SELECTION_TOP_SURVIVORS}
-              onChange={(value) => setConstant("GOAL_DISTANCE_SELECTION_TOP_SURVIVORS", value)}
-              step={0.01}
-              min={0}
-              max={1}
-            />
-          </ConstantRow>
-          <ConstantRow name="RANDOM_SELECTION_SURVIVORS" description={t({ en: "Share of creatures (0 - 1) that Random keeps, drawn at random.", es: "Parte de las criaturas (0 - 1) que conserva Al azar, elegidas al azar.", ca: "Part de les criatures (0 - 1) que conserva A l'atzar, escollides a l'atzar." })}>
-            <NumberInput
-              value={constants.RANDOM_SELECTION_SURVIVORS ?? CONSTANTS_DEFAULT.RANDOM_SELECTION_SURVIVORS}
-              onChange={(value) => setConstant("RANDOM_SELECTION_SURVIVORS", value)}
-              step={0.01}
-              min={0}
-              max={1}
-            />
-          </ConstantRow>
+        <ConstantGroup title={t({ en: "Sensors", es: "Sensores", ca: "Sensors" })}>
           <ConstantRow name="DETECT_RADIUS" description={t({ en: "Radius, in cells, at which the prey sensors, Threat, MoveToPrey and FleeOrChase detect creatures. With the DetectRadius action, the largest radius its gene can give.", es: "Radio, en celdas, al que los sensores de presa, Threat, MoveToPrey y FleeOrChase detectan criaturas. Con la acción DetectRadius, el mayor radio que puede dar su gen.", ca: "Radi, en cel·les, al qual els sensors de presa, Threat, MoveToPrey i FleeOrChase detecten criatures. Amb l'acció DetectRadius, el radi més gran que pot donar el seu gen." })}>
             <NumberInput
               value={constants.DETECT_RADIUS}

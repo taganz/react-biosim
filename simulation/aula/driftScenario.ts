@@ -79,7 +79,8 @@ export function driftOverrides({ population, selection }: DriftOptions): Simulat
       simulationType: "generational",
       metabolismEnabled: false,
       populationStrategy: "DefaultSpeciesPopulation",
-      selectionMethod: selection === "zone" ? "InsideReproductionAreaSelection" : "RandomSelection",
+      selectionMethod: selection === "zone"
+        ? { filter: "ReproductionAreaFilter", ranking: "NoRanking" } : { filter: "AliveFilter", ranking: "RandomRanking" },
       initialPopulation: DRIFT_POPULATION[population],
       initialGenomeSize: 1,
       maxGenomeSize: 1,
@@ -90,7 +91,7 @@ export function driftOverrides({ population, selection }: DriftOptions): Simulat
       enabledActions: ACTIONS,
     },
     constants: {
-      RANDOM_SELECTION_SURVIVORS: 0.5,
+      SELECTION_TOP_SURVIVORS: 0.5,
       POPULATION_DEFAULT_SPECIES: DRIFT_KINDS.map((kind) => ({
         name: kind.key, genome: [kind.gene], share: 1, generation1: true, mutates: false,
       })),

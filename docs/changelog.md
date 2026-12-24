@@ -12,6 +12,14 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.11
+
+- **The selection method is now a filter and a ranking**, chosen separately in the Scenario tab. The filter says which creatures can survive (*Alive at the End*, *Inside Reproduction Area* or *Born During the Generation*, the old *Reproduction*) and the ranking which of them do (*No ranking*, *Random*, *Greatest Distance*…), so they can be combined: for example, the most energy efficient among those that reach the area. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
+- One share for every ranking, **Survivors (%)** (`SELECTION_TOP_SURVIVORS`), replaces `GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS`, `GOAL_DISTANCE_SELECTION_TOP_SURVIVORS` and `RANDOM_SELECTION_SURVIVORS`.
+- *Inside Reproduction Area* can be used with metabolism, with a warning.
+- New chart **Passed the filter**, and column `filterPassedCount` in the `generations.csv` of the headless runner.
+- Save format 8. Older files, and config files with the old names, still load; older versions of the app cannot open the new files.
+
 ## 0.9.10
 
 - **Five new selection methods**, which rank the creatures by counters they already kept: *Most Children* (`MostChildrenSelection`), *Energy Efficiency* (`EnergyEfficiencySelection`), *Hunting Efficiency* (`HuntingEfficiencySelection`), *Photosynthesis* (`PhotosynthesisSelection`) and *Simplest Brain* (`SimplestBrainSelection`). Each keeps `SELECTION_TOP_SURVIVORS` of all creatures. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.

@@ -11,6 +11,8 @@ export type SavedSingleGeneration = {
   b?: number;
   /** Deaths (missing in older files) */
   d?: number;
+  /** Creatures that passed the filter (missing in older files and in continuous runs) */
+  p?: number;
 };
 
 /** plants, animals and water at a step of a run with metabolism */

@@ -19,13 +19,14 @@ const generationRegistryFormatter: DataFormatter<
   }: GenerationRegistry) {
     return {
       generations: generations.map(
-        ({ generation: g, startingPopulation: sP, survivorCount: sC, maxFitnessValue: fV, births: b, deaths: d }) => ({
+        ({ generation: g, startingPopulation: sP, survivorCount: sC, maxFitnessValue: fV, births: b, deaths: d, filterPassedCount: p }) => ({
           g,
           sP,
           sC,
           fV,
           b,
-          d
+          d,
+          p
         })
       ),
       // only runs with metabolism have them. Water rounded to 2 decimals, which keeps the file small
@@ -51,13 +52,14 @@ const generationRegistryFormatter: DataFormatter<
     result.maxSurvivorCount = data.maxSurvivorCount;
     result.minSurvivorCount = data.minSurvivorCount;
     result.generations = data.generations.map(
-      ({ g: generation, sP: startingPopulation, sC: survivorCount, fV: maxFitnessValue, b: births, d: deaths }) => ({
+      ({ g: generation, sP: startingPopulation, sC: survivorCount, fV: maxFitnessValue, b: births, d: deaths, p: filterPassedCount }) => ({
         generation,
         startingPopulation,
         survivorCount,
         maxFitnessValue,
         births,
-        deaths
+        deaths,
+        filterPassedCount
       })
     );
     result.populationSamples = (data.populationSamples ?? []).map(({ s: step, p: plants, a: animals, wc, we, wp, wa, r, nr, g }) => ({

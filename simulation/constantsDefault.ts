@@ -14,12 +14,9 @@ export const CONSTANTS_DEFAULT = {
   LOG_SPECIES_CREATURE_LIST : false,   // species: add the keys of their living creatures
   LOG_LOCALE_STRING : 'es-ES',   // locale of the numbers (decimal separator)
   LOG_MAX_ROWS : 1000000,   // a recording stops at this many rows
-  GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
-  SELECTION_TOP_SURVIVORS : 0.05,
-  GOAL_DISTANCE_SELECTION_TOP_SURVIVORS : 0.05,
+  SELECTION_TOP_SURVIVORS : 0.05,   // share of the creatures that evolve kept by the ranking of the selection method
   SELECTION_GENE_TRAIT : "Stamina" as "Stamina" | "BirthMass" | "DetectRadius" | "OscillatorPeriod",   // the trait gene Gene Trait ranks by
   SELECTION_GENE_TRAIT_ORDER : "highest" as "highest" | "lowest",   // Gene Trait keeps the highest or the lowest values
-  RANDOM_SELECTION_SURVIVORS : 0.5,   // share of the living creatures that Random keeps, drawn at random
 
   // -- population strategy
   POPULATION_DEFAULT_SPECIES : [] as { name: string, genome: number[], share?: number, generation1?: boolean, fixed?: number, zone?: number, mutates?: boolean, locks?: { sensors: string[], actions: string[] }, labId?: string }[],   // species of the scenario: with generation1 (default true) DefaultSpeciesPopulation starts generation 1 with it, share (default 1) weighing how many creatures each gets; with fixed (0-100) every generation of any strategy has that % as copies of it; zone (a spawn zone number of the map, any when missing) is where its creatures of generation 1 and fixed copies are born; with mutates false its creatures of generation 1 and their descendants never mutate; locks (sensor and action names) are never taken from their genomes by a mutation; labId links it to its species of the Lab tab

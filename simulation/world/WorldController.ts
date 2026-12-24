@@ -628,7 +628,7 @@ export default class WorldController {
       this.generations.selectionAndRepopulate();
 
       const creaturesMass = this.generations.currentCreatures.reduce((total, creature) => total + creature.mass, 0);
-      if (this.generations.selectionMethod.isContinuous == false) {
+      if (!this.generations.selectionMethod.filter.keepsWater) {
         this.worldWater.reset();
         // the mass of the new generation comes from the cloud, as in generation 1
         this.worldWater.getWaterFromCloud(creaturesMass);

@@ -1,4 +1,5 @@
 import type { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
+import { withFilterAndRanking } from "@/simulation/serialization/legacySelection";
 import type { GalleryLang, Texts } from "./catalog";
 
 /*
@@ -37,68 +38,51 @@ const POPULATION: Record<string, Texts> = {
   DefaultSpeciesPopulation: { es: "Especies del laboratorio", en: "Lab species", ca: "Espècies del laboratori" },
 };
 
-const SELECTION: Record<string, Texts> = {
-  InsideReproductionAreaSelection: {
-    es: "Se reproducen las que acaban la generación dentro de una zona de reproducción",
-    en: "Those that end the generation inside a reproduction area reproduce",
-    ca: "Es reprodueixen les que acaben la generació dins d'una zona de reproducció",
+// by the name of the filter: with no ranking after it, and before the ranking
+const FILTER: Record<string, { alone: Texts; before: Texts }> = {
+  AliveFilter: {
+    alone: { es: "Se reproducen todas las que acaban vivas la generación", en: "All those alive at the end of the generation reproduce", ca: "Es reprodueixen totes les que acaben vives la generació" },
+    before: { es: "", en: "", ca: "" },
   },
-  GreatestDistanceSelection: {
-    es: "Se reproduce el 5 % que más distancia recorre en línea recta",
-    en: "The 5 % that travel furthest in a straight line reproduce",
-    ca: "Es reprodueix el 5 % que recorre més distància en línia recta",
+  ReproductionAreaFilter: {
+    alone: { es: "Se reproducen las que acaban la generación dentro de una zona de reproducción", en: "Those that end the generation inside a reproduction area reproduce", ca: "Es reprodueixen les que acaben la generació dins d'una zona de reproducció" },
+    before: { es: "De las que acaban la generación dentro de una zona de reproducción, ", en: "Of those that end the generation inside a reproduction area, ", ca: "De les que acaben la generació dins d'una zona de reproducció, " },
   },
-  GoalDistanceSelection: {
-    es: "Se reproduce el 5 % que más se acerca a una zona de reproducción, contando por los pasillos",
-    en: "The 5 % that get closest to a reproduction area, counted along the corridors, reproduce",
-    ca: "Es reprodueix el 5 % que més s'acosta a una zona de reproducció, comptant pels passadissos",
-  },
-  GreatestMassSelection: {
-    es: "Se reproduce el 5 % de animales con más masa",
-    en: "The 5 % of animals with the most mass reproduce",
-    ca: "Es reprodueix el 5 % d'animals amb més massa",
-  },
-  PlantMassEatenSelection: {
-    es: "Se reproduce el 5 % que más masa gana comiendo plantas",
-    en: "The 5 % that gain the most mass eating plants reproduce",
-    ca: "Es reprodueix el 5 % que guanya més massa menjant plantes",
-  },
-  AnimalMassEatenSelection: {
-    es: "Se reproduce el 5 % que más masa gana comiendo animales",
-    en: "The 5 % that gain the most mass eating animals reproduce",
-    ca: "Es reprodueix el 5 % que guanya més massa menjant animals",
-  },
-  MostChildrenSelection: {
-    es: "Se reproduce el 5 % que más hijos tiene durante la generación",
-    en: "The 5 % that have the most children during the generation reproduce",
-    ca: "Es reprodueix el 5 % que té més fills durant la generació",
-  },
-  EnergyEfficiencySelection: {
-    es: "Se reproduce el 5 % que gana más masa para la que gasta",
-    en: "The 5 % that gain the most mass for what they spend reproduce",
-    ca: "Es reprodueix el 5 % que guanya més massa per a la que gasta",
-  },
-  HuntingEfficiencySelection: {
-    es: "Se reproduce el 5 % que mata más animales por ataque",
-    en: "The 5 % that kill the most animals per attack reproduce",
-    ca: "Es reprodueix el 5 % que mata més animals per atac",
-  },
-  PhotosynthesisSelection: {
-    es: "Se reproduce el 5 % que gana más masa con la fotosíntesis",
-    en: "The 5 % that gain the most mass from photosynthesis reproduce",
-    ca: "Es reprodueix el 5 % que guanya més massa amb la fotosíntesi",
-  },
-  SimplestBrainSelection: {
-    es: "Se reproducen, de las que acaban en una zona de reproducción, las de cerebro más simple",
-    en: "Of those that end inside a reproduction area, the ones with the simplest brains reproduce",
-    ca: "Es reprodueixen, de les que acaben en una zona de reproducció, les de cervell més simple",
-  },
-  ReproductionSelection: {
-    es: "Sobreviven las que nacen durante la generación con la acción de reproducirse",
-    en: "Those born during the generation through the reproduction action survive",
-    ca: "Sobreviuen les que neixen durant la generació amb l'acció de reproduir-se",
+  BornFilter: {
+    alone: { es: "Sobreviven las que nacen durante la generación con la acción de reproducirse", en: "Those born during the generation through the reproduction action survive", ca: "Sobreviuen les que neixen durant la generació amb l'acció de reproduir-se" },
+    before: { es: "De las que nacen durante la generación, ", en: "Of those born during the generation, ", ca: "De les que neixen durant la generació, " },
   },
 };
+
+// by the name of the ranking: "the 5 % …"
+const RANKING: Record<string, Texts> = {
+  RandomRanking: { es: "elegido al azar", en: "drawn at random", ca: "escollit a l'atzar" },
+  GreatestDistanceRanking: { es: "que más distancia recorre en línea recta", en: "that travel furthest in a straight line", ca: "que recorre més distància en línia recta" },
+  GoalDistanceRanking: { es: "que más se acerca a una zona de reproducción, contando por los pasillos", en: "that get closest to a reproduction area, counted along the corridors,", ca: "que més s'acosta a una zona de reproducció, comptant pels passadissos" },
+  GreatestMassRanking: { es: "de animales con más masa", en: "of animals with the most mass", ca: "d'animals amb més massa" },
+  PhotosynthesisRanking: { es: "que gana más masa con la fotosíntesis", en: "that gain the most mass from photosynthesis", ca: "que guanya més massa amb la fotosíntesi" },
+  PlantMassEatenRanking: { es: "que más masa gana comiendo plantas", en: "that gain the most mass eating plants", ca: "que guanya més massa menjant plantes" },
+  AnimalMassEatenRanking: { es: "que más masa gana comiendo animales", en: "that gain the most mass eating animals", ca: "que guanya més massa menjant animals" },
+  PreyCaughtRanking: { es: "que caza más presas", en: "that catch the most prey", ca: "que caça més preses" },
+  HuntingEfficiencyRanking: { es: "que mata más animales por ataque", en: "that kill the most animals per attack", ca: "que mata més animals per atac" },
+  EnergyEfficiencyRanking: { es: "que gana más masa para la que gasta", en: "that gain the most mass for what they spend", ca: "que guanya més massa per a la que gasta" },
+  MostChildrenRanking: { es: "que más hijos tiene durante la generación", en: "that have the most children during the generation", ca: "que té més fills durant la generació" },
+  GeneTraitRanking: { es: "con el valor más alto o más bajo de un gen de rasgo", en: "with the highest or lowest value of a trait gene", ca: "amb el valor més alt o més baix d'un gen de tret" },
+  SimplestBrainRanking: { es: "con el cerebro más simple", en: "with the simplest brains", ca: "amb el cervell més simple" },
+};
+
+const TOP: Texts = { es: "se reproduce el {share} {ranking}", en: "the {share} {ranking} reproduce", ca: "es reprodueix el {share} {ranking}" };
+
+function describeSelection(saved: SavedSimulationData, lang: GalleryLang): string {
+  // files of older formats have one name for both
+  const { worldGenerationsData, constants } = withFilterAndRanking(saved) as SavedSimulationData;
+  const { filter, ranking } = worldGenerationsData.selectionMethod;
+  if (!FILTER[filter]) return filter;
+  if (!RANKING[ranking]) return FILTER[filter].alone[lang];
+  const top = TOP[lang].replace("{share}", formatPercent(constants?.SELECTION_TOP_SURVIVORS ?? 0.05, lang)).replace("{ranking}", RANKING[ranking][lang]);
+  const text = FILTER[filter].before[lang] + top;
+  return text[0].toUpperCase() + text.slice(1);
+}
 
 type Names = [string, string];
 
@@ -166,7 +150,7 @@ export function describeSimulation(saved: SavedSimulationData, lang: GalleryLang
     kind: generations.simulationType === "continuous" ? KIND[lang].continuous : KIND[lang].generational,
     initialPopulation: generations.initialPopulation,
     population: POPULATION[generations.populationStrategy]?.[lang] ?? generations.populationStrategy,
-    selection: SELECTION[generations.selectionMethod]?.[lang] ?? generations.selectionMethod,
+    selection: describeSelection(saved, lang),
     mutation: formatPercent(generations.mutationProbability, lang),
     metabolism: Boolean(generations.metabolismEnabled),
     sensors: [...(generations.enabledSensors ?? [])],

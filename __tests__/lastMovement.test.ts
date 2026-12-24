@@ -2,7 +2,7 @@ import WorldController from "@/simulation/world/WorldController";
 import Creature from "@/simulation/creature/Creature";
 import Genome from "@/simulation/creature/brain/Genome";
 import { SimulationData } from "@/simulation/SimulationData";
-import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { cloneTestSimulationData } from "./support/testSimulationData";
 
 /* lastMovement, which MoveForward repeats, is 0 after a move that fails */
 
@@ -10,7 +10,7 @@ describe("lastMovement", () => {
   let worldController: WorldController;
 
   beforeEach(() => {
-    const simulationData: SimulationData = structuredClone(TEST_SIMULATION_DATA);
+    const simulationData: SimulationData = cloneTestSimulationData();
     simulationData.worldObjects = [];
     simulationData.worldControllerData.size = 5;
     simulationData.worldGenerationsData.initialPopulation = 0;

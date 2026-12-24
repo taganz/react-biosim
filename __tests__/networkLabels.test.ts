@@ -7,12 +7,12 @@ import {
   getNetworkLabels,
   getUsedSensorsAndActions,
 } from "@/simulation/creature/brain/Helpers/networkLabels";
-import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { cloneTestSimulationData } from "./support/testSimulationData";
 
 const { SENSOR, ACTION, NEURON } = NeuronType;
 
 describe("getUsedSensorsAndActions", () => {
-  const simulationData = structuredClone(TEST_SIMULATION_DATA);
+  const simulationData = cloneTestSimulationData();
   simulationData.worldObjects = [];
   simulationData.worldControllerData.size = 5;
   simulationData.worldGenerationsData.initialPopulation = 1;

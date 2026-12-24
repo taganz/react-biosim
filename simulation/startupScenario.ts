@@ -2,7 +2,7 @@ import WorldControllerData from "@/simulation/world/WorldControllerData";
 import WorldGenerationsData from "@/simulation/generations/WorldGenerationsData";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import AsexualRandomPopulation from "@/simulation/generations/population/AsexualRandomPopulation";
-import InsideReproductionAreaSelection from "@/simulation/generations/selection/InsideReproductionAreaSelection";
+import { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 import RectangleReproductionArea from "@/simulation/world/areas/reproduction/RectangleReproductionArea";
 import RectangleObject from "@/simulation/world/objects/RectangleObject";
 import WorldObject from "./world/objects/WorldObject";
@@ -19,7 +19,7 @@ const startupScenarioWorldGenerationsData : WorldGenerationsData = {
     simulationType: "generational",
     maxAge: 1000,
     populationStrategy: new AsexualRandomPopulation,
-    selectionMethod: new InsideReproductionAreaSelection,
+    selectionMethod: selectionMethodOf("ReproductionAreaFilter", "NoRanking"),
     initialPopulation: 1000,
     initialGenomeSize: 4,
     maxGenomeSize: 4,

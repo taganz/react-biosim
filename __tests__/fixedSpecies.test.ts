@@ -2,7 +2,7 @@ import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
 import { selectPopulationStrategy } from "@/simulation/generations/population/populationStrategyOptions";
-import { selectSelectionMethod } from "@/simulation/generations/selection/selectionMethodOptions";
+import { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 import { fixedCreaturesBySpecies } from "@/simulation/generations/population/fixedSpecies";
 import RectangleSpawnArea from "@/simulation/world/areas/spawn/RectangleSpawnArea";
 import Genome from "@/simulation/creature/brain/Genome";
@@ -71,7 +71,7 @@ describe("fixed species", () => {
   const nextGeneration = (worldController: WorldController, survivors: Creature[]) => {
     const generations = worldController.generations;
     generations.selectionMethod = {
-      name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+      filter: {}, ranking: {},
       getSurvivors: () => ({ survivors, fitnessMaxValue: 0 }),
     } as unknown as SelectionMethod;
     worldController.currentGen++;
@@ -101,7 +101,7 @@ describe("fixed species", () => {
       const survivor = generations.currentCreatures.find((creature) =>
         !startsWith(creature.brain.genome.genes, FIXED_A) && !startsWith(creature.brain.genome.genes, FIXED_B))!;
       const selection: SelectionMethod = {
-        name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+        filter: {}, ranking: {},
         getSurvivors: () => ({ survivors: [survivor], fitnessMaxValue: 0 }),
       } as unknown as SelectionMethod;
       generations.selectionMethod = selection;
@@ -206,7 +206,7 @@ describe("fixed species", () => {
     expect(generations.selectableCreatures.length).toBe(35);
     // every creature inside a reproduction area: the rate is 100% of those made by the strategy
     jest.spyOn(generations.grid, "cell").mockReturnValue({ objects: [{ areaType: 0 }] } as any);
-    const result = selectSelectionMethod("InsideReproductionAreaSelection").getSurvivors(generations);
+    const result = selectionMethodOf("ReproductionAreaFilter").getSurvivors(generations);
     expect(result.survivors.length).toBe(35);
     expect(result.survivors.some((creature) => creature.fixedCopy)).toBe(false);
     expect(result.fitnessMaxValue).toBe(100);
