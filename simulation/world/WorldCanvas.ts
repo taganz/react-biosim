@@ -92,13 +92,13 @@ export default class WorldCanvas {
 
     //this.selectionMethod?.onDrawAfterCreatures?.(this);
 
-    // Draw objects. Reproduction areas (areaType 0) only matter to InsideReproductionAreaSelection
-    // and to GoalDistanceSelection, their goal, and continuous runs never call the selection method.
+    // Draw objects. Reproduction areas (areaType 0) only matter to the filter by reproduction area
+    // and to the Goal Distance ranking, as its goal, and continuous runs never call the selection method.
     // The Run section can hide the areas (objects with an areaType); obstacles are always drawn
     const generations = this.worldController.generations;
     const showAreas = this.worldController.showObjects;
     const showReproductionAreas = !generations.isContinuous
-      && (generations.selectionMethod.name === "InsideReproductionAreaSelection" || generations.tracksGoalDistance);
+      && (generations.selectionMethod.filter.name === "ReproductionAreaFilter" || generations.tracksGoalDistance);
     const objects = this.worldController.objects;
     for (let i = 0; i < objects.length; i++) {
       const obj = objects[i];

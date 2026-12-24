@@ -178,7 +178,7 @@ describe("continuous simulation type", () => {
       });
       expect(data.simulationType).toBe("continuous");
       expect(data.maxAge).toBe(1000);
-      expect(data.selectionMethod.name).toBe("InsideReproductionAreaSelection");
+      expect(data.selectionMethod.filter.name).toBe("ReproductionAreaFilter");
     });
 
     test("an old file with the Continuous population strategy is refused", () => {

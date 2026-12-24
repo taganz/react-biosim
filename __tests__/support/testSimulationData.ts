@@ -3,7 +3,7 @@ import { SimulationData } from "@/simulation/SimulationData";
 import RectangleObject from "@/simulation/world/objects/RectangleObject";
 import Genome from "@/simulation/creature/brain/Genome";
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
-import GreatestMassSelection from "@/simulation/generations/selection/GreatestMassSelection";
+import { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 import AsexualRandomPopulation from "@/simulation/generations/population/AsexualRandomPopulation";
 import DefaultSpeciesPopulation from "@/simulation/generations/population/DefaultSpeciesPopulation";
 import { basicPlant, fromLabSpecies } from "@/simulation/lab/labSpecies";
@@ -38,7 +38,7 @@ export const TEST_SIMULATION_DATA : SimulationData = {
   worldGenerationsData: {
     ...startup.worldGenerationsData,
     populationStrategy: new AsexualRandomPopulation(),
-    selectionMethod: new GreatestMassSelection(),
+    selectionMethod: selectionMethodOf("AliveFilter", "GreatestMassRanking"),
     initialPopulation: 500,
     maxGenomeSize: 20,
     maxNumberNeurons: 15,
@@ -93,4 +93,11 @@ export function withTestPlants(data: SimulationData): SimulationData {
     ] },
     worldGenerationsData: { ...data.worldGenerationsData, populationStrategy: new DefaultSpeciesPopulation() },
   };
+}
+
+/** a deep copy of TEST_SIMULATION_DATA; the selection method is shared, since its filter and ranking are functions */
+export function cloneTestSimulationData(): SimulationData {
+  const { selectionMethod, ...generations } = TEST_SIMULATION_DATA.worldGenerationsData;
+  const copy = structuredClone({ ...TEST_SIMULATION_DATA, worldGenerationsData: generations });
+  return { ...copy, worldGenerationsData: { ...copy.worldGenerationsData, selectionMethod } };
 }

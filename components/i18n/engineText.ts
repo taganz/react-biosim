@@ -6,238 +6,268 @@ method or a population strategy, the value of a rain type… The engine keeps th
 (the headless runner and the logs use them); the interface shows them from here.
 */
 
-type Fitness = { label: Words; unit?: Words };
+export type Fitness = { label: Words; unit?: Words };
 
-const FITNESS: Record<string, Fitness> = {
-  GreatestMassSelection: { label: { en: "Greatest mass", es: "Mayor masa", ca: "Massa més gran" } },
-  GoalDistanceSelection: {
-    label: { en: "Progress to goal", es: "Avance hacia la meta", ca: "Avanç cap a la meta" },
-    unit: { en: "steps", es: "pasos", ca: "passos" },
-  },
-  AnimalMassEatenSelection: { label: { en: "Animal mass eaten", es: "Masa animal comida", ca: "Massa animal menjada" } },
-  GreatestDistanceSelection: { label: { en: "Distance index", es: "Índice de distancia", ca: "Índex de distància" } },
-  PlantMassEatenSelection: { label: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" } },
-  PreyCaughtSelection: { label: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" } },
-  MostChildrenSelection: { label: { en: "Most children", es: "Más hijos", ca: "Més fills" } },
-  EnergyEfficiencySelection: { label: { en: "Energy efficiency", es: "Eficiencia energética", ca: "Eficiència energètica" }, unit: { en: "%", es: "%", ca: "%" } },
-  HuntingEfficiencySelection: { label: { en: "Hunting efficiency", es: "Eficiencia de caza", ca: "Eficiència de caça" }, unit: { en: "%", es: "%", ca: "%" } },
-  PhotosynthesisSelection: { label: { en: "Mass from photosynthesis", es: "Masa de la fotosíntesis", ca: "Massa de la fotosíntesi" } },
-  SimplestBrainSelection: { label: { en: "Brain activity", es: "Actividad del cerebro", ca: "Activitat del cervell" } },
+type SelectionText = {
+  label: Words;
+  description: Words;
+  /** what the run rewards, for the legend of the world. Of a filter: when nothing ranks after it */
+  goal: Words;
 };
 
-/** what the control bar shows of the fitness of a selection method, by its class name */
-export const fitnessText = (method: string): Fitness | null => FITNESS[method] ?? null;
-
-type SelectionText = { label: Words; description: Words; goal: Words };
-
-export const SELECTION_TEXT: Record<string, SelectionText> = {
-  InsideReproductionAreaSelection: {
-    label: { en: "Inside Reproduction Area", es: "Dentro de un área de reproducción", ca: "Dins d'una àrea de reproducció" },
-    description: {
-      en: "Creatures alive inside a reproduction area at the last step of the generation survive. Not available with metabolism.",
-      es: "Sobreviven las criaturas vivas dentro de un área de reproducción en el último paso de la generación. No disponible con metabolismo.",
-      ca: "Sobreviuen les criatures vives dins d'una àrea de reproducció en l'últim pas de la generació. No disponible amb metabolisme.",
-    },
-    goal: {
-      en: "creatures that are inside a reproduction area when the generation ends survive.",
-      es: "sobreviven las criaturas que están dentro de un área de reproducción cuando acaba la generación.",
-      ca: "sobreviuen les criatures que són dins d'una àrea de reproducció quan s'acaba la generació.",
-    },
-  },
-  GreatestDistanceSelection: {
-    label: { en: "Greatest Distance (in dev)", es: "Mayor distancia (en desarrollo)", ca: "Distància més gran (en desenvolupament)" },
-    description: {
-      en: "The 5% of creatures with the highest distance index, which rewards long straight runs, survive.",
-      es: "Sobrevive el 5 % de las criaturas con el índice de distancia más alto, que premia los recorridos largos y rectos.",
-      ca: "Sobreviu el 5 % de les criatures amb l'índex de distància més alt, que premia els recorreguts llargs i rectes.",
-    },
-    goal: {
-      en: "the 5% of creatures that travel farthest survive.",
-      es: "sobrevive el 5 % de las criaturas que llegan más lejos.",
-      ca: "sobreviu el 5 % de les criatures que arriben més lluny.",
-    },
-  },
-  GoalDistanceSelection: {
-    label: { en: "Goal Distance", es: "Distancia a la meta", ca: "Distància a la meta" },
-    description: {
-      en: "The 5% of creatures that got closest to a reproduction area, counting the steps along free cells around the obstacles (a maze), survive.",
-      es: "Sobrevive el 5 % de las criaturas que más se han acercado a un área de reproducción, contando los pasos por celdas libres alrededor de los obstáculos (un laberinto).",
-      ca: "Sobreviu el 5 % de les criatures que més s'han acostat a una àrea de reproducció, comptant els passos per cel·les lliures al voltant dels obstacles (un laberint).",
-    },
-    goal: {
-      en: "the 5% of creatures that get closest to a reproduction area survive.",
-      es: "sobrevive el 5 % de las criaturas que más se acercan a un área de reproducción.",
-      ca: "sobreviu el 5 % de les criatures que més s'acosten a una àrea de reproducció.",
-    },
-  },
-  GreatestMassSelection: {
-    label: { en: "Greatest Mass (hervivores only)", es: "Mayor masa (solo herbívoros)", ca: "Massa més gran (només herbívors)" },
-    description: {
-      en: "Only animals can survive: the heaviest ones, as many as 5% of all creatures.",
-      es: "Solo pueden sobrevivir animales: los más pesados, hasta el 5 % de todas las criaturas.",
-      ca: "Només poden sobreviure animals: els més pesants, fins al 5 % de totes les criatures.",
-    },
-    goal: { en: "the heaviest animals survive.", es: "sobreviven los animales más pesados.", ca: "sobreviuen els animals més pesants." },
-  },
-  PlantMassEatenSelection: {
-    label: { en: "Plant Mass Eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" },
-    description: {
-      en: "The living creatures that gained the most mass eating plants survive, as many as 5% of all creatures. Creatures that ate no plant never survive.",
-      es: "Sobreviven las criaturas vivas que más masa han ganado comiendo plantas, hasta el 5 % de todas las criaturas. Las que no han comido ninguna planta nunca sobreviven.",
-      ca: "Sobreviuen les criatures vives que més massa han guanyat menjant plantes, fins al 5 % de totes les criatures. Les que no han menjat cap planta mai no sobreviuen.",
-    },
-    goal: {
-      en: "the 5% of creatures that eat the most plant mass survive.",
-      es: "sobrevive el 5 % de las criaturas que comen más masa vegetal.",
-      ca: "sobreviu el 5 % de les criatures que mengen més massa vegetal.",
-    },
-  },
-  AnimalMassEatenSelection: {
-    label: { en: "Animal Mass Eaten", es: "Masa animal comida", ca: "Massa animal menjada" },
-    description: {
-      en: "The living creatures that gained the most mass eating other animals survive, as many as 5% of all creatures. Creatures that ate no animal never survive.",
-      es: "Sobreviven las criaturas vivas que más masa han ganado comiendo otros animales, hasta el 5 % de todas las criaturas. Las que no han comido ningún animal nunca sobreviven.",
-      ca: "Sobreviuen les criatures vives que més massa han guanyat menjant altres animals, fins al 5 % de totes les criatures. Les que no han menjat cap animal mai no sobreviuen.",
-    },
-    goal: {
-      en: "the 5% of creatures that eat the most animal mass survive.",
-      es: "sobrevive el 5 % de las criaturas que comen más masa animal.",
-      ca: "sobreviu el 5 % de les criatures que mengen més massa animal.",
-    },
-  },
-  AliveSelection: {
+/** the filters of the selection method, by name (selectionFilters). before: what goes before the goal of a ranking */
+export const FILTER_TEXT: Record<string, SelectionText & { before: Words }> = {
+  AliveFilter: {
     label: { en: "Alive at the End", es: "Vivas al final", ca: "Vives al final" },
     description: {
-      en: "Every creature alive at the last step of the generation survives, wherever it is. Use it with metabolism: the creatures that do not get enough water or food die before the end.",
-      es: "Sobrevive toda criatura viva en el último paso de la generación, esté donde esté. Úsalo con metabolismo: las criaturas que no consiguen bastante agua o comida mueren antes del final.",
-      ca: "Sobreviu tota criatura viva en l'últim pas de la generació, sigui on sigui. Fes-lo servir amb metabolisme: les criatures que no aconsegueixen prou aigua o menjar moren abans del final.",
+      en: "Every creature alive at the last step can survive, wherever it is.",
+      es: "Puede sobrevivir toda criatura viva en el último paso, esté donde esté.",
+      ca: "Pot sobreviure tota criatura viva en l'últim pas, sigui on sigui.",
     },
     goal: {
       en: "creatures still alive when the generation ends survive.",
       es: "sobreviven las criaturas que siguen vivas cuando acaba la generación.",
       ca: "sobreviuen les criatures que continuen vives quan s'acaba la generació.",
     },
+    before: {
+      en: "",
+      es: "",
+      ca: "",
+    },
   },
-  ReproductionSelection: {
-    label: { en: "Reproduction", es: "Reproducción", ca: "Reproducció" },
+  ReproductionAreaFilter: {
+    label: { en: "Inside Reproduction Area", es: "Dentro de un área de reproducción", ca: "Dins d'una àrea de reproducció" },
     description: {
-      en: "Creatures born during the generation with the Reproduction action survive. The water is not reset between generations.",
-      es: "Sobreviven las criaturas nacidas durante la generación con la acción Reproduction. El agua no se reinicia entre generaciones.",
-      ca: "Sobreviuen les criatures nascudes durant la generació amb l'acció Reproduction. L'aigua no es reinicia entre generacions.",
+      en: "Only creatures alive inside a reproduction area at the last step can survive.",
+      es: "Solo pueden sobrevivir las criaturas vivas dentro de un área de reproducción en el último paso.",
+      ca: "Només poden sobreviure les criatures vives dins d'una àrea de reproducció en l'últim pas.",
+    },
+    goal: {
+      en: "creatures that are inside a reproduction area when the generation ends survive.",
+      es: "sobreviven las criaturas que están dentro de un área de reproducción cuando acaba la generación.",
+      ca: "sobreviuen les criatures que són dins d'una àrea de reproducció quan s'acaba la generació.",
+    },
+    before: {
+      en: "of the creatures inside a reproduction area when the generation ends, ",
+      es: "de las criaturas que están dentro de un área de reproducción cuando acaba la generación, ",
+      ca: "de les criatures que són dins d'una àrea de reproducció quan s'acaba la generació, ",
+    },
+  },
+  BornFilter: {
+    label: { en: "Born During the Generation", es: "Nacidas durante la generación", ca: "Nascudes durant la generació" },
+    description: {
+      en: "Only creatures born during the generation with the Reproduction action can survive. The water is not reset between generations. Needs metabolism.",
+      es: "Solo pueden sobrevivir las criaturas nacidas durante la generación con la acción Reproduction. El agua no se reinicia entre generaciones. Necesita metabolismo.",
+      ca: "Només poden sobreviure les criatures nascudes durant la generació amb l'acció Reproduction. L'aigua no es reinicia entre generacions. Necessita metabolisme.",
     },
     goal: {
       en: "creatures born during the generation survive.",
       es: "sobreviven las criaturas nacidas durante la generación.",
       ca: "sobreviuen les criatures nascudes durant la generació.",
     },
-  },
-  PreyCaughtSelection: {
-    label: { en: "Prey Caught", es: "Presas cazadas", ca: "Preses caçades" },
-    description: {
-      en: "The living creatures that killed the most animals survive, as many as 5% of the creatures that evolve; if too few killed any, the rest are picked at random. The fitness is the prey caught by all of them. Meant for hunters among fixed prey.",
-      es: "Sobreviven las criaturas vivas que han matado más animales, tantas como el 5 % de las criaturas que evolucionan; si pocas han matado alguno, el resto se elige al azar. La aptitud son las presas cazadas por todas ellas. Pensado para cazadores entre presas fijas.",
-      ca: "Sobreviuen les criatures vives que han matat més animals, tantes com el 5 % de les criatures que evolucionen; si poques n'han matat algun, la resta s'escull a l'atzar. L'aptitud són les preses caçades per totes elles. Pensat per a caçadors entre preses fixes.",
-    },
-    goal: {
-      en: "the 5% of hunters that catch the most prey survive.",
-      es: "sobrevive el 5 % de los cazadores que cazan más presas.",
-      ca: "sobreviu el 5 % dels caçadors que cacen més preses.",
-    },
-  },
-  MostChildrenSelection: {
-    label: { en: "Most Children", es: "Más hijos", ca: "Més fills" },
-    description: {
-      en: "The living creatures that had the most children with the Reproduction action survive, as many as 5% of all creatures. Creatures without children never survive. Use it with metabolism, or no creature can reproduce.",
-      es: "Sobreviven las criaturas vivas que más hijos han tenido con la acción Reproduction, tantas como el 5 % de todas las criaturas. Las que no han tenido hijos nunca sobreviven. Úsalo con metabolismo; si no, ninguna criatura puede reproducirse.",
-      ca: "Sobreviuen les criatures vives que més fills han tingut amb l'acció Reproduction, tantes com el 5 % de totes les criatures. Les que no han tingut fills mai no sobreviuen. Fes-lo servir amb metabolisme; si no, cap criatura no es pot reproduir.",
-    },
-    goal: {
-      en: "the 5% of creatures that have the most children survive.",
-      es: "sobrevive el 5 % de las criaturas que tienen más hijos.",
-      ca: "sobreviu el 5 % de les criatures que tenen més fills.",
-    },
-  },
-  EnergyEfficiencySelection: {
-    label: { en: "Energy Efficiency", es: "Eficiencia energética", ca: "Eficiència energètica" },
-    description: {
-      en: "The living creatures that gained the most mass for each unit they spent living, thinking, moving and attacking survive, as many as 5% of all creatures. Creatures that gained no mass never survive. Use it with metabolism, or no creature gains mass.",
-      es: "Sobreviven las criaturas vivas que más masa han ganado por cada unidad gastada en vivir, pensar, moverse y atacar, tantas como el 5 % de todas las criaturas. Las que no han ganado masa nunca sobreviven. Úsalo con metabolismo; si no, ninguna criatura gana masa.",
-      ca: "Sobreviuen les criatures vives que més massa han guanyat per cada unitat gastada a viure, pensar, moure's i atacar, tantes com el 5 % de totes les criatures. Les que no han guanyat massa mai no sobreviuen. Fes-lo servir amb metabolisme; si no, cap criatura no guanya massa.",
-    },
-    goal: {
-      en: "the 5% of creatures that gain the most mass for what they spend survive.",
-      es: "sobrevive el 5 % de las criaturas que ganan más masa para lo que gastan.",
-      ca: "sobreviu el 5 % de les criatures que guanyen més massa per al que gasten.",
-    },
-  },
-  HuntingEfficiencySelection: {
-    label: { en: "Hunting Efficiency", es: "Eficiencia de caza", ca: "Eficiència de caça" },
-    description: {
-      en: "The living creatures that killed the most animals per attack survive, as many as 5% of all creatures. Those that killed fewer than 3 come after the rest, ranked by kills and by how close they end to a prey. Use it with metabolism: without it every attack kills.",
-      es: "Sobreviven las criaturas vivas que más animales han matado por ataque, tantas como el 5 % de todas las criaturas. Las que han matado menos de 3 van detrás de las demás, ordenadas por presas y por lo cerca que acaban de una. Úsalo con metabolismo: sin él todos los ataques matan.",
-      ca: "Sobreviuen les criatures vives que més animals han matat per atac, tantes com el 5 % de totes les criatures. Les que n'han matat menys de 3 van darrere de les altres, ordenades per preses i per com de prop n'acaben d'una. Fes-lo servir amb metabolisme: sense, tots els atacs maten.",
-    },
-    goal: {
-      en: "the 5% of hunters that kill the most prey per attack survive.",
-      es: "sobrevive el 5 % de los cazadores que matan más presas por ataque.",
-      ca: "sobreviu el 5 % dels caçadors que maten més preses per atac.",
-    },
-  },
-  PhotosynthesisSelection: {
-    label: { en: "Photosynthesis", es: "Fotosíntesis", ca: "Fotosíntesi" },
-    description: {
-      en: "The living creatures that gained the most mass from photosynthesis survive, as many as 5% of all creatures. Creatures that gained none never survive. Use it with metabolism, or no creature gains mass.",
-      es: "Sobreviven las criaturas vivas que más masa han ganado con la fotosíntesis, tantas como el 5 % de todas las criaturas. Las que no han ganado nada nunca sobreviven. Úsalo con metabolismo; si no, ninguna criatura gana masa.",
-      ca: "Sobreviuen les criatures vives que més massa han guanyat amb la fotosíntesi, tantes com el 5 % de totes les criatures. Les que no n'han guanyat gens mai no sobreviuen. Fes-lo servir amb metabolisme; si no, cap criatura no guanya massa.",
-    },
-    goal: {
-      en: "the 5% of creatures that gain the most mass from photosynthesis survive.",
-      es: "sobrevive el 5 % de las criaturas que ganan más masa con la fotosíntesis.",
-      ca: "sobreviu el 5 % de les criatures que guanyen més massa amb la fotosíntesi.",
-    },
-  },
-  SimplestBrainSelection: {
-    label: { en: "Simplest Brain", es: "Cerebro más simple", ca: "Cervell més simple" },
-    description: {
-      en: "Of the living creatures inside a reproduction area at the last step (anywhere, on a map without one), those whose brain computes the fewest connections per step survive, as many as 5% of all creatures. Start them outside the area, or brains that do nothing win.",
-      es: "De las criaturas vivas dentro de un área de reproducción en el último paso (en cualquier sitio, si el mapa no tiene ninguna), sobreviven las que tienen el cerebro que calcula menos conexiones por paso, tantas como el 5 % de todas las criaturas. Haz que nazcan fuera del área; si no, ganan los cerebros que no hacen nada.",
-      ca: "De les criatures vives dins d'una àrea de reproducció en l'últim pas (a qualsevol lloc, si el mapa no en té cap), sobreviuen les que tenen el cervell que calcula menys connexions per pas, tantes com el 5 % de totes les criatures. Fes que neixin fora de l'àrea; si no, guanyen els cervells que no fan res.",
-    },
-    goal: {
-      en: "of the creatures that reach a reproduction area, those with the simplest brains survive.",
-      es: "de las criaturas que llegan a un área de reproducción, sobreviven las de cerebro más simple.",
-      ca: "de les criatures que arriben a una àrea de reproducció, sobreviuen les de cervell més simple.",
-    },
-  },
-  RandomSelection: {
-    label: { en: "Random", es: "Al azar", ca: "A l'atzar" },
-    description: {
-      en: "Half of the living creatures, drawn at random, survive, whatever their genes: nothing is selected, so the genes change only by chance (genetic drift).",
-      es: "Sobrevive la mitad de las criaturas vivas, elegidas al azar, tengan los genes que tengan: no se selecciona nada, así que los genes solo cambian por azar (deriva genética).",
-      ca: "Sobreviu la meitat de les criatures vives, escollides a l'atzar, tinguin els gens que tinguin: no se selecciona res, així que els gens només canvien per atzar (deriva genètica).",
-    },
-    goal: {
-      en: "half of the creatures, drawn at random, survive: nothing is selected.",
-      es: "sobrevive la mitad de las criaturas, elegidas al azar: no se selecciona nada.",
-      ca: "sobreviu la meitat de les criatures, escollides a l'atzar: no se selecciona res.",
-    },
-  },
-  GeneTraitSelection: {
-    label: { en: "Gene Trait", es: "Gen de rasgo", ca: "Gen de tret" },
-    description: {
-      en: "The living creatures with the highest (or lowest) value of a trait gene (Stamina, Mass at birth, Detect radius or Oscillator period) survive, as many as 5% of all creatures. The trait's action must be enabled, or every creature has the same value and the survivors are picked at random.",
-      es: "Sobreviven las criaturas vivas con el valor más alto (o más bajo) de un gen de rasgo (resistencia, masa al nacer, radio de detección o periodo del oscilador), tantas como el 5 % de todas las criaturas. La acción del rasgo debe estar activada; si no, todas las criaturas tienen el mismo valor y los supervivientes se eligen al azar.",
-      ca: "Sobreviuen les criatures vives amb el valor més alt (o més baix) d'un gen de tret (resistència, massa en néixer, radi de detecció o període de l'oscil·lador), tantes com el 5 % de totes les criatures. L'acció del tret ha d'estar activada; si no, totes les criatures tenen el mateix valor i els supervivents s'escullen a l'atzar.",
-    },
-    goal: {
-      en: "the 5% of creatures with the highest (or lowest) value of a trait gene survive.",
-      es: "sobrevive el 5 % de las criaturas con el valor más alto (o más bajo) de un gen de rasgo.",
-      ca: "sobreviu el 5 % de les criatures amb el valor més alt (o més baix) d'un gen de tret.",
+    before: {
+      en: "of the creatures born during the generation, ",
+      es: "de las criaturas nacidas durante la generación, ",
+      ca: "de les criatures nascudes durant la generació, ",
     },
   },
 };
 
-/** the trait genes of the Gene Trait selection method (GENE_TRAITS), by action name */
+/** the rankings of the selection method, by name (selectionRankings). fitness: what the fitness
+ *  chart and the control bar show; without one, the survival rate */
+export const RANKING_TEXT: Record<string, Omit<SelectionText, "goal"> & { goal?: Words; fitness?: Fitness }> = {
+  NoRanking: {
+    label: { en: "No ranking", es: "Sin ranking", ca: "Sense rànquing" },
+    description: {
+      en: "Every creature that passes the filter survives.",
+      es: "Sobreviven todas las criaturas que pasan el filtro.",
+      ca: "Sobreviuen totes les criatures que passen el filtre.",
+    },
+  },
+  RandomRanking: {
+    label: { en: "Random", es: "Al azar", ca: "A l'atzar" },
+    description: {
+      en: "The survivors are drawn at random, whatever their genes: the genes change only by chance (genetic drift).",
+      es: "Los supervivientes se eligen al azar, tengan los genes que tengan: los genes solo cambian por azar (deriva genética).",
+      ca: "Els supervivents s'escullen a l'atzar, tinguin els gens que tinguin: els gens només canvien per atzar (deriva genètica).",
+    },
+    goal: {
+      en: "some drawn at random survive: nothing is selected.",
+      es: "sobreviven algunas elegidas al azar: no se selecciona nada.",
+      ca: "en sobreviuen algunes escollides a l'atzar: no se selecciona res.",
+    },
+  },
+  GreatestDistanceRanking: {
+    label: { en: "Greatest Distance (in dev)", es: "Mayor distancia (en desarrollo)", ca: "Distància més gran (en desenvolupament)" },
+    description: {
+      en: "Ranks by the distance index, which rewards long straight runs.",
+      es: "Ordena por el índice de distancia, que premia los recorridos largos y rectos.",
+      ca: "Ordena per l'índex de distància, que premia els recorreguts llargs i rectes.",
+    },
+    goal: {
+      en: "those that travel farthest survive.",
+      es: "sobreviven las que llegan más lejos.",
+      ca: "sobreviuen les que arriben més lluny.",
+    },
+    fitness: { label: { en: "Distance index", es: "Índice de distancia", ca: "Índex de distància" } },
+  },
+  GoalDistanceRanking: {
+    label: { en: "Goal Distance", es: "Distancia a la meta", ca: "Distància a la meta" },
+    description: {
+      en: "Ranks by how much closer they got to a reproduction area, counting the steps along free cells around the obstacles (a maze).",
+      es: "Ordena por cuánto se han acercado a un área de reproducción, contando los pasos por celdas libres alrededor de los obstáculos (un laberinto).",
+      ca: "Ordena per com s'han acostat a una àrea de reproducció, comptant els passos per cel·les lliures al voltant dels obstacles (un laberint).",
+    },
+    goal: {
+      en: "those that get closest to a reproduction area survive.",
+      es: "sobreviven las que más se acercan a un área de reproducción.",
+      ca: "sobreviuen les que més s'acosten a una àrea de reproducció.",
+    },
+    fitness: { label: { en: "Progress to goal", es: "Avance hacia la meta", ca: "Avanç cap a la meta" }, unit: { en: "steps", es: "pasos", ca: "passos" } },
+  },
+  GreatestMassRanking: {
+    label: { en: "Greatest Mass (animals only)", es: "Mayor masa (solo animales)", ca: "Massa més gran (només animals)" },
+    description: {
+      en: "Ranks the animals by mass. Only animals can survive.",
+      es: "Ordena los animales por masa. Solo pueden sobrevivir animales.",
+      ca: "Ordena els animals per massa. Només poden sobreviure animals.",
+    },
+    goal: {
+      en: "the heaviest animals survive.",
+      es: "sobreviven los animales más pesados.",
+      ca: "sobreviuen els animals més pesants.",
+    },
+    fitness: { label: { en: "Greatest mass", es: "Mayor masa", ca: "Massa més gran" } },
+  },
+  PhotosynthesisRanking: {
+    label: { en: "Photosynthesis", es: "Fotosíntesis", ca: "Fotosíntesi" },
+    description: {
+      en: "Ranks by the mass gained from photosynthesis. Those at 0 never survive. Needs metabolism.",
+      es: "Ordena por la masa ganada con la fotosíntesis. Las que están a 0 nunca sobreviven. Necesita metabolismo.",
+      ca: "Ordena per la massa guanyada amb la fotosíntesi. Les que són a 0 mai no sobreviuen. Necessita metabolisme.",
+    },
+    goal: {
+      en: "those that gain the most mass from photosynthesis survive.",
+      es: "sobreviven las que ganan más masa con la fotosíntesis.",
+      ca: "sobreviuen les que guanyen més massa amb la fotosíntesi.",
+    },
+    fitness: { label: { en: "Mass from photosynthesis", es: "Masa de la fotosíntesis", ca: "Massa de la fotosíntesi" } },
+  },
+  PlantMassEatenRanking: {
+    label: { en: "Plant Mass Eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" },
+    description: {
+      en: "Ranks by the mass gained eating plants. Those at 0 never survive. Needs metabolism.",
+      es: "Ordena por la masa ganada comiendo plantas. Las que están a 0 nunca sobreviven. Necesita metabolismo.",
+      ca: "Ordena per la massa guanyada menjant plantes. Les que són a 0 mai no sobreviuen. Necessita metabolisme.",
+    },
+    goal: {
+      en: "those that eat the most plant mass survive.",
+      es: "sobreviven las que comen más masa vegetal.",
+      ca: "sobreviuen les que mengen més massa vegetal.",
+    },
+    fitness: { label: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" } },
+  },
+  AnimalMassEatenRanking: {
+    label: { en: "Animal Mass Eaten", es: "Masa animal comida", ca: "Massa animal menjada" },
+    description: {
+      en: "Ranks by the mass gained eating other animals. Those at 0 never survive. Needs metabolism.",
+      es: "Ordena por la masa ganada comiendo otros animales. Las que están a 0 nunca sobreviven. Necesita metabolismo.",
+      ca: "Ordena per la massa guanyada menjant altres animals. Les que són a 0 mai no sobreviuen. Necessita metabolisme.",
+    },
+    goal: {
+      en: "those that eat the most animal mass survive.",
+      es: "sobreviven las que comen más masa animal.",
+      ca: "sobreviuen les que mengen més massa animal.",
+    },
+    fitness: { label: { en: "Animal mass eaten", es: "Masa animal comida", ca: "Massa animal menjada" } },
+  },
+  PreyCaughtRanking: {
+    label: { en: "Prey Caught", es: "Presas cazadas", ca: "Preses caçades" },
+    description: {
+      en: "Ranks by the animals killed, and those with the same kills by how close they end to a prey. The fitness is the prey caught by all of them. Meant for hunters among fixed prey.",
+      es: "Ordena por los animales matados y, a igualdad, por lo cerca que acaban de una presa. La aptitud son las presas cazadas por todas ellas. Pensado para cazadores entre presas fijas.",
+      ca: "Ordena pels animals matats i, a igualtat, per com de prop acaben d'una presa. L'aptitud són les preses caçades per totes elles. Pensat per a caçadors entre preses fixes.",
+    },
+    goal: {
+      en: "those that catch the most prey survive.",
+      es: "sobreviven las que cazan más presas.",
+      ca: "sobreviuen les que cacen més preses.",
+    },
+    fitness: { label: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" } },
+  },
+  HuntingEfficiencyRanking: {
+    label: { en: "Hunting Efficiency", es: "Eficiencia de caza", ca: "Eficiència de caça" },
+    description: {
+      en: "Ranks by the animals killed per attack. Those with fewer than 3 kills come last, by kills and by how close they end to a prey. Use it with metabolism: without it every attack kills.",
+      es: "Ordena por los animales matados por ataque. Las que han matado menos de 3 van al final, por presas y por lo cerca que acaban de una. Úsalo con metabolismo: sin él todos los ataques matan.",
+      ca: "Ordena pels animals matats per atac. Les que n'han matat menys de 3 van al final, per preses i per com de prop n'acaben d'una. Fes-lo servir amb metabolisme: sense, tots els atacs maten.",
+    },
+    goal: {
+      en: "those that kill the most prey per attack survive.",
+      es: "sobreviven las que matan más presas por ataque.",
+      ca: "sobreviuen les que maten més preses per atac.",
+    },
+    fitness: { label: { en: "Hunting efficiency", es: "Eficiencia de caza", ca: "Eficiència de caça" }, unit: { en: "%", es: "%", ca: "%" } },
+  },
+  EnergyEfficiencyRanking: {
+    label: { en: "Energy Efficiency", es: "Eficiencia energética", ca: "Eficiència energètica" },
+    description: {
+      en: "Ranks by the mass gained for each unit spent living, thinking, moving and attacking. Those at 0 never survive. Needs metabolism.",
+      es: "Ordena por la masa ganada por cada unidad gastada en vivir, pensar, moverse y atacar. Las que están a 0 nunca sobreviven. Necesita metabolismo.",
+      ca: "Ordena per la massa guanyada per cada unitat gastada a viure, pensar, moure's i atacar. Les que són a 0 mai no sobreviuen. Necessita metabolisme.",
+    },
+    goal: {
+      en: "those that gain the most mass for what they spend survive.",
+      es: "sobreviven las que ganan más masa para lo que gastan.",
+      ca: "sobreviuen les que guanyen més massa per al que gasten.",
+    },
+    fitness: { label: { en: "Energy efficiency", es: "Eficiencia energética", ca: "Eficiència energètica" }, unit: { en: "%", es: "%", ca: "%" } },
+  },
+  MostChildrenRanking: {
+    label: { en: "Most Children", es: "Más hijos", ca: "Més fills" },
+    description: {
+      en: "Ranks by the children they had with the Reproduction action. Those at 0 never survive. Needs metabolism.",
+      es: "Ordena por los hijos que han tenido con la acción Reproduction. Las que están a 0 nunca sobreviven. Necesita metabolismo.",
+      ca: "Ordena pels fills que han tingut amb l'acció Reproduction. Les que són a 0 mai no sobreviuen. Necessita metabolisme.",
+    },
+    goal: {
+      en: "those that have the most children survive.",
+      es: "sobreviven las que tienen más hijos.",
+      ca: "sobreviuen les que tenen més fills.",
+    },
+    fitness: { label: { en: "Most children", es: "Más hijos", ca: "Més fills" } },
+  },
+  GeneTraitRanking: {
+    label: { en: "Gene Trait", es: "Gen de rasgo", ca: "Gen de tret" },
+    description: {
+      en: "Ranks by the value of a trait gene (Stamina, Mass at birth, Detect radius or Oscillator period). The trait's action must be enabled, or the survivors are picked at random.",
+      es: "Ordena por el valor de un gen de rasgo (resistencia, masa al nacer, radio de detección o periodo del oscilador). La acción del rasgo debe estar activada; si no, los supervivientes se eligen al azar.",
+      ca: "Ordena pel valor d'un gen de tret (resistència, massa en néixer, radi de detecció o període de l'oscil·lador). L'acció del tret ha d'estar activada; si no, els supervivents s'escullen a l'atzar.",
+    },
+    goal: {
+      en: "those with the highest (or lowest) value of a trait gene survive.",
+      es: "sobreviven las que tienen el valor más alto (o más bajo) de un gen de rasgo.",
+      ca: "sobreviuen les que tenen el valor més alt (o més baix) d'un gen de tret.",
+    },
+    fitness: { label: { en: "Gene trait", es: "Gen de rasgo", ca: "Gen de tret" } },
+  },
+  SimplestBrainRanking: {
+    label: { en: "Simplest Brain", es: "Cerebro más simple", ca: "Cervell més simple" },
+    description: {
+      en: "Ranks by the connections the brain computes per step, the fewest first. Combine it with a filter that is a task, or brains that do nothing win.",
+      es: "Ordena por las conexiones que calcula el cerebro en cada paso, primero las que menos. Combínalo con un filtro que sea una tarea; si no, ganan los cerebros que no hacen nada.",
+      ca: "Ordena per les connexions que calcula el cervell en cada pas, primer les que menys. Combina'l amb un filtre que sigui una tasca; si no, guanyen els cervells que no fan res.",
+    },
+    goal: {
+      en: "those with the simplest brains survive.",
+      es: "sobreviven las de cerebro más simple.",
+      ca: "sobreviuen les de cervell més simple.",
+    },
+    fitness: { label: { en: "Brain activity", es: "Actividad del cerebro", ca: "Activitat del cervell" }, unit: { en: "connections per step", es: "conexiones por paso", ca: "connexions per pas" } },
+  },
+};
+
+/** the trait genes of the Gene Trait ranking (GENE_TRAITS), by action name */
 export const GENE_TRAIT_TEXT: Record<string, Words> = {
   Stamina: { en: "Stamina", es: "Resistencia", ca: "Resistència" },
   BirthMass: { en: "Mass at birth", es: "Masa al nacer", ca: "Massa en néixer" },
@@ -302,21 +332,14 @@ export function translateOptions<O extends { value: string; label: string }>(
   return options.map((option) => (texts[option.value] ? { ...option, label: texts[option.value][lang] } : option));
 }
 
-/** the name of the fitness of each selection method (fitnessValueName), for the fitness chart */
-export const FITNESS_VALUE_TEXT: Record<string, Words> = {
-  GreatestMassSelection: { en: "Greatest mass", es: "Mayor masa", ca: "Massa més gran" },
-  GoalDistanceSelection: { en: "Progress to the goal (steps)", es: "Avance hacia la meta (pasos)", ca: "Avanç cap a la meta (passos)" },
-  AnimalMassEatenSelection: { en: "Animal mass eaten", es: "Masa animal comida", ca: "Massa animal menjada" },
-  GreatestDistanceSelection: { en: "Distance index", es: "Índice de distancia", ca: "Índex de distància" },
-  AliveSelection: { en: "Survival rate (%)", es: "Tasa de supervivencia (%)", ca: "Taxa de supervivència (%)" },
-  InsideReproductionAreaSelection: { en: "Survival rate (%)", es: "Tasa de supervivencia (%)", ca: "Taxa de supervivència (%)" },
-  ReproductionSelection: { en: "Reproduction", es: "Reproducción", ca: "Reproducció" },
-  PlantMassEatenSelection: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" },
-  PreyCaughtSelection: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" },
-  MostChildrenSelection: { en: "Most children", es: "Más hijos", ca: "Més fills" },
-  EnergyEfficiencySelection: { en: "Energy efficiency (%)", es: "Eficiencia energética (%)", ca: "Eficiència energètica (%)" },
-  HuntingEfficiencySelection: { en: "Hunting efficiency (%)", es: "Eficiencia de caza (%)", ca: "Eficiència de caça (%)" },
-  PhotosynthesisSelection: { en: "Mass from photosynthesis", es: "Masa de la fotosíntesis", ca: "Massa de la fotosíntesi" },
-  SimplestBrainSelection: { en: "Brain activity (connections per step)", es: "Actividad del cerebro (conexiones por paso)", ca: "Activitat del cervell (connexions per pas)" },
-  RandomSelection: { en: "Survival rate (%)", es: "Tasa de supervivencia (%)", ca: "Taxa de supervivència (%)" },
+/** the units of the trait genes, by action name */
+const GENE_TRAIT_UNIT: Record<string, Words> = {
+  DetectRadius: { en: "cells", es: "celdas", ca: "cel·les" },
+  OscillatorPeriod: { en: "steps", es: "pasos", ca: "passos" },
 };
+
+/** the fitness of a ranking, null when it is the survival rate; Gene Trait is named after its trait */
+export function rankingFitness(ranking: string, trait: string): Fitness | null {
+  if (ranking === "GeneTraitRanking" && GENE_TRAIT_TEXT[trait]) return { label: GENE_TRAIT_TEXT[trait], unit: GENE_TRAIT_UNIT[trait] };
+  return RANKING_TEXT[ranking]?.fitness ?? null;
+}

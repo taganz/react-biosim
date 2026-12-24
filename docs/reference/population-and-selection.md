@@ -52,7 +52,7 @@ Any population strategy can have **fixed species**: species of `constants.POPULA
 The fixed copies are marked (`Creature.fixedCopy`, saved in `.sim` files) and stay out of the evolution:
 
 - **Never survivors, never parents.** Selection methods choose among `WorldGenerations.selectableCreatures`, which leaves them out, so they take no place in a top share either. Their species comes back every generation anyway.
-- **Left out of the survival rate.** The survivors of the control bar, the stats of each generation (`survivorCount`, `startingPopulation`) and the fitness of Inside Reproduction Area count only the creatures the strategy made.
+- **Left out of the survival rate.** The survivors of the control bar, the stats of each generation (`survivorCount`, `startingPopulation`) and the fitness without a ranking count only the creatures the strategy made.
 - **Not enough to go on.** If no creature made by the strategy survives (only fixed copies, or nobody), the strategy makes nobody and the next generation is left empty, so the run restarts as after an extinction, as without fixed species. The exception is fixed species that take the whole population: then every generation is only fixed copies.
 
 A species can be fixed and in generation 1 of Lab Species at the same time: in generation 1 it then gets its fixed copies plus its share of the rest. In a continuous run only generation 1 is created, so the fixed copies are only in it; their children are ordinary creatures.
@@ -61,30 +61,63 @@ A species can be fixed and in generation 1 of Lab Species at the same time: in g
 
 Source: [simulation/generations/selection/](../../simulation/generations/selection/).
 
-| UI label | Class | Who survives | Fitness value (fitness chart) |
+A selection method has two parts, chosen separately, and any filter goes with any ranking:
+
+1. The **filter** says which creatures *can* survive.
+2. The **ranking** sorts those that pass and keeps the first ones. The number kept is a share (`SELECTION_TOP_SURVIVORS`, **Survivors (%)** in the Scenario tab, 5% by default) of **all** the creatures in the world at the end of the generation, not of those that pass; at least one. If fewer pass, all of them survive. With *No ranking* there is no share: every creature that passes survives.
+
+"All the creatures" leaves out the [fixed copies](#fixed-species-every-strategy), and the creatures that died during the generation, which are no longer in the world.
+
+### Filters
+
+| UI label | Name | Who can survive |
+|---|---|---|
+| Alive at the End | `AliveFilter` | Every living creature at the last step, wherever it is. Without metabolism nobody starves, so nearly everybody passes. |
+| Inside Reproduction Area | `ReproductionAreaFilter` | Living creatures standing inside a **reproduction area** at the last step. |
+| Born During the Generation | `BornFilter` | Living creatures born during the generation, with the **Reproduction** action. The water is not reset between generations. Needs metabolism: without it no creature can reproduce. |
+
+With metabolism, the creatures that do not get enough water or food starve before the last step, so few may reach the area alive and the run can keep going extinct and restarting. The Scenario tab warns about *Inside Reproduction Area* with metabolism on, but allows it.
+
+### Rankings
+
+Ties are broken at random. The fitness value is that of the best survivor, unless the table says otherwise.
+
+| UI label | Name | Ranks by | Fitness value (fitness chart) |
 |---|---|---|---|
-| Inside Reproduction Area | `InsideReproductionAreaSelection` | Living creatures standing inside a **reproduction area** when the generation ends. | Survival rate: survivors ÷ creatures the generation started with × 100, both without [fixed copies](#fixed-species-every-strategy) |
-| Greatest Distance *(in dev)* | `GreatestDistanceSelection` | The 5% of living creatures with the highest [distance index](../model/creatures.md#distance-index) (`GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS`), and at least one. Ties, such as the many creatures at 0 in the first generations, are broken at random. | Largest distance covered |
-| Goal Distance | `GoalDistanceSelection` | The 5% of living creatures with the most [progress to the goal](../model/creatures.md#progress-to-the-goal) (`GOAL_DISTANCE_SELECTION_TOP_SURVIVORS`), and at least one. The goal is the **reproduction areas**, and the distance is counted in steps along free cells, around the obstacles, so it measures the progress in a maze. Ties are broken at random. | Largest progress to the goal, in steps |
-| Greatest Mass *(in dev)* | `GreatestMassSelection` | Animals only, ranked by mass. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`). With no animals left there are no survivors. | Largest mass |
-| Plant Mass Eaten | `PlantMassEatenSelection` | Living creatures ranked by the mass they gained eating plants (`waterFromPlants`, up to their maximum mass). Creatures that ate no plant are never kept. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. | Largest plant mass eaten |
-| Animal Mass Eaten | `AnimalMassEatenSelection` | Living creatures ranked by the mass they gained eating other animals (`waterFromAnimals`, up to their maximum mass), which rewards predators. Creatures that ate no animal are never kept, so if no creature catches prey there are no survivors. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. | Largest animal mass eaten |
-| Alive at the End | `AliveSelection` | Every living creature at the last step of the generation, wherever it is. Meant for runs with metabolism, where creatures that do not get enough water or food starve during the generation; without metabolism nobody dies, so everybody survives. | Survival rate: survivors ÷ creatures the generation started with × 100, both without [fixed copies](#fixed-species-every-strategy) |
-| Gene Trait | `GeneTraitSelection` | Living creatures ranked by the value of one [trait gene](sensors-and-actions.md), chosen under the selector (`SELECTION_GENE_TRAIT`): **Stamina** (`brain.stamina`, 0–1), **Mass at birth** (`massAtBirth`, which the BirthMass gene multiplies, with the birth variation), **Detect radius** (`brain.detectRadius`, cells) or **Oscillator period** (`brain.oscillatorPeriod`, steps). It keeps the highest or the lowest values (`SELECTION_GENE_TRAIT_ORDER`). The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. Without the trait's action every creature has the same value (stamina 1, the genus mass, `DETECT_RADIUS`, the base period), so the survivors are random; the Scenario tab warns about it. | Value of the best survivor: the largest, or the smallest with *lowest* |
-| Prey Caught | `PreyCaughtSelection` | Living creatures ranked by the animals they killed (`animalKillCount`). Creatures with the same kills, as when none has caught anything yet, are ranked by how close they end to a living creature they can eat (diagonal steps count as 1), so a pack that does not hunt yet is still pushed towards its prey; full ties are broken at random. The number kept is `SELECTION_TOP_SURVIVORS` of the creatures that evolve (without [fixed copies](#fixed-species-every-strategy)), at least one. Meant for hunters among fixed prey: without metabolism every attack kills its prey at the first bite, so the kills count the prey caught. | Prey caught: the animals killed in the generation by all the creatures that evolve, dead ones included |
-| Most Children | `MostChildrenSelection` | Living creatures ranked by the children they had with the **Reproduction** action (`childrenCount`): the biological fitness. Unlike *Reproduction*, which keeps the creatures born during the generation, it keeps the most fertile parents, and the water is reset every generation. Creatures without children are never kept. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. Needs metabolism: without it no creature can reproduce. | Most children |
-| Energy Efficiency | `EnergyEfficiencySelection` | Living creatures ranked by mass gained ÷ mass spent. Gained: photosynthesis, plants and animals eaten. Spent: basal consumption, thinking, moving and attacking, but not reproduction, which is where the gain goes. If every cost is set to 0, the mass spent counts as 1% of the birth mass. Creatures that gained nothing are never kept. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. Needs metabolism. | Best efficiency, in %: above 100 the creature gained more than it spent |
-| Hunting Efficiency | `HuntingEfficiencySelection` | Living creatures ranked by animals killed ÷ attacks (`animalKillCount / attackCount`). One lucky bite would give 100%, so those with fewer than 3 kills (`HUNTING_EFFICIENCY_MIN_KILLS`) come after the rest, ranked by kills and then by how close they end to a prey, as in Prey Caught. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. Attack only fires with a prey within reach, so an attack that does not kill is one that leaves the prey alive: the hunter was nearly full, or full. Without metabolism every attack kills and the method ranks by kills. | Best efficiency, in %; 0 if no creature reached 3 kills |
-| Photosynthesis | `PhotosynthesisSelection` | Living creatures ranked by the mass they gained from photosynthesis (`waterFromPhotosynthesis`), the counterpart of Plant Mass Eaten for plants. Creatures that gained none are never kept. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. Needs metabolism. | Largest mass gained from photosynthesis |
-| Simplest Brain | `SimplestBrainSelection` | Of the living creatures inside a **reproduction area** when the generation ends, those whose brain computes the fewest connections per step: the connections of the final network × stamina. On a map without reproduction areas, every living creature is a candidate. The number kept is 5% of **all** creatures (`SELECTION_TOP_SURVIVORS`), at least one; ties are broken at random. Let them be born outside the area (Asexual Zone with a spawn area), or use it with metabolism; otherwise the brains that do nothing win. | Brain activity of the best survivor, in connections per step. **Lower is better**, so `--target` and `--stall` of the headless runner do not suit it |
-| Random | `RandomSelection` | Half of the living creatures (`RANDOM_SELECTION_SURVIVORS`), drawn at random, whatever their genes or where they are, and at least one. Nothing is selected, so the share of each genome changes only by chance: [genetic drift](../user/classroom-drift-page.md). | Survival rate: survivors ÷ creatures the generation started with × 100, both without [fixed copies](#fixed-species-every-strategy) |
-| Reproduction *(in dev)* | `ReproductionSelection` | Living creatures that were born during the generation. | Number of survivors |
+| No ranking | `NoRanking` | Nothing: all those that pass the filter survive. | Survival rate: survivors ÷ creatures the generation started with × 100, both without [fixed copies](#fixed-species-every-strategy) |
+| Random | `RandomRanking` | Chance, whatever the genes. The share of each genome changes only by chance: [genetic drift](../user/classroom-drift-page.md). | Survival rate |
+| Greatest Distance *(in dev)* | `GreatestDistanceRanking` | The [distance index](../model/creatures.md#distance-index). | Distance index |
+| Goal Distance | `GoalDistanceRanking` | The [progress to the goal](../model/creatures.md#progress-to-the-goal), the **reproduction areas**, counted in steps along free cells, around the obstacles, so it measures the progress in a maze. | Progress, in steps |
+| Greatest Mass | `GreatestMassRanking` | Mass. Animals only. | Mass |
+| Photosynthesis | `PhotosynthesisRanking` | The mass gained from photosynthesis (`waterFromPhotosynthesis`). **\*** | Mass gained |
+| Plant Mass Eaten | `PlantMassEatenRanking` | The mass gained eating plants (`waterFromPlants`). **\*** | Mass gained |
+| Animal Mass Eaten | `AnimalMassEatenRanking` | The mass gained eating other animals (`waterFromAnimals`), which rewards predators. **\*** | Mass gained |
+| Prey Caught | `PreyCaughtRanking` | The animals killed (`animalKillCount`), and those with the same kills by how close they end to a living creature they can eat (diagonal steps count as 1), so a pack that does not hunt yet is still pushed towards its prey. Meant for hunters among fixed prey: without metabolism every attack kills at the first bite. | The animals killed in the generation by all the creatures that evolve, except those that died |
+| Hunting Efficiency | `HuntingEfficiencyRanking` | Animals killed ÷ attacks (`animalKillCount / attackCount`). One lucky bite would give 100%, so those with fewer than 3 kills (`HUNTING_EFFICIENCY_MIN_KILLS`) come after the rest, ranked as in Prey Caught. Attack only fires with a prey within reach, so an attack that does not kill leaves the prey alive: the hunter was nearly full, or full. Without metabolism every attack kills and it ranks by kills. | Best efficiency, in %; 0 if no creature reached 3 kills |
+| Energy Efficiency | `EnergyEfficiencyRanking` | Mass gained ÷ mass spent. Gained: photosynthesis, plants and animals eaten. Spent: basal consumption, thinking, moving and attacking, but not reproduction, which is where the gain goes. If every cost is 0, the mass spent counts as 1% of the birth mass. **\*** | Best efficiency, in %: above 100 the creature gained more than it spent |
+| Most Children | `MostChildrenRanking` | The children had with the **Reproduction** action (`childrenCount`): the biological fitness. It keeps the most fertile parents, while the filter *Born During the Generation* keeps the children. **\*** | Children |
+| Gene Trait | `GeneTraitRanking` | The value of one [trait gene](sensors-and-actions.md) (`SELECTION_GENE_TRAIT`): **Stamina** (`brain.stamina`, 0–1), **Mass at birth** (`massAtBirth`, which the BirthMass gene multiplies, with the birth variation), **Detect radius** (`brain.detectRadius`, cells) or **Oscillator period** (`brain.oscillatorPeriod`, steps), the highest or the lowest first (`SELECTION_GENE_TRAIT_ORDER`). Without the trait's action every creature has the same value, so the survivors are random; the Scenario tab warns about it. | Value of the best survivor: the largest, or the smallest with *lowest* |
+| Simplest Brain | `SimplestBrainRanking` | The connections the brain computes per step, the fewest first: the connections of the final network × stamina. Combine it with a filter that is a task, such as *Inside Reproduction Area* with the creatures born outside it (Asexual Zone with a spawn area), or with metabolism; otherwise the brains that do nothing win. | Connections per step of the best survivor. **Lower is better**, so `--target` and `--stall` of the headless runner do not suit it |
 
-*Inside Reproduction Area* cannot be chosen with metabolism on (use *Alive at the End* to keep the creatures that did not starve). It ignores mass, and with the default metabolism constants most creatures starve before the last step, so the run keeps going extinct and restarting. Turning metabolism on while it is selected switches to *Reproduction*. A file loaded with both shows a warning under the selector.
+**\*** Creatures with a value of 0 never survive, and the value is 0 for everybody without metabolism. If no creature that passes the filter has a value, there are no survivors.
 
-With Goal Distance, a creature that touches the goal and walks away keeps the progress it made: what counts is the closest it got, not where it ends. On a map without a reproduction area, or for creatures born where the goal cannot be reached, the progress is always 0 and the survivors are picked at random.
+With Goal Distance, a creature that touches the goal and walks away keeps the progress it made: what counts is the closest it got, not where it ends. On a map without a reproduction area, or for creatures born where the goal cannot be reached, the progress is always 0 and the survivors are picked at random. With the filter *Inside Reproduction Area* every candidate has already reached the goal, so the ranking only compares how far each one started; the Scenario tab warns about it.
 
-With Reproduction, creatures reproduce during the generation with the **Reproduction** action, instead of only at the end, and the water is not reset between generations.
+Each generation also keeps how many creatures passed the filter (`filterPassedCount`). With a ranking, the survivors are nearly always the same share, so this number is what tells whether the population is learning the task of the filter.
+
+### Selection methods of older files
+
+Up to version 0.9.11 there was a single list, and the class name was saved. Files, config files of the headless runner and `--set` still accept those names, which are translated when they are read ([legacySelection.ts](../../simulation/serialization/legacySelection.ts)):
+
+| Old name | Filter | Ranking |
+|---|---|---|
+| `InsideReproductionAreaSelection` | `ReproductionAreaFilter` | `NoRanking` |
+| `AliveSelection` | `AliveFilter` | `NoRanking` |
+| `ReproductionSelection` | `BornFilter` | `NoRanking` |
+| `SimplestBrainSelection` | `ReproductionAreaFilter`, or `AliveFilter` if the map has no reproduction area | `SimplestBrainRanking` |
+| Any other `…Selection` | `AliveFilter` | The same name ending in `Ranking` |
+
+The shares that some methods had of their own become `SELECTION_TOP_SURVIVORS` when their method is the selected one, and are dropped otherwise: `GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS`, `GOAL_DISTANCE_SELECTION_TOP_SURVIVORS` (0.05 when missing) and `RANDOM_SELECTION_SURVIVORS` (0.5 when missing). The share is now always rounded down, so Random can keep one creature fewer than before. The fitness of the old *Reproduction* method was the number of survivors; now it is the survival rate, which can be above 100%.
 
 The old **Continuous** strategy and selection method were replaced by the *Continuous* simulation type. Files with the old selection method load as continuous runs.
 
@@ -94,22 +127,21 @@ The old **Continuous** strategy and selection method were replaced by the *Conti
 
 ## Combinations that work
 
-| Goal | Population strategy | Selection method |
+| Goal | Population strategy | Selection: filter + ranking |
 |---|---|---|
-| Learn to reach a zone (as in the video) | Asexual Random or Asexual Zone | Inside Reproduction Area |
-| Learn to travel far | Asexual Random | Greatest Distance |
-| Learn to get through a maze | Asexual Zone (start in a spawn area) | Goal Distance, with a reproduction area at the exit |
-| Plants and animals | Lab Species, with plant and animal species marked in the Lab | Greatest Mass |
-| Survive with little water or food (for example plants under strips of rain, [public/drought-strips.sim](../../public/drought-strips.sim)) | Asexual Random, metabolism on | Alive at the End |
-| Train hunters to catch prey that do not evolve ([experiments/hunt-build.ts](../../experiments/hunt-build.ts)) | Lab Species: the hunters in generation 1 (large animals), the prey as a [fixed species](#fixed-species-every-strategy), each in its own spawn zone | Prey Caught, without metabolism |
-| Plants that make the most of little water | Asexual Random, metabolism on | Photosynthesis or Energy Efficiency |
-| Reach a zone with as few connections as possible | Asexual Zone, with a spawn area away from the reproduction area | Simplest Brain |
+| Learn to reach a zone (as in the video) | Asexual Random or Asexual Zone | Inside Reproduction Area, no ranking |
+| Learn to travel far | Asexual Random | Alive at the End + Greatest Distance |
+| Learn to get through a maze | Asexual Zone (start in a spawn area) | Alive at the End + Goal Distance, with a reproduction area at the exit |
+| Plants and animals | Lab Species, with plant and animal species marked in the Lab | Alive at the End + Greatest Mass |
+| Survive with little water or food (for example plants under strips of rain, [public/drought-strips.sim](../../public/drought-strips.sim)) | Asexual Random, metabolism on | Alive at the End, no ranking |
+| Train hunters to catch prey that do not evolve ([experiments/hunt-build.ts](../../experiments/hunt-build.ts)) | Lab Species: the hunters in generation 1 (large animals), the prey as a [fixed species](#fixed-species-every-strategy), each in its own spawn zone | Alive at the End + Prey Caught, without metabolism |
+| Plants that make the most of little water | Asexual Random, metabolism on | Alive at the End + Photosynthesis or Energy Efficiency |
+| Reach a zone with as few connections as possible | Asexual Zone, with a spawn area away from the reproduction area | Inside Reproduction Area + Simplest Brain |
 | Open-ended, no generations | Continuous simulation type, any strategy for generation 1 | — |
 
-## Adding a new strategy or method
+## Adding a new strategy, filter or ranking
 
-1. Create a class that implements [PopulationStrategy](../../simulation/generations/population/PopulationStrategy.ts) or [SelectionMethod](../../simulation/generations/selection/SelectionMethod.ts).
-2. Register it in [populationStrategyOptions.ts](../../simulation/generations/population/populationStrategyOptions.ts) or [selectionMethodOptions.ts](../../simulation/generations/selection/selectionMethodOptions.ts). Add it both to the options list, which feeds the UI dropdown, and to the map, which is used to load saved files. The `name` field must match the map key.
+See [Extending the simulator](../development/extending.md#add-a-population-strategy-a-filter-or-a-ranking).
 
 ## Known issues
 

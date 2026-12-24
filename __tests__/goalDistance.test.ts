@@ -1,13 +1,10 @@
 import Creature from "@/simulation/creature/Creature";
 import { computeGoalDistances, UNREACHABLE } from "@/simulation/world/grid/goalDistance";
-import GoalDistanceSelection from "@/simulation/generations/selection/GoalDistanceSelection";
-import { selectionMethodFormatter } from "@/simulation/generations/selection/selectionMethodFormatter";
 import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
 import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
 import RectangleReproductionArea from "@/simulation/world/areas/reproduction/RectangleReproductionArea";
-import InsideReproductionAreaSelection from "@/simulation/generations/selection/InsideReproductionAreaSelection";
-import SelectionMethod from "@/simulation/generations/selection/SelectionMethod";
+import SelectionMethod, { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 
 /* Goal Distance selection: the distances to the goal along free cells, and the progress of creatures */
 
@@ -104,32 +101,28 @@ describe("goal progress of a creature", () => {
   });
 });
 
-describe("GoalDistanceSelection", () => {
-  const generationsWith = (progress: number[], alive = true, constants: object = { GOAL_DISTANCE_SELECTION_TOP_SURVIVORS: 0.05 }) => ({
+describe("Goal Distance ranking", () => {
+  const generationsWith = (progress: number[], alive = true, constants: object = { SELECTION_TOP_SURVIVORS: 0.05 }) => ({
     worldController: { simData: { constants } },
     selectableCreatures: progress.map((goalProgress, id) => ({ id, goalProgress, isAlive: alive })),
   } as any);
 
   test("keeps the share of living creatures that got closest to the goal", () => {
-    const result = new GoalDistanceSelection().getSurvivors(generationsWith([...new Array(40)].map((_, i) => i)));
+    const result = selectionMethodOf("AliveFilter", "GoalDistanceRanking").getSurvivors(generationsWith([...new Array(40)].map((_, i) => i)));
     expect(result.survivors.map((c: any) => c.goalProgress)).toEqual([39, 38]);
     expect(result.fitnessMaxValue).toBe(39);
   });
 
   test("keeps at least one, and uses the default share in older files", () => {
-    const result = new GoalDistanceSelection().getSurvivors(generationsWith([1, 3, 2], true, {}));
+    const result = selectionMethodOf("AliveFilter", "GoalDistanceRanking").getSurvivors(generationsWith([1, 3, 2], true, {}));
     expect(result.survivors.map((c: any) => c.goalProgress)).toEqual([3]);
   });
 
   test("returns no survivors and 0 with no living creatures", () => {
-    const result = new GoalDistanceSelection().getSurvivors(generationsWith([7], false));
-    expect(result).toEqual({ survivors: [], fitnessMaxValue: 0 });
+    const result = selectionMethodOf("AliveFilter", "GoalDistanceRanking").getSurvivors(generationsWith([7], false));
+    expect(result).toEqual({ survivors: [], fitnessMaxValue: 0, passedCount: 0 });
   });
 
-  test("is saved by its name", () => {
-    expect(selectionMethodFormatter.serialize(new GoalDistanceSelection())).toEqual("GoalDistanceSelection");
-    expect(selectionMethodFormatter.deserialize("GoalDistanceSelection")).toEqual(new GoalDistanceSelection());
-  });
 });
 
 describe("goal distance in a running world", () => {
@@ -167,7 +160,7 @@ describe("goal distance in a running world", () => {
   });
 
   test("creatures record their distance at birth and never get further than it", () => {
-    start(new GoalDistanceSelection());
+    start(selectionMethodOf("AliveFilter", "GoalDistanceRanking"));
     const creatures = worldController.generations.currentCreatures;
     for (const creature of creatures) {
       const [x, y] = creature.position;
@@ -183,7 +176,7 @@ describe("goal distance in a running world", () => {
   });
 
   test("other selection methods do not track it", () => {
-    start(new InsideReproductionAreaSelection());
+    start(selectionMethodOf("ReproductionAreaFilter"));
     for (const creature of worldController.generations.currentCreatures) {
       expect(creature.goalDistanceAtBirth).toBeNull();
       expect(creature.goalProgress).toBe(0);

@@ -55,14 +55,14 @@ npm run sim -- --set worldControllerData.size=64 --set worldGenerationsData.init
 ```
 
 - Objects are merged key by key; any other value, lists included, replaces the old one. To change the enabled sensors, give the whole list.
-- Population strategies and selection methods are given by class name, as in the `.sim` file: `--set worldGenerationsData.selectionMethod='"ReproductionSelection"'`. See [Population and selection](../reference/population-and-selection.md).
+- Population strategies are given by class name, and selection methods by the names of their filter and ranking, as in the `.sim` file: `--set worldGenerationsData.selectionMethod.ranking=GreatestDistanceRanking`. One of the two can be given alone; the other stays as in the base. The names of selection methods before version 0.9.12, such as `AliveSelection`, still work. See [Population and selection](../reference/population-and-selection.md).
 - A path that does not exist in the base is added anyway, and the runner prints a warning: it is probably a typo. `summary.json` lists them in `unknownOverrideKeys`.
 
 ## Stopping at a target, or when it stalls
 
 `--generations` is then the most generations the run can take. Each finished generation gives one value of the metric:
 
-- `fitness` (default): the generation's `maxFitnessValue`, the value of the fitness chart. Its meaning depends on the selection method (see [Population and selection](../reference/population-and-selection.md#selection-methods)).
+- `fitness` (default): the generation's `maxFitnessValue`, the value of the fitness chart. Its meaning depends on the ranking (see [Population and selection](../reference/population-and-selection.md#selection-methods)).
 - `survival`: `survivorCount ÷ startingPopulation × 100`, a percentage. It leaves out the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy), so with fixed carnivores it is the survival of the species that evolve.
 
 With `--window n` the metric is the average of the last `n` generations, which smooths out lucky generations; nothing is checked until there are `n`.
@@ -134,6 +134,7 @@ npm run sim -- experiments/example.json --generations 50
 | `durationMs` | Time the generation took |
 | `nextPopulation` | Population at the start of the next generation |
 | `nextPlants`, `nextAnimalsSmall`, `nextAnimalsLarge`, `nextUnknown` | The same population by [trophic level](../model/creatures.md#genus-and-trophic-level) |
+| `filterPassedCount` | Creatures that passed the [filter](../reference/population-and-selection.md#filters) of the selection method. In continuous runs it says nothing |
 
 With `--log`, the recording starts with the run (generation 1, or the saved generation with `--resume`) and goes on after extinctions; their rows start again at generation 1, and `simCode` changes unless the seed is fixed. The `LOG_*` constants of the base choose the files and columns (for example `--set constants.LOG_EVERY_N_STEPS=10`). The recording stops at `LOG_MAX_ROWS` rows; logging creatures in large populations makes big files.
 

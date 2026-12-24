@@ -11,7 +11,7 @@ import useWorldValue from "@/hooks/useWorldValue";
 import useKeyboardShortcuts from "./useKeyboardShortcuts";
 import LangSelect from "@/components/i18n/LangSelect";
 import { useT } from "@/components/i18n/useLang";
-import { fitnessText } from "@/components/i18n/engineText";
+import useFitnessText from "../useFitnessText";
 
 export default function ControlBar() {
   const t = useT();
@@ -35,18 +35,12 @@ export default function ControlBar() {
     (worldController) => worldController.generations.lastSurvivalRate,
     0
   );
-  // methods that keep a fixed share of the creatures show their fitness instead of the survivors,
-  // whose rate would always be that share. Continuous runs have no selection method
-  const fitnessMethod = useWorldValue(
-    (worldController) => worldController.generations.isContinuous
-      || !worldController.generations.selectionMethod.controlBarFitness
-      ? null
-      : worldController.generations.selectionMethod.name,
-    null
-  );
-  const fitness = fitnessMethod ? fitnessText(fitnessMethod) : null;
-  const fitnessLabel = fitness ? t(fitness.label) : null;
-  const fitnessUnit = fitness?.unit ? t(fitness.unit) : "";
+  // a ranking keeps a fixed share of the creatures: its fitness shows instead of the survivors, whose
+  // rate would always be that share. Continuous runs have no selection method
+  const isContinuous = useWorldValue((worldController) => worldController.generations.isContinuous, false);
+  const fitness = useFitnessText();
+  const fitnessLabel = isContinuous || fitness.isSurvivalRate ? null : fitness.label;
+  const fitnessUnit = fitness.unit;
   const lastFitness = useWorldValue(
     (worldController) => worldController.generations.lastFitnessMaxValue,
     0

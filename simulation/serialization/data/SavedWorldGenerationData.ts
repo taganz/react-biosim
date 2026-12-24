@@ -1,5 +1,5 @@
 import WorldGenerationsData from "@/simulation/generations/WorldGenerationsData";
-import {SavedSelectionMethod} from "@/simulation/generations/selection/selectionMethodFormatter";
+import type { SavedSelectionMethod } from "@/simulation/generations/selection/SelectionMethod";
 import {SavedPopulationStrategy} from "@/simulation/generations/population/populationStrategyFormatter";
 import {SavedMutationMode} from "@/simulation/creature/brain/MutationMode"
 

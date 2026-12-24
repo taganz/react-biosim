@@ -4,10 +4,11 @@ import { startUpScenarioSimulationData as startup } from "@/simulation/startupSc
 import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { RENAMED_SENSORS, SensorName } from "@/simulation/creature/brain/CreatureSensors";
 import CreatureActions from "@/simulation/creature/brain/CreatureActions";
+import { withFilterAndRanking } from "./legacySelection";
 import { GeneDecoding, translateGenome } from "@/simulation/creature/brain/geneTranslation";
 
 /** Version written by the serializers. Files without a version are version 1 */
-export const SAVE_FORMAT_VERSION = 7;
+export const SAVE_FORMAT_VERSION = 8;
 
 // Population strategies that were removed: generation 1 now comes from the species of the Lab
 // (Lab Species). Files that use them are no longer supported, and loading them says why.
@@ -49,10 +50,12 @@ export default function migrateSavedSimulationData(parsed: any): SavedSimulation
   const version4 = version < 4 ? fromVersion3(version3) : version3;
   const version5 = version < 5 ? fromVersion4(version4) : version4;
   const version6 = version < 6 ? fromVersion5(version5) : version5;
-  const current = version < 7 ? fromVersion6(version6) : version6;
+  const version7 = version < 7 ? fromVersion6(version6) : version6;
+  // version 7: the selection method was one name. Read in files of any version, like the renamed constants (below)
+  const current = version < 8 ? { ...version7, version: 8 } : version7;
   // the constants of the event logger can be in files of any version
   const constants = withoutPrettifyFlags(withoutGenusList(withRenamedConstants(withOneDetectRadius(migrateLogConstants(current.constants)))));
-  return constants === current.constants ? current : { ...current, constants };
+  return withFilterAndRanking(constants === current.constants ? current : { ...current, constants });
 }
 
 // MASS_WATER_TO_MASS_PER_STEP is now PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP: only the assimilation
@@ -306,7 +309,7 @@ function fromVersion6(parsed: any): SavedSimulationData {
       .map(([name, cost]) => [RENAMED_SENSORS[name] ?? name, cost]));
   const renamed = {
     ...parsed,
-    version: SAVE_FORMAT_VERSION,
+    version: 7,
     worldGenerationsData: { ...generations, enabledSensors: saved.filter((name) => !VERSION_6_REMOVED_SENSORS.includes(name)) },
     worldControllerData: costs === undefined ? controller : { ...controller, SENSOR_COSTS: costs },
   };

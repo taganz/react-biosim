@@ -9,7 +9,7 @@ The population starts with **four kinds of creature**, a quarter each, coloured 
 | Option | Values | What it does |
 |---|---|---|
 | *Tamaño de la población* | *Pequeña (20)*, *Mediana (100)*, *Grande (1000)* | The creatures in every generation |
-| *Quién tiene hijos* | *La mitad, por sorteo*; *Las de la zona segura* | At the end of each generation: half of them drawn at random (selection method [Random](../reference/population-and-selection.md#selection-methods)), or those in a green strip on the left (*Inside Reproduction Area*). Either way each one that has children has two |
+| *Quién tiene hijos* | *La mitad, por sorteo*; *Las de la zona segura* | At the end of each generation: half of them drawn at random (ranking [Random](../reference/population-and-selection.md#rankings)), or those in a green strip on the left (*Inside Reproduction Area*). Either way each one that has children has two |
 
 The chart has the four colours in one panel (the share of the population of each, 0–100 %), with the previous run in grey. The boxes under the world give the generation, the colours left (*3 de 4*) and the share of the most common one. The messages say when a colour disappears and when only one is left: by chance (*No eran mejores: les ha tocado por azar*) or, with the safe zone, because they go to it. A run lasts 40 generations.
 
@@ -36,6 +36,6 @@ npx tsx experiments/drift-tune.ts population=small selection=random generations=
 | [app/aula/deriva/page.tsx](../../app/aula/deriva/page.tsx), [app/en/aula/deriva/page.tsx](../../app/en/aula/deriva/page.tsx), [app/ca/aula/deriva/page.tsx](../../app/ca/aula/deriva/page.tsx) | The routes |
 | [components/aula/DriftApp.tsx](../../components/aula/DriftApp.tsx) | The config of the page for [EvolutionApp](../../components/aula/EvolutionApp.tsx), in Spanish and English |
 | [simulation/aula/driftScenario.ts](../../simulation/aula/driftScenario.ts) | The scenario, the lineages, their colour and the measure |
-| [simulation/generations/selection/RandomSelection.ts](../../simulation/generations/selection/RandomSelection.ts) | The Random selection method |
+| [simulation/generations/selection/selectionRankings.ts](../../simulation/generations/selection/selectionRankings.ts) | The Random ranking |
 | [components/aula/GenerationChart.tsx](../../components/aula/GenerationChart.tsx) | `together`: every line in one chart |
 | [__tests__/driftScenario.test.ts](../../__tests__/driftScenario.test.ts) | Random keeps half; generation 1 has a quarter of each colour; with seed 1 a small population ends with one colour, and with the safe zone red wins |

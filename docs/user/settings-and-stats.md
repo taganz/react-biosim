@@ -30,9 +30,11 @@ Some changes behave differently depending on how you apply them:
 - **Initial population** and the population strategy take effect when the next generation is created. With *Lab Species*, generation 1 is made of the species marked **Generation 1 · Lab Species** in the [Lab](lab.md#species-of-the-scenario): a box lists them by name with the creatures each one gets (and *no mutation* for those with **Mutates** unticked), warns when none is marked (generation 1 then gets random genomes), and has a button that opens the Lab tab, where they are marked, given a share and edited. With any strategy, the same box lists the species marked **Fixed species · all generations**, with the copies each generation gets ([details](../reference/population-and-selection.md#fixed-species-every-strategy)). *Top species in the loaded file* colours each species as generation 1 would, following the **Phenotype mode** of the Simulation tab.
 - **Simulation type:** with **Update simulation**, the current creatures carry on in the new mode, and the change takes effect at the end of the current generation. In continuous mode, the tab warns you if no creature can be born: metabolism is off, or the Reproduction action is not enabled.
 - **Water** (in World): the water settings check its settings against the world size and the initial population. Generation 1 takes its mass from the total water before the first rain, so if even the smallest mass at birth times the initial population is more than the world's total water, the World section shows the error in red and **Update simulation** and **Restart** are disabled until you fix it. It also warns, without disabling anything, when only the lighter genera fit and when the cells will start with less than *Initial water per cell*.
-- **Metabolism** (at the top of Generations): with **Update simulation**, the creatures keep their current mass and start gaining or losing it from the next step. With metabolism on, *Inside Reproduction Area* cannot be chosen as the selection method; turning metabolism on while it is selected switches to *Reproduction*, and a notice below the checkbox says so.
-- **Selection method:** the text below the selector says what the selected method does.
-  With *Gene Trait*, two more selectors appear below it: **Trait gene** (Stamina, Mass at birth, Detect radius or Oscillator period) and **Survivors** (*Highest values* or *Lowest values*). They are kept in the constants `SELECTION_GENE_TRAIT` and `SELECTION_GENE_TRAIT_ORDER`. If the action of the chosen trait is not enabled, a red notice says that the survivors will be random.
+- **Metabolism** (at the top of Generations): with **Update simulation**, the creatures keep their current mass and start gaining or losing it from the next step.
+- **Selection** has two selectors, and the text below each one says what it does ([reference](../reference/population-and-selection.md#selection-methods)):
+  - **Filter** says which creatures can survive: *Alive at the End*, *Inside Reproduction Area* or *Born During the Generation*. A red notice warns that few creatures may reach the area alive with metabolism on.
+  - **Ranking** sorts those that pass and keeps the first ones. With *No ranking* all of them survive. With any other, **Survivors (%)** sets how many are kept, as a share of all the creatures at the end of the generation. A red notice warns about *Goal Distance* with the filter *Inside Reproduction Area*, where it says little.
+  - With the ranking *Gene Trait*, two more selectors appear: **Trait gene** (Stamina, Mass at birth, Detect radius or Oscillator period) and **Order** (*Highest values* or *Lowest values*). They are kept in the constants `SELECTION_GENE_TRAIT` and `SELECTION_GENE_TRAIT_ORDER`. If the action of the chosen trait is not enabled, a red notice says that the survivors will be random.
 - **Sensors and actions:** they are shown in groups of related items, such as *Touch (neighbouring cells)*, *Prey* or *One-cell moves* (the groups are in `simulation/creature/brain/sensorActionGroups.ts`). The checkbox of a group ticks or unticks all of its items at once; it is half-ticked when only some are enabled, and the counter beside it says how many. A group that holds every enabled item cannot be unticked, since at least one sensor and one action must stay enabled. The groups only change how the tab shows them: genes still use the order of the tables in [Sensors, actions and genes](../reference/sensors-and-actions.md). Each enabled sensor and action has a **Cost** field below it (the trait genes of the actions have none): the mass a brain spends in each step it runs for reading that sensor or being connected to that action. It starts at 0. Genes point to sensors and actions by their position in the list of enabled items. If you change the list and click **Update simulation**, the genes of the living creatures are rewritten so that their brains stay the same ([details](../reference/sensors-and-actions.md#changing-the-decoding-during-a-run)). The genomes kept in the draft are rewritten as soon as you tick or untick a sensor or action or change **Max neurons**: the species of generation 1 of *Lab Species* and the plant genes. *Top species in the loaded file* rewrites the genomes of the file for the draft when it shows their colour.
 - **Max neurons:** with **Update simulation** the brains stay the same too. The new neurons are used as mutations reach them.
 - **Disabling a sensor or action, or lowering Max neurons:** these can change some brains. Genes that use a disabled sensor or action are deleted, and neurons not below the new Max neurons connect to another neuron. The bar above the settings says how many creatures would get a different brain before you apply the changes.
@@ -46,10 +48,10 @@ Some changes behave differently depending on how you apply them:
 | Do bigger brains solve harder maps? | Raise Max genome size to 16 and Max neurons to 4. |
 | Large and gradual changes together | Set Mutation probability to 0, Insertion/Deletion probability to 0.05 and Max genome size to 16 (genes appear and disappear), Weight drift probability to 0.3 with a step of 0.25 (weights change slowly), and Species weight threshold to 1. |
 | How much does a single sense matter? | Disable Horizontal Position and restart. |
-| Reward travelling instead of a place | Selection method: Greatest Distance. |
-| Make a trait gene evolve (for example, creatures that think less often or are born heavier) | Enable the trait's action (Stamina, BirthMass, DetectRadius or OscillatorPeriod) and choose Selection method: Gene Trait, with that trait and Highest or Lowest values. |
+| Reward travelling instead of a place | Filter: Alive at the End. Ranking: Greatest Distance. |
+| Make a trait gene evolve (for example, creatures that think less often or are born heavier) | Enable the trait's action (Stamina, BirthMass, DetectRadius or OscillatorPeriod) and choose Ranking: Gene Trait, with that trait and Highest or Lowest values. |
 | Harder goal | Make the reproduction area smaller in the [Map editor](map-editor.md). |
-| Solve a maze | Draw the walls with obstacles, a spawn area at the entrance and a reproduction area at the exit, and choose Selection method: Goal Distance. |
+| Solve a maze | Draw the walls with obstacles, a spawn area at the entrance and a reproduction area at the exit, and choose Filter: Alive at the End and Ranking: Goal Distance. |
 
 ## Simulation
 
@@ -71,9 +73,10 @@ The tab is a list of lines: the name of the option, its field, one sentence abou
 
 ![Fitness chart](images/tab_stats.png)
 
-**Evolution** chooses one of three charts:
+**Evolution** chooses one of these charts:
 
 - **Fitness**, followed by the name of the fitness value, for example *Fitness (Survival rate (%))*; in continuous runs it is *Population per generation*. It plots the fitness value of every generation.
+- **Passed the filter**: the share of the creatures of each generation that passed the filter of the selection method, in % of those it started with. Only generational runs have it, and generations saved before version 0.9.12 are left out. Use it with a ranking, where the number of survivors hardly changes.
 - **Population**: the creatures alive, counted every few steps. Only runs with metabolism count them.
 - **Water**: the water in the cloud, the cells, the plants and the animals, counted with the population. Only runs with metabolism count it.
 
@@ -81,26 +84,25 @@ Until you choose one, the chart is **Population** in continuous runs with metabo
 
 #### Fitness
 
-The chart plots the **fitness value** of every generation. The selection method defines what fitness means, and the name in the list changes with it:
+The chart plots the **fitness value** of every generation. The ranking defines what fitness means, and the name in the list changes with it:
 
-| Selection method | Fitness value | Meaning |
+| Ranking | Fitness value | Meaning |
 |---|---|---|
-| Inside Reproduction Area | Survival rate (%) | Share of the population that survived, without the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy) |
+| No ranking, Random | Survival rate (%) | Share of the population that survived, without the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy). With the filter *Born During the Generation* it can be above 100 |
 | Greatest Distance | Distance index | Longest distance covered |
-| Goal Distance | Progress to the goal (steps) | Most steps gained towards the goal, along free cells |
+| Goal Distance | Progress to goal (steps) | Most steps gained towards the goal, along free cells |
 | Greatest Mass | Greatest mass | Heaviest animal |
-| Plant Mass Eaten | Plant mass eaten | Most mass gained eating plants |
-| Most Children | Most children | Most children of a survivor |
-| Energy Efficiency | Energy efficiency (%) | Best mass gained ÷ mass spent |
-| Hunting Efficiency | Hunting efficiency (%) | Best animals killed ÷ attacks, with at least 3 kills |
 | Photosynthesis | Mass from photosynthesis | Most mass gained from photosynthesis |
-| Simplest Brain | Brain activity (connections per step) | Lowest activity among the survivors: lower is better |
-| Alive at the End | Survival rate (%) | Share of the population still alive at the end, without the copies of fixed species |
+| Plant Mass Eaten, Animal Mass Eaten | Plant mass eaten, Animal mass eaten | Most mass gained eating plants or animals |
+| Prey Caught | Prey caught | Animals killed by all the creatures |
+| Hunting Efficiency | Hunting efficiency (%) | Best animals killed ÷ attacks, with at least 3 kills |
+| Energy Efficiency | Energy efficiency (%) | Best mass gained ÷ mass spent |
+| Most Children | Most children | Most children of a survivor |
 | Gene Trait | The trait: Stamina, Mass at birth, Detect radius (cells) or Oscillator period (steps) | Value of the best survivor (the smallest with *Lowest values*) |
-| Reproduction | Reproduction | Number of survivors |
+| Simplest Brain | Brain activity (connections per step) | Lowest activity among the survivors: lower is better |
 | *(continuous runs)* | Population | Creatures alive at the end of the generation. The births and deaths of the last generation are shown above the chart. |
 
-**Last generation**, above the chart, is the value of the last generation (the same as `maxFitnessValue` in the logs and the headless runner). The horizontal axis is the generation and the vertical axis the fitness value; the values at both ends of each axis give the scale, and hovering the chart reads one generation. The curve is smoothed.
+**Last generation**, above the chart, is the value of the last generation, followed by how many creatures passed the filter and how many survived (the same as `maxFitnessValue` in the logs and the headless runner). The horizontal axis is the generation and the vertical axis the fitness value; the values at both ends of each axis give the scale, and hovering the chart reads one generation. The curve is smoothed.
 
 Typical shapes:
 

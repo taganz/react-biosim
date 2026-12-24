@@ -1,5 +1,6 @@
 import { readLocks } from "@/simulation/creature/brain/geneLocks";
 import { SimulationData } from "@/simulation/SimulationData";
+import { serializeSelectionMethod } from "@/simulation/generations/selection/SelectionMethod";
 import { serializeObjects } from "@/simulation/serialization/formatters/objectsSerialization";
 
 export type ScenarioSection =
@@ -42,7 +43,7 @@ export function getChangedSections(draft: SimulationData, applied: SimulationDat
   if (
     genChanged("initialPopulation", "metabolismEnabled", "simulationType", "maxAge") ||
     gen.populationStrategy.name !== appliedGen.populationStrategy.name ||
-    gen.selectionMethod.name !== appliedGen.selectionMethod.name ||
+    !same(serializeSelectionMethod(gen.selectionMethod), serializeSelectionMethod(appliedGen.selectionMethod)) ||
     !same(generation1(draft), generation1(applied))
   ) changed.add("generations");
   if (genChanged("initialGenomeSize", "maxGenomeSize", "maxNumberNeurons")) changed.add("networks");
@@ -67,7 +68,10 @@ export function getChangedSections(draft: SimulationData, applied: SimulationDat
   const constants = draft.constants ?? {};
   const appliedConstants = applied.constants ?? {};
   for (const key of new Set([...Object.keys(constants), ...Object.keys(appliedConstants)])) {
-    if (key !== "POPULATION_DEFAULT_SPECIES" && !same(constants[key], appliedConstants[key])) changed.add("constants");
+    if (key !== "POPULATION_DEFAULT_SPECIES" && !same(constants[key], appliedConstants[key])) {
+      // the constants of the selection are edited next to it
+      changed.add(key.startsWith("SELECTION_") ? "generations" : "constants");
+    }
   }
 
   return changed;
