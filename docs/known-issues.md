@@ -29,8 +29,6 @@ The simulator, the gallery and the headless launcher are in English, Spanish and
 - The log analysis page (`/log-analysis.html`), the command-line runner, the files the app writes, and this documentation.
 - The title of the browser tab of the simulator and of the launcher. The gallery's are in Spanish.
 
-The classroom pages `/aula/competencia`, `/aula/especies`, `/aula/deriva` and `/aula/genes` are only in Spanish and English: in Catalan their cards on the classroom home (`/ca/aula`) open the Spanish page and say so, their links are left out of the menu at the top of the other pages, and their language links do not offer Catalan.
-
 The pages are drawn in English first and switch to the chosen language as soon as they load, so the English texts show for a moment. Status messages already on screen keep the language they were written in until they are replaced.
 
 ### Older reports, not re-checked

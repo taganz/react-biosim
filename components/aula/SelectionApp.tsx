@@ -216,7 +216,7 @@ const ES: Config = {
       <p>
         Mundo de {SELECTION_SIZE} × {SELECTION_SIZE} casillas, {SELECTION_POPULATION} criaturas y {SELECTION_STEPS} pasos
         por generación; {MAX_GENERATIONS} generaciones por prueba. La primera generación tiene genes al azar (4 genes, hasta 6).
-        Al final de cada generación tienen descendencia las criaturas que están dentro de la zona segura (método de selección
+        Al final de cada generación tienen descendencia las criaturas que están dentro de la zona segura (filtro de selección
         <i> Inside Reproduction Area</i>). Mutaciones: ninguna; normales, probabilidad {SELECTION_MUTATION.normal.gene.toLocaleString("es-ES")} por gen;
         muchas, {SELECTION_MUTATION.high.gene.toLocaleString("es-ES")} por gen. Sin metabolismo: nadie muere por el camino.
       </p>
@@ -406,7 +406,7 @@ const EN: Config = {
       <p>
         A world of {SELECTION_SIZE} × {SELECTION_SIZE} cells, {SELECTION_POPULATION} creatures and {SELECTION_STEPS} steps
         per generation; {MAX_GENERATIONS} generations per test. The first generation has random genes (4 genes, up to 6).
-        At the end of each generation the creatures inside the safe zone have offspring (selection method
+        At the end of each generation the creatures inside the safe zone have offspring (selection filter
         <i> Inside Reproduction Area</i>). Mutations: none; normal, probability {SELECTION_MUTATION.normal.gene} per gene; many,
         {SELECTION_MUTATION.high.gene} per gene. No metabolism: nobody dies on the way.
       </p>
@@ -596,7 +596,7 @@ const CA: Config = {
       <p>
         Món de {SELECTION_SIZE} × {SELECTION_SIZE} caselles, {SELECTION_POPULATION} criatures i {SELECTION_STEPS} passos
         per generació; {MAX_GENERATIONS} generacions per prova. La primera generació té gens a l’atzar (4 gens, fins a 6).
-        Al final de cada generació tenen descendència les criatures que són dins la zona segura (mètode de selecció
+        Al final de cada generació tenen descendència les criatures que són dins la zona segura (filtre de selecció
         <i> Inside Reproduction Area</i>). Mutacions: cap; normals, probabilitat {SELECTION_MUTATION.normal.gene.toLocaleString("ca")} per gen;
         moltes, {SELECTION_MUTATION.high.gene.toLocaleString("ca")} per gen. Sense metabolisme: ningú no mor pel camí.
       </p>
