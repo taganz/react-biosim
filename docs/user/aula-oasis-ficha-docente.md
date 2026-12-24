@@ -47,4 +47,4 @@ Con *Plantas y herbívoros*, sin carnívoros, los herbívoros se comen todas las
 - Para la actividad 3, que hagan la prueba con el oasis pequeño **justo después** de la del grande: así la línea gris es la del grande.
 - Para la sequía, la velocidad *Normal* da tiempo a pulsar hacia el día 800; con *Lenta* se ve mejor cómo se secan las casillas.
 - Cada prueba sale distinta, sobre todo con el oasis pequeño y con los cuatro. Si un grupo ve algo distinto que otro, es una buena ocasión para hablar del azar y de por qué hay que repetir los experimentos.
-- Esta página usa el mismo escenario que `/aula` (`public/aula/escenario.sim`). Si lo cambias, comprueba también esta página.
+- Esta página usa el mismo escenario que `/aula/ecosistema` (`public/aula/escenario.sim`). Si lo cambias, comprueba también esta página.

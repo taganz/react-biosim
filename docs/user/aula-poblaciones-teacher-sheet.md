@@ -36,7 +36,7 @@ In activity 5, with Little rain and Few at the start, the 4 herbivores usually d
 - Why does the population grow faster and faster at first? Why does it slow down later?
 - There are empty cells in the world. Why do they not fill up?
 - What other limiting factors do you know in nature (light, nutrients, space, food, predators)?
-- Why do the herbivores not settle at a K, like the plants? What is missing in this ecosystem that `/aula` has? (The carnivores.)
+- Why do the herbivores not settle at a K, like the plants? What is missing in this ecosystem that `/aula/ecosistema` has? (The carnivores.)
 - The real case of the reindeer of St. Matthew Island (Alaska): 29 reindeer brought in 1944, about 6,000 in 1963 and 42 in 1966, after using up the island's lichens. How is it like activity 5?
 - How is the model different from reality? (For example: plants only need water, there are no seasons and the herbivores do not look for food.)
 
@@ -45,4 +45,4 @@ In activity 5, with Little rain and Few at the start, the 4 herbivores usually d
 - Ask them to write their prediction **before** pressing *Start*. The page has a box in each activity, but **saves nothing**: they should copy it into their notebook.
 - To mark K, it is best with the test over or paused: click the chart at the height where the curve goes flat. The number can be corrected in the box below.
 - The grey line compares two tests without writing numbers down, for example Normal and A lot of rain.
-- This page uses the same scenario as `/aula` (`public/aula/escenario.sim`). If you change it, check this page too.
+- This page uses the same scenario as `/aula/ecosistema` (`public/aula/escenario.sim`). If you change it, check this page too.

@@ -10,14 +10,14 @@ import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
 /aula/poblaciones (and /en/aula/poblaciones, /ca/aula/poblaciones), "¿Cuántos caben?": population growth and carrying
-capacity. The ecosystem of /aula without carnivores (simulation/aula/growthScenario.ts) starts from a
+capacity. The ecosystem of /aula/ecosistema without carnivores (simulation/aula/growthScenario.ts) starts from a
 few plants: they grow in a J, then level off in an S at the carrying capacity K, which the rain sets.
 With herbivores, which nothing eats, the herbivores overshoot what the plants can feed and crash.
 
 The same layout as the other classroom pages. The student marks K on the chart with a click (or
 types it); the previous run stays in grey to compare. Nothing the student writes is saved.
 
-The scenario is the base of /aula, public/aula/escenario.sim, or the built-in one when it is missing.
+The scenario is the base of /aula/ecosistema, public/aula/escenario.sim, or the built-in one when it is missing.
 */
 
 const SCENARIO_URL = "/aula/escenario.sim";
@@ -428,7 +428,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
   es: (
     <>
       <p>
-        Es el ecosistema de <code>/aula</code> sin carnívoros. En el simulador los seres vivos están
+        Es el ecosistema de <code>/aula/ecosistema</code> sin carnívoros. En el simulador los seres vivos están
         hechos de agua, y el agua total del mundo no cambia: la lluvia solo devuelve a las casillas el
         agua que se evapora o que sueltan los seres vivos al gastar y al morir. Por eso la población de
         plantas deja de crecer cuando casi toda el agua está dentro de las plantas, aunque queden casillas
@@ -445,12 +445,12 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       <p>
         Sin depredadores, los herbívoros siempre rebasan lo que las plantas pueden alimentar: se comen
         todas las plantas y después mueren de hambre. Con poca lluvia y pocos al empezar suelen morir
-        antes de que haya plantas suficientes para ellos. En <code>/aula</code> se puede ver cómo los
+        antes de que haya plantas suficientes para ellos. En <code>/aula/ecosistema</code> se puede ver cómo los
         carnívoros evitan ese final.
       </p>
       <p>
         Ficha para el profesorado: <code>docs/user/aula-poblaciones-ficha-docente.md</code>. El
-        escenario se cambia con el de <code>/aula</code> (<code>public/aula/escenario.sim</code>); si lo
+        escenario se cambia con el de <code>/aula/ecosistema</code> (<code>public/aula/escenario.sim</code>); si lo
         cambias, comprueba esta página también.
       </p>
     </>
@@ -458,7 +458,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
   en: (
     <>
       <p>
-        It is the ecosystem of <code>/aula</code> without carnivores. In the simulator living things are
+        It is the ecosystem of <code>/aula/ecosistema</code> without carnivores. In the simulator living things are
         made of water, and the total water of the world does not change: rain only gives the cells back
         the water that evaporates or that living things release as they spend it and when they die. So
         the plant population stops growing when nearly all the water is inside plants, even with free
@@ -475,11 +475,11 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       <p>
         Without predators, herbivores always overshoot what the plants can feed: they eat every plant and
         then starve. With little rain and few at the start they usually die before there are enough
-        plants for them. On <code>/aula</code> you can see how the carnivores prevent that ending.
+        plants for them. On <code>/aula/ecosistema</code> you can see how the carnivores prevent that ending.
       </p>
       <p>
         Teacher sheet (in Spanish): <code>docs/user/aula-poblaciones-ficha-docente.md</code>. The scenario
-        is the one of <code>/aula</code> (<code>public/aula/escenario.sim</code>); if you change it, check
+        is the one of <code>/aula/ecosistema</code> (<code>public/aula/escenario.sim</code>); if you change it, check
         this page too.
       </p>
     </>
@@ -487,7 +487,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
   ca: (
     <>
       <p>
-        És l’ecosistema de <code>/aula</code> sense carnívors. Al simulador els éssers vius estan
+        És l’ecosistema de <code>/aula/ecosistema</code> sense carnívors. Al simulador els éssers vius estan
         fets d’aigua, i l’aigua total del món no canvia: la pluja només torna a les caselles
         l’aigua que s’evapora o que deixen anar els éssers vius en gastar i en morir. Per això la població de
         plantes deixa de créixer quan gairebé tota l’aigua és dins de les plantes, encara que quedin caselles
@@ -504,12 +504,12 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       <p>
         Sense depredadors, els herbívors sempre sobrepassen el que les plantes poden alimentar: es mengen
         totes les plantes i després moren de gana. Amb poca pluja i pocs en començar solen morir
-        abans que hi hagi prou plantes per a ells. A <code>/aula</code> es pot veure com els
+        abans que hi hagi prou plantes per a ells. A <code>/aula/ecosistema</code> es pot veure com els
         carnívors eviten aquest final.
       </p>
       <p>
         Fitxa per al professorat (en castellà): <code>docs/user/aula-poblaciones-ficha-docente.md</code>.
-        L’escenari es canvia amb el de <code>/aula</code> (<code>public/aula/escenario.sim</code>); si el
+        L’escenari es canvia amb el de <code>/aula/ecosistema</code> (<code>public/aula/escenario.sim</code>); si el
         canvies, comprova també aquesta pàgina.
       </p>
     </>
@@ -542,7 +542,7 @@ export default function GrowthApp({ lang = "es" }: { lang?: AulaLang }) {
     const observer = new ResizeObserver(() => world.redraw());
     observer.observe(canvas);
 
-    // the scenario of /aula; without it the built-in one, which the world starts with
+    // the scenario of /aula/ecosistema; without it the built-in one, which the world starts with
     let cancelled = false;
     const show = () => {
       try {

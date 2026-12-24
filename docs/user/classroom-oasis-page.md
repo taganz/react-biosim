@@ -1,8 +1,8 @@
 # Classroom page about deserts and oases (/aula/oasis)
 
-`/aula/oasis`, *Desierto y oasis: ¿dónde hay vida?*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/oasis` and a Catalan one at `/ca/aula/oasis`. The food chain of `/aula` lives in a desert where it only rains on the oases. Plants grow only there, and the animals stay near them. The student compares one large oasis, the same area broken into four small ones, and one small one, and can bring a drought that shrinks the oases in the middle of a run.
+`/aula/oasis`, *Desierto y oasis: ¿dónde hay vida?*, is a page for secondary-school students, in Spanish, with an English version at `/en/aula/oasis` and a Catalan one at `/ca/aula/oasis`. The food chain of `/aula/ecosistema` lives in a desert where it only rains on the oases. Plants grow only there, and the animals stay near them. The student compares one large oasis, the same area broken into four small ones, and one small one, and can bring a drought that shrinks the oases in the middle of a run.
 
-It fits the *Ecología y sostenibilidad* block of Biología y Geología in 1.º and 3.º de ESO (LOMLOE): abiotic factors (water) as limiting factors, the distribution of living things, habitat size and fragmentation, desertification. It is a continuous page like [/aula](classroom-page.md) and [/aula/poblaciones](classroom-growth-page.md): same layout, same food chain. Teacher sheets: [aula-oasis-ficha-docente.md](aula-oasis-ficha-docente.md), in English [aula-oasis-teacher-sheet.md](aula-oasis-teacher-sheet.md).
+It fits the *Ecología y sostenibilidad* block of Biología y Geología in 1.º and 3.º de ESO (LOMLOE): abiotic factors (water) as limiting factors, the distribution of living things, habitat size and fragmentation, desertification. It is a continuous page like [/aula/ecosistema](classroom-page.md) and [/aula/poblaciones](classroom-growth-page.md): same layout, same food chain. Teacher sheets: [aula-oasis-ficha-docente.md](aula-oasis-ficha-docente.md), in English [aula-oasis-teacher-sheet.md](aula-oasis-teacher-sheet.md).
 
 ## What the student sees
 
@@ -18,7 +18,7 @@ Every run is different: the seed is new each time.
 
 ## The scenario
 
-The page uses the base of `/aula`, [public/aula/escenario.sim](../../public/aula/escenario.sim), or the built-in one of `/aula` when it is missing (the page then says it is not tuned for this activity). [`applyOasisOptions()`](../../simulation/aula/oasisScenario.ts) turns it into a run:
+The page uses the base of `/aula/ecosistema`, [public/aula/escenario.sim](../../public/aula/escenario.sim), or the built-in one of `/aula/ecosistema` when it is missing (the page then says it is not tuned for this activity). [`applyOasisOptions()`](../../simulation/aula/oasisScenario.ts) turns it into a run:
 
 | What | Value |
 |---|---|
@@ -27,7 +27,7 @@ The page uses the base of `/aula`, [public/aula/escenario.sim](../../public/aula
 | Plant upkeep | `ACTION_COSTS.Photosynthesis` 0.02 (`OASIS_TUNING.plantUpkeep`). Only plants have the gene, so animals pay nothing. See below. |
 | Seed distance | `REPRODUCTION_OFFSPRING_MAX_DISTANCE_PERCENT` 2 instead of 7 (`OASIS_TUNING.seedDistance`). See below. |
 | Drought | The map of [`oasisMap(oases, true)`](../../simulation/aula/oasisScenario.ts): every oasis `OASIS_TUNING.drought` (0.5) as wide, applied with a hot change that keeps the creatures and the water of the cells ([`applyDrought()`](../../simulation/aula/oasisScenario.ts)). It stops raining outside the smaller oases, and their cells dry up as plants drink and water evaporates. |
-| Everything else | As on `/aula`: the base's water and settings, a new seed every run, trophic level colours |
+| Everything else | As on `/aula/ecosistema`: the base's water and settings, a new seed every run, trophic level colours |
 
 ### Seeds in the desert
 
@@ -58,7 +58,7 @@ sh experiments/oasis-batch.sh "1 2 3 4" oases=small life=all steps=2000 every=25
 npx tsx experiments/oasis-where.ts oases=large life=plants upkeep=0.02 seed_d=2
 ```
 
-`oasis-tune.ts` prints the plants, herbivores and carnivores every `every` days (with four oases, also each oasis), `drought=` brings the drought on that day, and `upkeep`, `seed_d` (seed distance), `d` (diameter of the large oasis) and `start` (the share of the base's counts) replace the values of `OASIS_TUNING`. `oasis-batch.sh` runs it for several seeds in parallel. `oasis-where.ts` counts the living things inside and outside the oases, their mean mass and the wet cells. If you change `public/aula/escenario.sim` for `/aula`, run them again: this page depends on the same file.
+`oasis-tune.ts` prints the plants, herbivores and carnivores every `every` days (with four oases, also each oasis), `drought=` brings the drought on that day, and `upkeep`, `seed_d` (seed distance), `d` (diameter of the large oasis) and `start` (the share of the base's counts) replace the values of `OASIS_TUNING`. `oasis-batch.sh` runs it for several seeds in parallel. `oasis-where.ts` counts the living things inside and outside the oases, their mean mass and the wet cells. If you change `public/aula/escenario.sim` for `/aula/ecosistema`, run them again: this page depends on the same file.
 
 ## The code
 

@@ -1,6 +1,6 @@
 /*
 The routes of the classroom pages in each language, without React, so that the metadata of the
-pages (server code) can use them too. Each page has a Spanish route (/aula, /aula/seleccion…); the
+pages (server code) can use them too. Each page has a Spanish route (/aula, the home; /aula/seleccion…); the
 English and Catalan ones put /en or /ca before it.
 */
 

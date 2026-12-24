@@ -9,7 +9,7 @@ import {
 } from "@/simulation/aula/oasisScenario";
 
 /*
-The page about deserts and oases (/aula/oasis) runs the food chain of /aula in a world where it rains
+The page about deserts and oases (/aula/oasis) runs the food chain of /aula/ecosistema in a world where it rains
 only on the oases, and a drought shrinks them during the run.
 */
 

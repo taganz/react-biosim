@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.11
+
+- **A home for the classroom pages at `/aula`** (`/en/aula`, `/ca/aula`): a card for each experiment, in the format of the gallery. The ecosystem page that was at `/aula` is now at `/aula/ecosistema`, and every experiment links back to the home. See [Classroom page](user/classroom-page.md). The engine, brains and species are unchanged.
+
 ## 0.9.10
 
 - **Five new selection methods**, which rank the creatures by counters they already kept: *Most Children* (`MostChildrenSelection`), *Energy Efficiency* (`EnergyEfficiencySelection`), *Hunting Efficiency* (`HuntingEfficiencySelection`), *Photosynthesis* (`PhotosynthesisSelection`) and *Simplest Brain* (`SimplestBrainSelection`). Each keeps `SELECTION_TOP_SURVIVORS` of all creatures. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
