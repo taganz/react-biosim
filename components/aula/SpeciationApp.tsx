@@ -11,7 +11,7 @@ import { Activity } from "./AulaUi";
 import type { AulaLang } from "./aulaLang";
 
 /*
-/aula/especies (and /en/aula/especies), "¿Cómo nace una especie?": allopatric speciation. One
+/aula/especies (and /en/aula/especies, /ca/aula/especies), "¿Cómo nace una especie?": allopatric speciation. One
 species, all with the same genes, in a world split in two halves; those in a safe zone have children,
 with mutations. With a mountain between the halves, each half evolves on its own and the genes of the
 two drift apart, faster when the environments differ; without it, the children are born anywhere and
@@ -334,9 +334,150 @@ const EN: Config = {
   ),
 };
 
-// in Spanish and English only for now (aulaPageLangs)
-const CONFIGS: Record<Exclude<AulaLang, "ca">, Config> = { es: ES, en: EN };
+const CA: Config = {
+  ...SHARED,
+  title: "Com neix una espècie?",
+  intro: (
+    <>
+      <p>
+        Totes les criatures comencen sent de <b>la mateixa espècie</b>: tenen els mateixos gens. Al final de cada generació,
+        les que són en una <b>zona segura</b> (verda) tenen fills, que hereten els seus gens amb alguna mutació.
+      </p>
+      <p>
+        Tria si una <b>muntanya</b> separa les dues meitats del món i si els <b>ambients</b> de cada costat són iguals o
+        diferents. Prem <b>Comença</b> i mira si els dos costats se separen.
+      </p>
+    </>
+  ),
+  choices: [
+    {
+      key: "barrier",
+      title: "⛰️ Barrera",
+      help: "Amb muntanya, ningú no la creua i els fills neixen al costat dels seus pares. Sense muntanya, els fills neixen en qualsevol lloc.",
+      options: [{ value: "mountain", label: "Amb muntanya" }, { value: "none", label: "Sense muntanya" }],
+    },
+    {
+      key: "environments",
+      title: "🌍 Ambients",
+      help: "On és la zona segura de cada costat.",
+      options: [{ value: "different", label: "Diferents (a dalt i a baix)" }, { value: "same", label: "Iguals (a dalt tots dos)" }],
+    },
+  ],
+  series: [
+    { key: "survivalPercent", label: "Criatures que arriben a una zona segura", color: "#1f8a1f" },
+    { key: "sharedPercent", label: "Gens en comú entre els dos costats", color: "#8b3fc7" },
+  ],
+  chartLabel: "Gràfiques del percentatge que arriba a una zona segura i dels gens en comú entre els dos costats, a cada generació",
+  counters: (last, state) => [
+    { label: "Generació", value: String(state.generation) },
+    { label: "Arriben a la zona", value: last ? percent(last.survivalPercent) : "…" },
+    { label: "Gens en comú", value: last ? percent(last.sharedPercent) : "100 %" },
+  ],
+  messages: (state, options) => {
+    const messages: Message[] = [];
+    const half = firstBelow(state.history, 50);
+    const apart = firstBelow(state.history, 10);
+    if (half !== undefined) {
+      messages.push({ kind: "info", text: <>A la generació <b>{half}</b> els dos costats ja comparteixen menys de la meitat dels seus gens.</> });
+    }
+    if (apart !== undefined) {
+      messages.push({
+        kind: "good",
+        text: <>A la generació <b>{apart}</b> els dos costats gairebé no comparteixen gens: són dues poblacions diferents. Mira els colors: ja són dues espècies?</>,
+      });
+    }
+    if (state.finished) {
+      const last = state.history[state.history.length - 1];
+      if (options.barrier === "none" && last && last.sharedPercent >= 50) {
+        messages.push({ kind: "info", text: <>Sense muntanya, al final els dos costats continuen compartint el <b>{percent(last.sharedPercent)}</b> dels seus gens: els fills es barregen a cada generació.</> });
+      }
+      messages.push({ kind: "info", text: <>La prova ha acabat després de {MAX_GENERATIONS} generacions. Canvia una opció i compara-ho amb la línia grisa.</> });
+    }
+    if (state.extinct) {
+      messages.push({ kind: "bad", text: <>Cap criatura no ha arribat a una zona segura: la població s’ha extingit. Prem <b>Prepara una altra prova</b>.</> });
+    }
+    return messages;
+  },
+  legend: legend("Zona segura", "Muntanya", "Cada color de criatura és un tipus de gens."),
+  activities: (
+    <>
+      <Activity
+        number={1}
+        title="Separades per una muntanya"
+        questions={[
+          "Al principi totes són del mateix color. Què passa amb els colors de cada costat?",
+          "Què fan les de l'esquerra i què fan les de la dreta al final?",
+          "Quantes generacions triguen a no compartir gairebé cap gen?",
+        ]}
+      >
+        <p>Tria <b>Amb muntanya</b> i ambients <b>Diferents</b>, i comença.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="El mateix ambient als dos costats"
+        questions={[
+          "Si les dues zones són a dalt, se separen també els gens dels dos costats? Més de pressa o més a poc a poc?",
+          "Si els dos costats fan el mateix, per què acaben tenint gens diferents?",
+        ]}
+      >
+        <p>Amb <b>Amb muntanya</b>, canvia a ambients <b>Iguals</b>. Compara-ho amb la línia grisa.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="Sense barrera"
+        questions={[
+          "Sense muntanya, els dos costats deixen de compartir gens?",
+          "N'arriben tantes a la zona segura com amb la muntanya? Per què costa adaptar-se si els fills neixen en qualsevol lloc?",
+        ]}
+      >
+        <p>Tria <b>Sense muntanya</b> i ambients <b>Diferents</b>.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="Dues espècies?"
+        questions={[
+          "Què hauria de passar perquè dues poblacions siguin espècies diferents?",
+          "Si traguéssim la muntanya després de moltes generacions, podrien tornar a barrejar-se? Què ho impediria a la natura?",
+          "Pensa en un exemple real: illes, rius, serralades…",
+        ]}
+      >
+        <p>Repassa les tres proves i compara-les amb el que saps dels pinsans de les Galápagos o dels esquirols del Gran Canyó.</p>
+      </Activity>
+    </>
+  ),
+  teacher: (
+    <>
+      <p>
+        Món de {SPECIATION_SIZE} × {SPECIATION_SIZE} caselles, {SPECIATION_POPULATION} criatures, {SPECIATION_STEPS} passos per
+        generació i {MAX_GENERATIONS} generacions per prova. La primera generació és una sola espècie: totes amb el mateix
+        genoma de 4 gens, que es mou a l’atzar. Tenen fills les que acaben en una franja segura de {SPECIATION_ZONE_CELLS} files
+        (<i>Inside Reproduction Area</i>); mutacions de 0,03 per gen. Amb muntanya, dues zones de naixement i els fills neixen a la
+        dels seus pares (aïllament geogràfic); sense muntanya, en qualsevol casella (flux gènic).
+      </p>
+      <p>
+        <b>Gens en comú:</b> es compten tots els gens de les criatures de cada costat i es mesura quant se superposen les seves
+        freqüències (100 %: els dos costats porten els mateixos gens en la mateixa proporció; 0: cap en comú).
+      </p>
+      <p>
+        Què esperar (diverses proves de cada, amb <code>experiments/speciation-tune.ts</code>; cada prova de la pàgina fa servir un
+        altre atzar): amb muntanya i ambients diferents, els gens en comú solen caure a 0 entre les generacions 10 i 20 en la
+        majoria de proves; en les altres baixen a poc a poc fins al 15–40 % al final. Arriba a la zona el 80–90 %. Amb muntanya i
+        ambients iguals cauen més a poc a poc i acaben al 0–17 %: la separació surt de les mutacions i l’atzar de cada costat.
+        Sense muntanya es queden al 80–95 %, i amb ambients diferents només hi arriba el 55–75 %: el flux gènic impedeix que cada
+        costat s’adapti al que li toca.
+      </p>
+      <p>
+        Idees clau: especiació al·lopàtrica; l’aïllament geogràfic permet que dues poblacions acumulin diferències per
+        selecció i per atzar; el flux gènic les manté semblants. Limitacions: la reproducció és asexual, així que el model
+        no pot mostrar l’aïllament reproductiu (que dues poblacions ja no puguin tenir descendència fèrtil), que és el que
+        defineix una espècie biològica.
+      </p>
+    </>
+  ),
+};
 
-export default function SpeciationApp({ lang = "es" }: { lang?: Exclude<AulaLang, "ca"> }) {
+const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN, ca: CA };
+
+export default function SpeciationApp({ lang = "es" }: { lang?: AulaLang }) {
   return <EvolutionApp config={CONFIGS[lang]} lang={lang} />;
 }

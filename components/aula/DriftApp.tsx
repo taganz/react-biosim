@@ -11,7 +11,7 @@ import { Activity } from "./AulaUi";
 import type { AulaLang } from "./aulaLang";
 
 /*
-/aula/deriva (and /en/aula/deriva), "¿Azar o selección?": genetic drift. The population starts with
+/aula/deriva (and /en/aula/deriva, /ca/aula/deriva), "¿Azar o selección?": genetic drift. The population starts with
 four kinds of creature, a quarter each, in four colours, which never mutate. When the children come
 from creatures drawn at random, the share of each colour wanders by chance and, in a small
 population, one colour is soon left alone, a different one each time; in a large one the four stay.
@@ -30,6 +30,7 @@ type History = GenerationsState<DriftScore>["history"];
 const NAMES = {
   es: { red: "rojas", blue: "azules", yellow: "amarillas", purple: "moradas" },
   en: { red: "red", blue: "blue", yellow: "yellow", purple: "purple" },
+  ca: { red: "vermelles", blue: "blaves", yellow: "grogues", purple: "liles" },
 };
 
 /** the generation in which each lineage disappeared, and the one left alone, if any */
@@ -356,9 +357,152 @@ const EN: Config = {
   ),
 };
 
-// in Spanish and English only for now (aulaPageLangs)
-const CONFIGS: Record<Exclude<AulaLang, "ca">, Config> = { es: ES, en: EN };
+const CA: Config = {
+  ...SHARED,
+  title: "Atzar o selecció? La deriva genètica",
+  intro: (
+    <>
+      <p>
+        La població comença amb <b>quatre tipus de criatures</b>, una quarta part de cada color. Els fills són còpies
+        exactes de la seva mare o pare, sense mutacions: el color passa de generació en generació.
+      </p>
+      <p>
+        Tria quantes criatures hi ha i qui té fills: les que surten <b>per sorteig</b>, o les que arriben a la
+        <b> zona segura</b>. Prem <b>Comença</b> i mira quins colors queden.
+      </p>
+    </>
+  ),
+  choices: [
+    {
+      key: "population",
+      title: "👥 Mida de la població",
+      options: [
+        { value: "small", label: `Petita (${DRIFT_POPULATION.small})` },
+        { value: "medium", label: `Mitjana (${DRIFT_POPULATION.medium})` },
+        { value: "large", label: `Gran (${DRIFT_POPULATION.large.toLocaleString("ca")})` },
+      ],
+    },
+    {
+      key: "selection",
+      title: "🎲 Qui té fills",
+      help: "Al final de cada generació. Les que tenen fills en tenen dos cadascuna.",
+      options: [{ value: "random", label: "La meitat, per sorteig" }, { value: "zone", label: "Les de la zona segura" }],
+    },
+  ],
+  series: DRIFT_KINDS.map((kind) => ({ key: kind.key, label: NAMES.ca[kind.key], color: kind.color })),
+  together: "Part de la població de cada color",
+  chartLabel: "Gràfica del percentatge de criatures de cada color a cada generació",
+  counters: (last, state) => [
+    { label: "Generació", value: String(state.generation) },
+    { label: "Colors que queden", value: last ? `${last.kindsLeft} de 4` : "4 de 4" },
+    { label: "El color més comú", value: last ? percent(Math.max(...DRIFT_KINDS.map((kind) => last[kind.key]))) : "…" },
+  ],
+  messages: (state, options) => {
+    const messages: Message[] = [];
+    const { lost, alone, winner } = events(state.history);
+    for (const { key, generation } of lost) {
+      if (generation === alone && key !== winner) continue;
+      messages.push({ kind: "warning", text: <>A la generació <b>{generation}</b> han desaparegut les <b>{NAMES.ca[key]}</b>. Ja no poden tornar.</> });
+    }
+    if (alone !== undefined && winner) {
+      messages.push({
+        kind: options.selection === "zone" ? "good" : "info",
+        text: options.selection === "zone"
+          ? <>A la generació <b>{alone}</b> només queden <b>{NAMES.ca[winner]}</b>: són les que van cap a la zona segura.</>
+          : <>A la generació <b>{alone}</b> només queden <b>{NAMES.ca[winner]}</b>. No eren millors: els ha tocat per atzar.</>,
+      });
+    }
+    if (state.finished) {
+      messages.push({ kind: "info", text: <>La prova ha acabat després de {MAX_GENERATIONS} generacions. Repeteix-la, o canvia una opció, i compara.</> });
+    }
+    if (state.extinct) {
+      messages.push({ kind: "bad", text: <>No ha quedat cap criatura per tenir fills. Prem <b>Prepara una altra prova</b>.</> });
+    }
+    return messages;
+  },
+  legend: legendSwatches(NAMES.ca, "Zona segura (només si tries «Les de la zona segura»)"),
+  activities: (
+    <>
+      <Activity
+        number={1}
+        title="Un sorteig en una població petita"
+        questions={[
+          "Abans de començar: quin color creus que quedarà al final? Per què?",
+          "Quantes generacions han calgut perquè quedi un sol color?",
+          "El color que ha quedat era millor que els altres?",
+        ]}
+      >
+        <p>Tria <b>Petita</b> i <b>La meitat, per sorteig</b>, i comença.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="Una altra vegada el mateix"
+        questions={[
+          "Ha guanyat el mateix color que abans? Ha trigat el mateix?",
+          "Ajunteu els resultats de tota la classe: quantes vegades ha guanyat cada color?",
+        ]}
+      >
+        <p>Repeteix la prova dues o tres vegades amb les mateixes opcions. Anota el color que queda i a quina generació.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="I si la població és gran?"
+        questions={[
+          "Desapareix algun color en 40 generacions? Es mouen tant les línies de la gràfica?",
+          "Per què l'atzar canvia més una població petita que una de gran? Pensa a llançar una moneda 4 vegades o 1.000 vegades.",
+        ]}
+      >
+        <p>Prova amb <b>Mitjana</b> i amb <b>Gran</b>, sempre <b>per sorteig</b>. Compara-ho amb la línia grisa.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="Atzar contra selecció"
+        questions={[
+          "Quin color guanya ara? Guanya sempre el mateix si repeteixes la prova?",
+          "Quantes generacions triga, comparat amb el sorteig?",
+          "En què es diferencia la selecció natural de la deriva genètica?",
+        ]}
+      >
+        <p>Tria <b>Les de la zona segura</b> i prova amb la població <b>Petita</b> i amb la <b>Gran</b>. Mira com es mou cada color.</p>
+      </Activity>
+    </>
+  ),
+  teacher: (
+    <>
+      <p>
+        Món de {DRIFT_SIZE} × {DRIFT_SIZE} caselles, {DRIFT_STEPS} passos per generació i {MAX_GENERATIONS} generacions per
+        prova. Quatre espècies de partida, una quarta part cadascuna (estratègia <i>Lab Species</i>), amb un sol gen que les
+        mou cap a l’oest (vermelles), l’est (blaves), el nord (grogues) o a l’atzar (liles). Sense mutacions: els
+        descendents són còpies exactes i es compten pel seu gen.
+      </p>
+      <p>
+        <b>Per sorteig</b> (mètode de selecció <i>Random</i>): al final de cada generació sobreviu la meitat, triada a l’atzar,
+        i cada supervivent té dos fills. Els gens no influeixen en qui té fills, així que el percentatge de cada color
+        canvia només per atzar. <b>Zona segura</b> (<i>Inside Reproduction Area</i>): tenen fills les que acaben a la franja
+        verda de l’esquerra ({DRIFT_ZONE_CELLS} columnes).
+      </p>
+      <p>
+        Què esperar (8–10 proves de cada, amb <code>experiments/drift-tune.ts</code>): amb {DRIFT_POPULATION.small} criatures
+        per sorteig queda un sol color entre les generacions 9 i 27 en 8 de cada 10 proves, i cada vegada en guanya un de diferent;
+        amb {DRIFT_POPULATION.medium} solen quedar 2–3 colors i un domina; amb {DRIFT_POPULATION.large.toLocaleString("ca")},
+        els quatre continuen al final, entre el 5 i el 40 %. Amb la zona segura guanyen sempre les vermelles: amb 20 criatures són
+        les úniques en 2–5 generacions, i amb 1.000 són el 80–90 % en 10 generacions (alguna d’un altre color acaba a la zona per
+        casualitat).
+      </p>
+      <p>
+        Idees clau: la deriva és un canvi de les freqüències dels gens per atzar, no per adaptació; és més forta com més
+        petita és la població; un al·lel que es perd no torna sense mutació; i explica l’efecte fundador i el coll
+        d’ampolla (per exemple, la baixa diversitat del guepard).
+      </p>
+      <p>
+        Limitacions del model: reproducció asexual, generacions separades i una mida de població fixa.
+      </p>
+    </>
+  ),
+};
 
-export default function DriftApp({ lang = "es" }: { lang?: Exclude<AulaLang, "ca"> }) {
+const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN, ca: CA };
+
+export default function DriftApp({ lang = "es" }: { lang?: AulaLang }) {
   return <EvolutionApp config={CONFIGS[lang]} lang={lang} />;
 }

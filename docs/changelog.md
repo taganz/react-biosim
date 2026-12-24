@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.12
+
+- **The last four classroom pages in Catalan**: `/ca/aula/competencia`, `/ca/aula/especies`, `/ca/aula/deriva` and `/ca/aula/genes`. Every classroom page is now in Spanish, English and Catalan. The engine, brains and species are unchanged.
+
 ## 0.9.11
 
 - **A home for the classroom pages at `/aula`** (`/en/aula`, `/ca/aula`): a card for each experiment, in the format of the gallery. The ecosystem page that was at `/aula` is now at `/aula/ecosistema`, and every experiment links back to the home. See [Classroom page](user/classroom-page.md). The engine, brains and species are unchanged.

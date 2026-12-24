@@ -1,6 +1,6 @@
 # Classroom page about genetic drift (/aula/deriva)
 
-*¿Azar o selección? La deriva genética*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/deriva`. It is built like the [classroom pages about evolution](classroom-evolution-pages.md) (same layout, controls and engine, by generations), so a student who has used `/aula/seleccion` knows how to use it. It fits the *Evolución* block of Biología y Geología in 4.º de ESO (LOMLOE). Teacher sheets: [aula-deriva-ficha-docente.md](aula-deriva-ficha-docente.md), in English [aula-deriva-teacher-sheet.md](aula-deriva-teacher-sheet.md).
+*¿Azar o selección? La deriva genética*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/deriva` and a Catalan one at `/ca/aula/deriva`. It is built like the [classroom pages about evolution](classroom-evolution-pages.md) (same layout, controls and engine, by generations), so a student who has used `/aula/seleccion` knows how to use it. It fits the *Evolución* block of Biología y Geología in 4.º de ESO (LOMLOE). Teacher sheets: [aula-deriva-ficha-docente.md](aula-deriva-ficha-docente.md), in English [aula-deriva-teacher-sheet.md](aula-deriva-teacher-sheet.md).
 
 ## What the student sees
 
@@ -33,7 +33,7 @@ npx tsx experiments/drift-tune.ts population=small selection=random generations=
 
 | File | Role |
 |---|---|
-| [app/aula/deriva/page.tsx](../../app/aula/deriva/page.tsx), [app/en/aula/deriva/page.tsx](../../app/en/aula/deriva/page.tsx) | The routes |
+| [app/aula/deriva/page.tsx](../../app/aula/deriva/page.tsx), [app/en/aula/deriva/page.tsx](../../app/en/aula/deriva/page.tsx), [app/ca/aula/deriva/page.tsx](../../app/ca/aula/deriva/page.tsx) | The routes |
 | [components/aula/DriftApp.tsx](../../components/aula/DriftApp.tsx) | The config of the page for [EvolutionApp](../../components/aula/EvolutionApp.tsx), in Spanish and English |
 | [simulation/aula/driftScenario.ts](../../simulation/aula/driftScenario.ts) | The scenario, the lineages, their colour and the measure |
 | [simulation/generations/selection/RandomSelection.ts](../../simulation/generations/selection/RandomSelection.ts) | The Random selection method |
