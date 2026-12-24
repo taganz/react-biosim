@@ -189,7 +189,7 @@ const ES: Config = {
         descendientes son copias exactas y se cuentan por su gen.
       </p>
       <p>
-        <b>Por sorteo</b> (método de selección <i>Random</i>): al final de cada generación sobrevive la mitad, elegida al azar,
+        <b>Por sorteo</b> (ranking <i>Random</i>): al final de cada generación sobrevive la mitad, elegida al azar,
         y cada superviviente tiene dos hijos. Los genes no influyen en quién tiene hijos, así que el porcentaje de cada color
         cambia solo por azar. <b>Zona segura</b> (<i>Inside Reproduction Area</i>): tienen hijos las que acaban en la franja
         verde de la izquierda ({DRIFT_ZONE_CELLS} columnas).
@@ -332,7 +332,7 @@ const EN: Config = {
         by their gene.
       </p>
       <p>
-        <b>Drawn at random</b> (selection method <i>Random</i>): at the end of each generation half survive, chosen at random,
+        <b>Drawn at random</b> (ranking <i>Random</i>): at the end of each generation half survive, chosen at random,
         and each survivor has two children. Genes do not affect who has children, so the share of each colour changes only by
         chance. <b>Safe zone</b> (<i>Inside Reproduction Area</i>): those that end in the green strip on the left
         ({DRIFT_ZONE_CELLS} columns) have children.
@@ -476,7 +476,7 @@ const CA: Config = {
         descendents són còpies exactes i es compten pel seu gen.
       </p>
       <p>
-        <b>Per sorteig</b> (mètode de selecció <i>Random</i>): al final de cada generació sobreviu la meitat, triada a l’atzar,
+        <b>Per sorteig</b> (rànquing <i>Random</i>): al final de cada generació sobreviu la meitat, triada a l’atzar,
         i cada supervivent té dos fills. Els gens no influeixen en qui té fills, així que el percentatge de cada color
         canvia només per atzar. <b>Zona segura</b> (<i>Inside Reproduction Area</i>): tenen fills les que acaben a la franja
         verda de l’esquerra ({DRIFT_ZONE_CELLS} columnes).
