@@ -68,6 +68,31 @@ const SELECTION: Record<string, Texts> = {
     en: "The 5 % that gain the most mass eating animals reproduce",
     ca: "Es reprodueix el 5 % que guanya més massa menjant animals",
   },
+  MostChildrenSelection: {
+    es: "Se reproduce el 5 % que más hijos tiene durante la generación",
+    en: "The 5 % that have the most children during the generation reproduce",
+    ca: "Es reprodueix el 5 % que té més fills durant la generació",
+  },
+  EnergyEfficiencySelection: {
+    es: "Se reproduce el 5 % que gana más masa para la que gasta",
+    en: "The 5 % that gain the most mass for what they spend reproduce",
+    ca: "Es reprodueix el 5 % que guanya més massa per a la que gasta",
+  },
+  HuntingEfficiencySelection: {
+    es: "Se reproduce el 5 % que mata más animales por ataque",
+    en: "The 5 % that kill the most animals per attack reproduce",
+    ca: "Es reprodueix el 5 % que mata més animals per atac",
+  },
+  PhotosynthesisSelection: {
+    es: "Se reproduce el 5 % que gana más masa con la fotosíntesis",
+    en: "The 5 % that gain the most mass from photosynthesis reproduce",
+    ca: "Es reprodueix el 5 % que guanya més massa amb la fotosíntesi",
+  },
+  SimplestBrainSelection: {
+    es: "Se reproducen, de las que acaban en una zona de reproducción, las de cerebro más simple",
+    en: "Of those that end inside a reproduction area, the ones with the simplest brains reproduce",
+    ca: "Es reprodueixen, de les que acaben en una zona de reproducció, les de cervell més simple",
+  },
   ReproductionSelection: {
     es: "Sobreviven las que nacen durante la generación con la acción de reproducirse",
     en: "Those born during the generation through the reproduction action survive",
