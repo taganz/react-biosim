@@ -16,7 +16,8 @@ export type InitialConditions = {
   kind: string;
   initialPopulation: number;
   population: string;
-  selection: string;
+  /** undefined in a continuous run, which has no selection method */
+  selection?: string;
   /** as a percentage, with the unit */
   mutation: string;
   metabolism: boolean;
@@ -150,7 +151,7 @@ export function describeSimulation(saved: SavedSimulationData, lang: GalleryLang
     kind: generations.simulationType === "continuous" ? KIND[lang].continuous : KIND[lang].generational,
     initialPopulation: generations.initialPopulation,
     population: POPULATION[generations.populationStrategy]?.[lang] ?? generations.populationStrategy,
-    selection: describeSelection(saved, lang),
+    selection: generations.simulationType === "continuous" ? undefined : describeSelection(saved, lang),
     mutation: formatPercent(generations.mutationProbability, lang),
     metabolism: Boolean(generations.metabolismEnabled),
     sensors: [...(generations.enabledSensors ?? [])],

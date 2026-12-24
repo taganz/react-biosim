@@ -76,7 +76,7 @@ The tab is a list of lines: the name of the option, its field, one sentence abou
 **Evolution** chooses one of these charts:
 
 - **Fitness**, followed by the name of the fitness value, for example *Fitness (Survival rate (%))*; in continuous runs it is *Population per generation*. It plots the fitness value of every generation.
-- **Passed the filter**: the share of the creatures of each generation that passed the filter of the selection method, in % of those it started with. Only generational runs have it, and generations saved before version 0.9.11 are left out. Use it with a ranking, where the number of survivors hardly changes.
+- **Passed the filter**: the share of the creatures of each generation that passed the filter of the selection method, in % of those it started with. Only generational runs have it, and generations saved before version 0.9.12 are left out. Use it with a ranking, where the number of survivors hardly changes.
 - **Population**: the creatures alive, counted every few steps. Only runs with metabolism count them.
 - **Water**: the water in the cloud, the cells, the plants and the animals, counted with the population. Only runs with metabolism count it.
 

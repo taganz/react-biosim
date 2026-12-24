@@ -1,14 +1,14 @@
 import { Metadata } from "next";
-import AulaApp from "@/components/aula/AulaApp";
+import AulaHome from "@/components/aula/AulaHome";
 import { aulaAlternates } from "@/components/aula/aulaRoutes";
 
 export const metadata: Metadata = {
-  title: "Ecosistema virtual: plantes, herbívors i carnívors",
+  title: "Simuladors de biologia per a l'aula",
   description:
-    "Simulació d'una cadena tròfica per a Biologia i Geologia de l'ESO: plantes, herbívors i carnívors, amb activitats.",
+    "Simulacions per a Biologia i Geologia de l'ESO, amb activitats: ecosistemes, poblacions, selecció natural, especiació i genètica.",
   alternates: aulaAlternates("/aula"),
 };
 
 export default function AulaCaPage() {
-  return <AulaApp lang="ca" />;
+  return <AulaHome lang="ca" />;
 }

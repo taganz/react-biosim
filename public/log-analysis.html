@@ -1047,7 +1047,7 @@ const Report = (() => {
     }
 
     const st = (name) => settings.text(name);
-    // the filter and the ranking of the selection method; logs before version 0.9.11 have one name for both
+    // the filter and the ranking of the selection method; logs before version 0.9.12 have one name for both
     const selectionText = !settings.values.has("selectionFilter") ? st("selectionMethod")
       : st("selectionFilter") === "none" ? "none" : `${st("selectionFilter")} + ${st("selectionRanking")}`;
     const cText = (name) => { const v = settings.values.get(name); return v ? (v.text || fmt(v.value, 4)) : "—"; };

@@ -107,7 +107,7 @@ Each generation also keeps how many creatures passed the filter (`filterPassedCo
 
 ### Selection methods of older files
 
-Up to version 0.9.10 there was a single list, and the class name was saved. Files, config files of the headless runner and `--set` still accept those names, which are translated when they are read ([legacySelection.ts](../../simulation/serialization/legacySelection.ts)):
+Up to version 0.9.11 there was a single list, and the class name was saved. Files, config files of the headless runner and `--set` still accept those names, which are translated when they are read ([legacySelection.ts](../../simulation/serialization/legacySelection.ts)):
 
 | Old name | Filter | Ranking |
 |---|---|---|

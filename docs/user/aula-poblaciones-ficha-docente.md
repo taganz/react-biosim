@@ -36,7 +36,7 @@ En la actividad 5, con lluvia Poca y Pocos al empezar, los 4 herbívoros suelen 
 - ¿Por qué la población crece cada vez más deprisa al principio? ¿Por qué después frena?
 - En el mundo quedan casillas vacías. ¿Por qué no se llenan?
 - ¿Qué otros factores limitantes conoces en la naturaleza (luz, nutrientes, espacio, alimento, depredadores)?
-- ¿Por qué los herbívoros no se quedan en una K, como las plantas? ¿Qué falta en este ecosistema que sí hay en `/aula`? (Los carnívoros.)
+- ¿Por qué los herbívoros no se quedan en una K, como las plantas? ¿Qué falta en este ecosistema que sí hay en `/aula/ecosistema`? (Los carnívoros.)
 - El caso real de los renos de la isla de St. Matthew (Alaska): 29 renos llevados en 1944, unos 6.000 en 1963 y 42 en 1966, después de agotar los líquenes de la isla. ¿En qué se parece a la actividad 5?
 - ¿En qué se diferencia el modelo de la realidad? (Por ejemplo: las plantas solo necesitan agua, no hay estaciones y los herbívoros no buscan comida.)
 
@@ -45,4 +45,4 @@ En la actividad 5, con lluvia Poca y Pocos al empezar, los 4 herbívoros suelen 
 - Pide que escriban la predicción **antes** de pulsar *Empezar*. La página tiene un recuadro en cada actividad, pero **no guarda nada**: que lo copien en el cuaderno.
 - Para marcar K, mejor con la prueba terminada o en pausa: haz clic en la gráfica a la altura donde la curva se queda plana. El número se puede corregir en la casilla de debajo.
 - La línea gris sirve para comparar dos pruebas sin apuntar números, por ejemplo lluvia Normal y Mucha.
-- Esta página usa el mismo escenario que `/aula` (`public/aula/escenario.sim`). Si lo cambias, comprueba también esta página.
+- Esta página usa el mismo escenario que `/aula/ecosistema` (`public/aula/escenario.sim`). Si lo cambias, comprueba también esta página.

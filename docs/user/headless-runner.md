@@ -55,7 +55,7 @@ npm run sim -- --set worldControllerData.size=64 --set worldGenerationsData.init
 ```
 
 - Objects are merged key by key; any other value, lists included, replaces the old one. To change the enabled sensors, give the whole list.
-- Population strategies are given by class name, and selection methods by the names of their filter and ranking, as in the `.sim` file: `--set worldGenerationsData.selectionMethod.ranking=GreatestDistanceRanking`. One of the two can be given alone; the other stays as in the base. The names of selection methods before version 0.9.11, such as `AliveSelection`, still work. See [Population and selection](../reference/population-and-selection.md).
+- Population strategies are given by class name, and selection methods by the names of their filter and ranking, as in the `.sim` file: `--set worldGenerationsData.selectionMethod.ranking=GreatestDistanceRanking`. One of the two can be given alone; the other stays as in the base. The names of selection methods before version 0.9.12, such as `AliveSelection`, still work. See [Population and selection](../reference/population-and-selection.md).
 - A path that does not exist in the base is added anyway, and the runner prints a warning: it is probably a typo. `summary.json` lists them in `unknownOverrideKeys`.
 
 ## Stopping at a target, or when it stalls

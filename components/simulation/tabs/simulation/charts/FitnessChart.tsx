@@ -28,7 +28,7 @@ export default function FitnessChart({ kind = "fitness" }: { kind?: "fitness" | 
   const generations = useWorldValue((world) => world.generationRegistry.generations, NO_GENERATIONS);
   // generations are pushed into the same array, so use the generation number to trigger graph redraws
   const currentGen = useWorldValue((world) => world.currentGen, 0);
-  // files saved before version 0.9.11 do not have the creatures that passed
+  // files saved before version 0.9.12 do not have the creatures that passed
   const data = useMemo(
     () => (kind === "filter" ? generations.filter((generation) => generation.filterPassedCount !== undefined) : generations),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- generations are pushed into the same array
