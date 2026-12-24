@@ -10,6 +10,11 @@ import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalM
 import AliveSelection from "@/simulation/generations/selection/AliveSelection";
 import GeneTraitSelection from "@/simulation/generations/selection/GeneTraitSelection";
 import PreyCaughtSelection from "@/simulation/generations/selection/PreyCaughtSelection";
+import MostChildrenSelection from "@/simulation/generations/selection/MostChildrenSelection";
+import EnergyEfficiencySelection from "@/simulation/generations/selection/EnergyEfficiencySelection";
+import HuntingEfficiencySelection from "@/simulation/generations/selection/HuntingEfficiencySelection";
+import PhotosynthesisSelection from "@/simulation/generations/selection/PhotosynthesisSelection";
+import SimplestBrainSelection from "@/simulation/generations/selection/SimplestBrainSelection";
 import RandomSelection from "@/simulation/generations/selection/RandomSelection";
 
 export interface SelectionMethodOption extends Option {
@@ -37,6 +42,16 @@ export const selectionMethodOptions: SelectionMethodOption[] = [
     description: "The living creatures with the highest (or lowest) value of a trait gene (Stamina, Mass at birth, Detect radius or Oscillator period) survive, as many as 5% of all creatures. The trait's action must be enabled, or every creature has the same value and the survivors are picked at random."},
   {value: "PreyCaughtSelection", label: "Prey Caught",
     description: "The living creatures that killed the most animals survive, as many as 5% of the creatures that evolve; if too few killed any, the rest are picked at random. The fitness is the prey caught by all of them. Meant for hunters among fixed prey."},
+  {value: "MostChildrenSelection", label: "Most Children",
+    description: "The living creatures that had the most children with the Reproduction action survive, as many as 5% of all creatures. Creatures without children never survive. Use it with metabolism, or no creature can reproduce."},
+  {value: "EnergyEfficiencySelection", label: "Energy Efficiency",
+    description: "The living creatures that gained the most mass for each unit they spent living, thinking, moving and attacking survive, as many as 5% of all creatures. Creatures that gained no mass never survive. Use it with metabolism, or no creature gains mass."},
+  {value: "HuntingEfficiencySelection", label: "Hunting Efficiency",
+    description: "The living creatures that killed the most animals per attack survive, as many as 5% of all creatures. Those that killed fewer than 3 come after the rest, ranked by kills and by how close they end to a prey. Use it with metabolism: without it every attack kills."},
+  {value: "PhotosynthesisSelection", label: "Photosynthesis",
+    description: "The living creatures that gained the most mass from photosynthesis survive, as many as 5% of all creatures. Creatures that gained none never survive. Use it with metabolism, or no creature gains mass."},
+  {value: "SimplestBrainSelection", label: "Simplest Brain",
+    description: "Of the living creatures inside a reproduction area at the last step (anywhere, on a map without one), those whose brain computes the fewest connections per step survive, as many as 5% of all creatures. Start them outside the area, or brains that do nothing win."},
   {value: "RandomSelection", label: "Random",
     description: "Half of the living creatures, drawn at random, survive, whatever their genes: nothing is selected, so the genes change only by chance (genetic drift)."},
   {value: "ReproductionSelection", label: "Reproduction",
@@ -59,6 +74,11 @@ export const selectionMap: { [key: string]: () => SelectionMethod } = {
   "PlantMassEatenSelection": () => new PlantMassEatenSelection(),
   "AnimalMassEatenSelection": () => new AnimalMassEatenSelection(),
   "PreyCaughtSelection": () => new PreyCaughtSelection(),
+  "MostChildrenSelection": () => new MostChildrenSelection(),
+  "EnergyEfficiencySelection": () => new EnergyEfficiencySelection(),
+  "HuntingEfficiencySelection": () => new HuntingEfficiencySelection(),
+  "PhotosynthesisSelection": () => new PhotosynthesisSelection(),
+  "SimplestBrainSelection": () => new SimplestBrainSelection(),
   "ReproductionSelection": () => new ReproductionSelection(),
   "AliveSelection": () => new AliveSelection(),
   "GeneTraitSelection": () => new GeneTraitSelection(),

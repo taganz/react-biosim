@@ -18,6 +18,11 @@ const FITNESS: Record<string, Fitness> = {
   GreatestDistanceSelection: { label: { en: "Distance index", es: "Índice de distancia", ca: "Índex de distància" } },
   PlantMassEatenSelection: { label: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" } },
   PreyCaughtSelection: { label: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" } },
+  MostChildrenSelection: { label: { en: "Most children", es: "Más hijos", ca: "Més fills" } },
+  EnergyEfficiencySelection: { label: { en: "Energy efficiency", es: "Eficiencia energética", ca: "Eficiència energètica" }, unit: { en: "%", es: "%", ca: "%" } },
+  HuntingEfficiencySelection: { label: { en: "Hunting efficiency", es: "Eficiencia de caza", ca: "Eficiència de caça" }, unit: { en: "%", es: "%", ca: "%" } },
+  PhotosynthesisSelection: { label: { en: "Mass from photosynthesis", es: "Masa de la fotosíntesis", ca: "Massa de la fotosíntesi" } },
+  SimplestBrainSelection: { label: { en: "Brain activity", es: "Actividad del cerebro", ca: "Activitat del cervell" } },
 };
 
 /** what the control bar shows of the fitness of a selection method, by its class name */
@@ -139,6 +144,71 @@ export const SELECTION_TEXT: Record<string, SelectionText> = {
       ca: "sobreviu el 5 % dels caçadors que cacen més preses.",
     },
   },
+  MostChildrenSelection: {
+    label: { en: "Most Children", es: "Más hijos", ca: "Més fills" },
+    description: {
+      en: "The living creatures that had the most children with the Reproduction action survive, as many as 5% of all creatures. Creatures without children never survive. Use it with metabolism, or no creature can reproduce.",
+      es: "Sobreviven las criaturas vivas que más hijos han tenido con la acción Reproduction, tantas como el 5 % de todas las criaturas. Las que no han tenido hijos nunca sobreviven. Úsalo con metabolismo; si no, ninguna criatura puede reproducirse.",
+      ca: "Sobreviuen les criatures vives que més fills han tingut amb l'acció Reproduction, tantes com el 5 % de totes les criatures. Les que no han tingut fills mai no sobreviuen. Fes-lo servir amb metabolisme; si no, cap criatura no es pot reproduir.",
+    },
+    goal: {
+      en: "the 5% of creatures that have the most children survive.",
+      es: "sobrevive el 5 % de las criaturas que tienen más hijos.",
+      ca: "sobreviu el 5 % de les criatures que tenen més fills.",
+    },
+  },
+  EnergyEfficiencySelection: {
+    label: { en: "Energy Efficiency", es: "Eficiencia energética", ca: "Eficiència energètica" },
+    description: {
+      en: "The living creatures that gained the most mass for each unit they spent living, thinking, moving and attacking survive, as many as 5% of all creatures. Creatures that gained no mass never survive. Use it with metabolism, or no creature gains mass.",
+      es: "Sobreviven las criaturas vivas que más masa han ganado por cada unidad gastada en vivir, pensar, moverse y atacar, tantas como el 5 % de todas las criaturas. Las que no han ganado masa nunca sobreviven. Úsalo con metabolismo; si no, ninguna criatura gana masa.",
+      ca: "Sobreviuen les criatures vives que més massa han guanyat per cada unitat gastada a viure, pensar, moure's i atacar, tantes com el 5 % de totes les criatures. Les que no han guanyat massa mai no sobreviuen. Fes-lo servir amb metabolisme; si no, cap criatura no guanya massa.",
+    },
+    goal: {
+      en: "the 5% of creatures that gain the most mass for what they spend survive.",
+      es: "sobrevive el 5 % de las criaturas que ganan más masa para lo que gastan.",
+      ca: "sobreviu el 5 % de les criatures que guanyen més massa per al que gasten.",
+    },
+  },
+  HuntingEfficiencySelection: {
+    label: { en: "Hunting Efficiency", es: "Eficiencia de caza", ca: "Eficiència de caça" },
+    description: {
+      en: "The living creatures that killed the most animals per attack survive, as many as 5% of all creatures. Those that killed fewer than 3 come after the rest, ranked by kills and by how close they end to a prey. Use it with metabolism: without it every attack kills.",
+      es: "Sobreviven las criaturas vivas que más animales han matado por ataque, tantas como el 5 % de todas las criaturas. Las que han matado menos de 3 van detrás de las demás, ordenadas por presas y por lo cerca que acaban de una. Úsalo con metabolismo: sin él todos los ataques matan.",
+      ca: "Sobreviuen les criatures vives que més animals han matat per atac, tantes com el 5 % de totes les criatures. Les que n'han matat menys de 3 van darrere de les altres, ordenades per preses i per com de prop n'acaben d'una. Fes-lo servir amb metabolisme: sense, tots els atacs maten.",
+    },
+    goal: {
+      en: "the 5% of hunters that kill the most prey per attack survive.",
+      es: "sobrevive el 5 % de los cazadores que matan más presas por ataque.",
+      ca: "sobreviu el 5 % dels caçadors que maten més preses per atac.",
+    },
+  },
+  PhotosynthesisSelection: {
+    label: { en: "Photosynthesis", es: "Fotosíntesis", ca: "Fotosíntesi" },
+    description: {
+      en: "The living creatures that gained the most mass from photosynthesis survive, as many as 5% of all creatures. Creatures that gained none never survive. Use it with metabolism, or no creature gains mass.",
+      es: "Sobreviven las criaturas vivas que más masa han ganado con la fotosíntesis, tantas como el 5 % de todas las criaturas. Las que no han ganado nada nunca sobreviven. Úsalo con metabolismo; si no, ninguna criatura gana masa.",
+      ca: "Sobreviuen les criatures vives que més massa han guanyat amb la fotosíntesi, tantes com el 5 % de totes les criatures. Les que no n'han guanyat gens mai no sobreviuen. Fes-lo servir amb metabolisme; si no, cap criatura no guanya massa.",
+    },
+    goal: {
+      en: "the 5% of creatures that gain the most mass from photosynthesis survive.",
+      es: "sobrevive el 5 % de las criaturas que ganan más masa con la fotosíntesis.",
+      ca: "sobreviu el 5 % de les criatures que guanyen més massa amb la fotosíntesi.",
+    },
+  },
+  SimplestBrainSelection: {
+    label: { en: "Simplest Brain", es: "Cerebro más simple", ca: "Cervell més simple" },
+    description: {
+      en: "Of the living creatures inside a reproduction area at the last step (anywhere, on a map without one), those whose brain computes the fewest connections per step survive, as many as 5% of all creatures. Start them outside the area, or brains that do nothing win.",
+      es: "De las criaturas vivas dentro de un área de reproducción en el último paso (en cualquier sitio, si el mapa no tiene ninguna), sobreviven las que tienen el cerebro que calcula menos conexiones por paso, tantas como el 5 % de todas las criaturas. Haz que nazcan fuera del área; si no, ganan los cerebros que no hacen nada.",
+      ca: "De les criatures vives dins d'una àrea de reproducció en l'últim pas (a qualsevol lloc, si el mapa no en té cap), sobreviuen les que tenen el cervell que calcula menys connexions per pas, tantes com el 5 % de totes les criatures. Fes que neixin fora de l'àrea; si no, guanyen els cervells que no fan res.",
+    },
+    goal: {
+      en: "of the creatures that reach a reproduction area, those with the simplest brains survive.",
+      es: "de las criaturas que llegan a un área de reproducción, sobreviven las de cerebro más simple.",
+      ca: "de les criatures que arriben a una àrea de reproducció, sobreviuen les de cervell més simple.",
+    },
+  },
   RandomSelection: {
     label: { en: "Random", es: "Al azar", ca: "A l'atzar" },
     description: {
@@ -243,5 +313,10 @@ export const FITNESS_VALUE_TEXT: Record<string, Words> = {
   ReproductionSelection: { en: "Reproduction", es: "Reproducción", ca: "Reproducció" },
   PlantMassEatenSelection: { en: "Plant mass eaten", es: "Masa vegetal comida", ca: "Massa vegetal menjada" },
   PreyCaughtSelection: { en: "Prey caught", es: "Presas cazadas", ca: "Preses caçades" },
+  MostChildrenSelection: { en: "Most children", es: "Más hijos", ca: "Més fills" },
+  EnergyEfficiencySelection: { en: "Energy efficiency (%)", es: "Eficiencia energética (%)", ca: "Eficiència energètica (%)" },
+  HuntingEfficiencySelection: { en: "Hunting efficiency (%)", es: "Eficiencia de caza (%)", ca: "Eficiència de caça (%)" },
+  PhotosynthesisSelection: { en: "Mass from photosynthesis", es: "Masa de la fotosíntesis", ca: "Massa de la fotosíntesi" },
+  SimplestBrainSelection: { en: "Brain activity (connections per step)", es: "Actividad del cerebro (conexiones por paso)", ca: "Activitat del cervell (connexions per pas)" },
   RandomSelection: { en: "Survival rate (%)", es: "Tasa de supervivencia (%)", ca: "Taxa de supervivència (%)" },
 };

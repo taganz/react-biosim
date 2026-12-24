@@ -90,6 +90,11 @@ The chart plots the **fitness value** of every generation. The selection method 
 | Goal Distance | Progress to the goal (steps) | Most steps gained towards the goal, along free cells |
 | Greatest Mass | Greatest mass | Heaviest animal |
 | Plant Mass Eaten | Plant mass eaten | Most mass gained eating plants |
+| Most Children | Most children | Most children of a survivor |
+| Energy Efficiency | Energy efficiency (%) | Best mass gained ÷ mass spent |
+| Hunting Efficiency | Hunting efficiency (%) | Best animals killed ÷ attacks, with at least 3 kills |
+| Photosynthesis | Mass from photosynthesis | Most mass gained from photosynthesis |
+| Simplest Brain | Brain activity (connections per step) | Lowest activity among the survivors: lower is better |
 | Alive at the End | Survival rate (%) | Share of the population still alive at the end, without the copies of fixed species |
 | Gene Trait | The trait: Stamina, Mass at birth, Detect radius (cells) or Oscillator period (steps) | Value of the best survivor (the smallest with *Lowest values*) |
 | Reproduction | Reproduction | Number of survivors |

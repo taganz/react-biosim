@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.10
+
+- **Five new selection methods**, which rank the creatures by counters they already kept: *Most Children* (`MostChildrenSelection`), *Energy Efficiency* (`EnergyEfficiencySelection`), *Hunting Efficiency* (`HuntingEfficiencySelection`), *Photosynthesis* (`PhotosynthesisSelection`) and *Simplest Brain* (`SimplestBrainSelection`). Each keeps `SELECTION_TOP_SURVIVORS` of all creatures. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
+
 ## 0.9.9
 
 - **New classroom page, `/aula/competencia` (*¿Pueden vivir juntas? La competencia*), in English at `/en/aula/competencia`.** Two species, blue and orange, compete for a food strip with room for fewer than there are. With the same food and faster blue ones the orange ones disappear (competitive exclusion); with different food both stay. See [Classroom page about competition](user/classroom-competition-page.md). The engine, brains and species are unchanged.
