@@ -2,7 +2,7 @@ import { ActionName } from '../../creature/brain/CreatureActions';
 import { SensorName } from '../../creature/brain/CreatureSensors';
 import WorldController from '@/simulation/world/WorldController';
 import WorldGenerationsData from '@/simulation/generations/WorldGenerationsData';
-import { selectionMethodFormatter } from '@/simulation/generations/selection/selectionMethodFormatter';
+import { deserializeSelectionMethod, serializeSelectionMethod } from '@/simulation/generations/selection/SelectionMethod';
 import {populationStrategyFormatter} from "@/simulation/generations/population/populationStrategyFormatter";
 import SavedWorldGenerationData from "../data/SavedWorldGenerationData"
 import {serializeMutationMode, deserializeMutationMode} from "@/simulation/creature/brain/MutationMode"
@@ -24,7 +24,7 @@ export function serializeWorldGenerationData(worldController: WorldController)
     simulationType: wg.simulationType,
     maxAge: wg.maxAge,
     populationStrategy: populationStrategyFormatter.serialize(worldController.generations.populationStrategy),  
-    selectionMethod: selectionMethodFormatter.serialize(worldController.generations.selectionMethod),
+    selectionMethod: serializeSelectionMethod(worldController.generations.selectionMethod),
     initialPopulation: wg.initialPopulation,
     initialGenomeSize: wg.initialGenomeSize,
     maxGenomeSize: wg.maxGenomeSize,
@@ -58,7 +58,7 @@ export function deserializeWorldGenerationData(saved: SavedWorldGenerationData) 
   return {
     ...saved,
     populationStrategy: populationStrategyFormatter.deserialize(saved.populationStrategy),
-    selectionMethod: selectionMethodFormatter.deserialize(saved.selectionMethod),
+    selectionMethod: deserializeSelectionMethod(saved.selectionMethod),
     mutationMode: deserializeMutationMode(saved.mutationMode),
     plantGenes: [...saved.plantGenes],
   };

@@ -102,7 +102,7 @@ export function competitionOverrides(options: CompetitionOptions): SimulationOve
       simulationType: "generational",
       metabolismEnabled: false,
       populationStrategy: "DefaultSpeciesPopulation",
-      selectionMethod: "InsideReproductionAreaSelection",
+      selectionMethod: { filter: "ReproductionAreaFilter", ranking: "NoRanking" },
       initialPopulation: t.population,
       initialGenomeSize: 3,
       maxGenomeSize: 3,

@@ -5,7 +5,7 @@ import { basicPlant, fromLabSpecies } from "@/simulation/lab/labSpecies";
 import { decodingFromData } from "@/simulation/creature/brain/geneTranslation";
 import { ActionName } from "@/simulation/creature/brain/CreatureActions";
 import { selectPopulationStrategy } from "@/simulation/generations/population/populationStrategyOptions";
-import { selectSelectionMethod } from "@/simulation/generations/selection/selectionMethodOptions";
+import { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 
 /* with metabolism, the water in creatures must match their mass across generations,
    also with selection methods that do not reset the world water (Reproduction) */
@@ -25,10 +25,11 @@ describe("water accounting across generations", () => {
   });
 
   test.each([
-    ["AsexualRandomPopulation", "ReproductionSelection"],
-    ["AsexualRandomPopulation", "GreatestMassSelection"],
-    ["DefaultSpeciesPopulation", "ReproductionSelection"],
-  ])("%s with %s", (strategy, selection) => {
+    ["AsexualRandomPopulation", "BornFilter", "NoRanking"],
+    ["AsexualRandomPopulation", "AliveFilter", "GreatestMassRanking"],
+    ["DefaultSpeciesPopulation", "BornFilter", "NoRanking"],
+    ["AsexualRandomPopulation", "BornFilter", "PhotosynthesisRanking"],
+  ])("%s with %s and %s", (strategy, filter, ranking) => {
     const generationsData = {
       ...startUpScenarioSimulationData.worldGenerationsData,
       enabledActions: Array.from(new Set([...startUpScenarioSimulationData.worldGenerationsData.enabledActions,
@@ -49,7 +50,7 @@ describe("water accounting across generations", () => {
         initialPopulation: 200,
         metabolismEnabled: true,
         populationStrategy: selectPopulationStrategy(strategy),
-        selectionMethod: selectSelectionMethod(selection),
+        selectionMethod: selectionMethodOf(filter, ranking),
       },
     };
     const worldController = new WorldController(simulationData);

@@ -6,13 +6,13 @@
 
 ```jsonc
 {
-  "version": 7,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
+  "version": 8,                      // SAVE_FORMAT_VERSION; missing in older files (version 1)
   "appVersion": "0.1.0",             // the version of the app (package.json); missing in files saved before 0.1.0
   "constants": { ... },              // SimulationData.constants, as is
   "worldGenerationsData": {          // SavedWorldGenerationData
     "simulationType": "generational", "maxAge": 1000,
     "populationStrategy": "AsexualZonePopulation",        // class name
-    "selectionMethod": "InsideReproductionAreaSelection", // class name
+    "selectionMethod": { "filter": "ReproductionAreaFilter", "ranking": "NoRanking" }, // names
     "initialPopulation": 500,
     "initialGenomeSize": 4, "maxGenomeSize": 30, "maxNumberNeurons": 15,
     "mutationMode": "wholeGene", "mutationProbability": 0.05,
@@ -53,7 +53,7 @@
 Notes:
 
 - **`appVersion`** is the `version` of `package.json` when the file was saved (`APP_VERSION` in [appVersion.ts](../../simulation/appVersion.ts)). Unlike `version`, loading does not depend on it: it tells which rules the creatures evolved under. The Lab import warns when a file comes from an older version (`isOlderVersion()`; a file without it counts as 0.1.0). When to raise it is in the [changelog](../changelog.md).
-- **Strategies and methods** are saved by their `name`, and loading looks the name up in `populationMap` / `selectionMap`. An unknown name falls back to *Asexual Random* or *Inside Reproduction Area*, with a console warning.
+- **Strategies and methods** are saved by their `name`, and loading looks the name up in `populationMap`, or in `selectionFilters` and `selectionRankings`. An unknown name falls back to *Asexual Random* or *Inside Reproduction Area*, with a console warning.
 - **Older files** are brought to the current format by [migrateSavedSimulationData](../../simulation/serialization/migrateSavedSimulationData.ts) before anything else reads them (see [Compatibility](#compatibility)).
 - **Map objects** are saved by class name. Each type needs an entry in `objectFormatters` in [objectsSerialization.ts](../../simulation/serialization/formatters/objectsSerialization.ts): `RectangleObject`, `EllipseObject`, the reproduction, rain and radiation areas in both shapes (`RectangleHealthArea` and `EllipseHealthArea`, from older files, load as rain areas), and `RectangleSpawnArea`, which saves its `zone` number when it has one (areas without it take one by drawing order, see `spawnZoneNumbers()`).
 - **Creatures** are grouped by species, because creatures of a species share a genome. Each species saves its `id`, `parentId` and `firstGen` (see [species](../reference/log-file.md#species)); species of older files load as roots with an id computed from their genes. Only position, movement, mass, age and `maxAgeFactor` (its own maximum age over **Maximum age**; files without it draw a new one) are saved for each creature, and for a creature with stamina below 1 its `thinkCharge` and `urgeToMove`, so a resumed run thinks in the same steps and keeps its inertia. Ids, health and `distanceCovered` are not saved: they restart when the file is loaded. Files saved before October 2026 have no `age`, so their creatures start again at age 0: in a continuous run none of them dies of old age until `maxAge` steps have passed.
@@ -118,6 +118,7 @@ Version 1 files are changed like this:
 - The constants of the old event logger (`LOG_ENABLED`, `LOG_LEVEL`, `LOG_CREATURE_ID`, `LOG_STEP_TOTALS`, `LOG_EVENTLOGGER_MAX_EVENTS`, `LOG_ALLOWED_EVENTS`) are dropped from files of any version (see `migrateLogConstants`).
 - `DETECT_RADIUS_PLANTS`, the old radius for plants, is dropped from files of any version, and `DETECT_RADIUS` keeps the larger of the two (see `withOneDetectRadius`). The headless runner does the same with its base file and its overrides.
 - `GREATEST_MASS_SELECTION_TOP_SURVIVORS` is renamed `SELECTION_TOP_SURVIVORS` in files of any version (see `withRenamedConstants`); the new name wins if a file has both. The headless runner renames it in its base file, and in its overrides before applying them, so `--set constants.GREATEST_MASS_SELECTION_TOP_SURVIVORS=…` still sets the share.
+- The `selectionMethod` of files up to version 7 is one name for the filter and the ranking. It is split in files of any version, with the share that its method had of its own (see [legacySelection.ts](../../simulation/serialization/legacySelection.ts) and the [table of names](../reference/population-and-selection.md#selection-methods-of-older-files)). The headless runner does the same with its base file and its overrides. The generations of older files have no `p`, the creatures that passed the filter (version 0.9.12).
 - The oldest files, from before metabolism and water, have no `constants` and no `waterData`, and keep `worldObjects` (and `waterFirstRainPerCell`) inside `worldControllerData`. Those are moved to their place, and any missing `constants`, water or `worldControllerData` setting takes the startup value.
 
 Version 2 files are changed like this (version 1 files go through both steps):

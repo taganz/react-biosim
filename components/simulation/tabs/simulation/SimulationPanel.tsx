@@ -27,7 +27,7 @@ import RunTimes from "./RunTimes";
 import LogSection from "./LogSection";
 import RadiationSection from "./RadiationSection";
 import { useT } from "@/components/i18n/useLang";
-import { FITNESS_VALUE_TEXT } from "@/components/i18n/engineText";
+import useFitnessText from "../../useFitnessText";
 
 // the generator keeps 32 bits of the seed
 const MAX_SEED = 0xffffffff;
@@ -248,11 +248,9 @@ function EvolutionChart() {
   const t = useT();
   const isContinuous = useWorldValue((world) => world.generations.isContinuous, false);
   const metabolismEnabled = useWorldValue((world) => world.generations.metabolismEnabled, false);
-  const fitnessMethod = useWorldValue((world) => world.generations.selectionMethod.name, "");
-  const fitnessEngineName = useWorldValue((world) => world.generations.selectionMethod.fitnessValueName, "");
-  const fitnessValueName = FITNESS_VALUE_TEXT[fitnessMethod] ? t(FITNESS_VALUE_TEXT[fitnessMethod]) : fitnessEngineName;
+  const { name: fitnessValueName } = useFitnessText();
   // until one is chosen, continuous runs with metabolism show the population, which says the most about them
-  const kind: EvolutionChartKind = chosen ?? (isContinuous && metabolismEnabled ? "population" : "fitness");
+  const kind: EvolutionChartKind = chosen && !(chosen === "filter" && isContinuous) ? chosen : (isContinuous && metabolismEnabled ? "population" : "fitness");
   const fitnessLabel = isContinuous
     ? t({ en: "Population per generation", es: "Población por generación", ca: "Població per generació" })
     : t({ en: "Fitness ({name})", es: "Aptitud ({name})", ca: "Aptitud ({name})" }, { name: fitnessValueName });
@@ -265,6 +263,8 @@ function EvolutionChart() {
         description={
           kind === "fitness"
             ? t({ en: "The fitness of every generation.", es: "La aptitud de cada generación.", ca: "L'aptitud de cada generació." })
+            : kind === "filter"
+              ? t({ en: "The share of the creatures that passed the filter of the selection method in every generation.", es: "La parte de las criaturas que pasó el filtro del método de selección en cada generación.", ca: "La part de les criatures que va passar el filtre del mètode de selecció en cada generació." })
             : kind === "population"
               ? t({ en: "The creatures alive, by kind, over time.", es: "Las criaturas vivas, por tipo, a lo largo del tiempo.", ca: "Les criatures vives, per tipus, al llarg del temps." })
               : t({ en: "The water in the cloud, cells, plants and animals over time.", es: "El agua de la nube, las celdas, las plantas y los animales a lo largo del tiempo.", ca: "L'aigua del núvol, les cel·les, les plantes i els animals al llarg del temps." })
@@ -281,12 +281,13 @@ function EvolutionChart() {
           onChange={(value: string) => setChosen(value as EvolutionChartKind)}
         >
           <option value="fitness">{fitnessLabel}</option>
+          {!isContinuous && <option value="filter">{t({ en: "Passed the filter", es: "Pasan el filtro", ca: "Passen el filtre" })}</option>}
           <option value="population">{t({ en: "Population", es: "Población", ca: "Població" })}</option>
           <option value="water">{t({ en: "Water", es: "Agua", ca: "Aigua" })}</option>
         </SelectInput>
       </OptionRow>
-      {kind === "fitness" ? (
-        <FitnessChart />
+      {kind === "fitness" || kind === "filter" ? (
+        <FitnessChart kind={kind} />
       ) : !metabolismEnabled ? (
         <p className="text-sm">{kind === "population"
           ? t({ en: "This run has no metabolism, so the population is not counted.", es: "Esta ejecución no tiene metabolismo, así que la población no se cuenta.", ca: "Aquesta execució no té metabolisme, així que la població no es compta." })

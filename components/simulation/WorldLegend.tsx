@@ -4,7 +4,7 @@ import useWorldValue from "@/hooks/useWorldValue";
 import WorldController from "@/simulation/world/WorldController";
 import objectColor from "@/simulation/world/objects/objectColor";
 import { useT } from "@/components/i18n/useLang";
-import { CONTINUOUS_GOAL, OBJECT_KIND_TEXT, SELECTION_TEXT } from "@/components/i18n/engineText";
+import { CONTINUOUS_GOAL, FILTER_TEXT, OBJECT_KIND_TEXT, RANKING_TEXT } from "@/components/i18n/engineText";
 
 // the kinds of map object, by areaType (see WorldObject), in the order of the legend
 const KINDS = ["0", "2", "1", "3", "obstacle"].map((key) => ({ key }));
@@ -28,11 +28,12 @@ function presentKinds(world: WorldController): string {
 export default function WorldLegend() {
   const t = useT();
   // the goal of the running selection method, in a few words for someone who has just arrived
-  const goalWords = useWorldValue(
-    (world) => (world.generations.isContinuous ? CONTINUOUS_GOAL : SELECTION_TEXT[world.generations.selectionMethod.name]?.goal ?? null),
-    null
-  );
-  const goal = goalWords ? t(goalWords) : "";
+  const isContinuous = useWorldValue<boolean | null>((world) => world.generations.isContinuous, null);
+  const filter = FILTER_TEXT[useWorldValue((world) => world.generations.selectionMethod.filter.name, "")];
+  const ranking = RANKING_TEXT[useWorldValue((world) => world.generations.selectionMethod.ranking.name, "")];
+  const goal = isContinuous === null ? ""
+    : isContinuous ? t(CONTINUOUS_GOAL)
+      : !filter ? "" : ranking?.goal ? t(filter.before) + t(ranking.goal) : t(filter.goal);
   const kinds = useWorldValue(presentKinds, "");
   const swatches = kinds
     ? kinds.split("|").map((entry) => {

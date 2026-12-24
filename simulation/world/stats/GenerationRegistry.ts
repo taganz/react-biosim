@@ -9,6 +9,8 @@ export type SingleGeneration = {
   /** creatures born and dead during the generation (missing in older saved files) */
   births?: number;
   deaths?: number;
+  /** creatures that passed the filter of the selection method (missing in older files and in continuous runs) */
+  filterPassedCount?: number;
 };
 
 /**
@@ -80,6 +82,7 @@ export class GenerationRegistry {
       const maxFitnessValue = this.worldController.generations.lastFitnessMaxValue;
       const births = this.worldController.generations.lastBirths;
       const deaths = this.worldController.generations.lastDeaths;
+      const filterPassedCount = this.worldController.generations.lastFilterPassedCount;
 
       if (survivorCount > this.maxSurvivorCount) {
         this.maxSurvivorCount = survivorCount;
@@ -90,7 +93,7 @@ export class GenerationRegistry {
       }
 
       //console.log("gen registry: ", this.worldController.currentGen, ".", this.worldController.currentStep," ----", generation, survivorCount, startingPopulation, maxFitnessValue )      ;
-      this.generations.push({ generation, survivorCount, startingPopulation, maxFitnessValue, births, deaths });
+      this.generations.push({ generation, survivorCount, startingPopulation, maxFitnessValue, births, deaths, filterPassedCount });
     }
   }
 

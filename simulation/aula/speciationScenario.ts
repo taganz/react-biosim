@@ -85,7 +85,7 @@ export function speciationOverrides({ barrier, environments }: SpeciationOptions
       simulationType: "generational",
       metabolismEnabled: false,
       populationStrategy: "DefaultSpeciesPopulation",
-      selectionMethod: "InsideReproductionAreaSelection",
+      selectionMethod: { filter: "ReproductionAreaFilter", ranking: "NoRanking" },
       initialPopulation: SPECIATION_POPULATION,
       initialGenomeSize: ANCESTOR_GENOME.length,
       maxGenomeSize: 6,
