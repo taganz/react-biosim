@@ -142,17 +142,17 @@ export const GALLERY: GalleryEntry[] = [
     development: {
       es: [
         "Empieza con unas 1900 plantas, 75 herbívoros y 38 carnívoros. Con pocos animales, las plantas pasan de 5000 en tres generaciones, y los herbívoros, con comida de sobra, se multiplican hasta unos 620 en la séptima.",
-        "Son demasiados: las plantas caen a unas 1350 y casi solo quedan en la zona donde nacieron los carnívoros, que mantienen a raya a los herbívoros. Los carnívoros crecen despacio, y hacia la generación 20 ya son unos 90 y los herbívoros han bajado a unos 50. Las plantas vuelven a cubrir el mundo.",
+        "Son demasiados: las plantas caen a unas 1350 y casi solo quedan a la derecha, donde nacieron los carnívoros, que mantienen a raya a los herbívoros. Los carnívoros crecen despacio, y hacia la generación 20 ya son unos 90 y los herbívoros han bajado a unos 50. Las plantas vuelven a cubrir el mundo.",
         "Desde entonces las tres especies siguen oscilando, con vaivenes más suaves que el del principio. Entre las generaciones 20 y 150 hay de 4800 a 9100 plantas, de 30 a 340 herbívoros y de 90 a 190 carnívoros, y no se extingue ninguna. Con otras dos semillas del azar, las tres también llegaron a la generación 150.",
       ],
       en: [
         "It starts with about 1900 plants, 75 herbivores and 38 carnivores. With few animals, the plants pass 5000 in three generations, and the herbivores, with food to spare, multiply to about 620 in the seventh.",
-        "That is too many: the plants fall to about 1350 and are left almost only in the area where the carnivores were born, which keep the herbivores at bay. The carnivores grow slowly, and by around generation 20 there are about 90 of them and the herbivores have dropped to about 50. The plants cover the world again.",
+        "That is too many: the plants fall to about 1350 and are left almost only on the right, where the carnivores were born, which keep the herbivores at bay. The carnivores grow slowly, and by around generation 20 there are about 90 of them and the herbivores have dropped to about 50. The plants cover the world again.",
         "From then on the three species keep oscillating, with gentler swings than the one at the start. Between generations 20 and 150 there are 4800 to 9100 plants, 30 to 340 herbivores and 90 to 190 carnivores, and none dies out. With two other random seeds, all three also reached generation 150.",
       ],
       ca: [
         "Comença amb unes 1900 plantes, 75 herbívors i 38 carnívors. Amb pocs animals, les plantes passen de 5000 en tres generacions, i els herbívors, amb menjar de sobres, es multipliquen fins a uns 620 a la setena.",
-        "Són massa: les plantes cauen a unes 1350 i gairebé només en queden a la zona on van néixer els carnívors, que mantenen a ratlla els herbívors. Els carnívors creixen a poc a poc, i cap a la generació 20 ja són uns 90 i els herbívors han baixat a uns 50. Les plantes tornen a cobrir el món.",
+        "Són massa: les plantes cauen a unes 1350 i gairebé només en queden a la dreta, on van néixer els carnívors, que mantenen a ratlla els herbívors. Els carnívors creixen a poc a poc, i cap a la generació 20 ja són uns 90 i els herbívors han baixat a uns 50. Les plantes tornen a cobrir el món.",
         "Des d'aleshores les tres espècies continuen oscil·lant, amb vaivens més suaus que el del principi. Entre les generacions 20 i 150 hi ha de 4800 a 9100 plantes, de 30 a 340 herbívors i de 90 a 190 carnívors, i no se n'extingeix cap. Amb dues altres llavors de l'atzar, totes tres també van arribar a la generació 150.",
       ],
     },
@@ -176,15 +176,15 @@ export const GALLERY: GalleryEntry[] = [
     legend: {
       es: [
         "Las plantas son verdes, los herbívoros azules y los carnívoros rojos.",
-        "Las zonas azul claro son de lluvia, y el óvalo oscuro del centro es un obstáculo. Los números 2 y 3 señalan dónde nacen los carnívoros (2) y los herbívoros (3) de la primera generación; las plantas (1) nacen por casi todo el mundo.",
+        "El óvalo oscuro del centro es un obstáculo. Las zonas de lluvia y de nacimiento del mapa no se dibujan, para ver mejor a las criaturas.",
       ],
       en: [
         "The plants are green, the herbivores blue and the carnivores red.",
-        "The light blue areas are rain areas, and the dark oval in the middle is an obstacle. The numbers 2 and 3 mark where the carnivores (2) and the herbivores (3) of the first generation are born; the plants (1) are born nearly all over the world.",
+        "The dark oval in the middle is an obstacle. The rain and spawn areas of the map are not drawn, to see the creatures better.",
       ],
       ca: [
         "Les plantes són verdes, els herbívors blaus i els carnívors vermells.",
-        "Les zones blau clar són de pluja, i l'oval fosc del centre és un obstacle. Els números 2 i 3 assenyalen on neixen els carnívors (2) i els herbívors (3) de la primera generació; les plantes (1) neixen per gairebé tot el món.",
+        "L'oval fosc del centre és un obstacle. Les zones de pluja i de naixement del mapa no es dibuixen, per veure millor les criatures.",
       ],
     },
     stages: [

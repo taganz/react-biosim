@@ -140,18 +140,24 @@ export default function GalleryViewer({ entry, conditions }: { entry: GalleryEnt
             </div>
           )}
 
-          <ul className="mt-3 grid grid-cols-3 gap-2 text-center" aria-label={t({ en: "How it is going", es: "Cómo va", ca: "Com va" })}>
+          <ul className={`mt-3 grid gap-2 text-center ${state?.continuous ? "grid-cols-6 *:col-span-2 *:nth-[-n+2]:col-span-3" : "grid-cols-3"}`} aria-label={t({ en: "How it is going", es: "Cómo va", ca: "Com va" })}>
             <Counter label={t({ en: "Generation", es: "Generación", ca: "Generació" })} value={state?.loaded ? String(state.generation) : "…"} />
             <Counter
               label={t({ en: "Step", es: "Paso", ca: "Pas" })}
               value={state?.loaded ? t({ en: "{step} of {steps}", es: "{step} de {steps}", ca: "{step} de {steps}" }, { step: state.step, steps: state.stepsPerGen }) : "…"}
             />
-            <Counter
+            {state?.continuous ? (
+              <>
+                <Counter label={t({ en: "Plants", es: "Plantas", ca: "Plantes" })} value={String(state.plants)} />
+                <Counter label={t({ en: "Herbivores", es: "Herbívoros", ca: "Herbívors" })} value={String(state.herbivores)} />
+                <Counter label={t({ en: "Carnivores", es: "Carnívoros", ca: "Carnívors" })} value={String(state.carnivores)} />
+              </>
+            ) : <Counter
               label={last
                 ? t({ en: "Survivors (gen. {gen})", es: "Supervivientes (gen. {gen})", ca: "Supervivents (gen. {gen})" }, { gen: last.generation })
                 : t({ en: "Survivors", es: "Supervivientes", ca: "Supervivents" })}
               value={survival !== undefined ? `${survival} %` : "…"}
-            />
+            />}
           </ul>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -259,7 +265,7 @@ function Conditions({ conditions: c, t }: { conditions: InitialConditions; t: Tr
     [t({ en: "Simulation", es: "Simulación", ca: "Simulació" }), t({ en: "{kind}, {steps} steps per generation", es: "{kind}, {steps} pasos por generación", ca: "{kind}, {steps} passos per generació" }, { kind: c.kind, steps: c.stepsPerGen })],
     [t({ en: "Initial population", es: "Población inicial", ca: "Població inicial" }), t({ en: "{count} creatures", es: "{count} criaturas", ca: "{count} criatures" }, { count: c.initialPopulation })],
     [t({ en: "How they are born", es: "Cómo nacen", ca: "Com neixen" }), c.population],
-    [t({ en: "Selection", es: "Selección", ca: "Selecció" }), c.selection],
+    ...(c.selection ? [[t({ en: "Selection", es: "Selección", ca: "Selecció" }), c.selection] as [string, string]] : []),
     [
       t({ en: "Mutations", es: "Mutaciones", ca: "Mutacions" }),
       t({ en: "{mutation} probability that a child has a mutated gene", es: "{mutation} de probabilidad de que un hijo tenga un gen mutado", ca: "{mutation} de probabilitat que un fill tingui un gen mutat" }, { mutation: c.mutation }),

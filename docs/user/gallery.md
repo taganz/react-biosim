@@ -10,13 +10,13 @@ A card per simulation of the catalog, in the order of the catalog: thumbnail, ti
 
 | Part | What it does |
 |---|---|
-| **The world** | The simulation, paused at its first stage. The areas of the map are shown (unless the file's view options hide them). Below it, what the colours mean, and three boxes: the generation, the step of the generation, and the share of survivors of the last generation that ended |
+| **The world** | The simulation, paused at its first stage. The areas of the map are shown (unless the file's view options hide them). Below it, what the colours mean, and three boxes: the generation, the step of the generation, and the share of survivors of the last generation that ended. A continuous run has no selection, so instead of the survivors it shows how many plants, herbivores (small animals) and carnivores (large animals) are alive |
 | **▶ Resume / ⏸ Pause** | Runs or pauses it. **↺ Start again** loads the stage on screen again |
 | **Speed** | *Slow* (a step every 30 ms), *Normal* (a redraw every 2 steps), *Fast* (every 20) and *Very fast* (every 300, about a generation per redraw in most simulations) |
 | **Jump to another moment** | A button for each stage: files of the same run saved at different generations, so that the user sees the before and the after without waiting for evolution. Loading one pauses the world there |
 | **Open in the simulator** | Opens the stage on screen in the simulator (`/`), in the same tab, as **Load** would: a setup starts a new run, a stage with creatures goes on from its generation. It uses the same hand-over as the [headless launcher](headless-launcher.md) (IndexedDB and `/?open=headless`) |
 | **🎯 Goal** | What the simulation wants to show |
-| **🧪 Initial conditions** | Read from the file of the first stage when the site is built, so they are always those of the file: world size, kind of simulation and steps per generation, population, how generation 1 is born, the selection method, the mutation probability, metabolism, the objects of the map, the species of generation 1 (with lab species), and, folded, the sensors and actions. They are written in the three languages when the page is built |
+| **🧪 Initial conditions** | Read from the file of the first stage when the site is built, so they are always those of the file: world size, kind of simulation and steps per generation, population, how generation 1 is born, the selection method (not in continuous runs, which have none), the mutation probability, metabolism, the objects of the map, the species of generation 1 (with lab species), and, folded, the sensors and actions. They are written in the three languages when the page is built |
 | **📈 How it develops** | What happens as it runs, written by whoever added it |
 | **🔧 To try in the simulator** | Optional: changes the user can try once it is open in the simulator |
 
@@ -36,6 +36,7 @@ A simulation is a folder in `public/galeria/<slug>/` and an entry in [`simulatio
 
    `results/galeria-mi-escenario/setup.sim` is the first stage, and `final.sim` the last one. For a stage in between, run fewer generations with the same seed (the run repeats), or continue `final.sim` with `--resume` for a later one.
 2. **Copy the stages** to `public/galeria/<slug>/`: `setup.sim`, and the later ones as `gen-<n>.sim`. A stage saved by the runner after `n` generations starts at generation `n + 1`.
+   To hide the areas of the map on the page (and when the stage is opened in the simulator), add `"viewOptions": { "showObjects": false }` at the top level of every stage. Obstacles are always drawn.
 3. **Make the thumbnail**, `thumb.png`: a square picture of the world at an interesting moment, about 500 px wide. The simplest way is to open the page of the simulation with `npm run dev`, run the last stage for a moment, pause it and take a screenshot of the world.
 4. **Add the entry** to `GALLERY` in `catalog.ts`: title, sentence, goal, development, what to try, legend, stages (file, label and the generation each one starts at) and tags, each text in Spanish, English and Catalan (`{ es, en, ca }`). Write what you saw in the run, with its numbers, not what you expected.
 5. **Check it**: `npm test` runs `__tests__/gallery.test.ts`, which checks that the files are there, that the stages are in order, that every text is in the three languages with as many paragraphs in each, and that each stage loads at its generation and runs one generation with the current engine.
@@ -55,7 +56,7 @@ When a new version of the app changes what a genome does, that test tells which 
 
 The first simulation, *Hacia la derecha*, is a stand-in (`provisional`) made from the demo scenario *turn right*, 150 generations with seed 7.
 
-*Plantas, herbívoros y carnívoros estables* is the demo scenario *Plants, herbivores, carnivores stable (aula6)*, 150 generations with seed 7, with a stage after 7 generations, when the herbivores peak:
+*Plantas, herbívoros y carnívoros estables* is the demo scenario *Plants, herbivores, carnivores stable (aula6)*, 150 generations with seed 7, with a stage after 7 generations, when the herbivores peak. Its stages hide the areas of the map (`viewOptions`):
 
 ```bash
 npm run sim -- --base "public/demo-scenarios/sim aula6 estable.sim" --generations 150 --seed 7 --max-restarts 0 --name galeria-aula6
