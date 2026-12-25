@@ -98,7 +98,8 @@ const config = {
   overrides: {
     constants: {
       POPULATION_DEFAULT_SPECIES: species,
-      SELECTION_TOP_SURVIVORS: 0.25,
+      // with 0.25, a generation with 4 to 8 hunters left has one or two parents, and it can die out
+      SELECTION_TOP_SURVIVORS: 0.5,
       DETECT_RADIUS: RADIUS,
     },
     worldControllerData: {
@@ -109,8 +110,8 @@ const config = {
       MASS_MAX_MULTIPLE_MASS_AT_BIRT: 1.5,
       PHOTOSYNTHESIS_WATER_UPTAKE_PER_STEP: 0.05,
       // the startup costs (0.01 and 0.8) starve every creature before step 300, even without moving
-      MASS_BASAL_CONSUMPTION_PER_MASS: 0.002,
-      MOVE_COST_PER_MASS: 0.005,
+      MASS_BASAL_CONSUMPTION_PER_MASS: 0.0015,
+      MOVE_COST_PER_MASS: 0.0035,
       THINK_COST_PER_CONNECTION: 0.0002,
       SEARCH_COST_PER_CELL: 0.00001,
       ATTACK_MIN_PREY_MASS_FACTOR: 1,

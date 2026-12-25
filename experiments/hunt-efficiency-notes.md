@@ -30,4 +30,4 @@ El agua no es la causa: el mapa tiene de sobra y los animales no la beben.
 
 ## Resultados
 
-Pendientes de la tanda final de semillas.
+La primera versión (25 % de supervivientes, basal 0,002, mover 0,005) se extinguió una vez en 2 de 32 semillas (300 generaciones): con 4–8 cazadores vivos solo quedaban 1 o 2 progenitores. La actual usa 50 %, 0,0015 y 0,0035. Validación en curso.
