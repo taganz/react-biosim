@@ -816,6 +816,35 @@ export default class WorldController {
     return this.simData;
   }
 
+  /**
+   * Runs one step and stays paused, pausing first if it was running. It does nothing while another
+   * step is still running: the pause between generations or the wait after an extinction
+   */
+  async stepOnce(): Promise<void> {
+    this.pause();
+    if (this._tickInFlight) return;
+    const runId = this._runId;
+    this._tickInFlight = true;
+    // the pause ends here for the time of the generation, and starts again after the step
+    if (this._lastPauseDate) this._pauseTime += new Date().getTime() - this._lastPauseDate.getTime();
+    this._lastPauseDate = undefined;
+
+    const result = await this.runStep(runId);
+    // restarted or reloaded while the step was running: the new run has its own loop
+    if (runId !== this._runId) return;
+    this._tickInFlight = false;
+    this.checkWatchedCreature();
+    // resume() during the step leaves the next tick to it
+    if (!this._paused) {
+      this.scheduleTick();
+      return;
+    }
+    this._lastPauseDate ??= new Date();
+    // the step may not have redrawn (Immediate steps above 1), or it made a new generation
+    if (this.immediateSteps !== 1 || result === "generationEnded") this.dispatchRedraw();
+    this.notifyStateChange();
+  }
+
   // lets the UI know about changes that happen while the simulation loop is not running
   notifyStateChange() : void {
     this.events.dispatchEvent(

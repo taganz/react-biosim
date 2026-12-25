@@ -13,6 +13,9 @@ export const lensFollowAtom = atom(true);
 // the cell in the middle when it follows no creature; null is the middle of the world
 export const lensCenterAtom = atom<GridPosition | null>(null);
 
+// the speed to go back to when Slow motion is turned off; null while it is off
+export const speedBeforeSlowAtom = atom<{ pauseBetweenSteps: number; immediateSteps: number } | null>(null);
+
 /** The part of the running world the magnifier shows now. A followed creature that dies leaves it where it was */
 export function currentLensView(
   worldController: WorldController, followed: Creature | null, center: GridPosition | null, cells: number

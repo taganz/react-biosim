@@ -31,15 +31,26 @@ In the first generations creatures move almost at random. After tens or hundreds
 
 The magnifier button in the control bar opens a floating panel with part of the world enlarged, while the whole world stays in view. A blue frame on the world marks the part it shows.
 
-![The magnifier following the selected creature](images/magnifier.png)
+![The magnifier over some plants and herbivores](images/magnifier.png)
 
 - **Follow selected** keeps the selected creature in the middle. If it dies, the magnifier stays where it was. At the start of a generation it moves to the creature that is selected then.
 - Without a selected creature, or with **Follow selected** off, the magnifier goes to the cell you click on the world. Drag inside it to move the view; this also turns **Follow selected** off.
 - **−** and **+**, or the mouse wheel over it, change how much it shows: 81, 41, 21 or 11 cells on each side, or the whole of a smaller world.
 - A click inside it does the same as a click on the world: it selects a creature or a cell, or places a creature or sends a radiation pulse when those tools are on. Creatures are much easier to hit here.
+- **Slow motion** runs five steps per second (the same as **Pause between steps** at 200 and **Immediate steps** at 1). Turn it off to go back to the speed you had. It stays on when you close the magnifier.
+- **One step** pauses the simulation and runs a single step each time you press it.
 - Drag it by its title to move the panel.
 
-It draws the same as the world, with the water, radiation, bitten plants and mutation rings if they are shown, except for the numbers of the spawn zones. PNG images and GIFs save the world without the magnifier. To follow what a creature does, set **Pause between steps** to 50 or 200.
+With 41 cells or fewer on each side, creatures show more than their colour:
+
+| Mark | Meaning |
+|---|---|
+| Shape | A disc is a plant, a small square a small animal and a larger one a large animal. A plant shows around the small animal standing on it. Creatures that are neither plant nor animal fill the cell. |
+| Triangle | The direction of the last move: solid if the creature moved in this step, faint if it is still. No triangle: it has not moved, or its last try was blocked. |
+| Bar | Its mass, with 21 cells or fewer and metabolism on: empty and red when it is about to starve, full and green at its maximum. |
+| Red line and square | An attack, from the attacker to the cell it attacked, fading out over 4 steps, at any zoom. Dashed if it bit nothing. |
+
+It draws the same as the world, with the water, radiation, bitten plants and mutation rings if they are shown, except for the numbers of the spawn zones. PNG images and GIFs save the world without the magnifier.
 
 ## 3. Control the speed
 

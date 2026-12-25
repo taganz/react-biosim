@@ -5,25 +5,30 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import classNames from "classnames";
-import { FaMinus, FaPlus, FaTimes } from "react-icons/fa";
+import { FaMinus, FaPlus, FaStepForward, FaTimes } from "react-icons/fa";
 import Button from "@/components/global/Button";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import { useT } from "@/components/i18n/useLang";
 import useWorldValue from "@/hooks/useWorldValue";
 import { WorldEvents } from "@/simulation/events/WorldEvents";
 import WorldCanvas from "@/simulation/world/WorldCanvas";
+import { DETAIL_MIN_CELL_PIXELS, drawCreatureDetails, fillCreatureShape } from "@/simulation/world/creatureDetails";
 import type MutationRings from "@/simulation/world/MutationRings";
 import { drawBittenPlants } from "@/simulation/world/BittenPlantMarks";
 import type { GridPosition } from "@/simulation/world/grid/Grid";
 import { lensCenter, lensView, nextLensCells, WorldView } from "@/simulation/world/worldLens";
 import {
   currentLensView, lensCellsAtom, lensCenterAtom, lensFollowAtom, lensOpenAtom, placeModeAtom, selectedCellAtom,
-  selectedCreatureAtom, worldControllerAtom,
+  selectedCreatureAtom, speedBeforeSlowAtom, worldControllerAtom,
 } from "./store";
-import { bittenPlantsColorAtom, showBittenPlantsAtom, showRadiationAtom, showWaterAtom } from "./store/guiControlsAtoms";
+import {
+  bittenPlantsColorAtom, immediateStepsAtom, pauseBetweenStepsAtom, showBittenPlantsAtom, showRadiationAtom, showWaterAtom,
+} from "./store/guiControlsAtoms";
 
 /** pixels the pointer has to move for a press to be a drag and not a click */
 const DRAG_THRESHOLD = 4;
+/** the pause between steps of Slow motion, in milliseconds: one of the options of the Speed panel */
+const SLOW_PAUSE_MS = 200;
 /** wheel movement for one zoom step: about a notch of a mouse wheel. A trackpad sends many small ones */
 const WHEEL_STEP = 80;
 
@@ -82,6 +87,7 @@ export default function WorldLens({ mutationRings, onCellClick }: Props) {
         const now = performance.now();
         const view = currentLensView(worldController, followed, center, cells);
         lens.view = view;
+        lens.fillShape = canvas.clientWidth / view.cells >= DETAIL_MIN_CELL_PIXELS ? fillCreatureShape : null;
         lens.redraw();
         const ctx = lens.ctx;
         const cellWidth = canvas.width / view.cells;
@@ -90,6 +96,7 @@ export default function WorldLens({ mutationRings, onCellClick }: Props) {
         ctx.save();
         // from here on, positions are cells of the world
         ctx.translate(-view.x * cellWidth, -view.y * cellHeight);
+        drawCreatureDetails(ctx, worldController, view, cellWidth, cellHeight);
         if (showBittenPlants) drawBittenPlants(ctx, worldController, cellWidth, cellHeight, bittenPlantsColor);
         mutationRings.draw(ctx, cellWidth, cellHeight, now);
         const marked = selectedCreature
@@ -184,6 +191,18 @@ export default function WorldLens({ mutationRings, onCellClick }: Props) {
     setFollow(value);
   };
 
+  // slow motion is a speed of the Speed panel, so it is on whenever that speed is set, here or there
+  const [pauseBetweenSteps, setPauseBetweenSteps] = useAtom(pauseBetweenStepsAtom);
+  const [immediateSteps, setImmediateSteps] = useAtom(immediateStepsAtom);
+  const [speedBefore, setSpeedBefore] = useAtom(speedBeforeSlowAtom);
+  const slow = pauseBetweenSteps === SLOW_PAUSE_MS && immediateSteps === 1;
+  const onSlowChange = (value: boolean) => {
+    setSpeedBefore(value ? { pauseBetweenSteps, immediateSteps } : null);
+    setPauseBetweenSteps(value ? SLOW_PAUSE_MS : speedBefore?.pauseBetweenSteps ?? 0);
+    setImmediateSteps(value ? 1 : speedBefore?.immediateSteps ?? 1);
+  };
+  const hasMetabolism = useWorldValue((world) => world.generations.metabolismEnabled, false);
+
   // the panel is dragged by its title; null leaves it in its corner
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
   // in a window that changed size it could be left outside: back to the corner
@@ -223,7 +242,7 @@ export default function WorldLens({ mutationRings, onCellClick }: Props) {
       role="region"
       aria-label={label}
       style={position ? { ...position, right: "auto", bottom: "auto" } : undefined}
-      className="fixed bottom-4 right-4 z-30 w-[min(24rem,calc(100vw-2rem),calc(100vh-var(--control-bar-height)-8rem))] rounded-md bg-grey-mid text-sm text-white shadow-lg"
+      className="fixed bottom-4 right-4 z-30 w-[min(24rem,calc(100vw-2rem),calc(100vh-var(--control-bar-height)-13rem))] rounded-md bg-grey-mid text-sm text-white shadow-lg"
     >
       <div
         className="flex cursor-move touch-none select-none items-center gap-2 px-3 py-1"
@@ -274,6 +293,27 @@ export default function WorldLens({ mutationRings, onCellClick }: Props) {
           disabled={zoomIn === null}
           onClick={() => zoomIn !== null && setCells(zoomIn)}
         />
+        <span className="mr-auto">
+          <CheckboxInput
+            id="lens-slow"
+            label={t({ en: "Slow motion", es: "Cámara lenta", ca: "Càmera lenta" })}
+            checked={slow}
+            onChange={onSlowChange}
+          />
+        </span>
+        <Button
+          variant="dark"
+          icon={<FaStepForward />}
+          title={t({ en: "Pause and run one step", es: "Pausar y avanzar un paso", ca: "Pausa i avança un pas" })}
+          onClick={() => worldController?.stepOnce()}
+        >
+          {t({ en: "One step", es: "Un paso", ca: "Un pas" })}
+        </Button>
+        <p className="w-full text-xs">
+          {t({ en: "Triangle: last move.", es: "Triángulo: último movimiento.", ca: "Triangle: últim moviment." })}
+          {hasMetabolism && ` ${t({ en: "Bar: mass.", es: "Barra: masa.", ca: "Barra: massa." })}`}
+          {` ${t({ en: "Red: attack.", es: "Rojo: ataque.", ca: "Vermell: atac." })}`}
+        </p>
       </div>
     </div>,
     document.body

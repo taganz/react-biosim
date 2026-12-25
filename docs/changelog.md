@@ -14,7 +14,7 @@ Each entry lists what changes for brains and species first, then the rest.
 
 ## 0.9.14
 
-- **Magnifier**: a button in the control bar opens a floating panel with part of the world enlarged. It follows the selected creature or stays where you put it. See [Look closer](user/getting-started.md#look-closer-the-magnifier). The engine, brains and species are unchanged.
+- **Magnifier**: a button in the control bar opens a floating panel with part of the world enlarged. It follows the selected creature or stays where you put it. It shows the shape of each kind of creature, the direction of its last move, its mass and its attacks, and has **Slow motion** and **One step**. See [Look closer](user/getting-started.md#look-closer-the-magnifier). The engine, brains and species are unchanged.
 
 ## 0.9.13
 
