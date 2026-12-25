@@ -4,11 +4,13 @@ import WorldCanvas from "@/simulation/world/WorldCanvas";
 import WorldController from "@/simulation/world/WorldController";
 import {WorldEvents} from "@/simulation/events/WorldEvents";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
-import { useEffect, useRef, useState } from "react";
-import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom, labSpeciesAtom, syncGeneration1Atom} from "./store";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {worldCanvasAtom, simulationDataAtom, worldControllerAtom, selectedCreatureAtom, selectedSpeciesAtom, selectedCellAtom, userSelectCreatureAtom, waitForCreatureTextAtom, placeModeAtom, placeMessageAtom, labSpeciesAtom, syncGeneration1Atom, lensOpenAtom, lensCellsAtom, lensFollowAtom, lensCenterAtom, currentLensView} from "./store";
 import PlaceModeBar from "./PlaceModeBar";
 import WorldLegend from "./WorldLegend";
+import WorldLens from "./WorldLens";
 import { placeOnWorld } from "./placeOnWorld";
+import type { WorldView } from "@/simulation/world/worldLens";
 import MutationRings from "@/simulation/world/MutationRings";
 import { drawBittenPlants } from "@/simulation/world/BittenPlantMarks";
 import { showWaterAtom, showRadiationAtom, showMutationsAtom, showBittenPlantsAtom, bittenPlantsColorAtom, radiationToolAtom, radiationPulseRadiusAtom, radiationPulseIntensityAtom } from "./store/guiControlsAtoms";
@@ -57,6 +59,10 @@ export default function SimulationCanvas({ className }: Props) {
   const setPlaceMessage = useSetAtom(placeMessageAtom);
   const labSpecies = useAtomValue(labSpeciesAtom);
   const syncGeneration1 = useSetAtom(syncGeneration1Atom);
+  const lensOpen = useAtomValue(lensOpenAtom);
+  const lensCells = useAtomValue(lensCellsAtom);
+  const lensFollow = useAtomValue(lensFollowAtom);
+  const [lensCell, setLensCell] = useAtom(lensCenterAtom);
   const t = useT();
 
   // the species of generation 1 of the draft are the species marked in the lab: keep them linked
@@ -138,41 +144,53 @@ export default function SimulationCanvas({ className }: Props) {
     [worldCanvas, showRadiation]
   );
 
-  // Creature selection lives here (not in a tab) so it works whatever tab is open
+  // Creature selection lives here (not in a tab) so it works whatever tab is open.
+  // What a click on a cell does, on the world and on the magnifier
+  const clickCell = useCallback(
+    (worldX: number, worldY: number) => {
+      if (!worldController) return;
+      // place mode (Lab and Population tabs): a creature instead of a selection
+      if (placeMode) {
+        const outcome = placeOnWorld(worldController, placeMode, worldX, worldY, t);
+        setPlaceMessage(outcome.message);
+        if (outcome.stop) setPlaceMode(null);
+        if (outcome.creature) {
+          userSelectCreature(outcome.creature);
+          setSelectedSpecies(Species.of(outcome.creature));
+          setSelectedCell(null);
+        }
+        return;
+      }
+      // the radiation tool of Simulation → Radiation: a pulse instead of a selection
+      if (radiationTool) {
+        worldController.irradiate(worldX, worldY, pulseRadius, pulseIntensity);
+        return;
+      }
+      // the animal of the cell; a second click on it selects the plant under it
+      const cell = worldController.grid.cell(worldX, worldY);
+      const creature = cell.animal && cell.plant && selectedCreatureRef.current === cell.animal
+        ? cell.plant
+        : cell.animal ?? cell.plant;
+      userSelectCreature(creature ?? null);
+      setSelectedSpecies(
+        creature ? Species.of(creature) : undefined
+      );
+      // an empty cell (or an obstacle) is selected instead, to show its water and objects
+      setSelectedCell(creature ? null : [worldX, worldY]);
+    },
+    [worldController, userSelectCreature, setSelectedSpecies, setSelectedCell,
+      radiationTool, pulseRadius, pulseIntensity, placeMode, setPlaceMode, setPlaceMessage, t]
+  );
+
   useEffect(
     function bindCanvasMouseEvents() {
       if (!worldController || !worldCanvas) return;
 
       const onClick = (e: MouseEvent) => {
         const [worldX, worldY] = worldCanvas.mouseEventPosToWorld(e);
-        // place mode (Lab and Population tabs): a creature instead of a selection
-        if (placeMode) {
-          const outcome = placeOnWorld(worldController, placeMode, worldX, worldY, t);
-          setPlaceMessage(outcome.message);
-          if (outcome.stop) setPlaceMode(null);
-          if (outcome.creature) {
-            userSelectCreature(outcome.creature);
-            setSelectedSpecies(Species.of(outcome.creature));
-            setSelectedCell(null);
-          }
-          return;
-        }
-        // the radiation tool of Simulation → Radiation: a pulse instead of a selection
-        if (radiationTool) {
-          worldController.irradiate(worldX, worldY, pulseRadius, pulseIntensity);
-          return;
-        }
-        // the animal of the cell; a second click on it selects the plant under it
-        const cell = worldController.grid.cell(worldX, worldY);
-        const creature = cell.animal && cell.plant && selectedCreatureRef.current === cell.animal
-          ? cell.plant
-          : cell.animal ?? cell.plant;
-        userSelectCreature(creature ?? null);
-        setSelectedSpecies(
-          creature ? Species.of(creature) : undefined
-        );
-        // an empty cell (or an obstacle) is selected instead, to show its water and objects
-        setSelectedCell(creature ? null : [worldX, worldY]);
+        // the magnifier goes where the user clicks
+        setLensCell([worldX, worldY]);
+        clickCell(worldX, worldY);
       };
 
       // draw a small square at cursor position to help selecting a creature
@@ -193,8 +211,7 @@ export default function SimulationCanvas({ className }: Props) {
         worldCanvas.canvas.removeEventListener("mousemove", onMouseMove);
       };
     },
-    [worldController, worldCanvas, userSelectCreature, setSelectedSpecies, setSelectedCell,
-      radiationTool, pulseRadius, pulseIntensity, placeMode, setPlaceMode, setPlaceMessage, t]
+    [worldController, worldCanvas, clickCell, setLensCell, radiationTool, pulseRadius]
   );
 
   // Esc leaves place mode
@@ -291,6 +308,10 @@ export default function SimulationCanvas({ className }: Props) {
           (ctx, cellWidth, cellHeight) => {
             if (showBittenPlants) drawBittenPlants(ctx, worldController, cellWidth, cellHeight, bittenPlantsColor);
             mutationRings.draw(ctx, cellWidth, cellHeight, now);
+            if (lensOpen) {
+              const view = currentLensView(worldController, lensFollow ? selectedCreature : null, lensCell, lensCells);
+              drawLensFrame(ctx, view, cellWidth, cellHeight);
+            }
           });
         if (!frame && mutationRings.isActive(now)) frame = requestAnimationFrame(animate);
       };
@@ -311,7 +332,8 @@ export default function SimulationCanvas({ className }: Props) {
         events.forEach((event) => worldController.events.removeEventListener(event, onRedraw));
       };
     },
-    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, showBittenPlants, bittenPlantsColor, mutationRings]
+    [worldController, worldCanvas, selectedCreature, selectedCell, showMutations, showBittenPlants, bittenPlantsColor, mutationRings,
+      lensOpen, lensFollow, lensCell, lensCells]
   );
 
   return (
@@ -327,8 +349,22 @@ export default function SimulationCanvas({ className }: Props) {
       ></canvas>
       <PlaceModeBar />
       <WorldLegend />
+      {lensOpen && <WorldLens mutationRings={mutationRings} onCellClick={clickCell} />}
     </div>
   );
+}
+
+// the part of the world the magnifier shows
+function drawLensFrame(ctx: CanvasRenderingContext2D, view: WorldView, cellWidth: number, cellHeight: number): void {
+  const rect: [number, number, number, number] = [
+    view.x * cellWidth, view.y * cellHeight, view.cells * cellWidth, view.cells * cellHeight,
+  ];
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#fff";
+  ctx.strokeRect(...rect);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#1e3b95";
+  ctx.strokeRect(...rect);
 }
 
 // number of genes two genomes have in common, counting repeated genes once per occurrence

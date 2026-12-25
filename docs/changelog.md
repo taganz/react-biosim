@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.15
+
+- **Magnifier**: a button in the control bar opens a floating panel with part of the world enlarged. It follows the selected creature or stays where you put it. It shows the shape of each kind of creature, the direction of its last move, its mass and its attacks, and has **Slow motion** and **One step**. See [Look closer](user/getting-started.md#look-closer-the-magnifier). The engine, brains and species are unchanged.
+
 ## 0.9.14
 
 - **New phenotype mode, *Fitness*** (`fitness`), in *Simulation → Phenotype mode*: the hue of a creature is its trophic level and its shade, from pale to intense, how it does in a variable chosen below (`phenotypeMetric`): food gained (the default), children, Stamina, mass at birth or detect radius. The legend under the world gives the scale of each level. See [Phenotype mode](user/settings-and-stats.md#fitness-phenotype-mode). Older versions of the app cannot draw a file saved in this mode. The engine, brains and species are unchanged.

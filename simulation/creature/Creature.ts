@@ -98,6 +98,12 @@ export default class Creature {
   // view (BittenPlantMarks); not saved
   lastBittenGen : number | null = null;
   lastBittenStep : number = 0;
+  // its latest attack, when (null: never), on which cell and whether it bit something, for the marks
+  // of the magnifier (creatureDetails). Not saved, and nothing in the simulation reads them
+  lastAttackGen : number | null = null;
+  lastAttackStep : number = 0;
+  lastAttackCell : GridPosition = [0, 0];
+  lastAttackBit : boolean = false;
   thinkCount : number = 0;           // steps in which the brain ran
   waterFromPhotosynthesis : number = 0;
   // the mass it gained from its prey, up to its maximum mass: from plants and from other animals
