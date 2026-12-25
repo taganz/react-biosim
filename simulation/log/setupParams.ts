@@ -34,6 +34,7 @@ export default function setupParams(worldController: WorldController): SetupPara
     // World
     ["simCode", worldController.simCode],
     ["phenotypeColorMode", wg.phenotypeColorMode],
+    ["phenotypeMetric", worldController.generations.phenotypeMetric],
     ["metabolismEnabled", wg.metabolismEnabled],
     ["size", wc.size],
     ["initialPopulation", wg.initialPopulation],

@@ -19,6 +19,7 @@ import WorldController from "../world/WorldController";
 import SpeciesRegistry from "./SpeciesRegistry";
 import { sameGenes, speciesOfChild } from "../creature/speciesId";
 import {PhenoTypeColorMode} from "@/simulation/creature/PhenoTypeColorMode";
+import { PhenotypeMetric, phenotypeMetricOf } from "@/simulation/creature/phenotypeMetrics";
 import WorldGenerationsData from "./WorldGenerationsData";
 import { SensorName } from "../creature/brain/CreatureSensors";
 import { ActionName } from "../creature/brain/CreatureActions";
@@ -85,6 +86,7 @@ export default class WorldGenerations {
   actions: CreatureActions;
   metabolismEnabled : boolean;
   phenotypeColorMode : PhenoTypeColorMode;
+  phenotypeMetric : PhenotypeMetric;
   // state values
   // .. read by creature
   lastCreatureIdCreated : number = 0;   
@@ -158,6 +160,7 @@ export default class WorldGenerations {
   
     this.metabolismEnabled = worldGenerationsData.metabolismEnabled;
     this.phenotypeColorMode = worldGenerationsData.phenotypeColorMode;
+    this.phenotypeMetric = phenotypeMetricOf(worldGenerationsData.phenotypeMetric);
 
     //TODO should take into account objects size
     if (this.initialPopulation >= this.grid.size * this.grid.size) {
