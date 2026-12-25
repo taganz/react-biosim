@@ -3,6 +3,7 @@
 import useWorldValue from "@/hooks/useWorldValue";
 import WorldController from "@/simulation/world/WorldController";
 import objectColor from "@/simulation/world/objects/objectColor";
+import FitnessLegend from "./FitnessLegend";
 import { useT } from "@/components/i18n/useLang";
 import { CONTINUOUS_GOAL, FILTER_TEXT, OBJECT_KIND_TEXT, RANKING_TEXT } from "@/components/i18n/engineText";
 
@@ -49,6 +50,7 @@ export default function WorldLegend() {
           <b>{t({ en: "Goal:", es: "Objetivo:", ca: "Objectiu:" })}</b> {goal}
         </p>
       )}
+      <FitnessLegend />
       <ul className="flex flex-wrap gap-x-3 gap-y-1">
         <li className="flex items-center gap-1">
           <span className="flex size-3 items-center justify-center bg-world" aria-hidden="true">

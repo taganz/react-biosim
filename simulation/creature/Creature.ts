@@ -215,6 +215,8 @@ export default class Creature {
 
   getColor(): string {
     const mode = this.generations.phenotypeColorMode;
+    // the only mode that changes during the life of the creature, and differs within a species
+    if (mode === "fitness") return CreaturePhenothype.fitnessColor(this._trophicLevel, this.fitnessPosition);
     if (this._color === null || this._colorMode !== mode || this._colorSpecies !== this.speciesId
         || this._colorSpeciesGenes !== this.speciesGenes) {
       this._color = CreaturePhenothype.getColor(mode, this._genus, speciesGenome(this), this.speciesId);
@@ -223,6 +225,11 @@ export default class Creature {
       this._colorSpeciesGenes = this.speciesGenes;
     }
     return this._color;
+  }
+
+  /** where it is in the scale of the "fitness" phenotype mode, from 0 to 1 */
+  get fitnessPosition(): number {
+    return this.generations.worldController.generationRegistry.phenotypeScale.position(this, this.generations.phenotypeMetric);
   }
 
   // Maximum age ± BIRTH_VARIATION. In generational runs creatures are replaced when the

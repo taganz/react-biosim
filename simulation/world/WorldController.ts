@@ -13,6 +13,7 @@ import { checkWaterSettings } from "../water/checkWaterSettings";
 import WorldWater from "../water/WorldWater";
 import { SimulationData } from "../SimulationData";
 import { PhenoTypeColorMode } from "../creature/PhenoTypeColorMode";
+import { PhenotypeMetric } from "../creature/phenotypeMetrics";
 import { randomSeed, setSeed, setRandomState } from "../helpers/random";
 import { findLivingCreatureById } from "../generations/creatureQueries";
 import Genome, { Gene } from "../creature/brain/Genome";
@@ -33,6 +34,8 @@ export interface RunOptions {
   /** null: a new random seed for every run */
   seed?: number | null;
   phenotypeColorMode?: PhenoTypeColorMode;
+  /** what the "fitness" phenotype mode shows */
+  phenotypeMetric?: PhenotypeMetric;
   /** whether the world canvas draws the objects; a view option, not saved */
   showObjects?: boolean;
   restartWhen?: RestartCriterion;
@@ -779,12 +782,12 @@ export default class WorldController {
   /**
    * Changes the run options of the Simulation tab, which apply at once: the simulation
    * code (renames the running simulation, and later restarts keep it), the seed (used by
-   * the next restart; null makes it random), the restart criterion, the phenotype color mode and whether the
+   * the next restart; null makes it random), the restart criterion, the phenotype color mode and its metric, and whether the
    * objects are drawn (a view option, kept in the controller and not in simData).
    * simData is replaced, not mutated, like in setLogOptions(). Returns the new simData.
    */
   setRunOptions(options: RunOptions) : SimulationData {
-    const { simCode, seed, phenotypeColorMode, showObjects, restartWhen } = options;
+    const { simCode, seed, phenotypeColorMode, phenotypeMetric, showObjects, restartWhen } = options;
     if (showObjects !== undefined) this.showObjects = showObjects;
     const worldControllerData = { ...this.simData.worldControllerData };
     const worldGenerationsData = { ...this.simData.worldGenerationsData };
@@ -805,13 +808,19 @@ export default class WorldController {
       this.generations.phenotypeColorMode = phenotypeColorMode;
       worldGenerationsData.phenotypeColorMode = phenotypeColorMode;
     }
+    if (phenotypeMetric !== undefined) {
+      this.generations.phenotypeMetric = phenotypeMetric;
+      worldGenerationsData.phenotypeMetric = phenotypeMetric;
+    }
+    // the shades need a scale, also while paused
+    this.generationRegistry.updatePhenotypeScale();
     // a restart still repeats the run unless the seed now differs from the one the run used
     const isRunStart = this.simData === this.runStartSimData
       && (worldControllerData.seed === undefined || worldControllerData.seed === this.seed);
     this.simData = { ...this.simData, worldControllerData, worldGenerationsData };
     if (isRunStart) this.runStartSimData = this.simData;
     // the colors and the objects change also while paused
-    if (phenotypeColorMode !== undefined || showObjects !== undefined) this.dispatchRedraw();
+    if (phenotypeColorMode !== undefined || phenotypeMetric !== undefined || showObjects !== undefined) this.dispatchRedraw();
     this.notifyStateChange();
     return this.simData;
   }
