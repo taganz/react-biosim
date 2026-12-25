@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.14
+
+- **New phenotype mode, *Fitness*** (`fitness`), in *Simulation → Phenotype mode*: the hue of a creature is its trophic level and its shade, from pale to intense, how it does in a variable chosen below (`phenotypeMetric`): food gained (the default), children, Stamina, mass at birth or detect radius. The legend under the world gives the scale of each level. See [Phenotype mode](user/settings-and-stats.md#fitness-phenotype-mode). Older versions of the app cannot draw a file saved in this mode. The engine, brains and species are unchanged.
+
 ## 0.9.13
 
 - **The last four classroom pages in Catalan**: `/ca/aula/competencia`, `/ca/aula/especies`, `/ca/aula/deriva` and `/ca/aula/genes`. Every classroom page is now in Spanish, English and Catalan. The engine, brains and species are unchanged.

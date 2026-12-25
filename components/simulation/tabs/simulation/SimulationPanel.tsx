@@ -6,6 +6,8 @@ import SelectInput from "@/components/global/inputs/SelectInput";
 import CheckboxInput from "@/components/global/inputs/CheckboxInput";
 import TextInput from "@/components/global/inputs/TextInput";
 import { PhenoTypeColorMode } from "@/simulation/creature/PhenoTypeColorMode";
+import { PHENOTYPE_METRICS, PHENOTYPE_METRIC_DEFAULT, PhenotypeMetric, isTraitMetric } from "@/simulation/creature/phenotypeMetrics";
+import { PHENOTYPE_METRIC_LABELS } from "../../phenotypeMetricLabels";
 import useWorldValue from "@/hooks/useWorldValue";
 import { RestartCriterion } from "@/simulation/world/WorldControllerData";
 import {
@@ -45,6 +47,8 @@ export default function SimulationPanel() {
     (world) => world.generations.phenotypeColorMode,
     "genome"
   );
+  const phenotypeMetric = useWorldValue<PhenotypeMetric>((world) => world.generations.phenotypeMetric, PHENOTYPE_METRIC_DEFAULT);
+  const metabolismEnabled = useWorldValue((world) => world.generations.metabolismEnabled, true);
   const showObjects = useWorldValue((world) => world.showObjects, true);
   const [showWater, setShowWater] = useAtom(showWaterAtom);
   const [showMutations, setShowMutations] = useAtom(showMutationsAtom);
@@ -219,6 +223,7 @@ export default function SimulationPanel() {
               <li><b>{t({ en: "Green plants:", es: "Plantas verdes:", ca: "Plantes verdes:" })}</b> {t({ en: "plants are shades of green, and every other species has its own colour that is not green.", es: "las plantas son tonos de verde, y cada una de las demás especies tiene su propio color, que no es verde.", ca: "les plantes són tons de verd, i cadascuna de les altres espècies té el seu propi color, que no és verd." })}</li>
               <li><b>{t({ en: "Mobility:", es: "Movilidad:", ca: "Mobilitat:" })}</b> {t({ en: "green for plants, orange for animals that cannot move and blue for animals that can. Each species has its own shade.", es: "verde para las plantas, naranja para los animales que no pueden moverse y azul para los que sí. Cada especie tiene su propio tono.", ca: "verd per a les plantes, taronja per als animals que no es poden moure i blau per als que sí. Cada espècie té el seu propi to." })}</li>
               <li><b>{t({ en: "Genus:", es: "Género:", ca: "Gènere:" })}</b> {t({ en: "green plants, orange still and blue mobile small animals, purple still and red mobile large animals. Each species has its own shade.", es: "plantas verdes, animales pequeños quietos en naranja y móviles en azul, animales grandes quietos en morado y móviles en rojo. Cada especie tiene su propio tono.", ca: "plantes verdes, animals petits quiets en taronja i mòbils en blau, animals grans quiets en morat i mòbils en vermell. Cada espècie té el seu propi to." })}</li>
+              <li><b>{t({ en: "Fitness:", es: "Aptitud:", ca: "Aptitud:" })}</b> {t({ en: "the colours of the trophic levels, with a shade for each creature: pale when the chosen variable is low, intense when it is high.", es: "los colores de los niveles tróficos, con un tono para cada criatura: pálido si la variable elegida es baja e intenso si es alta.", ca: "els colors dels nivells tròfics, amb un to per a cada criatura: pàl·lid si la variable triada és baixa i intens si és alta." })}</li>
             </ul>
           }
         >
@@ -232,8 +237,36 @@ export default function SimulationPanel() {
             <option value="greenPlants">{t({ en: "Green plants", es: "Plantas verdes", ca: "Plantes verdes" })}</option>
             <option value="mobility">{t({ en: "Mobility", es: "Movilidad", ca: "Mobilitat" })}</option>
             <option value="genus">{t({ en: "Genus", es: "Género", ca: "Gènere" })}</option>
+            <option value="fitness">{t({ en: "Fitness", es: "Aptitud", ca: "Aptitud" })}</option>
           </SelectInput>
         </OptionRow>
+        {phenotypeColorMode === "fitness" && (
+          <OptionRow
+            title={t({ en: "Fitness variable", es: "Variable de aptitud", ca: "Variable d'aptitud" })}
+            htmlFor="phenotypeMetric"
+            description={!metabolismEnabled && !isTraitMetric(phenotypeMetric)
+              ? t({ en: "Always 0 in this run: it needs metabolism.", es: "Siempre 0 en esta simulación: necesita metabolismo.", ca: "Sempre 0 en aquesta simulació: necessita metabolisme." })
+              : t({ en: "What the shade of each creature shows.", es: "Lo que muestra el tono de cada criatura.", ca: "El que mostra el to de cada criatura." })}
+            help={
+              <ul>
+                <li><b>{t(PHENOTYPE_METRIC_LABELS.food)}:</b> {t({ en: "the mass each creature gets per step of life: from photosynthesis for plants, from its prey for animals.", es: "la masa que obtiene cada criatura por paso de vida: de la fotosíntesis las plantas y de sus presas los animales.", ca: "la massa que obté cada criatura per pas de vida: de la fotosíntesi les plantes i de les seves preses els animals." })}</li>
+                <li><b>{t(PHENOTYPE_METRIC_LABELS.children)}:</b> {t({ en: "its children per step of life.", es: "sus hijos por paso de vida.", ca: "els seus fills per pas de vida." })}</li>
+                <li>{t({ en: "In both, the most intense shade is the best that trophic level has reached in the run (its 95th percentile), so a world that gets more intense is doing better. When a level beats its record, the older values look paler.", es: "En ambas, el tono más intenso es lo mejor que ha alcanzado ese nivel trófico en la simulación (su percentil 95), así que un mundo que se intensifica va mejor. Cuando un nivel supera su récord, los valores anteriores se ven más pálidos.", ca: "En totes dues, el to més intens és el millor que ha assolit aquell nivell tròfic en la simulació (el seu percentil 95), així que un món que s'intensifica va millor. Quan un nivell supera el seu rècord, els valors anteriors es veuen més pàl·lids." })}</li>
+                <li>{t({ en: "The others are traits given by the genes, on a fixed scale. They only vary if their action (Stamina, BirthMass or DetectRadius) is enabled.", es: "Las demás son rasgos que dan los genes, con una escala fija. Solo varían si su acción (Stamina, BirthMass o DetectRadius) está activada.", ca: "Les altres són trets que donen els gens, amb una escala fixa. Només varien si la seva acció (Stamina, BirthMass o DetectRadius) està activada." })}</li>
+              </ul>
+            }
+          >
+            <SelectInput
+              id="phenotypeMetric"
+              value={phenotypeMetric}
+              onChange={(value: string) => setRunOptions({ phenotypeMetric: value as PhenotypeMetric })}
+            >
+              {PHENOTYPE_METRICS.map((metric) => (
+                <option key={metric} value={metric}>{t(PHENOTYPE_METRIC_LABELS[metric])}</option>
+              ))}
+            </SelectInput>
+          </OptionRow>
+        )}
       </div>
 
       <RadiationSection />

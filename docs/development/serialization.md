@@ -19,7 +19,7 @@
     "deletionRatio": 0.5, "geneInsertionDeletionProbability": 0.015,
     "enabledSensors": ["HorizontalPosition", ...],
     "enabledActions": ["MoveNorth", ...],
-    "metabolismEnabled": false, "phenotypeColorMode": "genome",
+    "metabolismEnabled": false, "phenotypeColorMode": "genome", "phenotypeMetric": "food",
     "plantGenes": [-2071543808, -2071486464],      // a JSON string in version 1
     "lastCreatureIdCreated": 500, ...              // run state
   },

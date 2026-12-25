@@ -41,6 +41,7 @@ export function serializeWorldGenerationData(worldController: WorldController)
     enabledActions: actions,
     metabolismEnabled: wg.metabolismEnabled,
     phenotypeColorMode: wg.phenotypeColorMode,
+    phenotypeMetric: wg.phenotypeMetric,
     plantGenes: [...wg.worldGenerationsData.plantGenes],
     // state values 
     lastCreatureIdCreated: wg.lastCreatureIdCreated,  
