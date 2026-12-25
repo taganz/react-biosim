@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useAtom } from "jotai";
 import { useClickAway } from "react-use";
-import { FaSlidersH } from "react-icons/fa";
+import { FaSearchPlus, FaSlidersH } from "react-icons/fa";
 import RestartButton, { useRestart } from "../RestartButton";
 import PlayPauseButton from "../PlayPauseButton";
 import Button from "@/components/global/Button";
@@ -12,6 +13,7 @@ import useKeyboardShortcuts from "./useKeyboardShortcuts";
 import LangSelect from "@/components/i18n/LangSelect";
 import { useT } from "@/components/i18n/useLang";
 import useFitnessText from "../useFitnessText";
+import { lensOpenAtom } from "../store";
 
 export default function ControlBar() {
   const t = useT();
@@ -23,6 +25,9 @@ export default function ControlBar() {
   const [speedOpen, setSpeedOpen] = useState(false);
   const speedRef = useRef<HTMLDivElement>(null);
   useClickAway(speedRef, () => setSpeedOpen(false));
+
+  const [lensOpen, setLensOpen] = useAtom(lensOpenAtom);
+  const lensLabel = t({ en: "Magnifier", es: "Lupa", ca: "Lupa" });
 
   const currentStep = useWorldValue((worldController) => worldController.currentStep, 1);
   const currentGeneration = useWorldValue((worldController) => worldController.currentGen, 0);
@@ -95,6 +100,18 @@ export default function ControlBar() {
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <LangSelect className="w-14 bg-grey-mid sm:w-auto" />
+          <Button
+            icon={<FaSearchPlus />}
+            variant={lensOpen ? "primary" : "grey"}
+            aria-pressed={lensOpen}
+            aria-label={lensLabel}
+            title={t({
+              en: "Magnifier: see part of the world enlarged",
+              es: "Lupa: ver ampliada una parte del mundo",
+              ca: "Lupa: veure ampliada una part del món",
+            })}
+            onClick={() => setLensOpen(!lensOpen)}
+          />
           <div ref={speedRef}>
             <Button
               icon={<FaSlidersH />}

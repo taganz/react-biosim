@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.9.14
+
+- **Magnifier**: a button in the control bar opens a floating panel with part of the world enlarged. It follows the selected creature or stays where you put it. See [Look closer](user/getting-started.md#look-closer-the-magnifier). The engine, brains and species are unchanged.
+
 ## 0.9.13
 
 - **The last four classroom pages in Catalan**: `/ca/aula/competencia`, `/ca/aula/especies`, `/ca/aula/deriva` and `/ca/aula/genes`. Every classroom page is now in Spanish, English and Catalan. The engine, brains and species are unchanged.

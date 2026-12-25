@@ -49,6 +49,7 @@ Loading a scenario or a file does **not** create a new controller. It calls `sta
 | `simulationDataAtom` | The **draft** `SimulationData` edited in the Scenario tab. The Simulation tab writes its options to the controller with `WorldController.setRunOptions()` and copies them into the draft. It is not the running configuration: that lives in `worldController.simData`. |
 | `selectedCreatureAtom`, `selectedSpeciesAtom` | The selection made on the canvas or in the Population tab. |
 | `pauseBetweenStepsAtom`, `pauseBetweenGenerationsAtom`, `immediateStepsAtom` | Speed controls in the control bar. `useSpeedSync()`, called by `ControlBar`, passes them to `worldController.setSpeed()` when they change and again on every `initializeWorld`, because starting or loading a run reads the speed from the simulation data. |
+| `lens*Atom` | The magnifier: open, cells on each side, whether it follows the selected creature, and the cell in its middle when it does not. |
 | `mapDesigner*Atom` | Map editor state. `mapDesignerObjectsAtom` and `mapDesignerWorldSizeAtom` read (and the first writes) `worldObjects` and `size` of the Scenario draft; selection and fullscreen are its own. |
 | `gif.ts` atoms | GIF recorder state. |
 
@@ -121,6 +122,8 @@ Loading a file ([useSimulationLoader](../../hooks/useSimulationLoader.ts)) parse
 ## Drawing
 
 [WorldCanvas.ts](../../simulation/world/WorldCanvas.ts) redraws the whole world on each `redraw` event: background, then one square per creature in its phenotype colour, then the objects (the obstacles always, the areas only while `WorldController.showObjects`, the **Show objects** box, is on). It only resizes the canvas when its size on screen changed, and wraps the drawing in `save()`/`restore()` so that no drawing state carries over to the next redraw. Each creature keeps its colour (`Creature.getColor()`) and only computes it again when the phenotype colour mode changes. The selection ring is drawn on a separate overlay canvas, so it can be updated while the simulation is paused without repainting the world.
+
+The magnifier ([WorldLens.tsx](../../components/simulation/WorldLens.tsx)) is a second `WorldCanvas` on a canvas of its own, with a `view`: the square of the world it shows, which `redraw()` applies as a transform and `mouseEventPosToWorld()` takes into account. The geometry (the sides it can have, and keeping it inside the world) is in [worldLens.ts](../../simulation/world/worldLens.ts). It draws at most once per animation frame, and its frame on the world is part of the overlay.
 
 ## Logging
 

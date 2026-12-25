@@ -6,7 +6,7 @@ react-biosim runs in the browser. Open the [live demo](https://biosim.rdalmau.co
 
 The screen has three parts:
 
-- **The control bar** (top). Shows progress and holds the speed controls, Restart and Play / Pause. It stays at the top of the screen when you scroll. In narrow windows it drops the title first and then the names of the buttons, which keep their icons.
+- **The control bar** (top). Shows progress and holds the [magnifier](#look-closer-the-magnifier) button, the speed controls, Restart and Play / Pause. It stays at the top of the screen when you scroll. In narrow windows it drops the title first and then the names of the buttons, which keep their icons.
 - **The world** (left). Each coloured square is a creature. Shaded rectangles are areas: blue for reproduction, yellow for spawn, green or red for health. Dark grey rectangles are obstacles. The top-left corner shows the current generation. Below the world, a legend gives the **goal** of the run (what the selection method rewards) and the colours of the areas and obstacles on the map. On a wide screen the world and its legend stay in view while you scroll the tabs, and they are never taller than the window. When the tabs have little width, as in a window of 1024 to 1279 px, their names are smaller, and in the Simulation tab the explanation of each option goes below it.
 - **The tabs** (right). Use them to load scenarios, inspect creatures, read the fitness chart, change settings, edit the map and save your work. The row of tab names stays under the control bar when you scroll, so you can switch tabs from anywhere.
 
@@ -26,6 +26,20 @@ Each **generation** lasts a fixed number of steps (300 by default). At every ste
 2. A new generation is created from copies of the survivors' genomes. A few copies mutate.
 
 In the first generations creatures move almost at random. After tens or hundreds of generations, most of them head for the goal. The **Survival rate (%)** chart in the **Simulation** tab, open from the start, shows it climb (see [Scenario, simulation and tools](settings-and-stats.md)).
+
+### Look closer: the magnifier
+
+The magnifier button in the control bar opens a floating panel with part of the world enlarged, while the whole world stays in view. A blue frame on the world marks the part it shows.
+
+![The magnifier following the selected creature](images/magnifier.png)
+
+- **Follow selected** keeps the selected creature in the middle. If it dies, the magnifier stays where it was. At the start of a generation it moves to the creature that is selected then.
+- Without a selected creature, or with **Follow selected** off, the magnifier goes to the cell you click on the world. Drag inside it to move the view; this also turns **Follow selected** off.
+- **−** and **+**, or the mouse wheel over it, change how much it shows: 81, 41, 21 or 11 cells on each side, or the whole of a smaller world.
+- A click inside it does the same as a click on the world: it selects a creature or a cell, or places a creature or sends a radiation pulse when those tools are on. Creatures are much easier to hit here.
+- Drag it by its title to move the panel.
+
+It draws the same as the world, with the water, radiation, bitten plants and mutation rings if they are shown, except for the numbers of the spawn zones. PNG images and GIFs save the world without the magnifier. To follow what a creature does, set **Pause between steps** to 50 or 200.
 
 ## 3. Control the speed
 
