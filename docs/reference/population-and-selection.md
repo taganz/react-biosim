@@ -135,6 +135,7 @@ The old **Continuous** strategy and selection method were replaced by the *Conti
 | Plants and animals | Lab Species, with plant and animal species marked in the Lab | Alive at the End + Greatest Mass |
 | Survive with little water or food (for example plants under strips of rain, [public/drought-strips.sim](../../public/drought-strips.sim)) | Asexual Random, metabolism on | Alive at the End, no ranking |
 | Train hunters to catch prey that do not evolve ([experiments/hunt-build.ts](../../experiments/hunt-build.ts)) | Lab Species: the hunters in generation 1 (large animals), the prey as a [fixed species](#fixed-species-every-strategy), each in its own spawn zone | Alive at the End + Prey Caught, without metabolism |
+| Train hunters that waste few attacks ([experiments/hunt-efficiency-build.ts](../../experiments/hunt-efficiency-build.ts), results in [its notes](../../experiments/hunt-efficiency-notes.md)) | Lab Species: the hunters in generation 1, prey and plants as fixed species | Alive at the End + Hunting Efficiency, metabolism on, with costs low enough to reach the last step and a low `MASS_MAX_MULTIPLE_MASS_AT_BIRT` (1.5), so that hunters get full |
 | Plants that make the most of little water | Asexual Random, metabolism on | Alive at the End + Photosynthesis or Energy Efficiency |
 | Reach a zone with as few connections as possible | Asexual Zone, with a spawn area away from the reproduction area | Inside Reproduction Area + Simplest Brain |
 | Open-ended, no generations | Continuous simulation type, any strategy for generation 1 | — |
