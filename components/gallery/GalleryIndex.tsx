@@ -18,6 +18,7 @@ export default function GalleryIndex() {
       <GalleryHeader
         back={{ href: "/", label: t({ en: "Back to the simulator", es: "Volver al simulador", ca: "Torna al simulador" }) }}
         title={t({ en: "Simulation gallery", es: "Galería de simulaciones", ca: "Galeria de simulacions" })}
+        tabTitle={{ en: "Simulation gallery", es: "Galería de simulaciones", ca: "Galeria de simulacions" }}
       >
         <p className="mt-1 text-[#444]">
           {t({

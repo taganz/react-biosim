@@ -26,8 +26,39 @@ function gridDistance(a: GridPosition, b: GridPosition): number {
 }
 */
 
-//TODO --> future take in account obstacles blocking detection
+// whether the straight line from (x0, y0) to (x1, y1) crosses no obstacle. The line takes one cell per
+// step of gridDistance. half (1 or -1) says which cell it takes when it passes exactly between two. A
+// diagonal step between two obstacles is blocked, as it is for a creature that moves
+function isLineClear(grid: Grid, x0: number, y0: number, x1: number, y1: number, half: number): boolean {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy));
+    let x = x0;
+    let y = y0;
+    for (let i = 1; i <= steps; i++) {
+        // rounded to the closest cell; a half goes up with half 1 and down with half -1
+        const nextX = half > 0 ? Math.floor(x0 + (2 * i * dx + steps) / (2 * steps))
+            : Math.ceil(x0 + (2 * i * dx - steps) / (2 * steps));
+        const nextY = half > 0 ? Math.floor(y0 + (2 * i * dy + steps) / (2 * steps))
+            : Math.ceil(y0 + (2 * i * dy - steps) / (2 * steps));
+        if (grid.cell(nextX, nextY).isSolid) return false;
+        if (nextX !== x && nextY !== y && grid.cell(nextX, y).isSolid && grid.cell(x, nextY).isSolid) return false;
+        x = nextX;
+        y = nextY;
+    }
+    return true;
+}
 
+// whether a creature in (x0, y0) sees the cell (x1, y1): only obstacles block the sight, not creatures.
+// A line that passes exactly between two cells is blocked only if it is on both sides, so the sight is
+// symmetric: if one cell sees another, the other sees it
+export function hasLineOfSight(grid: Grid, x0: number, y0: number, x1: number, y1: number): boolean {
+    if (!grid.hasObstacles) return true;
+    return isLineClear(grid, x0, y0, x1, y1, 1) || isLineClear(grid, x0, y0, x1, y1, -1);
+}
+
+// detectAll and detectClosest ignore obstacles. The sensors and actions of the creatures use
+// detectClosestClassified, which does not see through them
 
 // returns creatures inside radius distance, but those of the origin cell. A cell can give two
 // (a plant and an animal), the plant first
@@ -138,7 +169,8 @@ export interface ClassifiedCreature extends DetectedCreature {
 // radius of 0 skips them). The other creature of the origin cell (a plant under an animal, an
 // animal on a plant) is at distance 0. Then the same rings, bounds and order as detectClosest:
 // among creatures at the same distance, the last one by x, then by y, and in a cell the animal
-// after the plant. classify gets the searcher so that callers need no closure per search
+// after the plant. A creature behind an obstacle (hasLineOfSight) is skipped, and the search goes on
+// past it; the cells of the line of sight do not count in cellsRead. classify gets the searcher so that callers need no closure per search
 export function detectClosestClassified(grid: Grid, origin: GridPosition, plantRadius: number, animalRadius: number,
         searcher: Creature, classify: (searcher: Creature, creature: Creature) => number): ClassifiedCreature | null {
     lastSearch.cellsRead = 0;
@@ -185,12 +217,12 @@ export function detectClosestClassified(grid: Grid, origin: GridPosition, plantR
                 const plant = cell.plant;
                 if (plant != null && plantsIn) {
                     const value = classify(searcher, plant);
-                    if (value !== 0) { found = plant; foundValue = value; foundX = i; foundY = j; }
+                    if (value !== 0 && hasLineOfSight(grid, x0, y0, i, j)) { found = plant; foundValue = value; foundX = i; foundY = j; }
                 }
                 const animal = cell.animal;
                 if (animal != null && animalsIn) {
                     const value = classify(searcher, animal);
-                    if (value !== 0) { found = animal; foundValue = value; foundX = i; foundY = j; }
+                    if (value !== 0 && hasLineOfSight(grid, x0, y0, i, j)) { found = animal; foundValue = value; foundX = i; foundY = j; }
                 }
             }
         }

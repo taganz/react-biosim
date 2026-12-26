@@ -109,6 +109,7 @@ Every file has a `version`, `SAVE_FORMAT_VERSION` when it was saved; a file with
 Version 1 files are changed like this:
 
 - `plantGenes` is parsed from its JSON string. Files older than the setting get none.
+- The old **Touch** sensor (until June 2024) becomes **TouchNorth**, **TouchEast**, **TouchSouth** and **TouchWest** in `enabledSensors`: it had those four values, in that order and in that place, so the genes keep reading the same ones without being rewritten.
 - Files without `simulationType` or `maxAge` load as generational runs with a maximum age of 1000. A file with the removed `ContinuousSelection` loads as a continuous run, with *Inside Reproduction Area* in its place.
 - Files with a removed population strategy, `PlantHerbivorePopulation`, `RandomFixedGenePopulation` or `ContinuousPopulation`, are refused with a message that says why (version 0.3.0). `POPULATION_DEFAULT_GENUS`, which only Random Fixed Genera read, is dropped from files of any version.
 - A creature that does not mutate is saved with `mutates: false`; others have no `mutates`.

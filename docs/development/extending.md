@@ -88,7 +88,7 @@ Useful helpers:
 
 ## Translate the interface
 
-The simulator, the gallery and the headless launcher are in English, Spanish and Catalan. The chosen language is `langAtom` ([components/i18n/langAtom.ts](../../components/i18n/langAtom.ts)); `LangSync` sets it when a page opens, from the choice saved in the browser (`localStorage`, key `biosim-lang`) or the browser's language, and `LangSelect` is the selector. A page that follows the language renders `<LangSync />` once.
+The simulator, the gallery and the headless launcher are in English, Spanish and Catalan. The chosen language is `langAtom` ([components/i18n/langAtom.ts](../../components/i18n/langAtom.ts)); `LangSync` sets it when a page opens, from the choice saved in the browser (`localStorage`, key `biosim-lang`) or the browser's language, and `LangSelect` is the selector. A page that follows the language renders `<LangSync title={...} />` once, with the title of the browser tab in the three languages (the `metadata` of the page give only the one search engines see).
 
 A component writes each text in the three languages where it uses it:
 
