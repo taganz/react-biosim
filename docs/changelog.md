@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.10.1
+
+- **Magnifier**: a button in the control bar opens a floating panel with part of the world enlarged. It follows the selected creature or stays where you put it. It shows the shape of each kind of creature, the direction of its last move, its mass and its attacks, and has **Slow motion** and **One step**. See [Look closer](user/getting-started.md#look-closer-the-magnifier). The engine, brains and species are unchanged.
+
 ## 0.10.0
 
 - **Obstacles block the sight.** The prey and predator sensors, Threat, MoveToPrey and FleeOrChase no longer detect a creature behind an obstacle; they take the closest one in sight. Before, they saw through walls. Species behave differently on maps with obstacles, and seeded runs on them do not repeat older ones; maps without obstacles are unchanged. See [Detection radius](reference/sensors-and-actions.md#detection-radius).

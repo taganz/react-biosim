@@ -2,6 +2,7 @@ import Creature from "../creature/Creature";
 import {GridPosition} from "./grid/Grid"
 import WorldController from "./WorldController";
 import { drawZoneNumbers } from "../generations/population/spawnZones";
+import type { WorldView } from "./worldLens";
 
 
 export default class WorldCanvas {
@@ -18,6 +19,9 @@ export default class WorldCanvas {
   // the colour of each creature, in place of its own (Creature.getColor()): a page can colour by lineage
   colorOf: ((creature: Creature) => string) | null = null;
   showZoneNumbers: boolean = true;  // write the number of each spawn zone on it
+  // fills the shape of a creature in its cell, in place of the whole cell
+  fillShape: ((ctx: CanvasRenderingContext2D, creature: Creature, x: number, y: number, width: number, height: number) => void) | null = null;
+  view: WorldView | null = null;  // the part of the world to show, enlarged to fill the canvas; null shows it all
     
   constructor(worldController: WorldController, canvas: HTMLCanvasElement)  {
     this.worldController = worldController;
@@ -38,6 +42,12 @@ export default class WorldCanvas {
     const y = e.clientY - rect.top;
     const relativeX = x / rect.width;
     const relativeY = y / rect.height;
+    if (this.view) {
+      return [
+        this.view.x + Math.floor(relativeX * this.view.cells),
+        this.view.y + Math.floor(relativeY * this.view.cells),
+      ];
+    }
     return [
       Math.floor(relativeX * this.size),
       Math.floor(relativeY * this.size),
@@ -64,6 +74,14 @@ export default class WorldCanvas {
     // RD
     this.ctx.fillStyle = 'rgba(200, 200, 200, 1)'; // Grey color - ok gif
     this.ctx.fillRect(0, 0,this.canvas.width,this.canvas.height);
+    // everything below draws the whole world on the whole canvas: with a view, enlarge it and move
+    // the view to the canvas
+    const view = this.view;
+    if (view) {
+      const scale = this.size / view.cells;
+      this.ctx.scale(scale, scale);
+      this.ctx.translate(-(view.x / this.size) * this.canvas.width, -(view.y / this.size) * this.canvas.height);
+    }
     if (this.showWater) this.drawWater();
     if (this.showRadiation) this.drawRadiation();
 
@@ -85,8 +103,13 @@ export default class WorldCanvas {
         const creature = creatures[i];
         if (!creature.isAlive || creature.inAnimalSlot !== animals) continue;
         const position = creature.position;
+        if (view && (position[0] < view.x || position[0] >= view.x + view.cells
+          || position[1] < view.y || position[1] >= view.y + view.cells)) continue;
         ctx.fillStyle = this.colorOf ? this.colorOf(creature) : creature.getColor();
-        ctx.fillRect((position[0] / size) * width, (position[1] / size) * height, cellWidth, cellHeight);
+        const x = (position[0] / size) * width;
+        const y = (position[1] / size) * height;
+        if (this.fillShape) this.fillShape(ctx, creature, x, y, cellWidth, cellHeight);
+        else ctx.fillRect(x, y, cellWidth, cellHeight);
       }
     }
 

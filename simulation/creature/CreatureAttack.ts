@@ -70,7 +70,15 @@ export default class CreatureAttack {
         return 0;
     }
     const prey = this.preyAt(preyPosition[0], preyPosition[1]);
+    const attacker = this.creature;
+    const bites = attacker.plantBiteCount + attacker.animalBiteCount;
     const gained = prey ? this.eat(prey) : 0;
+    const world = attacker.generations.worldController;
+    attacker.lastAttackGen = world.currentGen;
+    attacker.lastAttackStep = world.currentStep;
+    attacker.lastAttackCell[0] = preyPosition[0];
+    attacker.lastAttackCell[1] = preyPosition[1];
+    attacker.lastAttackBit = attacker.plantBiteCount + attacker.animalBiteCount > bites;
     // a cost that uses up its mass kills it (Creature.attack records the death)
     this.creature._mass.consumeForAttack(this.creature.massAtBirth * this.worldControllerData.ATTACK_COST_PER_MASS);
     return gained;
