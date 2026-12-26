@@ -14,7 +14,11 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className="bg-grey-dark text-white">
-      <LangSync />
+      <LangSync title={{
+        en: "Evolution Simulation in the Browser",
+        es: "Simulación de la evolución en el navegador",
+        ca: "Simulació de l'evolució al navegador",
+      }} />
       <ControlBar />
       <OpenPendingSimulation />
 

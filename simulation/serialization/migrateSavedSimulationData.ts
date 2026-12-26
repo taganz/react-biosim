@@ -114,6 +114,17 @@ export function withRenamedConstants(constants: any): any {
   return result;
 }
 
+// the Touch sensor of the files saved before June 2024 had four values, in this order and in the
+// place of the table where these sensors are now
+const OLD_TOUCH_SENSORS = ["TouchNorth", "TouchEast", "TouchSouth", "TouchWest"];
+
+// Genes address the values, so with Touch replaced by its four sensors they read the same ones
+// without being rewritten
+function withOldTouchSensor(enabledSensors: string[] | undefined): string[] | undefined {
+  if (!enabledSensors?.includes("Touch")) return enabledSensors;
+  return enabledSensors.flatMap((name) => name === "Touch" ? OLD_TOUCH_SENSORS : [name]);
+}
+
 // version 1: files saved before October 2026, and hand-written scenarios.
 // The oldest ones, from before metabolism and water, have no constants and no water settings,
 // and keep the map objects in worldControllerData: missing settings take the startup values
@@ -137,6 +148,7 @@ function fromVersion1(parsed: any): SavedSimulationData {
     },
     worldGenerationsData: {
       ...generations,
+      enabledSensors: withOldTouchSensor(generations.enabledSensors),
       simulationType: generations.simulationType ?? (isLegacyContinuous ? "continuous" : "generational"),
       maxAge: generations.maxAge ?? DEFAULT_MAX_AGE,
       selectionMethod: generations.selectionMethod === LEGACY_CONTINUOUS_SELECTION

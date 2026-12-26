@@ -30,6 +30,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { encodeGene } from "../simulation/creature/brain/genomeEditing";
+import { NeuronType } from "../simulation/creature/brain/Neuron";
 
 const SENSORS = ["HorizontalPosition", "VerticalPosition", "Oscillator", "Random", "Threat"];
 // in the order of the data tables of CreatureSensors / CreatureActions: genes address the
@@ -42,7 +44,7 @@ function gene(sensor: string, action: string, weight: number): number {
   const sensorId = SENSORS.indexOf(sensor);
   const actionId = ACTIONS.indexOf(action);
   if (sensorId < 0 || actionId < 0) throw new Error(`unknown ${sensor} or ${action}`);
-  return ((1 << 31) | (sensorId << 24) | (1 << 23) | (actionId << 16) | Math.round((weight + 4) * 8192)) | 0;
+  return encodeGene({ sourceType: NeuronType.SENSOR, sourceId: sensorId, sinkType: NeuronType.ACTION, sinkId: actionId, weight });
 }
 
 const chaser = [

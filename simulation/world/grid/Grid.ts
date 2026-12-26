@@ -41,6 +41,8 @@ export class Grid {
   _objects : WorldObject[];
   /** the radiation of each cell, set by the radiation areas and raised by pulses */
   radiation : GridRadiation;
+  /** whether an object of the map is an obstacle: without any, nothing blocks the sight */
+  readonly hasObstacles : boolean;
 
   constructor(size: number, objects: WorldObject[], cellWaterCapacityDefault: number) {
     this._grid = [];
@@ -48,6 +50,7 @@ export class Grid {
 
     // Generate pixels of objects
     this._objects = objects;
+    this.hasObstacles = objects.some((obj) => obj.areaType === undefined);
     for (let i = 0; i < this._objects.length; i++) {
       this._objects[i].computePixels(this._size);
     }

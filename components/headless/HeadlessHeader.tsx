@@ -12,7 +12,11 @@ export default function HeadlessHeader() {
   const t = useT();
   return (
     <header className="flex flex-col gap-2">
-      <LangSync />
+      <LangSync title={{
+        en: "Headless launcher · react-biosim",
+        es: "Lanzador sin pantalla · react-biosim",
+        ca: "Llançador sense pantalla · react-biosim",
+      }} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl font-bold">
           {t({ en: "Headless launcher", es: "Lanzador sin pantalla", ca: "Llançador sense pantalla" })}

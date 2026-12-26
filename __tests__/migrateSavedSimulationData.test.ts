@@ -337,6 +337,21 @@ describe("save format migration", () => {
     expect(migrated.worldControllerData.SENSOR_COSTS).toEqual({ Mass: 2 });
   });
 
+  test("version 1 files with the old Touch sensor get its four sensors, and their genes read the same values", () => {
+    const gene = (sourceId: number, weight: number) => encodeGene({
+      sourceType: NeuronType.SENSOR, sourceId, sinkType: NeuronType.ACTION, sinkId: 0, weight,
+    });
+    // the values of the old list: Age 0, Touch 1 to 4 (north, east, south, west), Pain 5, Mass 6
+    const migrated = migrateSavedSimulationData(version1({ worldGenerationsData: {
+      enabledSensors: ["Age", "Touch", "Pain", "Mass"],
+      plantGenes: JSON.stringify([gene(0, 1), gene(1, 1), gene(4, 2), gene(5, 3), gene(6, -1)]),
+    } }) as unknown as SavedSimulationData);
+    expect(migrated.worldGenerationsData.enabledSensors)
+      .toEqual(["Age", "TouchNorth", "TouchEast", "TouchSouth", "TouchWest", "Mass"]);
+    // the Pain gene goes, and Mass moves from 6 to 5
+    expect(migrated.worldGenerationsData.plantGenes).toEqual([gene(0, 1), gene(1, 1), gene(4, 2), gene(5, -1)]);
+  });
+
   test("version 6 files drop PredatorDirection and PredatorDistance becomes PredatorProximity", () => {
     const gene = (sourceId: number, weight: number) => encodeGene({
       sourceType: NeuronType.SENSOR, sourceId, sinkType: NeuronType.ACTION, sinkId: 0, weight,
