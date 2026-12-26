@@ -45,17 +45,19 @@ interface OptionRowProps {
 }
 
 // A line of the Simulation tab: title, input, one sentence and, if it needs more, a "?" with a tooltip.
-// On narrow screens the three parts go one under the other
+// The layout follows the width of the panel (the nearest @container), not of the window: with two columns
+// on a 1024-1279 px window the panel is only 480 px wide. Without room for the sentence beside the input
+// it goes below, and in the narrowest panels the three parts go one under the other
 export default function OptionRow({ title, htmlFor, children, description, help }: OptionRowProps) {
   return (
-    <div className="flex flex-col gap-1 sm:grid sm:grid-cols-[10rem_14rem_minmax(0,1fr)] sm:items-center sm:gap-4">
+    <div className="flex flex-col gap-1 @sm:grid @sm:grid-cols-[10rem_minmax(0,1fr)] @sm:items-center @sm:gap-x-4 @xl:grid-cols-[10rem_14rem_minmax(0,1fr)]">
       {htmlFor ? (
         <label htmlFor={htmlFor} className="font-bold">{title}</label>
       ) : (
         <span className="font-bold">{title}</span>
       )}
       <div className="min-w-0">{children}</div>
-      <div className="flex items-center gap-2 text-xs">
+      <div className="flex items-center gap-2 text-xs @sm:col-span-2 @xl:col-span-1">
         {description && <span className="min-w-0">{description}</span>}
         {help && <HelpTip>{help}</HelpTip>}
       </div>

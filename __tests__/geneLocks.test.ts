@@ -146,7 +146,7 @@ describe("species with locks in a running world", () => {
     expect(generations.currentCreatures.filter((creature) => creature.locks).length).toBe(20);
     for (let i = 0; i < 6; i++) {
       generations.selectionMethod = {
-        name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+        filter: {}, ranking: {},
         getSurvivors: () => ({ survivors: generations.currentCreatures.slice(), fitnessMaxValue: 0 }),
       } as unknown as SelectionMethod;
       worldController.currentGen++;

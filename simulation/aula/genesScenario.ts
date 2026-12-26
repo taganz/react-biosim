@@ -71,7 +71,7 @@ export function genesOverrides(challenge: GenesChallenge): SimulationOverrides {
       simulationType: "generational",
       metabolismEnabled: false,
       populationStrategy: "AsexualZonePopulation",
-      selectionMethod: "InsideReproductionAreaSelection",
+      selectionMethod: { filter: "ReproductionAreaFilter", ranking: "NoRanking" },
       initialPopulation: GENES_COPIES,
       initialGenomeSize: 1,
       maxGenomeSize: MAX_RULE_GENES,

@@ -5,7 +5,7 @@ import { MutationMode } from "../creature/brain/MutationMode";
 //import AsexualZonePopulation from "../creature/population/AsexualZonePopulation";
 import PopulationStrategy from "./population/PopulationStrategy";
 //import InsideReproductionAreaSelection from "../creature/selection/InsideReproductionAreaSelection";
-import SelectionMethod from "./selection/SelectionMethod";
+import SelectionMethod, { SelectionResult } from "./selection/SelectionMethod";
 import CreatureSensors from "../creature/brain/CreatureSensors";
 import {Grid, GridPosition} from "../world/grid/Grid"
 import Genome, { Gene, TraitGeneRules } from "@/simulation/creature/brain/Genome";
@@ -19,6 +19,7 @@ import WorldController from "../world/WorldController";
 import SpeciesRegistry from "./SpeciesRegistry";
 import { sameGenes, speciesOfChild } from "../creature/speciesId";
 import {PhenoTypeColorMode} from "@/simulation/creature/PhenoTypeColorMode";
+import { PhenotypeMetric, phenotypeMetricOf } from "@/simulation/creature/phenotypeMetrics";
 import WorldGenerationsData from "./WorldGenerationsData";
 import { SensorName } from "../creature/brain/CreatureSensors";
 import { ActionName } from "../creature/brain/CreatureActions";
@@ -85,6 +86,7 @@ export default class WorldGenerations {
   actions: CreatureActions;
   metabolismEnabled : boolean;
   phenotypeColorMode : PhenoTypeColorMode;
+  phenotypeMetric : PhenotypeMetric;
   // state values
   // .. read by creature
   lastCreatureIdCreated : number = 0;   
@@ -95,8 +97,10 @@ export default class WorldGenerations {
   startCount: number = 0;
   lastSurvivorsCount: number = 0;
   lastFitnessMaxValue : number = 0;
+  // the creatures of the last generation that passed the filter of the selection method; undefined in continuous runs
+  lastFilterPassedCount : number | undefined = undefined;
   // set by selectSurvivors() at the end of a generation, used by selectionAndRepopulate()
-  private selection: {survivors: Creature[], fitnessMaxValue : number} | null = null;
+  private selection: SelectionResult | null = null;
   lastSurvivalRate : number = 0;
   // births and deaths during the current generation, and during the last one
   birthsThisGeneration: number = 0;
@@ -156,6 +160,7 @@ export default class WorldGenerations {
   
     this.metabolismEnabled = worldGenerationsData.metabolismEnabled;
     this.phenotypeColorMode = worldGenerationsData.phenotypeColorMode;
+    this.phenotypeMetric = phenotypeMetricOf(worldGenerationsData.phenotypeMetric);
 
     //TODO should take into account objects size
     if (this.initialPopulation >= this.grid.size * this.grid.size) {
@@ -192,9 +197,9 @@ export default class WorldGenerations {
     return this.simulationType === "continuous";
   }
 
-  /** whether creatures record their distance to the goal: only for a selection method that uses it */
+  /** whether creatures record their distance to the goal: only for a ranking that uses it */
   get tracksGoalDistance(): boolean {
-    return !this.isContinuous && this.selectionMethod.tracksGoalDistance === true;
+    return !this.isContinuous && this.selectionMethod.ranking.tracksGoalDistance === true;
   }
 
   /** the steps from a position to the goal, or null when not tracked, without a goal or out of its reach */
@@ -639,9 +644,7 @@ public selectionAndRepopulate(): void {
 
   this.grid.clearCreatures();
   this.currentCreatures = [];
-  if (this.selectionMethod.shouldResetLastCreatureIdCreatedEveryGeneration) {
-    this.lastCreatureIdCreated = 0;   
-  }
+  this.lastCreatureIdCreated = 0;
 
   
   this.closeBirthAndDeathCounts();
@@ -662,6 +665,7 @@ public selectionAndRepopulate(): void {
   this.lastSurvivorsCount = survivors.length;
   this.lastSurvivalRate = this.lastCreatureCount > 0 ? this.lastSurvivorsCount / this.lastCreatureCount : 0;
   this.lastFitnessMaxValue = fitnessMaxValue;
+  this.lastFilterPassedCount = selection.passedCount;
 
 
 

@@ -3,6 +3,7 @@ import path from "path";
 import { GALLERY, galleryEntry } from "@/simulation/gallery/catalog";
 import { describeSimulation, describeSimulationTexts } from "@/simulation/gallery/describeSimulation";
 import { runHeadless } from "@/simulation/headless/runHeadless";
+import { loadViewOptions } from "@/simulation/serialization/viewOptions";
 import type { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 
 const folder = (slug: string) => path.join(__dirname, "..", "public", "galeria", slug);
@@ -65,6 +66,16 @@ describe("gallery", () => {
     });
     expect(conditions.selection).toContain("zona de reproducción");
     expect(conditions.actions).toContain("MoveEast");
+  });
+
+  test("a continuous run has no selection, and its stages hide the areas", () => {
+    const entry = galleryEntry("plantas-herbivoros-carnivoros")!;
+    const conditions = describeSimulation(read(entry.slug, "setup.sim"));
+    expect(conditions.kind).toBe("continua");
+    expect(conditions.selection).toBeUndefined();
+    for (const stage of entry.stages) {
+      expect(loadViewOptions(JSON.parse(fs.readFileSync(path.join(folder(entry.slug), stage.file), "utf8")).viewOptions).showObjects).toBe(false);
+    }
   });
 
   test("the initial conditions are written in each language", () => {

@@ -15,12 +15,33 @@ Each entry lists what changes for brains and species first, then the rest.
 ## 0.10.0
 
 - **Obstacles block the sight.** The prey and predator sensors, Threat, MoveToPrey and FleeOrChase no longer detect a creature behind an obstacle; they take the closest one in sight. Before, they saw through walls. Species behave differently on maps with obstacles, and seeded runs on them do not repeat older ones; maps without obstacles are unchanged. See [Detection radius](reference/sensors-and-actions.md#detection-radius).
-
-## 0.9.10
-
 - **Files saved before June 2024 with the old Touch sensor load with the brains they had.** Touch becomes TouchNorth, TouchEast, TouchSouth and TouchWest, the four values it had. Before, loading dropped it, and the genes read other sensors. `public/test.sim` and `public/mapa complicat.sim` are such files. Other files and species are unchanged.
 - The scripts in `experiments/` that wrote a broken gene for weight +4 (`predator-prey-build.ts`, `threat-build.ts`, `forage-phase2-build.ts`) are fixed, and their configs `predator-prey*.json` and `threat.json` are built again, so they do not repeat the runs made with the old ones.
 - The title of the browser tab follows the chosen language in the simulator, the gallery and the headless launcher.
+
+## 0.9.14
+
+- **New phenotype mode, *Fitness*** (`fitness`), in *Simulation → Phenotype mode*: the hue of a creature is its trophic level and its shade, from pale to intense, how it does in a variable chosen below (`phenotypeMetric`): food gained (the default), children, Stamina, mass at birth or detect radius. The legend under the world gives the scale of each level. See [Phenotype mode](user/settings-and-stats.md#fitness-phenotype-mode). Older versions of the app cannot draw a file saved in this mode. The engine, brains and species are unchanged.
+
+## 0.9.13
+
+- **The last four classroom pages in Catalan**: `/ca/aula/competencia`, `/ca/aula/especies`, `/ca/aula/deriva` and `/ca/aula/genes`. Every classroom page is now in Spanish, English and Catalan. The engine, brains and species are unchanged.
+
+## 0.9.12
+
+- **The selection method is now a filter and a ranking**, chosen separately in the Scenario tab. The filter says which creatures can survive (*Alive at the End*, *Inside Reproduction Area* or *Born During the Generation*, the old *Reproduction*) and the ranking which of them do (*No ranking*, *Random*, *Greatest Distance*…), so they can be combined: for example, the most energy efficient among those that reach the area. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
+- One share for every ranking, **Survivors (%)** (`SELECTION_TOP_SURVIVORS`), replaces `GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS`, `GOAL_DISTANCE_SELECTION_TOP_SURVIVORS` and `RANDOM_SELECTION_SURVIVORS`.
+- *Inside Reproduction Area* can be used with metabolism, with a warning.
+- New chart **Passed the filter**, and column `filterPassedCount` in the `generations.csv` of the headless runner.
+- Save format 8. Older files, and config files with the old names, still load; older versions of the app cannot open the new files.
+
+## 0.9.11
+
+- **A home for the classroom pages at `/aula`** (`/en/aula`, `/ca/aula`): a card for each experiment, in the format of the gallery. The ecosystem page that was at `/aula` is now at `/aula/ecosistema`, and every experiment links back to the home. See [Classroom page](user/classroom-page.md). The engine, brains and species are unchanged.
+
+## 0.9.10
+
+- **Five new selection methods**, which rank the creatures by counters they already kept: *Most Children* (`MostChildrenSelection`), *Energy Efficiency* (`EnergyEfficiencySelection`), *Hunting Efficiency* (`HuntingEfficiencySelection`), *Photosynthesis* (`PhotosynthesisSelection`) and *Simplest Brain* (`SimplestBrainSelection`). Each keeps `SELECTION_TOP_SURVIVORS` of all creatures. See [Selection methods](reference/population-and-selection.md#selection-methods). Brains and species are unchanged.
 
 ## 0.9.9
 

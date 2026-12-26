@@ -43,9 +43,10 @@ export default function TabList({ label, children }: Props) {
       role="tablist"
       aria-label={label}
       // sticky under the control bar; one line that scrolls sideways, so its height stays --tab-bar-height.
+      // The tabs are smaller when this bar is narrow (@container), so they fit without scrolling.
       // The grey line under the tabs is an inset shadow, so the underline of the active tab covers it
       className={
-        "sticky top-(--control-bar-height) z-20 flex h-(--tab-bar-height) items-end overflow-x-auto bg-grey-dark shadow-[inset_0_-2px_0_var(--color-grey-mid)]"
+        "@container sticky top-(--control-bar-height) z-20 flex h-(--tab-bar-height) items-end overflow-x-auto [scrollbar-color:var(--color-grey-mid)_transparent] [scrollbar-width:thin] bg-grey-dark shadow-[inset_0_-2px_0_var(--color-grey-mid)]"
       }
       onKeyDown={handleKeyDown}
     >

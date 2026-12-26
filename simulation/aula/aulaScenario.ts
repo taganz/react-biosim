@@ -10,7 +10,7 @@ import { NeuronType } from "@/simulation/creature/brain/Neuron";
 import { creaturesBySpecies } from "@/simulation/generations/population/DefaultSpeciesPopulation";
 
 /*
-The classroom scenario of the /aula page: a food chain of plants, herbivores and carnivores in a
+The classroom scenario of the /aula/ecosistema page: a food chain of plants, herbivores and carnivores in a
 continuous run, without mutations, so what changes is ecology and not evolution.
 
 The page starts from a BASE, a saved simulation: public/aula/escenario.sim, saved from the main app

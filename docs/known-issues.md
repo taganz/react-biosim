@@ -26,13 +26,11 @@ The simulator, the gallery and the headless launcher are in English, Spanish and
 - Messages written by the engine: the reasons a file cannot be loaded, the problems the genome editor finds with a connection, and the warnings of the headless runner.
 - The log analysis page (`/log-analysis.html`), the command-line runner, the files the app writes, and this documentation.
 
-The classroom pages `/aula/competencia`, `/aula/especies`, `/aula/deriva` and `/aula/genes` are only in Spanish and English: in Catalan their links are left out of the classroom menu, and their language links do not offer Catalan.
-
 The pages are drawn in English first and switch to the chosen language as soon as they load, so the English texts show for a moment. Status messages already on screen keep the language they were written in until they are replaced.
 
 ## To be completed
 
-- Remove the Google Analytics and Clarity tags
+- Remove the Clarity tag
 
 ## Ideas
 

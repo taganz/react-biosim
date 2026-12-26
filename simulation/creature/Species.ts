@@ -1,6 +1,7 @@
 import type Creature from "@/simulation/creature/Creature";
 import Genome from "@/simulation/creature/brain/Genome";
 import { computeSpeciesId } from "./speciesId";
+import CreaturePhenothype from "./CreaturePhenothype";
 
 /** the reference genome of a creature's species (see Creature.speciesGenes): its own genome when it has the same genes */
 export function speciesGenome(creature: Creature): Genome {
@@ -28,8 +29,16 @@ export class Species {
     return new Species(speciesGenome(creature).clone(), [creature], creature.speciesId, creature.speciesParentId);
   }
 
-  // same colour as the creatures on the world, so it follows the phenotype mode
+  // same colour as the creatures on the world, so it follows the phenotype mode. In the "fitness" mode,
+  // where each creature has its own shade, the average of the living ones (of all when none is alive)
   getColor(): string {
-    return this.creatures[0]?.getColor() ?? this.genome.getColor();
+    const first = this.creatures[0];
+    if (first?.generations.phenotypeColorMode === "fitness") {
+      const living = this.creatures.filter((creature) => creature.isAlive);
+      const counted = living.length > 0 ? living : this.creatures;
+      const total = counted.reduce((sum, creature) => sum + creature.fitnessPosition, 0);
+      return CreaturePhenothype.fitnessColor(first.trophicLevel, total / counted.length);
+    }
+    return first?.getColor() ?? this.genome.getColor();
   }
 }

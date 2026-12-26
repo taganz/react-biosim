@@ -68,7 +68,7 @@ The fitness of **Goal Distance** selection. The goal is the reproduction areas o
 - The distances of every cell are computed once for each map, with a breadth-first search from the goal (`simulation/world/grid/goalDistance.ts`), the first time a creature needs them.
 - At birth a creature records the distance of its cell (`goalDistanceAtBirth`). After each move it keeps the least distance it has reached (`goalDistanceMin`).
 - Its progress is `goalDistanceAtBirth − goalDistanceMin`: how many steps closer to the goal it has been. Moving away does not lower it. A creature that reached the goal has a progress equal to its distance at birth.
-- Both values are empty (`null`) with other selection methods, on a map without a reproduction area, and for creatures born in cells cut off from the goal; their progress is 0.
+- Both values are empty (`null`) with other rankings, on a map without a reproduction area, and for creatures born in cells cut off from the goal; their progress is 0.
 
 ## Mass and metabolism
 

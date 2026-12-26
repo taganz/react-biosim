@@ -7,19 +7,15 @@ import {
   serializeSimulationData,
 } from "@/simulation/serialization/formatters/simulationDataSerialization";
 import { loadSavedSimulationAndStartRun, loadSavedWorldAndResumeRun } from "@/simulation/world/loadWorld";
-import SelectionMethod from "@/simulation/generations/selection/SelectionMethod";
+import { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 import WorldGenerations from "@/simulation/generations/WorldGenerations";
 import worldControllerSimDataHotChange from "@/simulation/world/worldControllerSimDataHotChange";
 
 // every creature survives, so each generation is full
-const everybodySurvives: SelectionMethod = {
-  name: "InsideReproductionAreaSelection",
-  prettyName: "everybody survives",
-  isContinuous: false,
-  fitnessValueName: "",
-  shouldResetLastCreatureIdCreatedEveryGeneration: true,
-  getSurvivors: (generations: WorldGenerations) => ({ survivors: [...generations.currentCreatures], fitnessMaxValue: 0 }),
-};
+const everybodySurvives = Object.assign(selectionMethodOf("ReproductionAreaFilter", "NoRanking"), {
+  getSurvivors: (generations: WorldGenerations) =>
+    ({ survivors: [...generations.currentCreatures], fitnessMaxValue: 0, passedCount: generations.currentCreatures.length }),
+});
 
 /* "My scenarios" in the Files tab: save the setup, or the genomes at the start of a generation */
 

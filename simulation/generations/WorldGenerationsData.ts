@@ -4,6 +4,7 @@ import SelectionMethod from "@/simulation/generations/selection/SelectionMethod"
 import PopulationStrategy from "@/simulation/generations/population/PopulationStrategy";
 import { MutationMode } from "@/simulation/creature/brain/MutationMode";
 import {PhenoTypeColorMode} from "@/simulation/creature/PhenoTypeColorMode";
+import type { PhenotypeMetric } from "@/simulation/creature/phenotypeMetrics";
 import { SimulationType } from "./SimulationType";
 
 export default interface WorldGenerationsData {
@@ -36,6 +37,8 @@ export default interface WorldGenerationsData {
     enabledActions: ActionName[];
     metabolismEnabled: boolean;
     phenotypeColorMode: PhenoTypeColorMode;    //TODO aixo hauria d'estar en controller
+    /** what the "fitness" phenotype mode shows; older files have none (PHENOTYPE_METRIC_DEFAULT) */
+    phenotypeMetric?: PhenotypeMetric;
     plantGenes : number[],                     // plant genes to add to initial random genes
 
     // state values 

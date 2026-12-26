@@ -1,5 +1,6 @@
 import WorldController from "../WorldController";
 import { GENERA, Genus } from "../../creature/genus";
+import PhenotypeScale from "./PhenotypeScale";
 
 export type SingleGeneration = {
   generation: number;
@@ -9,6 +10,8 @@ export type SingleGeneration = {
   /** creatures born and dead during the generation (missing in older saved files) */
   births?: number;
   deaths?: number;
+  /** creatures that passed the filter of the selection method (missing in older files and in continuous runs) */
+  filterPassedCount?: number;
 };
 
 /**
@@ -62,6 +65,8 @@ export class GenerationRegistry {
   generations: SingleGeneration[] = [];
   populationSamples: PopulationSample[] = [];
   rainEvents: RainEvent[] = [];
+  /** the shades of the "fitness" phenotype mode; not saved */
+  readonly phenotypeScale = new PhenotypeScale();
   // the rain of continuous runs since the last sample
   private stepRain = 0;
   private stepsWithoutRain = 0;
@@ -80,6 +85,7 @@ export class GenerationRegistry {
       const maxFitnessValue = this.worldController.generations.lastFitnessMaxValue;
       const births = this.worldController.generations.lastBirths;
       const deaths = this.worldController.generations.lastDeaths;
+      const filterPassedCount = this.worldController.generations.lastFilterPassedCount;
 
       if (survivorCount > this.maxSurvivorCount) {
         this.maxSurvivorCount = survivorCount;
@@ -90,17 +96,25 @@ export class GenerationRegistry {
       }
 
       //console.log("gen registry: ", this.worldController.currentGen, ".", this.worldController.currentStep," ----", generation, survivorCount, startingPopulation, maxFitnessValue )      ;
-      this.generations.push({ generation, survivorCount, startingPopulation, maxFitnessValue, births, deaths });
+      this.generations.push({ generation, survivorCount, startingPopulation, maxFitnessValue, births, deaths, filterPassedCount });
     }
   }
 
-  // runs after every step; samples only runs with metabolism, every populationSampleInterval() steps
+  /** the current creatures can raise the scale of the "fitness" phenotype mode, while it is on */
+  updatePhenotypeScale() {
+    const { phenotypeColorMode, phenotypeMetric, currentCreatures } = this.worldController.generations;
+    if (phenotypeColorMode === "fitness") this.phenotypeScale.update(currentCreatures, phenotypeMetric);
+  }
+
+  // runs after every step, every populationSampleInterval() steps: the phenotype scale and, only in
+  // runs with metabolism, the population samples
   endStep() {
     const worldController = this.worldController;
     const generations = worldController.generations;
-    if (!generations.metabolismEnabled) return;
     const step = (worldController.currentGen - 1) * worldController.stepsPerGen + worldController.currentStep;
     if (step % populationSampleInterval(generations.maxAge, worldController.stepsPerGen) !== 0) return;
+    this.updatePhenotypeScale();
+    if (!generations.metabolismEnabled) return;
     let plants = 0;
     let plantWater = 0;
     let animalWater = 0;

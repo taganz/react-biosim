@@ -61,7 +61,7 @@ describe("species that do not mutate", () => {
   const nextGeneration = (worldController: WorldController, survivors: Creature[]) => {
     const generations = worldController.generations;
     generations.selectionMethod = {
-      name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+      filter: {}, ranking: {},
       getSurvivors: () => ({ survivors, fitnessMaxValue: 0 }),
     } as unknown as SelectionMethod;
     worldController.currentGen++;

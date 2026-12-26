@@ -235,7 +235,7 @@ describe('numbered spawn zones', () => {
     }
     const survivor = generations.currentCreatures.find((c) => !c.fixedCopy)!;
     generations.selectionMethod = {
-      name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+      filter: {}, ranking: {},
       getSurvivors: () => ({ survivors: [survivor], fitnessMaxValue: 0 }),
     } as never;
     worldController.currentGen = 2;

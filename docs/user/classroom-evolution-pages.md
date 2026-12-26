@@ -1,6 +1,6 @@
 # Classroom pages about evolution (/aula/seleccion, /aula/laberinto)
 
-Two pages for secondary-school students, in Spanish (with English versions at `/en/aula/seleccion` and `/en/aula/laberinto`, and Catalan ones under `/ca/aula/`), like the [classroom page](classroom-page.md) `/aula`, but about evolution instead of ecology. Their runs go **by generations**: random creatures move about, and at the end of each generation a rule picks which ones have children. The student picks an option or two, presses **Empezar** and watches a value per generation grow.
+Two pages for secondary-school students, in Spanish (with English versions at `/en/aula/seleccion` and `/en/aula/laberinto`, and Catalan ones under `/ca/aula/`), like the [classroom page](classroom-page.md) `/aula/ecosistema`, but about evolution instead of ecology. Their runs go **by generations**: random creatures move about, and at the end of each generation a rule picks which ones have children. The student picks an option or two, presses **Empezar** and watches a value per generation grow.
 
 | Page | Question | Options | Selection | Teacher sheet |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ They fit the *Evolución* block of Biología y Geología in 4.º de ESO (LOMLOE)
 
 ## What the student sees
 
-The layout and controls are those of `/aula`, so a student who has used one page knows the others. Links at the top lead from one experiment to the others.
+The layout and controls are those of `/aula/ecosistema`, so a student who has used one page knows the others. Links at the top lead from one experiment to the others.
 
 | Part | What it does |
 |---|---|
@@ -31,7 +31,7 @@ The speeds: *Lenta* draws every step with a pause, and stops 1.2 s at the end of
 
 ## The scenarios
 
-Unlike `/aula`, these pages do not load a `.sim` file: their scenarios are built in [simulation/aula/evolutionScenarios.ts](../../simulation/aula/evolutionScenarios.ts) from the startup settings with [overrides](headless-runner.md), and the options change the map. The values were tuned with [experiments/evolution-tune.ts](../../experiments/evolution-tune.ts), which runs them in Node and prints the score of each generation:
+Unlike `/aula/ecosistema`, these pages do not load a `.sim` file: their scenarios are built in [simulation/aula/evolutionScenarios.ts](../../simulation/aula/evolutionScenarios.ts) from the startup settings with [overrides](headless-runner.md), and the options change the map. The values were tuned with [experiments/evolution-tune.ts](../../experiments/evolution-tune.ts), which runs them in Node and prints the score of each generation:
 
 ```bash
 npx tsx experiments/evolution-tune.ts exp=selection zone=corners size=small generations=60
@@ -82,7 +82,7 @@ With fewer steps the creatures that find the way have no time to finish it; with
 | [components/aula/EvolutionApp.tsx](../../components/aula/EvolutionApp.tsx) | The page of an experiment by generations, from a config: texts, options, scenario, measure, chart series, counters, messages, activities and teachers' section. Keeps the previous run for the chart |
 | [components/aula/SelectionApp.tsx](../../components/aula/SelectionApp.tsx), [components/aula/MazeApp.tsx](../../components/aula/MazeApp.tsx) | The config of each page in each language (`ES` and `EN`), with all its text |
 | [components/aula/GenerationChart.tsx](../../components/aula/GenerationChart.tsx) | The charts: one line per value, 0–100 %, with the previous run dashed in grey, and optional markers at a generation (the climate change) |
-| [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Shared with `/aula`: option buttons, panels, notes, the links between experiments and an activity with its writing box |
+| [components/aula/AulaUi.tsx](../../components/aula/AulaUi.tsx) | Shared with `/aula/ecosistema`: option buttons, panels, notes, the links between experiments and an activity with its writing box |
 | [simulation/aula/GenerationsWorld.ts](../../simulation/aula/GenerationsWorld.ts) | The engine for these pages, without React: one `WorldController` and one `WorldCanvas`, preview (a new run paused before its first step), start, pause, speed, one score per generation (measured at the last step of the generation, while its creatures are still in the world), and the stop after the last generation or an extinction. With a `best` rule it records the paths (`getBest()`), and `startCopies()` starts a run whose first generation is copies of one genome (`WorldController.startGeneration`). `changeMap()` replaces the map during a run (`changeWorldObjects()`, a hot change as *Update simulation* does, whose `initializeWorld` it does not take as an extinction) |
 | [components/aula/BestCreatureView.tsx](../../components/aula/BestCreatureView.tsx) | *Ver a la mejor*: the path drawn on a canvas over the world (`BestTrail`) and the world of the copies (`CopiesReplay`, a `GenerationsWorld` of one generation) |
 | [simulation/aula/bestCreature.ts](../../simulation/aula/bestCreature.ts) | `TrailRecorder`: the cell of every creature after each step and the step its score last rose; picks the best of the generation in the world or of the last finished one |

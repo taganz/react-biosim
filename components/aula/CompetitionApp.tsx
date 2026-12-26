@@ -11,7 +11,7 @@ import { Activity } from "./AulaUi";
 import type { AulaLang } from "./aulaLang";
 
 /*
-/aula/competencia (and /en/aula/competencia), "¿Pueden vivir juntas?": competition between two
+/aula/competencia (and /en/aula/competencia, /ca/aula/competencia), "¿Pueden vivir juntas?": competition between two
 species for food. Blue and orange creatures, half each, which never mutate; those on food at the end
 of a generation have children, and the food has room for fewer than there are. With the same food and
 faster blue ones, the orange ones disappear (competitive exclusion); with different food both stay
@@ -28,6 +28,7 @@ type History = GenerationsState<CompetitionScore>["history"];
 const NAMES = {
   es: { blue: "azules", orange: "naranjas" },
   en: { blue: "blue", orange: "orange" },
+  ca: { blue: "blaves", orange: "taronja" },
 };
 
 /** the generation in which a species disappeared, and which one */
@@ -345,9 +346,147 @@ const EN: Config = {
   ),
 };
 
-// in Spanish and English only for now (aulaPageLangs)
-const CONFIGS: Record<Exclude<AulaLang, "ca">, Config> = { es: ES, en: EN };
+const CA: Config = {
+  ...SHARED,
+  title: "Poden viure juntes? La competència",
+  intro: (
+    <>
+      <p>
+        Dues espècies, les <b>blaves</b> i les <b>taronja</b>, viuen al mateix món: comencen sent la meitat cadascuna. Al
+        final de cada generació, només les que són sobre el <b>menjar</b> (verd) tenen fills. A cada casella hi cap una
+        sola criatura, i al menjar <b>no hi caben totes</b>.
+      </p>
+      <p>
+        Tria si mengen el mateix o coses diferents, i quina és més ràpida. Prem <b>Comença</b> i mira si poden viure juntes.
+      </p>
+    </>
+  ),
+  choices: [
+    {
+      key: "food",
+      title: "🍃 Què mengen",
+      help: "Amb el mateix menjar, totes dues van a la franja de l'esquerra. Amb menjars diferents, les blaves van a l'esquerra i les taronja a la dreta.",
+      options: [{ value: "same", label: "El mateix" }, { value: "different", label: "Coses diferents" }],
+    },
+    {
+      key: "speed",
+      title: "🏃 Quina és més ràpida",
+      options: [{ value: "blue", label: "Les blaves" }, { value: "equal", label: "Cap: igual de ràpides" }],
+    },
+  ],
+  series: COMPETITION_KINDS.map((kind) => ({ key: kind.key, label: NAMES.ca[kind.key], color: kind.color })),
+  together: "Part de la població de cada espècie",
+  chartLabel: "Gràfica del percentatge de blaves i de taronja a cada generació",
+  counters: (last, state) => [
+    { label: "Generació", value: String(state.generation) },
+    { label: "Blaves", value: last ? percent(last.blue) : "50 %" },
+    { label: "Taronja", value: last ? percent(last.orange) : "50 %" },
+  ],
+  messages: (state, options) => {
+    const messages: Message[] = [];
+    const lost = lostSpecies(state.history);
+    if (lost) {
+      messages.push({
+        kind: "warning",
+        text: options.food === "same" && options.speed === "blue"
+          ? <>A la generació <b>{lost.generation}</b> han desaparegut les <b>{NAMES.ca[lost.key]}</b>: les blaves arribaven abans al menjar i els l’han pres.</>
+          : <>A la generació <b>{lost.generation}</b> han desaparegut les <b>{NAMES.ca[lost.key]}</b>.</>,
+      });
+    }
+    if (state.finished) {
+      if (!lost && options.food === "different") {
+        messages.push({ kind: "good", text: <>Després de {MAX_GENERATIONS} generacions continuen les dues espècies: cadascuna té el seu menjar.</> });
+      } else if (!lost && options.speed === "equal") {
+        messages.push({ kind: "info", text: <>Continuen totes dues, però les línies pugen i baixen per atzar: cap no és millor que l’altra. Què passaria amb moltes més generacions?</> });
+      }
+      messages.push({ kind: "info", text: <>La prova ha acabat després de {MAX_GENERATIONS} generacions. Canvia una opció i compara-ho amb la línia grisa.</> });
+    }
+    if (state.extinct) {
+      messages.push({ kind: "bad", text: <>No ha quedat cap criatura per tenir fills. Prem <b>Prepara una altra prova</b>.</> });
+    }
+    return messages;
+  },
+  legend: legendSwatches(NAMES.ca, "Menjar"),
+  activities: (
+    <>
+      <Activity
+        number={1}
+        title="El mateix menjar"
+        questions={[
+          "Abans de començar: què creus que passarà amb cada espècie?",
+          "Quina espècie arriba abans al menjar? Què els passa a les altres?",
+          "A quina generació desapareixen les taronja?",
+        ]}
+      >
+        <p>Tria <b>El mateix</b> i <b>Les blaves</b>, i comença.</p>
+      </Activity>
+      <Activity
+        number={2}
+        title="Menjars diferents"
+        questions={[
+          "Desapareix alguna espècie ara? Per què?",
+          "Les taronja continuen sent més lentes. Per què ja no les perjudica tant?",
+        ]}
+      >
+        <p>Canvia a <b>Coses diferents</b>, sense tocar l’altra opció. Compara-ho amb la línia grisa.</p>
+      </Activity>
+      <Activity
+        number={3}
+        title="Igual de ràpides"
+        questions={[
+          "Amb el mateix menjar i la mateixa rapidesa, guanya sempre la mateixa? Repeteix la prova.",
+          "S'assembla el que veus a la pàgina de la deriva genètica?",
+          "I amb menjars diferents, com queden les dues línies?",
+        ]}
+      >
+        <p>Tria <b>Cap: igual de ràpides</b> i prova amb <b>El mateix</b> i amb <b>Coses diferents</b>.</p>
+      </Activity>
+      <Activity
+        number={4}
+        title="El principi d'exclusió competitiva"
+        questions={[
+          "Completa la frase: «Dues espècies que necessiten exactament el mateix…».",
+          "Com poden viure juntes moltes espècies en un mateix bosc o en una mateixa bassa?",
+          "Pensa en un exemple: ocells que mengen insectes en diferents parts de l'arbre, herbívors que mengen plantes diferents…",
+        ]}
+      >
+        <p>Repassa les proves anteriors.</p>
+      </Activity>
+    </>
+  ),
+  teacher: (
+    <>
+      <p>
+        Món de {t.size} × {t.size} caselles, {t.population} criatures, {t.steps} passos per generació i {MAX_GENERATIONS} generacions
+        per prova. Dues espècies de partida, la meitat cadascuna, sense mutacions. El menjar és una franja de {t.foodCells} columnes
+        ({FOOD_ROOM} caselles, menys de la meitat de la població) a l’esquerra, i amb menjars diferents una altra d’igual a la dreta.
+        Tenen fills les que acaben sobre el menjar (<i>Inside Reproduction Area</i>), i la població no canvia de mida.
+      </p>
+      <p>
+        Les blaves tenen un gen que les porta cap a l’oest amb força; les taronja, un d’igual (amb el mateix menjar) o cap a
+        l’est (amb menjars diferents), més feble si les blaves són més ràpides. Totes dues tenen un gen de moviment a l’atzar,
+        que les reparteix per la franja.
+      </p>
+      <p>
+        Què esperar (12 proves de cada, amb <code>experiments/competition-tune.ts</code>): amb el mateix menjar i blaves més
+        ràpides, les taronja desapareixen entre les generacions 11 i 29 (gairebé sempre entre la 12 i la 20). Amb menjars
+        diferents continuen totes dues: les taronja, més lentes, es queden entre el 5 i el 30 % perquè no totes arriben al seu
+        menjar, però no desapareixen; si són igual de ràpides, queden a prop del 50 %. Amb el mateix menjar i igual de ràpides,
+        les línies es mouen per atzar: al final, qualsevol repartiment entre 0 i 100 %, i de vegades una desapareix.
+      </p>
+      <p>
+        Idees clau: competència interespecífica per un recurs limitat; principi d’exclusió competitiva (Gause, amb
+        <i> Paramecium</i>); el nínxol ecològic; el repartiment de recursos permet la coexistència.
+      </p>
+      <p>
+        Limitacions del model: generacions separades, una mida de població fixa i un sol recurs (el lloc al menjar).
+      </p>
+    </>
+  ),
+};
 
-export default function CompetitionApp({ lang = "es" }: { lang?: Exclude<AulaLang, "ca"> }) {
+const CONFIGS: Record<AulaLang, Config> = { es: ES, en: EN, ca: CA };
+
+export default function CompetitionApp({ lang = "es" }: { lang?: AulaLang }) {
   return <EvolutionApp config={CONFIGS[lang]} lang={lang} />;
 }

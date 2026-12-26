@@ -6,8 +6,8 @@ react-biosim runs in the browser. Open the [live demo](https://biosim.rdalmau.co
 
 The screen has three parts:
 
-- **The control bar** (top). Shows progress and holds the speed controls, Restart and Play / Pause. It stays at the top of the screen when you scroll.
-- **The world** (left). Each coloured square is a creature. Shaded rectangles are areas: blue for reproduction, yellow for spawn, green or red for health. Dark grey rectangles are obstacles. The top-left corner shows the current generation. Below the world, a legend gives the **goal** of the run (what the selection method rewards) and the colours of the areas and obstacles on the map. On a wide screen the world and its legend stay in view while you scroll the tabs, and they are never taller than the window.
+- **The control bar** (top). Shows progress and holds the speed controls, Restart and Play / Pause. It stays at the top of the screen when you scroll. In narrow windows it drops the title first and then the names of the buttons, which keep their icons.
+- **The world** (left). Each coloured square is a creature. Shaded rectangles are areas: blue for reproduction, yellow for spawn, green or red for health. Dark grey rectangles are obstacles. The top-left corner shows the current generation. Below the world, a legend gives the **goal** of the run (what the selection method rewards) and the colours of the areas and obstacles on the map, and, in the *Fitness* phenotype mode, the scale of the shades. On a wide screen the world and its legend stay in view while you scroll the tabs, and they are never taller than the window. When the tabs have little width, as in a window of 1024 to 1279 px, their names are smaller, and in the Simulation tab the explanation of each option goes below it.
 - **The tabs** (right). Use them to load scenarios, inspect creatures, read the fitness chart, change settings, edit the map and save your work. The row of tab names stays under the control bar when you scroll, so you can switch tabs from anywhere.
 
 ## 1. Load a scenario
@@ -34,7 +34,7 @@ In the first generations creatures move almost at random. After tens or hundreds
 | Control | What it does |
 |---|---|
 | Generation / Step | Current generation, and the current step out of the steps per generation. |
-| Survivors | Share of the population that survived the last generation. With *Greatest Distance*, *Greatest Mass*, *Plant Mass Eaten* and *Goal Distance*, which always keep the same share, it shows instead the best fitness of the last generation: **Distance index**, **Greatest mass**, **Plant mass eaten** or **Progress to goal** (in steps), the last value of the fitness chart. |
+| Survivors | Share of the population that survived the last generation. With a ranking, which always keeps the same share, it shows instead the fitness of the last generation, the last value of the fitness chart: for example **Distance index**, **Greatest mass** or **Progress to goal** (in steps). *Random* still shows the share. |
 | Pause between steps (ms) | Slows the simulation down. Use 50 or 200 to follow individual creatures. |
 | Pause between generations (ms) | Holds the last step of each generation on screen so you can see who survived. |
 | Immediate steps | Steps computed before the world is redrawn. **200 runs at full speed.** Choosing 20 or 200 sets both pauses to 0. |

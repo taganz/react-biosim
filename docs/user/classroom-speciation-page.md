@@ -1,6 +1,6 @@
 # Classroom page about speciation (/aula/especies)
 
-*¿Cómo nace una especie?*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/especies`. It is built like the [classroom pages about evolution](classroom-evolution-pages.md) (same layout, controls and engine, by generations). It fits the *Evolución* block of Biología y Geología in 4.º de ESO (LOMLOE). Teacher sheets: [aula-especies-ficha-docente.md](aula-especies-ficha-docente.md), in English [aula-especies-teacher-sheet.md](aula-especies-teacher-sheet.md).
+*¿Cómo nace una especie?*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/especies` and a Catalan one at `/ca/aula/especies`. It is built like the [classroom pages about evolution](classroom-evolution-pages.md) (same layout, controls and engine, by generations). It fits the *Evolución* block of Biología y Geología in 4.º de ESO (LOMLOE). Teacher sheets: [aula-especies-ficha-docente.md](aula-especies-ficha-docente.md), in English [aula-especies-teacher-sheet.md](aula-especies-teacher-sheet.md).
 
 ## What the student sees
 
@@ -34,7 +34,7 @@ npx tsx experiments/speciation-tune.ts barrier=mountain environments=different g
 
 | File | Role |
 |---|---|
-| [app/aula/especies/page.tsx](../../app/aula/especies/page.tsx), [app/en/aula/especies/page.tsx](../../app/en/aula/especies/page.tsx) | The routes |
+| [app/aula/especies/page.tsx](../../app/aula/especies/page.tsx), [app/en/aula/especies/page.tsx](../../app/en/aula/especies/page.tsx), [app/ca/aula/especies/page.tsx](../../app/ca/aula/especies/page.tsx) | The routes |
 | [components/aula/SpeciationApp.tsx](../../components/aula/SpeciationApp.tsx) | The config of the page for [EvolutionApp](../../components/aula/EvolutionApp.tsx), in Spanish and English |
 | [simulation/aula/speciationScenario.ts](../../simulation/aula/speciationScenario.ts) | The scenario and the measure |
 | [__tests__/speciationScenario.test.ts](../../__tests__/speciationScenario.test.ts) | The overrides are valid; with seed 1 the halves split with the mountain and stay alike without it |

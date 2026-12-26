@@ -196,7 +196,7 @@ const ES: Config = {
         Mundo de {MAZE_SIZE} × {MAZE_SIZE} casillas, {MAZE_POPULATION} criaturas que nacen en la franja izquierda y{" "}
         {MAZE_STEPS} pasos por generación; {MAX_GENERATIONS} generaciones por prueba. La primera generación tiene genes al azar
         (10 genes, hasta 16, y hasta 3 neuronas internas). Al final de cada generación tiene descendencia el 10 % que más se
-        ha acercado a la salida, medido en pasos por los pasillos (método de selección <i>Goal Distance</i>): lo que cuenta
+        ha acercado a la salida, medido en pasos por los pasillos (ranking <i>Goal Distance</i>): lo que cuenta
         es lo más cerca que ha estado, no dónde acaba. Mutaciones pequeñas (una cifra hexadecimal de un gen, probabilidad 0,05).
       </p>
       <p>
@@ -379,7 +379,7 @@ const EN: Config = {
         A world of {MAZE_SIZE} × {MAZE_SIZE} cells, {MAZE_POPULATION} creatures born in the left strip and{" "}
         {MAZE_STEPS} steps per generation; {MAX_GENERATIONS} generations per test. The first generation has random genes
         (10 genes, up to 16, and up to 3 inner neurons). At the end of each generation, the 10 % that got closest to the exit
-        have offspring, measured in steps along the corridors (selection method <i>Goal Distance</i>): what counts is the
+        have offspring, measured in steps along the corridors (ranking <i>Goal Distance</i>): what counts is the
         closest it ever got, not where it ends. Small mutations (one hexadecimal digit of a gene, probability 0.05).
       </p>
       <p>
@@ -562,7 +562,7 @@ const CA: Config = {
         Món de {MAZE_SIZE} × {MAZE_SIZE} caselles, {MAZE_POPULATION} criatures que neixen a la franja esquerra i{" "}
         {MAZE_STEPS} passos per generació; {MAX_GENERATIONS} generacions per prova. La primera generació té gens a l’atzar
         (10 gens, fins a 16, i fins a 3 neurones internes). Al final de cada generació té descendència el 10 % que més s’ha
-        acostat a la sortida, mesurat en passos pels passadissos (mètode de selecció <i>Goal Distance</i>): el que compta
+        acostat a la sortida, mesurat en passos pels passadissos (rànquing <i>Goal Distance</i>): el que compta
         és el més a prop que ha estat, no on acaba. Mutacions petites (una xifra hexadecimal d’un gen, probabilitat 0,05).
       </p>
       <p>

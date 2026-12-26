@@ -5,7 +5,7 @@ import { AulaKind, applyAulaOptions, aulaSpecies } from "./aulaScenario";
 import deserializeSimulationData from "@/simulation/serialization/formatters/simulationDataSerialization";
 
 /*
-The scenario of /aula/poblaciones, population growth and carrying capacity: the scenario of /aula
+The scenario of /aula/poblaciones, population growth and carrying capacity: the scenario of /aula/ecosistema
 (its base, public/aula/escenario.sim) without carnivores, starting from a few living things, so that
 the population first grows fast (a J) and then levels off at what the world can feed (an S, K).
 
@@ -13,7 +13,7 @@ The three settings of the page:
 - who lives: only plants, or plants and herbivores;
 - rain: the water of the world, a share of the base's (GROWTH_TUNING);
 - how many at the start: a few or many, in absolute numbers (GROWTH_START), not a factor of the base.
-Plants grow faster than on /aula (GROWTH_TUNING). Everything else is the base's own.
+Plants grow faster than on /aula/ecosistema (GROWTH_TUNING). Everything else is the base's own.
 */
 
 export type GrowthOptions = {
@@ -35,7 +35,7 @@ export const GROWTH_START = {
 
 /**
  * What the page changes in the base, besides the species. Living things are made of water, and the
- * water of a world is all it has. With the water of /aula, plants fill every free cell with any rain,
+ * water of a world is all it has. With the water of /aula/ecosistema, plants fill every free cell with any rain,
  * so the limit is the space. With a tenth of it, the water runs out first: K is about the water of the
  * world over the water in a plant, and it grows with the rain. To grow as fast with so little water,
  * plants keep all the water they take (efficiency 1) and reproduce at twice their birth mass.
@@ -58,7 +58,7 @@ type SavedSpeciesEntry = { name?: string; genome: number[]; share?: number; gene
  * kind get none. Throws when the base has no plant species.
  */
 export function applyGrowthOptions(base: SavedSimulationData, options: GrowthOptions): SavedSimulationData {
-  // the water and the forced settings of /aula; normal herbivores and no carnivores, replaced below
+  // the water and the forced settings of /aula/ecosistema; normal herbivores and no carnivores, replaced below
   const saved = applyAulaOptions(base, { carnivores: "none", herbivores: "normal", rain: "normal" });
   const species: SavedSpeciesEntry[] = base.constants?.POPULATION_DEFAULT_SPECIES ?? [];
   const kinds = aulaSpecies(base);

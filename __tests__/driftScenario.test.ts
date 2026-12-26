@@ -3,8 +3,7 @@ import { startUpScenarioSimulationData } from "@/simulation/startupScenario";
 import { runHeadless } from "@/simulation/headless/runHeadless";
 import { evolutionSimulationData } from "@/simulation/aula/evolutionScenarios";
 import { DRIFT_KINDS, DRIFT_POPULATION, driftColor, driftOverrides, measureDrift } from "@/simulation/aula/driftScenario";
-import RandomSelection from "@/simulation/generations/selection/RandomSelection";
-import { selectionMap } from "@/simulation/generations/selection/selectionMethodOptions";
+import { selectionMethodOf } from "@/simulation/generations/selection/SelectionMethod";
 import { runGenerations } from "./support/runGenerations";
 
 /*
@@ -25,14 +24,13 @@ describe("genetic drift", () => {
   });
 
   test("Random keeps half of the living creatures, drawn at random", () => {
-    expect(selectionMap.RandomSelection().name).toBe("RandomSelection");
     const creatures = Array.from({ length: 20 }, (_, i) => ({ id: i, isAlive: i !== 3 }));
     const generations = {
       selectableCreatures: creatures,
       startCount: 20,
-      worldController: { simData: { constants: { RANDOM_SELECTION_SURVIVORS: 0.5 } } },
+      worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.5 } } },
     };
-    const { survivors, fitnessMaxValue } = new RandomSelection().getSurvivors(generations as never);
+    const { survivors, fitnessMaxValue } = selectionMethodOf("AliveFilter", "RandomRanking").getSurvivors(generations as never);
     expect(survivors).toHaveLength(10);
     expect(survivors.every((creature) => (creature as unknown as { isAlive: boolean }).isAlive)).toBe(true);
     expect(new Set(survivors).size).toBe(10);

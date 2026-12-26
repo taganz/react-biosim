@@ -29,7 +29,7 @@ export function overridesFromAssignments(assignments: string[]): SimulationOverr
 
 const CSV_COLUMNS: (keyof GenerationRow)[] = [
   "run", "generation", "startingPopulation", "survivorCount", "births", "deaths", "maxFitnessValue",
-  "durationMs", "nextPopulation", "nextPlants", "nextAnimalsSmall", "nextAnimalsLarge", "nextUnknown",
+  "durationMs", "nextPopulation", "nextPlants", "nextAnimalsSmall", "nextAnimalsLarge", "nextUnknown", "filterPassedCount",
 ];
 
 /** generations.csv: ";" like the log */

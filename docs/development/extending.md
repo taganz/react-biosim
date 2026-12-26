@@ -54,17 +54,21 @@ Actions live in [CreatureActions.ts](../../simulation/creature/brain/CreatureAct
 
 If the action has a cost, use `creature._mass.consume(...)` so the water stays balanced (see [World → Water](../model/world.md#water)).
 
-## Add a population strategy or a selection method
+## Add a population strategy, a filter or a ranking
 
-1. Create a class that implements [PopulationStrategy](../../simulation/generations/population/PopulationStrategy.ts) (`name`, `populate(generations, parents?)`) or [SelectionMethod](../../simulation/generations/selection/SelectionMethod.ts) (`name`, `prettyName`, `isContinuous`, `fitnessValueName`, `shouldResetLastCreatureIdCreatedEveryGeneration`, `getSurvivors(generations)`).
-2. Register it in [populationStrategyOptions.ts](../../simulation/generations/population/populationStrategyOptions.ts) or [selectionMethodOptions.ts](../../simulation/generations/selection/selectionMethodOptions.ts): an entry in the options list (the Scenario tab dropdown) and one in the map (used when loading files). The map key must equal the class's `name`.
+**Population strategy:** create a class that implements [PopulationStrategy](../../simulation/generations/population/PopulationStrategy.ts) (`name`, `populate(generations, parents?)`) and register it in [populationStrategyOptions.ts](../../simulation/generations/population/populationStrategyOptions.ts): an entry in the options list (the Scenario tab dropdown) and one in the map (used when loading files). The map key must equal the class's `name`.
+
+**Filter** or **ranking** of the [selection method](../reference/population-and-selection.md#selection-methods):
+
+1. Add an object to the list of [selectionFilters.ts](../../simulation/generations/selection/selectionFilters.ts) (`name`, `label`, `passes(creature, generations)`) or of [selectionRankings.ts](../../simulation/generations/selection/selectionRankings.ts). The list is both the dropdown of the Scenario tab and what files are loaded with. For a ranking by one number, use `valueRanking({ name, label, value })` of [SelectionRanking.ts](../../simulation/generations/selection/SelectionRanking.ts), with `lowest` to keep the smallest and `onlyPositive` to leave out the creatures at 0. Names are saved in files, so do not change them later.
+2. Write its texts in the three languages: `FILTER_TEXT` or `RANKING_TEXT` in `components/i18n/engineText.ts`, and `FILTER` or `RANKING` in `simulation/gallery/describeSimulation.ts`. A test checks that the first ones exist.
 
 Useful helpers:
 
 - `generations.newCreature(position, firstGeneration, genome?, parent?)`: creates a creature and puts it on the grid. With `firstGeneration = false` and a genome, the genome is mutated, unless the parent does not mutate (`Creature.mutates`, which the child inherits). The child also inherits `Creature.locks`, and its mutations never take the last gene of a locked sensor or action (`lockRulesFor()` in `geneLocks.ts`, passed to `Genome.clone()`).
 - `generations.grid.getRandomAvailablePosition()`, `getCenteredAvailablePosition(...)` and `getNearByAvailablePosition(...)`: find free cells. They can return `null` when the world is full. A cell holds a plant and an animal (`cell.plant`, `cell.animal`): without a kind these functions want an empty cell, and with one (`animal` true or false, as `creature.inAnimalSlot`) only that place free, as `grid.hasRoom(x, y, animal)` checks. `grid.occupant(x, y)` gives the animal of a cell, or else its plant.
 
-`getSurvivors()` returns `{ survivors, fitnessMaxValue }`. It chooses among `generations.selectableCreatures`, not `currentCreatures`: the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy) are never survivors. It is called once per generation, on the last step and before `currentGen` goes up, so the log can write the `GENERATION_END survivors` row; it must not draw random numbers or change the creatures. The fitness value is what the fitness chart (Simulation tab) plots, and `fitnessValueName` is the chart title. A method that keeps a fixed share of the creatures can set `controlBarFitness` (`{label, unit?}`) so the control bar shows the fitness value instead of the survival rate. Set `isContinuous: true` only if creatures should keep their water between generations. It is not related to the *Continuous* simulation type, which uses no selection method.
+[SelectionMethod](../../simulation/generations/selection/SelectionMethod.ts) puts them together: `getSurvivors()` returns `{ survivors, fitnessMaxValue, passedCount }`. It chooses among `generations.selectableCreatures`, not `currentCreatures`: the copies of [fixed species](../reference/population-and-selection.md#fixed-species-every-strategy) are never survivors. It is called once per generation, on the last step and before `currentGen` goes up, so the log can write the `GENERATION_END survivors` row; it must not change the creatures. The fitness chart plots the `fitness()` of the ranking, or the survival rate if it has none. Set `keepsWater` in a filter only if the water should not be reset between generations.
 
 ## Add a map object
 

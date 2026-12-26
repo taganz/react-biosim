@@ -46,9 +46,9 @@ The loop runs in the browser with `setTimeout`, so the page stays responsive:
 
 ## Selection
 
-At the end of a generation, `selectionMethod.getSurvivors()` returns the parents of the next generation and a fitness value. The methods are described in the [reference](../reference/population-and-selection.md#selection-methods).
+At the end of a generation, `selectionMethod.getSurvivors()` returns the parents of the next generation and a fitness value. A **filter** says which creatures can survive, and a **ranking**, if there is one, keeps the best of them. They are described in the [reference](../reference/population-and-selection.md#selection-methods).
 
-The classic method, **Inside Reproduction Area**, only looks at where creatures **are** at the last step, not at what they did on the way. Creatures that happen to be standing in the area survive. This is why random wandering lets some creatures survive in generation 1, and why the first useful strategies are often "move in one direction".
+The classic method, the filter **Inside Reproduction Area** without a ranking, only looks at where creatures **are** at the last step, not at what they did on the way. Creatures that happen to be standing in the area survive. This is why random wandering lets some creatures survive in generation 1, and why the first useful strategies are often "move in one direction".
 
 ## Repopulation
 

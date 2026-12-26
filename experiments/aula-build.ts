@@ -1,6 +1,6 @@
 /*
  * Writes the built-in classroom scenario (simulation/aula/aulaScenario.ts) to
- * public/aula/escenario.sim, the base the /aula page loads.
+ * public/aula/escenario.sim, the base the /aula/ecosistema page loads.
  *
  *   npx tsx experiments/aula-build.ts [out=public/aula/escenario.sim] [tuning='{"worldControllerData":{...}}']
  *

@@ -1,6 +1,6 @@
 import WorldController from "@/simulation/world/WorldController";
 import { SimulationData } from "@/simulation/SimulationData";
-import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { cloneTestSimulationData } from "./support/testSimulationData";
 import Genome from "@/simulation/creature/brain/Genome";
 import CreatureGenus from "@/simulation/creature/CreatureGenus";
 import Creature from "@/simulation/creature/Creature";
@@ -13,7 +13,7 @@ describe("ASSIMILATION_EFFICIENCY", () => {
   let worldController: WorldController;
 
   const setup = (efficiency?: WorldControllerData["ASSIMILATION_EFFICIENCY"]) => {
-    const simulationData: SimulationData = structuredClone(TEST_SIMULATION_DATA);
+    const simulationData: SimulationData = cloneTestSimulationData();
     simulationData.worldObjects = [];
     simulationData.worldControllerData.size = 5;
     simulationData.worldControllerData.MASS_AT_BIRTH_PLANT = 1;

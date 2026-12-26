@@ -1,6 +1,6 @@
 # Virtual ecosystem: teacher sheet
 
-Page: `/en/aula` of the simulator (in Spanish: `/aula`). Technical description: [classroom-page.md](classroom-page.md). Spanish version of this sheet: [aula-ficha-docente.md](aula-ficha-docente.md).
+Page: `/en/aula/ecosistema` of the simulator (in Spanish: `/aula/ecosistema`). Technical description: [classroom-page.md](classroom-page.md). Spanish version of this sheet: [aula-ficha-docente.md](aula-ficha-docente.md).
 
 > **Draft.** The scenario is not tuned yet: with the current values the herbivores use up the plants and the chain does not last long. Check the expected answers once the scenario is tuned.
 

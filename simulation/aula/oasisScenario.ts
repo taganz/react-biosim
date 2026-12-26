@@ -8,7 +8,7 @@ import { deserializeObjects } from "@/simulation/serialization/formatters/object
 import worldControllerSimDataHotChange from "@/simulation/world/worldControllerSimDataHotChange";
 
 /*
-The scenario of /aula/oasis, desert and oases: the food chain of /aula (its base,
+The scenario of /aula/oasis, desert and oases: the food chain of /aula/ecosistema (its base,
 public/aula/escenario.sim) in a world where it rains only on the oases. Living things are made of
 water, so plants grow only there, and the animals that eat them stay near them.
 
@@ -17,7 +17,7 @@ The three settings of the page:
   one broken up), or one small one, a quarter of the large one;
 - who lives: only plants, plants and herbivores, or the whole food chain;
 - a drought, a button during the run: every oasis shrinks to half its width (a quarter of its area).
-Everything else is the base's own, as on /aula, but the map: the oases replace its rain areas, its
+Everything else is the base's own, as on /aula/ecosistema, but the map: the oases replace its rain areas, its
 rock and its spawn areas, and every species of generation 1 is born inside the oases.
 */
 

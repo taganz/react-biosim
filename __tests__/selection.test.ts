@@ -1,253 +1,297 @@
-// WORKING FILE
+import { deserializeSelectionMethod, selectionMethodOf, serializeSelectionMethod } from "@/simulation/generations/selection/SelectionMethod";
+import { selectionFilters } from "@/simulation/generations/selection/selectionFilters";
+import { selectionRankings } from "@/simulation/generations/selection/selectionRankings";
+import { geneTraitSettings } from "@/simulation/generations/selection/geneTraitRanking";
+import { withFilterAndRanking } from "@/simulation/serialization/legacySelection";
+import { FILTER_TEXT, RANKING_TEXT, rankingFitness } from "@/components/i18n/engineText";
+import { runHeadless, SimulationOverrides } from "@/simulation/headless/runHeadless";
+import { generationsCsv } from "@/simulation/headless/headlessOutput";
 
-import ReproductionSelection from "@/simulation/generations/selection/ReproductionSelection";
-import InsideReproductionAreaSelection from "@/simulation/generations/selection/InsideReproductionAreaSelection";
-import GreatestDistanceSelection from "@/simulation/generations/selection/GreatestDistanceSelection";
-import { selectionMethodFormatter } from "@/simulation/generations/selection/selectionMethodFormatter";
-import GreatestMassSelection
- from "@/simulation/generations/selection/GreatestMassSelection";
-import PlantMassEatenSelection from "@/simulation/generations/selection/PlantMassEatenSelection";
-import AnimalMassEatenSelection from "@/simulation/generations/selection/AnimalMassEatenSelection";
-import AliveSelection from "@/simulation/generations/selection/AliveSelection";
-import GeneTraitSelection, { geneTraitSettings } from "@/simulation/generations/selection/GeneTraitSelection";
-import { isSelectionAllowed } from "@/simulation/generations/selection/selectionMethodOptions";
-import PreyCaughtSelection from "@/simulation/generations/selection/PreyCaughtSelection";
-export type SavedPopulationStrategy = string;
+/* the selection method: a filter (who can survive) and a ranking (who does) */
 
-/* https://jestjs.io/docs/expect  */
+const reproductionArea = { areaType: 0 };
 
-describe('selection methods', () => {
+// a world of one row, where the cells with x >= 50 are a reproduction area
+const generationsWith = (creatures: any[], constants: object | number = 0.2) => ({
+  worldController: { simData: { constants: typeof constants === "number" ? { SELECTION_TOP_SURVIVORS: constants } : constants } },
+  grid: { cell: (x: number) => ({ objects: x >= 50 ? [reproductionArea] : [{}] }) },
+  selectableCreatures: creatures,
+  currentCreatures: creatures,
+  startCount: creatures.length,
+} as any);
+const ids = (result: { survivors: any[] }) => result.survivors.map((creature) => creature.id);
+const select = (filter: string, ranking: string, creatures: any[], constants?: object | number) =>
+  selectionMethodOf(filter, ranking).getSurvivors(generationsWith(creatures, constants));
 
-        
-        //const worldControllerData = testWorldControllerData;
-        //const worldGenerationsData = testWorldGenerationsData
-        //const worldController = new WorldController(testWorldControllerData, testWorldGenerationsData);
-        //const generations = new Generations(worldController, worldGenerationsData, worldController.grid);
-        //const joe = new Creature(generations, [3, 3]);
-        //const arrayOfGene = [...new Array(4)].map(() => Genome.generateRandomGene());
-        //const genome = new Genome(arrayOfGene);
-        
+beforeEach(() => {
+  jest.spyOn(console, "log").mockImplementation(() => {});
+});
+afterEach(() => jest.restoreAllMocks());
 
-        test('selectionMethodFormatter serialize all methods ', () => {
-                const iras = new InsideReproductionAreaSelection();
-                const rs = new ReproductionSelection();
-                const gds = new GreatestDistanceSelection();
-                const gms = new GreatestMassSelection();
-                expect(selectionMethodFormatter.serialize(iras)).toEqual("InsideReproductionAreaSelection");
-                expect(selectionMethodFormatter.serialize(rs)).toEqual("ReproductionSelection");
-                expect(selectionMethodFormatter.serialize(gds)).toEqual("GreatestDistanceSelection");
-                expect(selectionMethodFormatter.serialize(gms)).toEqual("GreatestMassSelection");
-        });
-        test('populationStrategyFormatter deserialize all strategiess', () => {
-                const iras = new InsideReproductionAreaSelection();
-                const rs = new ReproductionSelection();
-                const gds = new GreatestDistanceSelection();
-                const gms = new GreatestMassSelection();
-                expect(selectionMethodFormatter.deserialize("InsideReproductionAreaSelection")).toEqual(iras);
-                expect(selectionMethodFormatter.deserialize("ReproductionSelection")).toEqual(rs);
-                expect(selectionMethodFormatter.deserialize("GreatestDistanceSelection")).toEqual(gds);
-                expect(selectionMethodFormatter.deserialize("GreatestMassSelection")).toEqual(gms);
-        });
-        describe('GreatestDistanceSelection', () => {
-                const generationsWith = (creatures: { id: number, distanceCovered: number, isAlive: boolean }[], share = 0.05) => ({
-                        worldController: { simData: { constants: { GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS: share } } },
-                        selectableCreatures: creatures,
-                } as any);
-                const creaturesWith = (distances: number[], alive = true) =>
-                        distances.map((distanceCovered, id) => ({ id, distanceCovered, isAlive: alive }));
+describe("names", () => {
+  test("every filter and ranking is saved by name and has its texts", () => {
+    for (const filter of selectionFilters) {
+      expect(FILTER_TEXT[filter.name]).toBeDefined();
+      for (const ranking of selectionRankings) {
+        const saved = serializeSelectionMethod({ filter, ranking });
+        expect(saved).toEqual({ filter: filter.name, ranking: ranking.name });
+        const loaded = deserializeSelectionMethod(saved);
+        expect(loaded.filter).toBe(filter);
+        expect(loaded.ranking).toBe(ranking);
+      }
+    }
+    for (const ranking of selectionRankings) {
+      expect(RANKING_TEXT[ranking.name]).toBeDefined();
+      // a fitness of its own has a name, and the survival rate has none
+      expect(rankingFitness(ranking.name, "Stamina") !== null).toBe(ranking.fitness !== undefined);
+    }
+    expect(Object.keys(FILTER_TEXT)).toHaveLength(selectionFilters.length);
+    expect(Object.keys(RANKING_TEXT)).toHaveLength(selectionRankings.length);
+  });
 
-                test('keeps the share of living creatures that travelled furthest', () => {
-                        const creatures = creaturesWith([...new Array(40)].map((_, i) => i));
-                        const result = new GreatestDistanceSelection().getSurvivors(generationsWith(creatures));
-                        expect(result.survivors.map((c: any) => c.distanceCovered)).toEqual([39, 38]);
-                        expect(result.fitnessMaxValue).toBe(39);
-                });
-                test('leaves out dead creatures', () => {
-                        const creatures = [...creaturesWith([5, 4]), ...creaturesWith([100], false)];
-                        const result = new GreatestDistanceSelection().getSurvivors(generationsWith(creatures, 0.5));
-                        expect(result.survivors.map((c: any) => c.distanceCovered)).toEqual([5]);
-                        expect(result.fitnessMaxValue).toBe(5);
-                });
-                test('keeps at least one survivor in a small population', () => {
-                        const result = new GreatestDistanceSelection().getSurvivors(generationsWith(creaturesWith([1, 3, 2])));
-                        expect(result.survivors.map((c: any) => c.distanceCovered)).toEqual([3]);
-                });
-                test('returns no survivors and 0 with no living creatures', () => {
-                        const result = new GreatestDistanceSelection().getSurvivors(generationsWith(creaturesWith([7], false)));
-                        expect(result.survivors).toEqual([]);
-                        expect(result.fitnessMaxValue).toBe(0);
-                });
-                test('breaks ties at random and keeps the list order', () => {
-                        const creatures = creaturesWith(new Array(1000).fill(0));
-                        const result = new GreatestDistanceSelection().getSurvivors(generationsWith(creatures));
-                        const ids = result.survivors.map((c: any) => c.id);
-                        expect(ids.length).toBe(50);
-                        // not the first 50 of the list
-                        expect(ids.some((id: number) => id >= 50)).toBe(true);
-                        expect(creatures.map((c) => c.id)).toEqual([...new Array(1000).keys()]);
-                });
-        });
-        test('GreatestMassSelection returns no survivors when there are no herbivores', () => {
-                const generations = {
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.05 } } },
-                        selectableCreatures: [...new Array(40)].map(() => ({ _genus: "plant", mass: 1 })),
-                        currentGen: 2,
-                } as any;
-                const result = new GreatestMassSelection().getSurvivors(generations);
-                expect(result.survivors).toEqual([]);
-                expect(result.fitnessMaxValue).toBe(0);
-        });
-        test('AliveSelection keeps every living creature, wherever it is', () => {
-                const creatures = [...new Array(10)].map((_, id) => ({ id, isAlive: id % 3 !== 0 }));
-                const generations = { selectableCreatures: creatures, startCount: 10, currentGen: 2 } as any;
-                const result = new AliveSelection().getSurvivors(generations);
-                // 0, 3, 6 and 9 are dead
-                expect(result.survivors.map((c: any) => c.id)).toEqual([1, 2, 4, 5, 7, 8]);
-                expect(result.fitnessMaxValue).toBe(60);
-                expect(selectionMethodFormatter.serialize(new AliveSelection())).toEqual("AliveSelection");
-                expect(selectionMethodFormatter.deserialize("AliveSelection")).toEqual(new AliveSelection());
-                expect(isSelectionAllowed("AliveSelection", true)).toBe(true);
-        });
-        describe('GeneTraitSelection', () => {
-                const generationsWith = (creatures: object[], constants: object) => ({
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.2, ...constants } } },
-                        selectableCreatures: creatures,
-                } as any);
-                const creaturesWith = (stamina: number[]) => stamina.map((value, id) => ({
-                        id, isAlive: id !== 9, massAtBirth: 10 - id,
-                        brain: { stamina: value, detectRadius: id, oscillatorPeriod: 63 },
-                }));
-                const stamina = [0.5, 0.9, 0.1, 0.7, 0.3, 0.2, 0.6, 0.4, 0.8, 1];
-
-                test('keeps the living creatures with the highest stamina', () => {
-                        const selection = new GeneTraitSelection();
-                        const result = selection.getSurvivors(generationsWith(creaturesWith(stamina), { SELECTION_GENE_TRAIT: "Stamina" }));
-                        // 9 has the highest, but it is dead; 20% of 10 creatures is 2
-                        expect(result.survivors.map((c: any) => c.id)).toEqual([1, 8]);
-                        expect(result.fitnessMaxValue).toBe(0.9);
-                        expect(selection.fitnessValueName).toBe("Stamina");
-                });
-                test('keeps the lowest values with the lowest order', () => {
-                        const selection = new GeneTraitSelection();
-                        const result = selection.getSurvivors(generationsWith(creaturesWith(stamina),
-                                { SELECTION_GENE_TRAIT: "BirthMass", SELECTION_GENE_TRAIT_ORDER: "lowest" }));
-                        // mass at birth is 10 - id; 9, the lightest, is dead
-                        expect(result.survivors.map((c: any) => c.id)).toEqual([8, 7]);
-                        expect(result.fitnessMaxValue).toBe(2);
-                        expect(selection.controlBarFitness).toEqual({ label: "Mass at birth", unit: "" });
-                        const radius = selection.getSurvivors(generationsWith(creaturesWith(stamina), { SELECTION_GENE_TRAIT: "DetectRadius" }));
-                        expect(radius.survivors.map((c: any) => c.id)).toEqual([8, 7]);
-                        expect(selection.fitnessValueName).toBe("Detect radius (cells)");
-                });
-                test('ties are broken at random, and at least one creature survives', () => {
-                        const result = new GeneTraitSelection().getSurvivors(generationsWith(creaturesWith([1, 1, 1]),
-                                { SELECTION_GENE_TRAIT: "OscillatorPeriod" }));
-                        expect(result.survivors.length).toBe(1);
-                        expect(result.fitnessMaxValue).toBe(63);
-                        const none = new GeneTraitSelection().getSurvivors(generationsWith([], {}));
-                        expect(none).toEqual({ survivors: [], fitnessMaxValue: 0 });
-                });
-                test('settings missing or invalid take the defaults', () => {
-                        expect(geneTraitSettings(undefined)).toEqual({ trait: "Stamina", order: "highest" });
-                        expect(geneTraitSettings({ SELECTION_GENE_TRAIT: "Nope", SELECTION_GENE_TRAIT_ORDER: "up" }))
-                                .toEqual({ trait: "Stamina", order: "highest" });
-                        expect(selectionMethodFormatter.deserialize("GeneTraitSelection")).toEqual(new GeneTraitSelection());
-                        expect(isSelectionAllowed("GeneTraitSelection", true)).toBe(true);
-                });
-        });
-        test('AliveSelection with no creature at the start', () => {
-                const generations = { selectableCreatures: [], startCount: 0, currentGen: 2 } as any;
-                const result = new AliveSelection().getSurvivors(generations);
-                expect(result.survivors).toEqual([]);
-                expect(result.fitnessMaxValue).toBe(0);
-        });
-        test('PlantMassEatenSelection keeps the living creatures that ate the most plant mass', () => {
-                const eaten = [0, 5, 0, 9, 2, 7, 0, 1, 3, 4];
-                const creatures = eaten.map((waterFromPlants, id) => ({ id, waterFromPlants, isAlive: id !== 3 }));
-                const generations = {
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.2 } } },
-                        selectableCreatures: creatures,
-                        currentGen: 2,
-                } as any;
-                const result = new PlantMassEatenSelection().getSurvivors(generations);
-                // 9 is dead; 20% of 10 creatures is 2
-                expect(result.survivors.map((c: any) => c.id)).toEqual([5, 1]);
-                expect(result.fitnessMaxValue).toBe(7);
-                expect(selectionMethodFormatter.deserialize("PlantMassEatenSelection")).toEqual(new PlantMassEatenSelection());
-        });
-        test('PlantMassEatenSelection returns no survivors when no creature ate plants', () => {
-                const generations = {
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.05 } } },
-                        selectableCreatures: [...new Array(40)].map((_, id) => ({ id, waterFromPlants: 0, isAlive: true })),
-                        currentGen: 2,
-                } as any;
-                const result = new PlantMassEatenSelection().getSurvivors(generations);
-                expect(result.survivors).toEqual([]);
-                expect(result.fitnessMaxValue).toBe(0);
-        });
-        test('AnimalMassEatenSelection keeps the living creatures that ate the most animal mass', () => {
-                const eaten = [0, 5, 0, 9, 2, 7, 0, 1, 3, 4];
-                // plant mass must not count
-                const creatures = eaten.map((waterFromAnimals, id) => ({ id, waterFromAnimals, waterFromPlants: 100 - id, isAlive: id !== 3 }));
-                const generations = {
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.2 } } },
-                        selectableCreatures: creatures,
-                        currentGen: 2,
-                } as any;
-                const result = new AnimalMassEatenSelection().getSurvivors(generations);
-                expect(result.survivors.map((c: any) => c.id)).toEqual([5, 1]);
-                expect(result.fitnessMaxValue).toBe(7);
-                expect(selectionMethodFormatter.deserialize("AnimalMassEatenSelection")).toEqual(new AnimalMassEatenSelection());
-        });
-        test('AnimalMassEatenSelection returns no survivors when no creature ate animals', () => {
-                const generations = {
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: 0.05 } } },
-                        selectableCreatures: [...new Array(40)].map((_, id) => ({ id, waterFromAnimals: 0, waterFromPlants: 3, isAlive: true })),
-                        currentGen: 2,
-                } as any;
-                const result = new AnimalMassEatenSelection().getSurvivors(generations);
-                expect(result.survivors).toEqual([]);
-                expect(result.fitnessMaxValue).toBe(0);
-        });
-        describe('PreyCaughtSelection', () => {
-                // hunters eat every creature that is not a hunter
-                const hunter = (id: number, kills: number, position: [number, number], isAlive = true): any => ({
-                        id, animalKillCount: kills, position, isAlive,
-                        _attack: { canEat: (other: any) => other.isPrey },
-                });
-                const prey = (position: [number, number], isAlive = true) => ({ isPrey: true, position, isAlive });
-                const generationsWith = (hunters: any[], preys: any[], share: number) => ({
-                        worldController: { simData: { constants: { SELECTION_TOP_SURVIVORS: share } } },
-                        selectableCreatures: hunters,
-                        currentCreatures: [...hunters, ...preys],
-                } as any);
-
-                test('keeps the hunters that caught the most prey; the fitness is the prey caught by all', () => {
-                        const hunters = [hunter(0, 2, [0, 0]), hunter(1, 5, [0, 0]), hunter(2, 0, [0, 0]),
-                                hunter(3, 9, [0, 0], false), hunter(4, 3, [0, 0])];
-                        const result = new PreyCaughtSelection().getSurvivors(generationsWith(hunters, [], 0.4));
-                        // the dead hunter is not kept, but its kills count
-                        expect(result.survivors.map((c: any) => c.id)).toEqual([1, 4]);
-                        expect(result.fitnessMaxValue).toBe(19);
-                        expect(selectionMethodFormatter.deserialize("PreyCaughtSelection")).toEqual(new PreyCaughtSelection());
-                });
-                test('breaks ties by the distance to the closest living prey', () => {
-                        const hunters = [hunter(0, 0, [0, 0]), hunter(1, 0, [10, 10]), hunter(2, 0, [20, 0]), hunter(3, 1, [0, 30])];
-                        // the dead prey next to hunter 0 does not count
-                        const preys = [prey([12, 13]), prey([22, 2]), prey([1, 0], false)];
-                        const result = new PreyCaughtSelection().getSurvivors(generationsWith(hunters, preys, 0.75));
-                        expect(result.survivors.map((c: any) => c.id)).toEqual([3, 2, 1]);
-                        expect(result.fitnessMaxValue).toBe(1);
-                });
-                test('keeps one hunter even when none caught anything and no prey is left', () => {
-                        const hunters = [hunter(0, 0, [0, 0]), hunter(1, 0, [5, 5])];
-                        const result = new PreyCaughtSelection().getSurvivors(generationsWith(hunters, [], 0.05));
-                        expect(result.survivors).toHaveLength(1);
-                        expect(result.fitnessMaxValue).toBe(0);
-                });
-        });
+  test("unknown names fall back to the default, with a warning", () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    expect(serializeSelectionMethod(selectionMethodOf("Nope", "Neither"))).toEqual({ filter: "ReproductionAreaFilter", ranking: "NoRanking" });
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
 });
 
+describe("filters", () => {
+  // 0 is dead inside the area; 1 and 3 are inside; 2 and 3 were born during the generation
+  const creatures = [
+    { id: 0, isAlive: false, position: [60, 0], stepBirth: 9 }, { id: 1, isAlive: true, position: [60, 0], stepBirth: 1 },
+    { id: 2, isAlive: true, position: [10, 0], stepBirth: 9 }, { id: 3, isAlive: true, position: [70, 0], stepBirth: 2 },
+  ];
+  test.each([
+    ["AliveFilter", [1, 2, 3], 75],
+    ["ReproductionAreaFilter", [1, 3], 50],
+    ["BornFilter", [2, 3], 50],
+  ])("%s without ranking keeps every creature that passes; the fitness is the survival rate", (filter, survivors, rate) => {
+    const result = select(filter, "NoRanking", creatures);
+    expect(ids(result)).toEqual(survivors);
+    expect(result.fitnessMaxValue).toBe(rate);
+    expect(result.passedCount).toBe(survivors.length);
+  });
 
+  test("nobody at the start or nobody left", () => {
+    expect(select("AliveFilter", "NoRanking", [])).toEqual({ survivors: [], fitnessMaxValue: 0, passedCount: 0 });
+  });
 
+  test("only the filter by birth keeps the water", () => {
+    expect(selectionFilters.filter((filter) => filter.keepsWater).map((filter) => filter.name)).toEqual(["BornFilter"]);
+  });
+});
 
+describe("a filter and a ranking together", () => {
+  const creatures = [9, 1, 8, 3, 7, 2, 6, 4, 5, 0].map((distanceCovered, id) =>
+    ({ id, distanceCovered, isAlive: true, position: [id < 5 ? 10 : 60, 0] }));
+
+  test("ranks only the creatures that pass", () => {
+    const result = select("ReproductionAreaFilter", "GreatestDistanceRanking", creatures);
+    // 20% of the 10 creatures, not of the 5 that pass
+    expect(ids(result)).toEqual([6, 8]);
+    expect(result.fitnessMaxValue).toBe(6);
+    expect(result.passedCount).toBe(5);
+  });
+
+  test("if fewer than the share pass, all of them survive", () => {
+    expect(select("ReproductionAreaFilter", "GreatestDistanceRanking", creatures, 0.9).survivors).toHaveLength(5);
+  });
+
+  test("nobody passes: no survivors", () => {
+    expect(select("ReproductionAreaFilter", "GreatestDistanceRanking", creatures.slice(0, 5)))
+      .toEqual({ survivors: [], fitnessMaxValue: 0, passedCount: 0 });
+  });
+});
+
+describe("rankings", () => {
+  const withValues = (values: number[], fields: (value: number) => object) =>
+    values.map((value, id) => ({ id, isAlive: id !== 3, ...fields(value) }));
+  const values = [0, 5, 0, 9, 2, 7, 0, 1, 3, 4];
+
+  test.each<[string, (value: number) => object, boolean]>([
+    ["GreatestDistanceRanking", (value) => ({ distanceCovered: value }), false],
+    ["GoalDistanceRanking", (value) => ({ goalProgress: value }), false],
+    ["GreatestMassRanking", (value) => ({ mass: value, _genus: "animal_small_mobile" }), true],
+    ["PhotosynthesisRanking", (value) => ({ waterFromPhotosynthesis: value }), true],
+    ["PlantMassEatenRanking", (value) => ({ waterFromPlants: value, waterFromAnimals: 100 - value }), true],
+    ["AnimalMassEatenRanking", (value) => ({ waterFromAnimals: value, waterFromPlants: 100 - value }), true],
+    ["MostChildrenRanking", (value) => ({ childrenCount: value }), true],
+  ])("%s keeps the living creatures with the highest value", (ranking, fields, onlyPositive) => {
+    // 3 is dead; 20% of 10 creatures is 2
+    const result = select("AliveFilter", ranking, withValues(values, fields));
+    expect(ids(result)).toEqual([5, 1]);
+    expect(result.fitnessMaxValue).toBe(7);
+    // at least one survivor, unless a value of 0 rules the creature out
+    const zeros = select("AliveFilter", ranking, withValues([0, 0, 0], fields));
+    expect(zeros.survivors).toHaveLength(onlyPositive ? 0 : 1);
+    expect(zeros.fitnessMaxValue).toBe(0);
+    expect(zeros.passedCount).toBe(3);
+  });
+
+  test("Greatest Mass leaves out plants", () => {
+    expect(select("AliveFilter", "GreatestMassRanking", [{ id: 0, isAlive: true, _genus: "plant", mass: 5 }]).survivors).toEqual([]);
+  });
+
+  test("ties are broken at random, and the list keeps its order", () => {
+    const creatures = withValues(new Array(1000).fill(0), () => ({ distanceCovered: 0 }));
+    const survivors = ids(select("AliveFilter", "GreatestDistanceRanking", creatures));
+    expect(survivors).toHaveLength(200);
+    expect(survivors.some((id) => id >= 200)).toBe(true);
+    expect(creatures.map(({ id }) => id)).toEqual([...new Array(1000).keys()]);
+  });
+
+  test("files without the share take the default, 5%", () => {
+    expect(select("AliveFilter", "GreatestDistanceRanking", withValues(new Array(100).fill(1), (value) => ({ distanceCovered: value })), {})
+      .survivors).toHaveLength(5);
+  });
+
+  describe("Gene Trait", () => {
+    const stamina = [0.5, 0.9, 0.1, 0.7, 0.3, 0.2, 0.6, 0.4, 0.8, 1];
+    const creatures = stamina.map((value, id) => ({
+      id, isAlive: id !== 9, massAtBirth: 10 - id, brain: { stamina: value, detectRadius: id, oscillatorPeriod: 63 } }));
+    const rank = (constants: object) => select("AliveFilter", "GeneTraitRanking", creatures, { SELECTION_TOP_SURVIVORS: 0.2, ...constants });
+    test("keeps the highest or the lowest values", () => {
+      const highest = rank({ SELECTION_GENE_TRAIT: "Stamina" });
+      expect(ids(highest)).toEqual([1, 8]);
+      expect(highest.fitnessMaxValue).toBe(0.9);
+      const lowest = rank({ SELECTION_GENE_TRAIT: "BirthMass", SELECTION_GENE_TRAIT_ORDER: "lowest" });
+      expect(ids(lowest)).toEqual([8, 7]);
+      expect(lowest.fitnessMaxValue).toBe(2);
+      expect(ids(rank({ SELECTION_GENE_TRAIT: "DetectRadius" }))).toEqual([8, 7]);
+    });
+    test("settings missing or invalid take the defaults", () => {
+      expect(geneTraitSettings(undefined)).toEqual({ trait: "Stamina", order: "highest" });
+      expect(geneTraitSettings({ SELECTION_GENE_TRAIT: "Nope", SELECTION_GENE_TRAIT_ORDER: "up" })).toEqual({ trait: "Stamina", order: "highest" });
+    });
+    test("the fitness is named after the trait", () => {
+      expect(rankingFitness("GeneTraitRanking", "DetectRadius")).toMatchObject({ label: { en: "Detect radius" }, unit: { en: "cells" } });
+    });
+  });
+
+  describe("Energy Efficiency", () => {
+    const creature = (id: number, gained: number, spent: number, isAlive = true) => ({
+      id, isAlive, massAtBirth: 10, waterFromPhotosynthesis: gained, waterFromPlants: 0, waterFromAnimals: 0,
+      _mass: { totalBasal: spent, totalThinking: 0, totalMoving: 0, totalAttacking: 0 },
+    });
+    test("ranks by mass gained per mass spent, not by mass gained", () => {
+      const result = select("AliveFilter", "EnergyEfficiencyRanking",
+        [creature(0, 100, 100), creature(1, 30, 10), creature(2, 0, 1), creature(3, 40, 20), creature(4, 99, 1, false)], 0.4);
+      expect(ids(result)).toEqual([1, 3]);
+      expect(result.fitnessMaxValue).toBeCloseTo(300);
+    });
+    test("adds every source and every cost of living", () => {
+      const all = { ...creature(0, 4, 0), waterFromPlants: 3, waterFromAnimals: 3,
+        _mass: { totalBasal: 1, totalThinking: 1, totalMoving: 1, totalAttacking: 2 } };
+      expect(select("AliveFilter", "EnergyEfficiencyRanking", [all]).fitnessMaxValue).toBeCloseTo(200);
+    });
+    test("the fitness stays finite when nothing costs mass, and nobody survives without gains", () => {
+      expect(select("AliveFilter", "EnergyEfficiencyRanking", [creature(0, 1, 0)]).fitnessMaxValue).toBeCloseTo(1000);
+      expect(select("AliveFilter", "EnergyEfficiencyRanking", [creature(0, 0, 5)]).survivors).toEqual([]);
+    });
+  });
+
+  describe("hunters", () => {
+    const hunter = (id: number, animalKillCount: number, attackCount: number, position = [0, 0], isAlive = true): any =>
+      ({ id, isAlive, animalKillCount, attackCount, position, _attack: { canEat: (other: any) => other.isPrey } });
+    const hunt = (ranking: string, hunters: any[], prey: any[], share: number) => {
+      const generations = generationsWith(hunters, share);
+      generations.currentCreatures = [...hunters, ...prey.map((position) => ({ isPrey: true, isAlive: true, position })),
+        { isPrey: true, isAlive: false, position: [1, 0] }];
+      return selectionMethodOf("AliveFilter", ranking).getSurvivors(generations);
+    };
+    test("Prey Caught: the most kills; the fitness counts the kills of all, dead ones included", () => {
+      const result = hunt("PreyCaughtRanking", [hunter(0, 2, 2), hunter(1, 5, 5), hunter(2, 0, 0), hunter(3, 9, 9, [0, 0], false), hunter(4, 3, 3)], [], 0.4);
+      expect(ids(result)).toEqual([1, 4]);
+      expect(result.fitnessMaxValue).toBe(19);
+    });
+    test("Prey Caught: ties go to the closest to a living prey", () => {
+      const result = hunt("PreyCaughtRanking", [hunter(0, 0, 0), hunter(1, 0, 0, [10, 10]), hunter(2, 0, 0, [20, 0]), hunter(3, 1, 1, [0, 30])],
+        [[12, 13], [22, 2]], 0.75);
+      expect(ids(result)).toEqual([3, 2, 1]);
+    });
+    test("Hunting Efficiency: kills per attack; those below the minimum kills come last", () => {
+      const result = hunt("HuntingEfficiencyRanking", [hunter(0, 1, 1), hunter(1, 10, 20), hunter(2, 3, 4), hunter(3, 2, 9), hunter(4, 6, 8)], [], 1);
+      // 2 and 4 are both at 75%: more kills first
+      expect(ids(result)).toEqual([4, 2, 1, 3, 0]);
+      expect(result.fitnessMaxValue).toBe(75);
+    });
+    test("Hunting Efficiency: without kills, the closest to a prey survives and the fitness is 0", () => {
+      const result = hunt("HuntingEfficiencyRanking", [hunter(0, 0, 0), hunter(1, 0, 0, [8, 0])], [[10, 0]], 0.2);
+      expect(ids(result)).toEqual([1]);
+      expect(result.fitnessMaxValue).toBe(0);
+    });
+  });
+
+  test("Simplest Brain: the fewest connections × stamina among those that pass", () => {
+    const thinker = (id: number, connections: number, stamina: number, x: number) => ({
+      id, isAlive: true, position: [x, 0], brain: { stamina, brain: { connections: new Array(connections) } } });
+    const creatures = [thinker(0, 0, 1, 10), thinker(1, 6, 1, 60), thinker(2, 8, 0.5, 60), thinker(3, 5, 1, 70), thinker(4, 9, 1, 60)];
+    const result = select("ReproductionAreaFilter", "SimplestBrainRanking", creatures, 0.4);
+    expect(ids(result)).toEqual([2, 3]);
+    expect(result.fitnessMaxValue).toBe(4);
+    expect(ids(select("AliveFilter", "SimplestBrainRanking", creatures, 0.4))).toEqual([0, 2]);
+  });
+});
+
+describe("selection methods of files up to format 7", () => {
+  const old = (selectionMethod: unknown, constants?: object, worldObjects?: object[]) =>
+    withFilterAndRanking({ worldGenerationsData: { selectionMethod, initialPopulation: 9 }, constants, worldObjects });
+
+  test.each([
+    ["InsideReproductionAreaSelection", "ReproductionAreaFilter", "NoRanking"],
+    ["AliveSelection", "AliveFilter", "NoRanking"],
+    ["ReproductionSelection", "BornFilter", "NoRanking"],
+    ["PreyCaughtSelection", "AliveFilter", "PreyCaughtRanking"],
+    ["GeneTraitSelection", "AliveFilter", "GeneTraitRanking"],
+  ])("%s", (name, filter, ranking) => {
+    const migrated = old(name, { SELECTION_TOP_SURVIVORS: 0.3, RANDOM_SELECTION_SURVIVORS: 0.5 });
+    expect(migrated.worldGenerationsData).toEqual({ selectionMethod: { filter, ranking }, initialPopulation: 9 });
+    expect(migrated.constants).toEqual({ SELECTION_TOP_SURVIVORS: 0.3 });
+  });
+
+  test("every old name becomes a filter and a ranking that exist", () => {
+    for (const { name } of selectionRankings.filter((ranking) => ranking.rank)) {
+      expect(old(name.replace("Ranking", "Selection")).worldGenerationsData.selectionMethod).toEqual({ filter: "AliveFilter", ranking: name });
+    }
+  });
+
+  test("a method with a share of its own keeps it, or its old default", () => {
+    const constants = { SELECTION_TOP_SURVIVORS: 0.3, GOAL_DISTANCE_SELECTION_TOP_SURVIVORS: 0.1, GREATEST_DISTANCE_SELECTION_TOP_SURVIVORS: 0.2 };
+    expect(old("GoalDistanceSelection", constants).constants).toEqual({ SELECTION_TOP_SURVIVORS: 0.1 });
+    expect(old("GreatestDistanceSelection", constants).constants).toEqual({ SELECTION_TOP_SURVIVORS: 0.2 });
+    expect(old("RandomSelection", constants).constants).toEqual({ SELECTION_TOP_SURVIVORS: 0.5 });
+  });
+
+  test("Simplest Brain keeps the filter it had inside when the map has a reproduction area", () => {
+    expect(old("SimplestBrainSelection", {}, [{ type: "EllipseReproductionArea" }]).worldGenerationsData.selectionMethod.filter).toBe("ReproductionAreaFilter");
+    expect(old("SimplestBrainSelection", {}, [{ type: "RectangleObject" }]).worldGenerationsData.selectionMethod.filter).toBe("AliveFilter");
+  });
+
+  test("the current format is not touched", () => {
+    const data = { worldGenerationsData: { selectionMethod: { filter: "AliveFilter", ranking: "NoRanking" } }, constants: {} };
+    expect(withFilterAndRanking(data)).toBe(data);
+  });
+
+  describe("in the overrides of the headless runner", () => {
+    const run = async (overrides: SimulationOverrides) => {
+      const result = await runHeadless({ base: "startup", generations: 1, seed: 1,
+        overrides: { ...overrides, worldControllerData: { size: 20, stepsPerGen: 5 }, worldGenerationsData: { initialPopulation: 40, ...(overrides.worldGenerationsData as object) } } });
+      return { ...result, method: result.setup.worldGenerationsData.selectionMethod, share: result.setup.constants.SELECTION_TOP_SURVIVORS };
+    };
+    test("an old name and its share", async () => {
+      const result = await run({ worldGenerationsData: { selectionMethod: "RandomSelection" } });
+      expect(result.unknownKeys).toEqual([]);
+      expect(result.method).toEqual({ filter: "AliveFilter", ranking: "RandomRanking" });
+      expect(result.share).toBe(0.5);
+      expect(result.rows[0]).toMatchObject({ survivorCount: 20, filterPassedCount: 40, maxFitnessValue: 50 });
+      expect(generationsCsv(result.rows).split("\n")[1]).toMatch(/;40$/);
+    });
+    test("only the ranking, over the filter of the base", async () => {
+      const result = await run({ worldGenerationsData: { selectionMethod: { ranking: "GreatestDistanceRanking" } }, constants: { SELECTION_TOP_SURVIVORS: 0.1 } });
+      expect(result.unknownKeys).toEqual([]);
+      expect(result.method).toEqual({ filter: "ReproductionAreaFilter", ranking: "GreatestDistanceRanking" });
+      expect(result.share).toBe(0.1);
+    });
+  });
+});

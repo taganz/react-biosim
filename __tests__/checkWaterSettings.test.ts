@@ -1,12 +1,12 @@
 import { SimulationData } from "@/simulation/SimulationData";
 import { checkWaterSettings } from "@/simulation/water/checkWaterSettings";
 import WorldController from "@/simulation/world/WorldController";
-import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { cloneTestSimulationData, TEST_SIMULATION_DATA } from "./support/testSimulationData";
 import RectangleRainArea from "@/simulation/world/areas/rain/RectangleRainArea";
 
 // size 10 (100 cells), 10 creatures of mass 1 to 6
 function sim(water: Partial<SimulationData["waterData"]>, simulationType: "generational" | "continuous" = "generational"): SimulationData {
-  const data: SimulationData = structuredClone(TEST_SIMULATION_DATA);
+  const data: SimulationData = cloneTestSimulationData();
   data.worldObjects = [];
   data.worldControllerData.size = 10;
   data.worldControllerData.MASS_AT_BIRTH_PLANT = 1;

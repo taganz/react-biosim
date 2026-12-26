@@ -10,7 +10,7 @@ import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
 /aula/oasis (and /en/aula/oasis, /ca/aula/oasis), "Desierto y oasis": water as a limiting factor and where living
-things live. The food chain of /aula in a desert where it rains only on the oases
+things live. The food chain of /aula/ecosistema in a desert where it rains only on the oases
 (simulation/aula/oasisScenario.ts): plants grow only there, and the animals stay near them. The
 student compares one large oasis, the same area broken into four small ones, and one small one,
 and can bring a drought that shrinks the oases in the middle of a run.
@@ -19,7 +19,7 @@ The same layout as the other classroom pages. The world shows the water of the e
 oases are blue and the desert grey. With four oases, a line under the world says how many of them
 still have each kind. The previous run stays in grey on the chart. Nothing the student writes is saved.
 
-The scenario is the base of /aula, public/aula/escenario.sim, or the built-in one when it is missing.
+The scenario is the base of /aula/ecosistema, public/aula/escenario.sim, or the built-in one when it is missing.
 */
 
 const SCENARIO_URL = "/aula/escenario.sim";
@@ -434,7 +434,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
   es: (
     <>
       <p>
-        Es el ecosistema de <code>/aula</code> en un mundo donde solo llueve en los oasis. En el
+        Es el ecosistema de <code>/aula/ecosistema</code> en un mundo donde solo llueve en los oasis. En el
         simulador los seres vivos están hechos de agua: las plantas la toman de su casilla, y los
         animales, de lo que comen. Fuera de los oasis las casillas están secas, así que las semillas
         que caen en el desierto (las plantas tienen hijos hasta a 2 casillas) no crecen y mueren al cabo
@@ -456,7 +456,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       </p>
       <p>
         Ficha para el profesorado: <code>docs/user/aula-oasis-ficha-docente.md</code>. El escenario se
-        cambia con el de <code>/aula</code> (<code>public/aula/escenario.sim</code>); si lo cambias,
+        cambia con el de <code>/aula/ecosistema</code> (<code>public/aula/escenario.sim</code>); si lo cambias,
         comprueba esta página también.
       </p>
     </>
@@ -464,7 +464,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
   en: (
     <>
       <p>
-        It is the ecosystem of <code>/aula</code> in a world where it only rains on the oases. In the
+        It is the ecosystem of <code>/aula/ecosistema</code> in a world where it only rains on the oases. In the
         simulator living things are made of water: plants take it from their cell, and animals from what
         they eat. Outside the oases the cells are dry, so the seeds that fall in the desert (plants have
         offspring up to 2 cells away) do not grow and die after a while, and the animals that wander off
@@ -485,14 +485,14 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       </p>
       <p>
         Teacher sheet: <code>docs/user/aula-oasis-teacher-sheet.md</code>. The scenario is the one of
-        <code> /aula</code> (<code>public/aula/escenario.sim</code>); if you change it, check this page too.
+        <code> /aula/ecosistema</code> (<code>public/aula/escenario.sim</code>); if you change it, check this page too.
       </p>
     </>
   ),
   ca: (
     <>
       <p>
-        És l’ecosistema de <code>/aula</code> en un món on només plou als oasis. Al
+        És l’ecosistema de <code>/aula/ecosistema</code> en un món on només plou als oasis. Al
         simulador els éssers vius estan fets d’aigua: les plantes la prenen de la seva casella, i els
         animals, del que mengen. Fora dels oasis les caselles són seques, així que les llavors
         que cauen al desert (les plantes tenen fills fins a 2 caselles) no creixen i moren al cap
@@ -514,7 +514,7 @@ const TEACHER: Record<AulaLang, ReactNode> = {
       </p>
       <p>
         Fitxa per al professorat (en castellà): <code>docs/user/aula-oasis-ficha-docente.md</code>. L’escenari es
-        canvia amb el de <code>/aula</code> (<code>public/aula/escenario.sim</code>); si el canvies,
+        canvia amb el de <code>/aula/ecosistema</code> (<code>public/aula/escenario.sim</code>); si el canvies,
         comprova també aquesta pàgina.
       </p>
     </>
@@ -552,7 +552,7 @@ export default function OasisApp({ lang = "es" }: { lang?: AulaLang }) {
     const observer = new ResizeObserver(() => world.redraw());
     observer.observe(canvas);
 
-    // the scenario of /aula; without it the built-in one, which the world starts with
+    // the scenario of /aula/ecosistema; without it the built-in one, which the world starts with
     let cancelled = false;
     const show = () => {
       try {

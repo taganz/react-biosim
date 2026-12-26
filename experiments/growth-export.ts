@@ -1,6 +1,6 @@
 /*
  * Writes the scenario of /aula/poblaciones as .sim files, to open in the main app (Files -> Load):
- * the base of /aula with the settings of the page, one file per combination of options.
+ * the base of /aula/ecosistema with the settings of the page, one file per combination of options.
  *
  *   npx tsx experiments/growth-export.ts [sim=public/aula/escenario.sim] [out=results/poblaciones] \
  *     [life=plants|herbivores] [rain=low|normal|high] [start=few|many]

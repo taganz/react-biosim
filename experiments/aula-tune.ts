@@ -1,5 +1,5 @@
 /*
- * Runs the classroom scenario of /aula (simulation/aula/aulaScenario.ts) without the browser and
+ * Runs the classroom scenario of /aula/ecosistema (simulation/aula/aulaScenario.ts) without the browser and
  * prints plants / herbivores / carnivores every few steps, to tune it.
  *
  *   npx tsx experiments/aula-tune.ts [sim=public/aula/escenario.sim] [carnivores=few] [herbivores=normal] \

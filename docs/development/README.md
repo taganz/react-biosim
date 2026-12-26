@@ -4,7 +4,7 @@ For people who want to change the code. Read the [simulation model](../model/REA
 
 1. [Architecture](architecture.md): engine and UI, the Jotai store, events, and how settings reach the simulation
 2. [Save format](serialization.md): what a `.sim` file contains and how loading works
-3. [Extending](extending.md): add a sensor, an action, a population strategy, a selection method, a map object or a scenario
+3. [Extending](extending.md): add a sensor, an action, a population strategy, a selection filter or ranking, a map object or a scenario
 4. [Testing](testing.md): running the tests, current status, writing new ones
 5. [Performance](performance.md): where the engine spends its time, how to measure it, and options to make it faster
 
@@ -26,14 +26,15 @@ npm run sim        # headless runner, see docs/user/headless-runner.md
 
 ### Environment variables (optional)
 
-`app/layout.tsx` loads Microsoft Clarity and Google Analytics with IDs read from a `.env` file:
+`app/layout.tsx` loads Microsoft Clarity with an ID read from a `.env` file:
 
 | Variable | Use |
 |---|---|
 | `REACT_APP_CLARITY_ID` | Microsoft Clarity project id |
-| `REACT_APP_GOOGLE_GA_ID` | Google Analytics id |
 
-Without them the tags load with empty ids and do nothing. You do not need them for development.
+Without it the tag loads with an empty id and does nothing. You do not need it for development.
+
+The layout also renders `<Analytics />` from `@vercel/analytics` (Vercel Web Analytics: page views, without cookies). It needs no variable, but it only records visits on Vercel deployments where Web Analytics is enabled in the project's dashboard. In development it only logs to the browser console.
 
 ## Project layout
 
@@ -82,7 +83,7 @@ The reference pages are lists taken from the code. Update them in the same chang
 |---|---|
 | A field in `SimulationData`, a Scenario or Simulation tab input, or a startup value | [parameters.md](../reference/parameters.md) |
 | A sensor, an action or the gene encoding | [sensors-and-actions.md](../reference/sensors-and-actions.md) |
-| A population strategy or a selection method | [population-and-selection.md](../reference/population-and-selection.md) |
+| A population strategy, a selection filter or a ranking | [population-and-selection.md](../reference/population-and-selection.md) |
 | A tab or a button | the matching page in [docs/user/](../user/), and its screenshot if the layout changed |
 | The demo scenarios in `public/demo-scenarios/` | [scenarios.md](../user/scenarios.md) |
 | The save format | [serialization.md](serialization.md) |
@@ -90,11 +91,12 @@ The reference pages are lists taken from the code. Update them in the same chang
 | The headless runner's options or output files | [headless-runner.md](../user/headless-runner.md), and [headless-launcher.md](../user/headless-launcher.md) if the launcher page shows them |
 | The launcher page `/headless` (`components/headless/`, `simulation/headless/headless.worker.ts`) | [headless-launcher.md](../user/headless-launcher.md) |
 | The Lab tab | [lab.md](../user/lab.md) |
-| The `/aula` page or its scenario (`simulation/aula/`, `public/aula/escenario.sim`) | [classroom-page.md](../user/classroom-page.md), and the teacher sheets [aula-ficha-docente.md](../user/aula-ficha-docente.md) and [aula-teacher-sheet.md](../user/aula-teacher-sheet.md) if the activities change |
+| The home of the classroom, `/aula` (`components/aula/AulaHome.tsx`, `components/aula/experiments.ts`), or a new classroom page | [classroom-page.md](../user/classroom-page.md) and the index in [docs/README.md](../README.md) |
+| The `/aula/ecosistema` page or its scenario (`simulation/aula/`, `public/aula/escenario.sim`) | [classroom-page.md](../user/classroom-page.md), and the teacher sheets [aula-ficha-docente.md](../user/aula-ficha-docente.md) and [aula-teacher-sheet.md](../user/aula-teacher-sheet.md) if the activities change |
 | The pages `/aula/seleccion` and `/aula/laberinto` (`simulation/aula/evolutionScenarios.ts`, `GenerationsWorld.ts`, `components/aula/`) | [classroom-evolution-pages.md](../user/classroom-evolution-pages.md), and the teacher sheets [aula-seleccion-ficha-docente.md](../user/aula-seleccion-ficha-docente.md) and [aula-laberinto-ficha-docente.md](../user/aula-laberinto-ficha-docente.md), and their English versions (`*-teacher-sheet.md`), if the activities change |
-| The page `/aula/poblaciones` (`simulation/aula/growthScenario.ts`, `components/aula/GrowthApp.tsx`), or `public/aula/escenario.sim`, which it shares with `/aula` | [classroom-growth-page.md](../user/classroom-growth-page.md), and the teacher sheets [aula-poblaciones-ficha-docente.md](../user/aula-poblaciones-ficha-docente.md) and [aula-poblaciones-teacher-sheet.md](../user/aula-poblaciones-teacher-sheet.md) if the activities change |
-| The page `/aula/oasis` (`simulation/aula/oasisScenario.ts`, `components/aula/OasisApp.tsx`), or `public/aula/escenario.sim`, which it shares with `/aula` | [classroom-oasis-page.md](../user/classroom-oasis-page.md), and the teacher sheets [aula-oasis-ficha-docente.md](../user/aula-oasis-ficha-docente.md) and [aula-oasis-teacher-sheet.md](../user/aula-oasis-teacher-sheet.md) if the activities change |
-| The page `/aula/deriva` (`simulation/aula/driftScenario.ts`, `components/aula/DriftApp.tsx`) or the Random selection method | [classroom-drift-page.md](../user/classroom-drift-page.md), and the teacher sheets [aula-deriva-ficha-docente.md](../user/aula-deriva-ficha-docente.md) and [aula-deriva-teacher-sheet.md](../user/aula-deriva-teacher-sheet.md) if the activities change |
+| The page `/aula/poblaciones` (`simulation/aula/growthScenario.ts`, `components/aula/GrowthApp.tsx`), or `public/aula/escenario.sim`, which it shares with `/aula/ecosistema` | [classroom-growth-page.md](../user/classroom-growth-page.md), and the teacher sheets [aula-poblaciones-ficha-docente.md](../user/aula-poblaciones-ficha-docente.md) and [aula-poblaciones-teacher-sheet.md](../user/aula-poblaciones-teacher-sheet.md) if the activities change |
+| The page `/aula/oasis` (`simulation/aula/oasisScenario.ts`, `components/aula/OasisApp.tsx`), or `public/aula/escenario.sim`, which it shares with `/aula/ecosistema` | [classroom-oasis-page.md](../user/classroom-oasis-page.md), and the teacher sheets [aula-oasis-ficha-docente.md](../user/aula-oasis-ficha-docente.md) and [aula-oasis-teacher-sheet.md](../user/aula-oasis-teacher-sheet.md) if the activities change |
+| The page `/aula/deriva` (`simulation/aula/driftScenario.ts`, `components/aula/DriftApp.tsx`) or the Random ranking | [classroom-drift-page.md](../user/classroom-drift-page.md), and the teacher sheets [aula-deriva-ficha-docente.md](../user/aula-deriva-ficha-docente.md) and [aula-deriva-teacher-sheet.md](../user/aula-deriva-teacher-sheet.md) if the activities change |
 | The page `/aula/genes` (`simulation/aula/genesScenario.ts`, `components/aula/GenesApp.tsx`) | [classroom-genes-page.md](../user/classroom-genes-page.md), and the teacher sheets [aula-genes-ficha-docente.md](../user/aula-genes-ficha-docente.md) and [aula-genes-teacher-sheet.md](../user/aula-genes-teacher-sheet.md) if the activities change |
 | The page `/aula/especies` (`simulation/aula/speciationScenario.ts`, `components/aula/SpeciationApp.tsx`) | [classroom-speciation-page.md](../user/classroom-speciation-page.md), and the teacher sheets [aula-especies-ficha-docente.md](../user/aula-especies-ficha-docente.md) and [aula-especies-teacher-sheet.md](../user/aula-especies-teacher-sheet.md) if the activities change |
 | The page `/aula/competencia` (`simulation/aula/competitionScenario.ts`, `components/aula/CompetitionApp.tsx`) | [classroom-competition-page.md](../user/classroom-competition-page.md), and the teacher sheets [aula-competencia-ficha-docente.md](../user/aula-competencia-ficha-docente.md) and [aula-competencia-teacher-sheet.md](../user/aula-competencia-teacher-sheet.md) if the activities change |

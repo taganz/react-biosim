@@ -50,7 +50,7 @@ export function useRestart(): { restart: () => void; error: string | undefined }
 }
 
 interface Props {
-  // icon only on narrow screens, for the control bar
+  // icon only below lg, for the control bar
   compact?: boolean;
 }
 
@@ -62,7 +62,7 @@ export default function RestartButton({ compact = false }: Props) {
   return (
     <Button variant="danger" icon={<FaRedo />} aria-label={label} title={error ? t({ en: "Cannot restart: {error}", es: "No se puede reiniciar: {error}", ca: "No es pot reiniciar: {error}" }, { error }) : `${label} (R)`}
       aria-keyshortcuts="R" disabled={error !== undefined} onClick={restart}>
-      {compact ? <span className="hidden sm:inline">{label}</span> : label}
+      {compact ? <span className="hidden lg:inline">{label}</span> : label}
     </Button>
   );
 }

@@ -1,6 +1,6 @@
 # Classroom page about competition (/aula/competencia)
 
-*¿Pueden vivir juntas? La competencia*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/competencia`. It is built like the [classroom pages about evolution](classroom-evolution-pages.md) (same layout, controls and engine, by generations). It fits the *Ecología* block of Biología y Geología in ESO (LOMLOE). Teacher sheets: [aula-competencia-ficha-docente.md](aula-competencia-ficha-docente.md), in English [aula-competencia-teacher-sheet.md](aula-competencia-teacher-sheet.md).
+*¿Pueden vivir juntas? La competencia*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/competencia` and a Catalan one at `/ca/aula/competencia`. It is built like the [classroom pages about evolution](classroom-evolution-pages.md) (same layout, controls and engine, by generations). It fits the *Ecología* block of Biología y Geología in ESO (LOMLOE). Teacher sheets: [aula-competencia-ficha-docente.md](aula-competencia-ficha-docente.md), in English [aula-competencia-teacher-sheet.md](aula-competencia-teacher-sheet.md).
 
 ## What the student sees
 
@@ -32,7 +32,7 @@ npx tsx experiments/competition-tune.ts food=same speed=blue generations=40 seed
 
 | File | Role |
 |---|---|
-| [app/aula/competencia/page.tsx](../../app/aula/competencia/page.tsx), [app/en/aula/competencia/page.tsx](../../app/en/aula/competencia/page.tsx) | The routes |
+| [app/aula/competencia/page.tsx](../../app/aula/competencia/page.tsx), [app/en/aula/competencia/page.tsx](../../app/en/aula/competencia/page.tsx), [app/ca/aula/competencia/page.tsx](../../app/ca/aula/competencia/page.tsx) | The routes |
 | [components/aula/CompetitionApp.tsx](../../components/aula/CompetitionApp.tsx) | The config of the page for [EvolutionApp](../../components/aula/EvolutionApp.tsx), in Spanish and English |
 | [simulation/aula/competitionScenario.ts](../../simulation/aula/competitionScenario.ts) | The scenario, the species, their colour and the measure |
 | [__tests__/competitionScenario.test.ts](../../__tests__/competitionScenario.test.ts) | The overrides are valid; generation 1 is half and half; with seed 1 the orange ones disappear with the same food and stay with different food |

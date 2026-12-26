@@ -13,7 +13,7 @@ import { Activity, AulaNav, BUTTON_PRIMARY, BUTTON_SECONDARY, Note, Panel, Segme
 import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
-/aula/genes (and /en/aula/genes), "De los genes al comportamiento": the student writes the genes of
+/aula/genes (and /en/aula/genes, /ca/aula/genes), "De los genes al comportamiento": the student writes the genes of
 a creature, up to three rules "if this sense, then this action, with this strength", sees the brain
 they build and the code of each gene, and runs copies of it in a challenge: go to the right, go to the
 top-left corner, or stay in the middle strip. A mutation button changes one thing of one gene at
@@ -193,6 +193,86 @@ const TEXT = {
     teacherTitle: "For teachers: the model",
     startError: "The test could not be set up. Try again, or tell your teacher.",
   },
+  ca: {
+    title: "Dels gens al comportament",
+    intro: (
+      <>
+        <p>
+          El comportament de cada criatura surt dels seus <b>gens</b>. Aquí els escrius tu: cada gen és una regla
+          «<b>si</b> sento això, <b>llavors</b> faig això, amb aquesta força».
+        </p>
+        <p>Tria un repte, escriu fins a tres gens i prem <b>Prova</b>: {GENES_COPIES} còpies de la teva criatura intentaran arribar a la zona verda.</p>
+      </>
+    ),
+    challenge: "🎯 El repte",
+    challenges: [
+      { value: "right", label: "Anar a la dreta" },
+      { value: "corner", label: "Anar a la cantonada" },
+      { value: "middle", label: "Quedar-se al centre" },
+    ] as { value: GenesChallenge; label: string }[],
+    challengeHelp: {
+      right: "Neixen al centre (groc). Han d'acabar a la franja verda de la dreta.",
+      corner: "Neixen al centre. Han d'acabar a la cantonada de dalt a l'esquerra.",
+      middle: "Neixen als dos costats. Han d'anar a la franja del centre… i quedar-s'hi.",
+    } as Record<GenesChallenge, string>,
+    genesTitle: "1. Escriu els gens",
+    gene: (index: number) => `Gen ${index + 1}`,
+    off: "— apagat —",
+    if: "Si sento",
+    then: "llavors",
+    strength: "amb força",
+    strengthHelp: "Força positiva: com més sent, més ho fa. Negativa: ho frena. 0: el gen no fa res.",
+    sensors: {
+      Random: "atzar", HorizontalPosition: "posició horitzontal", VerticalPosition: "posició vertical", Age: "edat", Oscillator: "oscil·lador",
+    } as Record<GenesSensor, string>,
+    sensorsHelp: (
+      <>
+        <b>Atzar:</b> un número diferent a cada pas, entre 0 i 1. <b>Posició horitzontal:</b> 0 a la vora esquerra i 1 a
+        la dreta. <b>Posició vertical:</b> 0 a dalt i 1 a baix. <b>Edat:</b> 0 en néixer i 1 al final de la prova.
+        <b> Oscil·lador:</b> puja i baixa com una ona.
+      </>
+    ),
+    actions: {
+      MoveNorth: "anar amunt", MoveSouth: "anar avall", MoveEast: "anar a la dreta", MoveWest: "anar a l'esquerra", RandomMove: "moure'm a l'atzar",
+    } as Record<GenesAction, string>,
+    dna: "El codi dels seus gens (el seu «ADN»):",
+    noDna: "Cap gen encès.",
+    brain: "El seu cervell",
+    brainHelp: "A l'esquerra, el que sent; a la dreta, el que fa. Verd: empeny a fer-ho; vermell: ho frena. Més gruixuda, més força.",
+    noBrain: "Sense gens no hi ha cervell: la criatura no farà res.",
+    try: "▶ Prova",
+    again: "↺ Repeteix",
+    pause: "⏸ Pausa",
+    resume: "▶ Continua",
+    mutate: "🧬 Mutació",
+    randomGenes: "🎲 Gens a l'atzar",
+    mutated: (gene: number, part: string) => <>Mutació al <b>gen {gene}</b>: ha canviat {part}. Prem <b>Prova</b> per veure què fan ara.</>,
+    parts: { sensor: "el que sent", action: "el que fa", weight: "la força", new: "tot: era un gen apagat" },
+    observe: "2. Observa",
+    step: (step: number, steps: number) => <>Pas <b>{step}</b> de {steps}</>,
+    speed: "Velocitat",
+    speeds: [{ value: "slow", label: "Lenta" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Ràpida" }] as { value: GenerationsSpeed; label: string }[],
+    previewNote: <><b>Vista prèvia:</b> aquí neixen. Prem <b>▶ Prova</b>.</>,
+    result: (inGoal: number) => <>Hi han arribat <b>{inGoal} de {GENES_COPIES}</b> ({Math.round((inGoal / GENES_COPIES) * 100)} %).</>,
+    verdict: (inGoal: number) => inGoal >= GENES_COPIES * 0.8
+      ? "Repte superat! Prova de canviar un gen o prem Mutació: ho continuen fent igual de bé?"
+      : inGoal >= GENES_COPIES * 0.4
+        ? "Gairebé. Prova de canviar la força d'algun gen."
+        : "Encara no. Pensa què hauria de sentir i fer una criatura per arribar-hi.",
+    attempts: "Les teves proves",
+    attemptsHelp: "Les últimes proves, per comparar. No es desen en tancar la pàgina.",
+    attemptRules: (rules: RuleGene[], name: (rule: RuleGene) => string) =>
+      rules.filter((rule) => rule.sensor).map(name).join(" · ") || "sense gens",
+    rule: (rule: RuleGene, sensors: Record<GenesSensor, string>, actions: Record<GenesAction, string>) =>
+      `${sensors[rule.sensor as GenesSensor]} → ${actions[rule.action]} (${rule.weight > 0 ? "+" : ""}${rule.weight})`,
+    legend: { goal: "Meta", start: "On neixen" },
+    world: "El món",
+    worldMap: "Mapa del món amb les còpies de la teva criatura",
+    activities: "Activitats",
+    activitiesIntro: "Abans de cada prova, escriu què creus que passarà. Després comprova-ho i anota el que has vist. El que escrius aquí no es desa: copia-ho al teu quadern abans de tancar la pàgina.",
+    teacherTitle: "Per al professorat: el model",
+    startError: "No s'ha pogut preparar la prova. Torna-ho a provar, o avisa el teu professor o professora.",
+  },
 };
 
 /** the order of the senses in the lists: the simplest first */
@@ -200,8 +280,7 @@ const SENSOR_ORDER: GenesSensor[] = ["Random", "HorizontalPosition", "VerticalPo
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-// in Spanish and English only for now (aulaPageLangs)
-export default function GenesApp({ lang = "es" }: { lang?: Exclude<AulaLang, "ca"> }) {
+export default function GenesApp({ lang = "es" }: { lang?: AulaLang }) {
   const t = TEXT[lang];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const worldRef = useRef<GenerationsWorld<GenesScore> | null>(null);
@@ -468,10 +547,10 @@ export default function GenesApp({ lang = "es" }: { lang?: Exclude<AulaLang, "ca
       <section className="mx-auto max-w-6xl px-4 pb-10" aria-labelledby="actividades">
         <h2 id="actividades" className="mb-3 text-xl font-bold">{t.activities}</h2>
         <p className="mb-4 text-[#444]">{t.activitiesIntro}</p>
-        <ol className="grid gap-4 md:grid-cols-2">{lang === "es" ? ACTIVITIES_ES : ACTIVITIES_EN}</ol>
+        <ol className="grid gap-4 md:grid-cols-2">{ACTIVITIES[lang]}</ol>
         <details className="mt-8 rounded-lg border border-[#ddd] bg-white p-4 text-sm">
           <summary className="cursor-pointer font-bold">{t.teacherTitle}</summary>
-          <div className="mt-3 space-y-3">{lang === "es" ? TEACHER_ES : TEACHER_EN}</div>
+          <div className="mt-3 space-y-3">{TEACHER[lang]}</div>
         </details>
       </section>
     </main>
@@ -673,3 +752,98 @@ const TEACHER_EN = (
     </p>
   </>
 );
+
+const ACTIVITIES_CA = (
+  <>
+    <Activity
+      number={1}
+      title="Un gen, una conducta"
+      questions={[
+        "Amb el gen «atzar → anar a la dreta (+4)», què fan les còpies? Per què?",
+        "Canvia la força a +1 i després a −4. Què canvia? Què vol dir una força negativa?",
+      ]}
+    >
+      <p>Repte <b>Anar a la dreta</b>. Deixa el gen 1 com està i prem <b>Prova</b>.</p>
+    </Activity>
+    <Activity
+      number={2}
+      title="Dos gens alhora"
+      questions={[
+        "Quins dos gens necessites per arribar a la cantonada? N'hi ha prou amb un?",
+        "Mira el cervell: quantes fletxes té? Què uneix cadascuna?",
+      ]}
+    >
+      <p>Repte <b>Anar a la cantonada</b>. Encén el gen 2 i busca una combinació que funcioni.</p>
+    </Activity>
+    <Activity
+      number={3}
+      title="Les mutacions"
+      questions={[
+        "De 5 mutacions, quantes espatllen el que funcionava? N'hi ha cap que ho millori?",
+        "Canvia el codi del gen quan hi ha una mutació? I quan canvies la força tu?",
+      ]}
+    >
+      <p>Amb uns gens que superin un repte, prem <b>Mutació</b> i prova. Repeteix-ho unes quantes vegades i apunta què passa.</p>
+    </Activity>
+    <Activity
+      number={4}
+      title="Mateixos gens, mateixa conducta?"
+      questions={[
+        `Les ${GENES_COPIES} còpies tenen exactament els mateixos gens. Fan totes el mateix? Per què no?`,
+        "Prem Repeteix unes quantes vegades. Surt sempre el mateix número?",
+      ]}
+    >
+      <p>Fes servir un gen amb el sentit <b>atzar</b> i mira amb la velocitat <b>Lenta</b> com es mou cada còpia.</p>
+    </Activity>
+    <Activity
+      number={5}
+      title="Quedar-se al centre"
+      questions={[
+        "Per què no n'hi ha prou amb un gen? Què cal perquè s'aturin al centre i no continuïn fins a la vora?",
+        "Quines forces funcionen millor? Què passa si una és molt més forta que l'altra?",
+      ]}
+    >
+      <p>Repte <b>Quedar-se al centre</b>. Pista: un gen que les empenyi cap a un costat i un altre, que depengui d’on són, que les empenyi cap a l’altre.</p>
+    </Activity>
+    <Activity
+      number={6}
+      title="Del genotip al fenotip"
+      questions={[
+        "Què és aquí el genotip? I el fenotip?",
+        "En els éssers vius, un gen és una regla tan senzilla? Què més influeix en com es comporta un animal?",
+      ]}
+    >
+      <p>Compara les teves proves a la llista. Busca dos genomes diferents que donin el mateix resultat.</p>
+    </Activity>
+  </>
+);
+
+const TEACHER_CA = (
+  <>
+    <p>
+      Món de {GENES_SIZE} × {GENES_SIZE} caselles i {GENES_STEPS} passos per prova. Cada prova fa córrer {GENES_COPIES} còpies
+      exactes de la criatura, sense mutacions, que neixen a la zona groga. Compta quantes acaben a la zona verda.
+    </p>
+    <p>
+      Cada gen de la pàgina és un gen real del simulador: una connexió directa d’un sentit a una acció amb un pes de −4 a
+      +4, sense neurones intermèdies. El codi que es veu són els seus 32 bits en hexadecimal: quin sentit, quina acció i quin pes.
+      La sortida de cada acció és la tangent hiperbòlica de la suma de les seves entrades, i la criatura es mou a cada pas amb
+      aquesta probabilitat; per això el sentit <i>atzar</i> fa que còpies iguals es moguin diferent.
+    </p>
+    <p>
+      Solucions provades (5 proves de cada, amb <code>experiments/genes-tune.ts</code>): <i>Anar a la dreta</i>, atzar → anar a la
+      dreta amb qualsevol força positiva: 29–30 de 30. <i>Anar a la cantonada</i>, atzar → anar amunt (+4) i atzar → anar a
+      l’esquerra (+4): 25–28 de 30; amb un sol gen, 0. <i>Quedar-se al centre</i> (franja de {columns(CHALLENGES.middle.goal[0])} columnes;
+      neixen a les dues vores): atzar → anar a la dreta (+2) i posició horitzontal → anar a l’esquerra (+2): 25–28 de 30; amb
+      +4/+2, unes 16; amb +4/+4, unes 10. Cada còpia s’atura on les dues forces s’igualen, i aquest punt depèn de les forces.
+    </p>
+    <p>
+      Idees clau: el genotip (els gens) determina el fenotip (la conducta), però l’ambient i l’atzar també compten; la
+      majoria de les mutacions espatllen alguna cosa que funciona; un tret pot necessitar uns quants gens. Limitacions: en els
+      éssers vius un gen no és una regla de conducta; aquí és una simplificació per veure la idea.
+    </p>
+  </>
+);
+
+const ACTIVITIES: Record<AulaLang, ReactNode> = { es: ACTIVITIES_ES, en: ACTIVITIES_EN, ca: ACTIVITIES_CA };
+const TEACHER: Record<AulaLang, ReactNode> = { es: TEACHER_ES, en: TEACHER_EN, ca: TEACHER_CA };

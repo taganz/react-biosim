@@ -6,6 +6,7 @@ import { WorldEvents } from "@/simulation/events/WorldEvents";
 import { SimulationData } from "@/simulation/SimulationData";
 import { SavedSimulationData } from "@/simulation/serialization/data/SavedSimulationData";
 import deserializeSimulationData, { serializeSetup } from "@/simulation/serialization/formatters/simulationDataSerialization";
+import { withFilterAndRanking } from "@/simulation/serialization/legacySelection";
 import { withOneDetectRadius, withRenamedConstants } from "@/simulation/serialization/migrateSavedSimulationData";
 import { StopCondition, StopTracker } from "@/simulation/headless/stopCondition";
 
@@ -50,6 +51,8 @@ export type GenerationRow = {
   births: number;
   deaths: number;
   maxFitnessValue: number;
+  /** creatures that passed the filter of the selection method; 0 in continuous runs */
+  filterPassedCount: number;
   durationMs: number;
   /** population at the start of the next generation, and by trophic level */
   nextPopulation: number;
@@ -97,8 +100,9 @@ export function applyOverrides<T>(target: T, overrides: SimulationOverrides, unk
  * files lack newer constants. The classroom page uses it too.
  */
 export function withDefaultConstants(base: SavedSimulationData): SavedSimulationData {
-  return { ...base, constants: { ...CONSTANTS_DEFAULT,
-    ...withRenamedConstants(withOneDetectRadius(base.constants)) } };
+  // the share of an old selection method becomes SELECTION_TOP_SURVIVORS before its default fills it
+  const renamed = withFilterAndRanking({ ...base, constants: withRenamedConstants(withOneDetectRadius(base.constants)) });
+  return { ...renamed, constants: { ...CONSTANTS_DEFAULT, ...renamed.constants } };
 }
 
 export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
@@ -113,10 +117,11 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
     : serializeSetup(worldController);
 
   const unknownKeys: string[] = [];
-  // an override with the old name of a renamed constant sets the new one
+  // an override with the old name of a renamed constant or of a selection method sets the new one
   const overrides = options.overrides ?? {};
-  const renamedOverrides = isPlainObject(overrides.constants)
-    ? { ...overrides, constants: withRenamedConstants(overrides.constants) } : overrides;
+  const renamedOverrides = withFilterAndRanking(isPlainObject(overrides.constants)
+    ? { ...overrides, constants: withRenamedConstants(overrides.constants) } : overrides,
+    saved.worldGenerationsData.selectionMethod.ranking);
   const merged = applyOverrides(saved, renamedOverrides, unknownKeys);
   // the base has one radius already (above); an override of the old DETECT_RADIUS_PLANTS joins
   // DETECT_RADIUS too: the larger one counts
@@ -190,6 +195,7 @@ export function runHeadless(options: HeadlessOptions): Promise<HeadlessResult> {
         births: last.births ?? 0,
         deaths: last.deaths ?? 0,
         maxFitnessValue: last.maxFitnessValue,
+        filterPassedCount: last.filterPassedCount ?? 0,
         durationMs: worldController.lastGenerationDuration,
         nextPopulation: creatures.length,
         nextPlants: countLevel("plant"),

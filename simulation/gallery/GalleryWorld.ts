@@ -31,8 +31,12 @@ export type GalleryState = {
   generation: number;
   step: number;
   stepsPerGen: number;
-  /** creatures alive now */
-  alive: number;
+  /** a continuous run: it has no selection, so the page counts the living instead of the survivors */
+  continuous: boolean;
+  /** creatures alive now, by trophic level */
+  plants: number;
+  herbivores: number;
+  carnivores: number;
   /** the last generation that ended, with its survivors */
   last: GalleryGeneration | undefined;
 };
@@ -128,13 +132,22 @@ export default class GalleryWorld {
     const controller = this.controller;
     const generations = controller.generationRegistry.generations;
     const last = generations[generations.length - 1];
+    const count = { plant: 0, animal_small: 0, animal_large: 0, unknown: 0 };
+    if (this.loaded) {
+      for (const creature of controller.generations.currentCreatures) {
+        if (creature.isAlive) count[creature.trophicLevel]++;
+      }
+    }
     return {
       loaded: this.loaded,
       running: !controller.isPaused,
       generation: controller.currentGen,
       step: controller.currentStep,
       stepsPerGen: controller.stepsPerGen,
-      alive: this.loaded ? controller.generations.currentCreatures.filter((creature) => creature.isAlive).length : 0,
+      continuous: this.loaded && controller.generations.isContinuous,
+      plants: count.plant,
+      herbivores: count.animal_small,
+      carnivores: count.animal_large,
       last: last && { generation: last.generation, survivors: last.survivorCount, population: last.startingPopulation },
     };
   }

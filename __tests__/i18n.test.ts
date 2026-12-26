@@ -4,7 +4,7 @@ import { browserLang, fill, isLang } from "@/components/i18n/lang";
 import { demoScenarioDescription, parseDemoScenarioIndex } from "@/components/simulation/tabs/files/demoScenarios";
 import { waterErrorText } from "@/components/i18n/waterText";
 import { checkWaterSettings, waterIssueText } from "@/simulation/water/checkWaterSettings";
-import { TEST_SIMULATION_DATA } from "./support/testSimulationData";
+import { cloneTestSimulationData } from "./support/testSimulationData";
 import { SimulationData } from "@/simulation/SimulationData";
 
 describe("languages of the interface", () => {
@@ -36,7 +36,7 @@ describe("languages of the interface", () => {
   });
 
   test("a water problem is written in each language with the same numbers", () => {
-    const data: SimulationData = structuredClone(TEST_SIMULATION_DATA);
+    const data: SimulationData = cloneTestSimulationData();
     data.waterData = { ...data.waterData, waterTotalPerCell: 0.0001 };
     const check = checkWaterSettings(data);
     expect(check.errorIssues).toHaveLength(check.errors.length);

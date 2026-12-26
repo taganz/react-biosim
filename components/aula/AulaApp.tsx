@@ -10,9 +10,9 @@ import { AulaNav, Segmented } from "./AulaUi";
 import { AulaLang, AulaLangProvider } from "./aulaLang";
 
 /*
-The /aula page: a food chain for secondary-school students to use on their own. Three settings,
+The /aula/ecosistema page: a food chain for secondary-school students to use on their own. Three settings,
 start / pause, speed, the world, a chart per kind and a guide with activities. All its text, in
-Spanish, English and Catalan, is in TEXT; /aula shows the Spanish one, /en/aula the English one and /ca/aula the Catalan one. The engine runs through AulaWorld, without the store of the main app.
+Spanish, English and Catalan, is in TEXT; /aula/ecosistema shows the Spanish one, /en/aula/ecosistema the English one and /ca/aula/ecosistema the Catalan one. The engine runs through AulaWorld, without the store of the main app.
 
 The scenario is public/aula/escenario.sim, loaded when the page opens: a teacher tunes it in the main
 app and saves it there. The teachers' section at the bottom shows its species and can load another
@@ -600,7 +600,7 @@ export default function AulaApp({ lang = "es" }: { lang?: AulaLang }) {
     <main lang={lang} className="min-h-screen bg-[#fafaf7] text-[#1a1a1a]">
       <header className="border-b border-[#ddd] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-4">
-          <AulaNav current="/aula" />
+          <AulaNav current="/aula/ecosistema" />
           <h1 className="text-2xl font-bold">{t.title}</h1>
           <p className="mt-1 text-[#444]">{t.intro}</p>
         </div>

@@ -7,7 +7,7 @@ import type { SimulationData } from "@/simulation/SimulationData";
 import { AulaCounts, AulaOptions, aulaBuiltInBase, aulaColors, aulaSimulationData, countAula } from "./aulaScenario";
 
 /*
-The engine as the /aula page uses it: one WorldController and one WorldCanvas, without the Jotai
+The engine as the /aula/ecosistema page uses it: one WorldController and one WorldCanvas, without the Jotai
 store of the main app. It starts the classroom scenario (a base, see aulaScenario.ts) with the
 options of the page, runs it at one of three speeds, and keeps the history of plants, herbivores
 and carnivores for the chart.
@@ -23,7 +23,7 @@ Plain TypeScript: the page only calls these methods and listens to onChange.
 export type AulaScenario<O> = {
   simulationData: (controller: WorldController, base: SavedSimulationData, options: O) => SimulationData;
   /**
-   * pause once when only plants are left (on /aula, where animals start: nothing more can
+   * pause once when only plants are left (on /aula/ecosistema, where animals start: nothing more can
    * happen but the plants filling the world)
    */
   pauseWhenOnlyPlants: boolean;
@@ -35,7 +35,7 @@ export type AulaScenario<O> = {
   waterColor?: [number, number, number];
 };
 
-/** the food chain of /aula */
+/** the food chain of /aula/ecosistema */
 export const FOOD_CHAIN_SCENARIO: AulaScenario<AulaOptions> = { simulationData: aulaSimulationData, pauseWhenOnlyPlants: true };
 
 export type AulaSpeed = "slow" | "normal" | "fast";

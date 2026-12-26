@@ -7,7 +7,7 @@ import { aulaSpecies, countAula, readAulaBase } from "@/simulation/aula/aulaScen
 import { GROWTH_START, GROWTH_TUNING, applyGrowthOptions, growthSimulationData } from "@/simulation/aula/growthScenario";
 
 /*
-The page about population growth (/aula/poblaciones) starts from the scenario of /aula without
+The page about population growth (/aula/poblaciones) starts from the scenario of /aula/ecosistema without
 carnivores, with a few or many plants (and herbivores), and with a share of its water.
 */
 

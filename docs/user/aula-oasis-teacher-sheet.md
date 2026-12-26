@@ -47,4 +47,4 @@ With *Plants and herbivores*, without carnivores, the herbivores eat every plant
 - For activity 3, have them run the small oasis **right after** the large one, so that the grey line is the large one.
 - For the drought, *Normal* speed leaves time to press it around day 800; at *Slow* speed the cells can be seen drying up.
 - Every test comes out different, above all with the small oasis and with the four. If one group sees something different from another, it is a good moment to talk about chance and why experiments are repeated.
-- This page uses the same scenario as `/aula` (`public/aula/escenario.sim`). If you change it, check this page too.
+- This page uses the same scenario as `/aula/ecosistema` (`public/aula/escenario.sim`). If you change it, check this page too.

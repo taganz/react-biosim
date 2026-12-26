@@ -21,7 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { runHeadless } from "@/simulation/headless/runHeadless";
-import GreatestDistanceSelection from "@/simulation/generations/selection/GreatestDistanceSelection";
+import SelectionMethod from "@/simulation/generations/selection/SelectionMethod";
 import CreatureClass from "@/simulation/creature/Creature";
 import WorldGenerations from "@/simulation/generations/WorldGenerations";
 type Creature = CreatureClass;
@@ -90,8 +90,8 @@ proto.computeDistanceIndex = function (this: Creature) {
 };
 
 const rows: string[] = ["generation;maxIndex;survIndex;survMoves;survReversals;turners;wallShare"];
-const getSurvivors = GreatestDistanceSelection.prototype.getSurvivors;
-GreatestDistanceSelection.prototype.getSurvivors = function (generations: WorldGenerations) {
+const getSurvivors = SelectionMethod.prototype.getSurvivors;
+SelectionMethod.prototype.getSurvivors = function (generations: WorldGenerations) {
   const result = getSurvivors.call(this, generations);
   const survivors = result.survivors;
   const n = Math.max(1, survivors.length);
@@ -121,7 +121,7 @@ GreatestDistanceSelection.prototype.getSurvivors = function (generations: WorldG
   return result;
 };
 
-const worldGenerationsData: Record<string, unknown> = { selectionMethod: "GreatestDistanceSelection" };
+const worldGenerationsData: Record<string, unknown> = { selectionMethod: { filter: "AliveFilter", ranking: "GreatestDistanceRanking" } };
 if (bigGenome) Object.assign(worldGenerationsData, { initialGenomeSize: 8, maxGenomeSize: 12, maxNumberNeurons: 2 });
 
 runHeadless({ base: "startup", generations: generationsToRun, seed: Number(seedArg), overrides: { worldGenerationsData } }).then((result) => {

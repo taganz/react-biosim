@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ReactNode } from "react";
-import { aulaHref, aulaPageLangs, useAulaLang } from "./aulaLang";
+import { EXPERIMENTS } from "./experiments";
+import { AulaLang, aulaHref, aulaPageLangs, useAulaLang } from "./aulaLang";
 
 /*
 Pieces shared by the classroom pages (/aula and its experiments), so that a student who has used
@@ -65,46 +66,43 @@ export const BUTTON_PRIMARY =
 export const BUTTON_SECONDARY =
   "min-h-11 rounded-lg border border-[#9a9a9a] bg-white px-5 py-2 text-lg hover:bg-[#f0f0f0] disabled:opacity-50";
 
-/** the classroom experiments, by their Spanish route, in the order of the links */
-const EXPERIMENTS = [
-  { path: "/aula", label: { es: "Ecosistema", en: "Ecosystem", ca: "Ecosistema" } },
-  { path: "/aula/poblaciones", label: { es: "¿Cuántos caben?", en: "How many fit?", ca: "Quants n'hi caben?" } },
-  { path: "/aula/oasis", label: { es: "Desierto y oasis", en: "Desert and oases", ca: "Desert i oasis" } },
-  { path: "/aula/competencia", label: { es: "¿Pueden vivir juntas?", en: "Can they live together?", ca: "Poden viure juntes?" } },
-  { path: "/aula/seleccion", label: { es: "¿Quién sobrevive?", en: "Who survives?", ca: "Qui sobreviu?" } },
-  { path: "/aula/laberinto", label: { es: "El laberinto", en: "The maze", ca: "El laberint" } },
-  { path: "/aula/especies", label: { es: "¿Cómo nace una especie?", en: "How is a species born?", ca: "Com neix una espècie?" } },
-  { path: "/aula/deriva", label: { es: "¿Azar o selección?", en: "Chance or selection?", ca: "Atzar o selecció?" } },
-  { path: "/aula/genes", label: { es: "Genes y conducta", en: "Genes and behaviour", ca: "Gens i conducta" } },
-];
+export const LINK = "text-[#2348c4] underline hover:no-underline";
 
-const LINK = "text-[#2348c4] underline hover:no-underline";
-
-const LANG_LINKS = { es: "Español", en: "English", ca: "Català" };
+export const LANG_NAMES: Record<AulaLang, string> = { es: "Español", en: "English", ca: "Català" };
 const NAV_LABEL = { es: "Experimentos", en: "Experiments", ca: "Experiments" };
 const LANGS_LABEL = { es: "Idiomas", en: "Languages", ca: "Idiomes" };
 
-/** the links between the experiments, at the top of each page, and the same page in the other languages */
+const HOME_LABEL = { es: "Aula", en: "Classroom", ca: "Aula" };
+
+/** the links to the same classroom page in its other languages */
+export function AulaLangLinks({ current }: { current: string }) {
+  const lang = useAulaLang();
+  return (
+    <nav aria-label={LANGS_LABEL[lang]} className="flex flex-wrap gap-x-3">
+      <span aria-hidden>🌐</span>
+      {aulaPageLangs(current).filter((code) => code !== lang).map((code) => (
+        <Link key={code} href={aulaHref(current, code)} hrefLang={code} lang={code} className={LINK}>
+          {LANG_NAMES[code]}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** the links to the home of the classroom and between the experiments, at the top of each page, and the page in the other languages */
 export function AulaNav({ current }: { current: string }) {
   const lang = useAulaLang();
-  const others = aulaPageLangs(current).filter((code) => code !== lang);
   return (
     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
       <nav aria-label={NAV_LABEL[lang]} className="flex flex-wrap gap-x-4 gap-y-1">
+        <Link href={aulaHref("/aula", lang)} className={LINK}>← {HOME_LABEL[lang]}</Link>
         {EXPERIMENTS.filter(({ path }) => aulaPageLangs(path).includes(lang)).map(({ path, label }) =>
           path === current
             ? <span key={path} aria-current="page" className="font-bold">{label[lang]}</span>
             : <Link key={path} href={aulaHref(path, lang)} className={LINK}>{label[lang]}</Link>,
         )}
       </nav>
-      <nav aria-label={LANGS_LABEL[lang]} className="flex flex-wrap gap-x-3">
-        <span aria-hidden>🌐</span>
-        {others.map((code) => (
-          <Link key={code} href={aulaHref(current, code)} hrefLang={code} lang={code} className={LINK}>
-            {LANG_LINKS[code]}
-          </Link>
-        ))}
-      </nav>
+      <AulaLangLinks current={current} />
     </div>
   );
 }

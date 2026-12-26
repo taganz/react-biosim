@@ -1,6 +1,6 @@
 //import {PHENOTYPE_COLOR_MODE} from "../simulationConstants"
 import Genome from "./brain/Genome";
-import { Genus, isAnimal, isLarge, isMobile } from "./genus";
+import { Genus, TrophicLevel, isAnimal, isLarge, isMobile, trophicLevel } from "./genus";
 import { PhenoTypeColorMode } from "./PhenoTypeColorMode";
 
 // hues reserved for plants in the "greenPlants" mode. The rest of creatures avoid
@@ -31,6 +31,25 @@ export const GENUS_SHADES: Record<Exclude<Genus, "unknown">, { hueMin: number; h
     animal_large_still: { hueMin: 270, hueMax: 300 },  // purple
     animal_large_mobile: { hueMin: 348, hueMax: 368 }, // red
 };
+
+// colours of the "fitness" mode: the hue of each trophic level, as in the "trophicLevel" mode, and a shade
+// that goes from pale (the lowest value) to dark and saturated (the highest)
+export const FITNESS_HUES: Record<Exclude<TrophicLevel, "unknown">, number> = {
+    plant: 122,         // green
+    animal_small: 220,  // blue
+    animal_large: 0,    // red
+};
+const FITNESS_SATURATION = { low: 85, high: 95 };
+const FITNESS_LIGHTNESS = { low: 82, high: 25 };
+// the shades are computed once: the canvas asks for one per creature on every redraw
+const FITNESS_STEPS = 20;
+const FITNESS_COLORS = Object.fromEntries(Object.entries(FITNESS_HUES).map(([level, hue]) =>
+    [level, Array.from({ length: FITNESS_STEPS + 1 }, (_, i) => {
+        const share = i / FITNESS_STEPS;
+        const saturation = FITNESS_SATURATION.low + share * (FITNESS_SATURATION.high - FITNESS_SATURATION.low);
+        const lightness = FITNESS_LIGHTNESS.low + share * (FITNESS_LIGHTNESS.high - FITNESS_LIGHTNESS.low);
+        return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+    })])) as Record<Exclude<TrophicLevel, "unknown">, string[]>;
 
 export default class CreaturePhenothype {
     
@@ -67,6 +86,9 @@ export default class CreaturePhenothype {
                 return CreaturePhenothype.mobilityColorAssign(genus, speciesId);
            case "genus":
                 return CreaturePhenothype.genusColorAssign(genus, speciesId);
+           case "fitness":
+                // without a creature there is no value to show: the middle shade of its trophic level
+                return CreaturePhenothype.fitnessColor(trophicLevel(genus), 0.5);
             default:
                 throw new Error("error PHENOTYPE_COLOR_MODE")
         }
@@ -125,6 +147,13 @@ export default class CreaturePhenothype {
     static genusColorAssign(genus: Genus, speciesId: string): string {
         if (genus == "unknown") return MOBILITY_UNKNOWN_COLOR;
         return CreaturePhenothype.speciesShade(GENUS_SHADES[genus], speciesId);
+    }
+
+    // position: where the creature is in the scale of the metric, 0-1 (see PhenotypeScale)
+    static fitnessColor(level: TrophicLevel, position: number): string {
+        if (level === "unknown") return MOBILITY_UNKNOWN_COLOR;
+        const share = Math.min(1, Math.max(0, position));
+        return FITNESS_COLORS[level][Math.round(share * FITNESS_STEPS)];
     }
 
     // a shade in the hue range, with a saturation and a lightness, all from the species id

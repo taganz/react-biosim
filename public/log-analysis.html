@@ -1047,6 +1047,9 @@ const Report = (() => {
     }
 
     const st = (name) => settings.text(name);
+    // the filter and the ranking of the selection method; logs before version 0.9.12 have one name for both
+    const selectionText = !settings.values.has("selectionFilter") ? st("selectionMethod")
+      : st("selectionFilter") === "none" ? "none" : `${st("selectionFilter")} + ${st("selectionRanking")}`;
     const cText = (name) => { const v = settings.values.get(name); return v ? (v.text || fmt(v.value, 4)) : "—"; };
     const sections = [];
 
@@ -1066,8 +1069,8 @@ const Report = (() => {
       // logs write "none", older logs wrote the saved selection method, which does nothing
       ["Population and selection", st("simulationType") === "continuous"
         ? `${esc(st("populationStrategy"))} (generation 1 only) · no selection: continuous run` +
-          (st("selectionMethod") && st("selectionMethod") !== "none" ? ` (the saved selection method, ${esc(st("selectionMethod"))}, is not used)` : "")
-        : `${esc(st("populationStrategy"))} · ${esc(st("selectionMethod"))}`],
+          (selectionText !== "none" && selectionText ? ` (the saved selection method, ${esc(selectionText)}, is not used)` : "")
+        : `${esc(st("populationStrategy"))} · ${esc(selectionText)}`],
       ["Seed", `${esc(st("seed"))} (this run: ${esc(st("runSeed"))})`],
       ["Brain", `initial genome ${st("initialGenomeSize")}, at most ${st("maxGenomeSize")} genes, ${st("maxNumberNeurons")} neurons`],
       ["Mutation", `${esc(st("mutationMode"))}, probability ${st("mutationProbability")}, insertion/deletion ${st("geneInsertionDeletionProbability")}`],

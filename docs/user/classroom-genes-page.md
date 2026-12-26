@@ -1,6 +1,6 @@
 # Classroom page about genes and behaviour (/aula/genes)
 
-*De los genes al comportamiento*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/genes`. The student writes the genes of a creature and runs copies of it in a challenge. It fits the blocks *Genética molecular* and *Evolución* of Biología y Geología in 4.º de ESO (LOMLOE): gene, genotype and phenotype, mutation. Teacher sheets: [aula-genes-ficha-docente.md](aula-genes-ficha-docente.md), in English [aula-genes-teacher-sheet.md](aula-genes-teacher-sheet.md).
+*De los genes al comportamiento*: a page for secondary-school students, in Spanish, with an English version at `/en/aula/genes` and a Catalan one at `/ca/aula/genes`. The student writes the genes of a creature and runs copies of it in a challenge. It fits the blocks *Genética molecular* and *Evolución* of Biología y Geología in 4.º de ESO (LOMLOE): gene, genotype and phenotype, mutation. Teacher sheets: [aula-genes-ficha-docente.md](aula-genes-ficha-docente.md), in English [aula-genes-teacher-sheet.md](aula-genes-teacher-sheet.md).
 
 ## What the student sees
 
@@ -35,7 +35,7 @@ npx tsx experiments/genes-tune.ts challenge=middle rules="Random>MoveEast:2,Hori
 
 | File | Role |
 |---|---|
-| [app/aula/genes/page.tsx](../../app/aula/genes/page.tsx), [app/en/aula/genes/page.tsx](../../app/en/aula/genes/page.tsx) | The routes |
+| [app/aula/genes/page.tsx](../../app/aula/genes/page.tsx), [app/en/aula/genes/page.tsx](../../app/en/aula/genes/page.tsx), [app/ca/aula/genes/page.tsx](../../app/ca/aula/genes/page.tsx) | The routes |
 | [components/aula/GenesApp.tsx](../../components/aula/GenesApp.tsx) | The page, in Spanish and English |
 | [simulation/aula/genesScenario.ts](../../simulation/aula/genesScenario.ts) | The challenges, the rules and their genes, the mutation and the measure |
 | [__tests__/genesScenario.test.ts](../../__tests__/genesScenario.test.ts) | A rule drives the sense and action it names; a mutation changes one thing; each challenge is solved by the genes above and not by fewer |

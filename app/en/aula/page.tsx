@@ -1,14 +1,14 @@
 import { Metadata } from "next";
+import AulaHome from "@/components/aula/AulaHome";
 import { aulaAlternates } from "@/components/aula/aulaRoutes";
-import AulaApp from "@/components/aula/AulaApp";
 
 export const metadata: Metadata = {
-  title: "Virtual ecosystem: plants, herbivores and carnivores",
+  title: "Biology simulators for the classroom",
   description:
-    "A food chain simulation for secondary-school biology: plants, herbivores and carnivores, with activities.",
+    "Simulations for secondary-school biology, with activities: ecosystems, populations, natural selection, speciation and genetics.",
   alternates: aulaAlternates("/aula"),
 };
 
 export default function AulaEnPage() {
-  return <AulaApp lang="en" />;
+  return <AulaHome lang="en" />;
 }

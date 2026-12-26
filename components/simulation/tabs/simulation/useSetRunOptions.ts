@@ -27,6 +27,7 @@ export default function useSetRunOptions() {
         worldGenerationsData: {
           ...prev.worldGenerationsData,
           phenotypeColorMode: updated.worldGenerationsData.phenotypeColorMode,
+          phenotypeMetric: updated.worldGenerationsData.phenotypeMetric,
         },
       }
     );

@@ -143,7 +143,7 @@ describe("weight drift in a world", () => {
     const generations = worldController.generations;
     const survivors = generations.currentCreatures.slice();
     generations.selectionMethod = {
-      name: "Test", shouldResetLastCreatureIdCreatedEveryGeneration: false,
+      filter: {}, ranking: {},
       getSurvivors: () => ({ survivors, fitnessMaxValue: 0 }),
     } as unknown as SelectionMethod;
     worldController.currentGen++;

@@ -29,13 +29,15 @@ export default function PlayPauseButton() {
     <Button
       variant="primary"
       // fixed width so the control bar does not jump when the label changes
-      className="min-w-28"
+      className="sm:min-w-28"
       icon={isPaused ? <FaPlay /> : <FaPause />}
       onClick={handleClick}
+      aria-label={label}
       title={`${label} (${space})`}
       aria-keyshortcuts="Space"
     >
-      {label}
+      {/* icon only on phones */}
+      <span className="hidden sm:inline">{label}</span>
     </Button>
   );
 }
