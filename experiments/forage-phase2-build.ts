@@ -11,6 +11,8 @@
  * - the file is a setup with startGenomes: run it with forage-pilot.ts and BASE_SIM=<out.sim>.
  */
 import fs from "node:fs";
+import { encodeGene } from "../simulation/creature/brain/genomeEditing";
+import { NeuronType } from "../simulation/creature/brain/Neuron";
 
 const [phase1File, outFile, rainArg, huntersArg] = process.argv.slice(2);
 const phase1 = JSON.parse(fs.readFileSync(phase1File, "utf8"));
@@ -23,7 +25,7 @@ const sinkIsAction = (g: number) => ((g >>> 23) & 1) === 1;
 const actionOf = (g: number) => A1[((g >>> 16) & 127) % A1.length];
 const withSink = (g: number, id: number) => (((g >>> 0) & ~(127 << 16)) | (id << 16)) | 0;
 const makeGene = (sensor: string, action: string, weight: number) =>
-  ((1 << 31) | (S.indexOf(sensor) << 24) | (1 << 23) | (A2.indexOf(action) << 16) | Math.round((weight + 4) * 8192)) | 0;
+  encodeGene({ sourceType: NeuronType.SENSOR, sourceId: S.indexOf(sensor), sinkType: NeuronType.ACTION, sinkId: A2.indexOf(action), weight });
 
 const herbivores = (phase1.species as { genes: number[]; creatures: unknown[] }[])
   .filter((p) => p.genes.some((g) => sinkIsAction(g) && actionOf(g) === "Attack"))

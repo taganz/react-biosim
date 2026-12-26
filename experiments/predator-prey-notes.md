@@ -1,6 +1,6 @@
 # Depredador–presa: plantas, herbívoros y carnívoros
 
-> **Aviso (12 de diciembre de 2026):** los cerebros de este experimento no eran los descritos. `predator-prey-build.ts` codifica el peso +4 desbordando los 16 bits del gen, así que `Threat → FleeOrChase (+4)` se convirtió en `Threat → BirthMass (−4)`: ni herbívoros ni carnívoros huían ni perseguían, y nacían con masa ×0,25. Ver [Known issues](../docs/known-issues.md). Además, el motor ha cambiado desde entonces (consumo basal como fracción de la masa, costes de búsqueda). Los resultados de abajo no se reproducen con el motor actual.
+> **Aviso (12 de diciembre de 2026):** los cerebros de este experimento no eran los descritos. `predator-prey-build.ts` codifica el peso +4 desbordando los 16 bits del gen, así que `Threat → FleeOrChase (+4)` se convirtió en `Threat → BirthMass (−4)`: ni herbívoros ni carnívoros huían ni perseguían, y nacían con masa ×0,25. El script ya está corregido y los `predator-prey*.json` se han vuelto a generar, así que ya no son las configuraciones de estos resultados. Además, el motor ha cambiado desde entonces (consumo basal como fracción de la masa, costes de búsqueda). Los resultados de abajo no se reproducen con el motor actual.
 
 Experimento del 9 de diciembre de 2026. Scripts: [predator-prey-build.ts](predator-prey-build.ts) (genera `predator-prey.json` y `predator-prey-nocarn.json`) y [predator-prey-analyze.py](predator-prey-analyze.py).
 
@@ -36,6 +36,8 @@ El motor no tiene zonas en las que solo puedan entrar los herbívoros, así que 
 - `predator-prey-cover.json`: bloques de 2 × 2 cada 6 casillas (11 % del mundo).
 
 5 semillas, con `--set worldControllerData.restartWhen=noLargeAnimals --max-restarts 0` para parar cuando mueren los carnívoros.
+
+Resultados anteriores a la versión 0.10.0: entonces los animales veían a través de los obstáculos. Desde la 0.10.0 los obstáculos tapan la visión, así que repetir estas pruebas dará otros números.
 
 | Mapa | Generaciones que duran los carnívoros | Carnívoros | Herbívoros | Plantas | CV herbívoros |
 |---|---|---|---|---|---|

@@ -118,6 +118,11 @@ export default function GalleryViewer({ entry, conditions }: { entry: GalleryEnt
       <GalleryHeader
         back={{ href: "/galeria", label: t({ en: "Simulation gallery", es: "Galería de simulaciones", ca: "Galeria de simulacions" }) }}
         title={entry.title[lang]}
+        tabTitle={{
+          en: `${entry.title.en} · Simulation gallery`,
+          es: `${entry.title.es} · Galería de simulaciones`,
+          ca: `${entry.title.ca} · Galeria de simulacions`,
+        }}
       >
         <p className="mt-1 text-[#444]">{entry.summary[lang]}</p>
       </GalleryHeader>

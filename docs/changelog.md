@@ -12,6 +12,13 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.10.0
+
+- **Obstacles block the sight.** The prey and predator sensors, Threat, MoveToPrey and FleeOrChase no longer detect a creature behind an obstacle; they take the closest one in sight. Before, they saw through walls. Species behave differently on maps with obstacles, and seeded runs on them do not repeat older ones; maps without obstacles are unchanged. See [Detection radius](reference/sensors-and-actions.md#detection-radius).
+- **Files saved before June 2024 with the old Touch sensor load with the brains they had.** Touch becomes TouchNorth, TouchEast, TouchSouth and TouchWest, the four values it had. Before, loading dropped it, and the genes read other sensors. `public/test.sim` and `public/mapa complicat.sim` are such files. Other files and species are unchanged.
+- The scripts in `experiments/` that wrote a broken gene for weight +4 (`predator-prey-build.ts`, `threat-build.ts`, `forage-phase2-build.ts`) are fixed, and their configs `predator-prey*.json` and `threat.json` are built again, so they do not repeat the runs made with the old ones.
+- The title of the browser tab follows the chosen language in the simulator, the gallery and the headless launcher.
+
 ## 0.9.14
 
 - **New phenotype mode, *Fitness*** (`fitness`), in *Simulation → Phenotype mode*: the hue of a creature is its trophic level and its shade, from pale to intense, how it does in a variable chosen below (`phenotypeMetric`): food gained (the default), children, Stamina, mass at birth or detect radius. The legend under the world gives the scale of each level. See [Phenotype mode](user/settings-and-stats.md#fitness-phenotype-mode). Older versions of the app cannot draw a file saved in this mode. The engine, brains and species are unchanged.
