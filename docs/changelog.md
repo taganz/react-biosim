@@ -12,6 +12,10 @@ Raise it with `npm version minor --no-git-tag-version` (or `patch`), and add an 
 
 Each entry lists what changes for brains and species first, then the rest.
 
+## 0.10.2
+
+- **New chart, *Phase space***, in *Simulation → Evolution*: one population against another (plants, small animals, large animals or all the animals) in runs with metabolism, to see whether they settle, cycle or collapse. See [Phase space](user/settings-and-stats.md#phase-space). The engine, brains and species are unchanged.
+
 ## 0.10.1
 
 - **Magnifier**: a button in the control bar opens a floating panel with part of the world enlarged. It follows the selected creature or stays where you put it. It shows the shape of each kind of creature, the direction of its last move, its mass and its attacks, and has **Slow motion** and **One step**. See [Look closer](user/getting-started.md#look-closer-the-magnifier). The engine, brains and species are unchanged.

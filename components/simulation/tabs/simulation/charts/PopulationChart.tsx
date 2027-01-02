@@ -2,18 +2,16 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { PopulationSample, populationSampleInterval } from "@/simulation/world/stats/GenerationRegistry";
-import LinearGraph, { GraphSeries } from "@/components/global/graphs/LinearGraph";
+import LinearGraph from "@/components/global/graphs/LinearGraph";
 import useWorldValue from "@/hooks/useWorldValue";
-import { GENERA, Genus } from "@/simulation/creature/genus";
+import { GENERA } from "@/simulation/creature/genus";
 import { GENUS_PLURALS } from "../../population/genusLabels";
+import { GENUS_COLORS, NamedSeries, PLANTS_ANIMALS_SERIES, TROPHIC_SERIES, UNKNOWN, countUnknown, namedSeries, sumOf } from "./populationSeries";
 import useStepFormatter, { formatStep } from "./useStepFormatter";
 import { Translate, useT } from "@/components/i18n/useLang";
 import { Words } from "@/components/i18n/lang";
 
 const NO_SAMPLES: PopulationSample[] = [];
-
-const PLANT_COLOR = "green";
-const ANIMAL_COLOR = "red";
 
 /** how the population chart splits the creatures */
 type SampleView = "plantsAnimals" | "trophic" | "trophicNormalized" | "genus";
@@ -25,46 +23,10 @@ const SAMPLE_VIEWS: { value: SampleView; label: Words }[] = [
   { value: "genus", label: { en: "Genus", es: "Género", ca: "Gènere" } },
 ];
 
-/** a line of the chart, with its name for the counts above it */
-type NamedSeries = GraphSeries & { key: string; label: Words; count: (sample: PopulationSample) => number };
-
-const genusCount = (sample: PopulationSample, genus: Genus) => sample.genera?.[GENERA.indexOf(genus)] ?? 0;
-const sumOf = (...genera: Genus[]) => (sample: PopulationSample) =>
-  genera.reduce((sum, genus) => sum + genusCount(sample, genus), 0);
-
-const countUnknown = sumOf("unknown");
-
-function namedSeries(key: string, label: Words, color: string, count: (sample: PopulationSample) => number): NamedSeries {
-  return { key, label, color, count, getter: (sample: PopulationSample) => [sample.step, count(sample)] };
-}
-
-const PLANTS: Words = { en: "plants", es: "plantas", ca: "plantes" };
-const UNKNOWN: Words = { en: "unknown", es: "desconocidos", ca: "desconeguts" };
-
-// the colours of the Genus phenotype mode (GENUS_SHADES), and grey for unknown
-const GENUS_COLORS: Record<Genus, string> = {
-  plant: "hsl(122, 70%, 35%)",
-  animal_small_still: "hsl(32, 90%, 50%)",
-  animal_small_mobile: "hsl(220, 80%, 50%)",
-  animal_large_still: "hsl(285, 65%, 50%)",
-  animal_large_mobile: "hsl(358, 80%, 48%)",
-  unknown: "hsl(0, 0%, 55%)",
-};
-
 const SERIES: Record<SampleView, NamedSeries[]> = {
   // every creature that is not a plant is an animal here, unknown ones too
-  plantsAnimals: [
-    namedSeries("plants", PLANTS, PLANT_COLOR, (sample) => sample.plants),
-    namedSeries("animals", { en: "animals", es: "animales", ca: "animals" }, ANIMAL_COLOR, (sample) => sample.animals),
-  ],
-  trophic: [
-    namedSeries("plants", PLANTS, GENUS_COLORS.plant, sumOf("plant")),
-    namedSeries("small animals", { en: "small animals", es: "animales pequeños", ca: "animals petits" },
-      GENUS_COLORS.animal_small_mobile, sumOf("animal_small_still", "animal_small_mobile")),
-    namedSeries("large animals", { en: "large animals", es: "animales grandes", ca: "animals grans" },
-      GENUS_COLORS.animal_large_mobile, sumOf("animal_large_still", "animal_large_mobile")),
-    namedSeries("unknown", UNKNOWN, GENUS_COLORS.unknown, sumOf("unknown")),
-  ],
+  plantsAnimals: PLANTS_ANIMALS_SERIES,
+  trophic: TROPHIC_SERIES,
   // filled in by normalized(), which needs the samples
   trophicNormalized: [],
   genus: GENERA.map((genus) => namedSeries(genus, genus === "unknown" ? UNKNOWN : GENUS_PLURALS[genus], GENUS_COLORS[genus], sumOf(genus))),
