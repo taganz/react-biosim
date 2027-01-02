@@ -95,9 +95,10 @@ The hue of a creature is its trophic level (green plants, blue small animals, re
 - **Fitness**, followed by the name of the fitness value, for example *Fitness (Survival rate (%))*; in continuous runs it is *Population per generation*. It plots the fitness value of every generation.
 - **Passed the filter**: the share of the creatures of each generation that passed the filter of the selection method, in % of those it started with. Only generational runs have it, and generations saved before version 0.9.12 are left out. Use it with a ranking, where the number of survivors hardly changes.
 - **Population**: the creatures alive, counted every few steps. Only runs with metabolism count them.
+- **Phase space**: one population against another, for example plants and small animals, from the same counts as **Population**.
 - **Water**: the water in the cloud, the cells, the plants and the animals, counted with the population. Only runs with metabolism count it.
 
-Until you choose one, the chart is **Population** in continuous runs with metabolism and **Fitness** otherwise. The choice is a viewer option: it is not saved, and it lasts until the page is reloaded. Choosing **Population** or **Water** in a run without metabolism shows a note instead of a chart.
+Until you choose one, the chart is **Population** in continuous runs with metabolism and **Fitness** otherwise. The choice is a viewer option: it is not saved, and it lasts until the page is reloaded. Choosing **Population**, **Phase space** or **Water** in a run without metabolism shows a note instead of a chart.
 
 #### Fitness
 
@@ -130,6 +131,21 @@ Typical shapes:
 #### Population
 
 Creatures alive by trophic level, counted every *x* steps, where *x* is a tenth of the shorter of **Maximum age** and **Steps per generation** (at least 1), in runs with metabolism (generational or continuous). The x axis is the step since the run started, across generations; with the mouse over the chart, and above it for the last count, the step is shown as the generation and the step inside it, with the total in brackets (*Generation #3, step 50 (650 in total)*). The last count, and in continuous runs the births and deaths of the last generation, are shown above the chart. Every count is shown, without smoothing. **Show** chooses how the creatures are split: **Trophic levels**, the default, draws plants (green), small animals (blue) and large animals (red); **Trophic levels normalized** draws the same lines, each divided by its own maximum over the run (so every line peaks at 1, and the mouse shows the value as a share of that maximum), to compare when each level rises and falls even when their sizes are very different, such as plants and carnivores; **Plants and animals** draws plants (green) and every other creature (red); and **Genus** one line for each [genus](../reference/sensors-and-actions.md#genus), in the colours of the *Genus* phenotype mode: plants green, small still animals orange, small mobile ones blue, large still ones purple and large mobile ones red. In *Trophic levels*, *Trophic levels normalized* and *Genus*, unknown creatures are a grey line, shown only once there have been some. **Show** is a viewer option that is not saved, and it is missing for files saved before the genera were counted, which only have plants and animals and always show *Plants and animals*. The counts are saved with the stats.
+
+#### Phase space
+
+The size of one population against the size of another, to see whether they settle, cycle or collapse. Each count of the **Population** chart is a point, and a line joins the counts in order, from pale (the oldest) to dark (the latest). A hollow circle marks the first count shown and a red dot the last one. Time has no axis: move the mouse over the chart to read the closest count, with its generation and step.
+
+- **Horizontal** and **Vertical** choose the two populations: plants, small animals, large animals, or all the animals together (every creature that is not a plant). Files saved before the genera were counted only have plants and animals.
+- **Counts** chooses how much of the run is drawn: the whole run, or only the last 500 or 100 counts, to look at the latest cycles without the start of the run.
+
+Both axes start at 0, so a line that reaches an axis means that the population of the other axis has died out. Each axis has its own scale. Typical shapes:
+
+- **A cloud around one place**: the two populations are in balance, with some noise.
+- **Loops**: they rise and fall in turns. With the prey on the horizontal axis and the predator on the vertical one, the loops usually go anticlockwise.
+- **A spiral inwards**: the cycles fade towards a balance. **Outwards**: they grow, and may end in an extinction.
+
+The choices are viewer options and are not saved.
 
 #### Water
 

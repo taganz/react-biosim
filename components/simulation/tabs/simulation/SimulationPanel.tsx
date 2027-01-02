@@ -24,6 +24,7 @@ import OptionRow from "../OptionRow";
 import useSetRunOptions from "./useSetRunOptions";
 import FitnessChart from "./charts/FitnessChart";
 import PopulationChart from "./charts/PopulationChart";
+import PhaseSpaceChart from "./charts/PhaseSpaceChart";
 import WaterChart from "./charts/WaterChart";
 import RunTimes from "./RunTimes";
 import LogSection from "./LogSection";
@@ -275,7 +276,7 @@ export default function SimulationPanel() {
   );
 }
 
-// The evolution chart: the fitness per generation, or the population or the water over time (runs with metabolism)
+// The evolution chart: the fitness per generation, or the population, its phase space or the water (runs with metabolism)
 function EvolutionChart() {
   const [chosen, setChosen] = useAtom(evolutionChartAtom);
   const t = useT();
@@ -300,11 +301,13 @@ function EvolutionChart() {
               ? t({ en: "The share of the creatures that passed the filter of the selection method in every generation.", es: "La parte de las criaturas que pasó el filtro del método de selección en cada generación.", ca: "La part de les criatures que va passar el filtre del mètode de selecció en cada generació." })
             : kind === "population"
               ? t({ en: "The creatures alive, by kind, over time.", es: "Las criaturas vivas, por tipo, a lo largo del tiempo.", ca: "Les criatures vives, per tipus, al llarg del temps." })
+            : kind === "phase"
+              ? t({ en: "One population against another: each point is a count, and the line joins them in order.", es: "Una población frente a otra: cada punto es un recuento y la línea los une en orden.", ca: "Una població davant d'una altra: cada punt és un recompte i la línia els uneix en ordre." })
               : t({ en: "The water in the cloud, cells, plants and animals over time.", es: "El agua de la nube, las celdas, las plantas y los animales a lo largo del tiempo.", ca: "L'aigua del núvol, les cel·les, les plantes i els animals al llarg del temps." })
         }
         help={
           <>
-            {t({ en: "Fitness: the value the selection method gives each generation (in continuous runs, the creatures alive at its end). Population and Water are counted every few steps, only in runs with metabolism, and saved with the stats.", es: "Aptitud: el valor que el método de selección da a cada generación (en las ejecuciones continuas, las criaturas vivas al final). Población y Agua se cuentan cada pocos pasos, solo en las ejecuciones con metabolismo, y se guardan con las estadísticas.", ca: "Aptitud: el valor que el mètode de selecció dona a cada generació (en les execucions contínues, les criatures vives al final). Població i Aigua es compten cada pocs passos, només en les execucions amb metabolisme, i es desen amb les estadístiques." })}
+            {t({ en: "Fitness: the value the selection method gives each generation (in continuous runs, the creatures alive at its end). Population, Phase space and Water are counted every few steps, only in runs with metabolism, and saved with the stats.", es: "Aptitud: el valor que el método de selección da a cada generación (en las ejecuciones continuas, las criaturas vivas al final). Población, Espacio de fases y Agua se cuentan cada pocos pasos, solo en las ejecuciones con metabolismo, y se guardan con las estadísticas.", ca: "Aptitud: el valor que el mètode de selecció dona a cada generació (en les execucions contínues, les criatures vives al final). Població, Espai de fases i Aigua es compten cada pocs passos, només en les execucions amb metabolisme, i es desen amb les estadístiques." })}
           </>
         }
       >
@@ -316,17 +319,20 @@ function EvolutionChart() {
           <option value="fitness">{fitnessLabel}</option>
           {!isContinuous && <option value="filter">{t({ en: "Passed the filter", es: "Pasan el filtro", ca: "Passen el filtre" })}</option>}
           <option value="population">{t({ en: "Population", es: "Población", ca: "Població" })}</option>
+          <option value="phase">{t({ en: "Phase space", es: "Espacio de fases", ca: "Espai de fases" })}</option>
           <option value="water">{t({ en: "Water", es: "Agua", ca: "Aigua" })}</option>
         </SelectInput>
       </OptionRow>
       {kind === "fitness" || kind === "filter" ? (
         <FitnessChart kind={kind} />
       ) : !metabolismEnabled ? (
-        <p className="text-sm">{kind === "population"
+        <p className="text-sm">{kind === "population" || kind === "phase"
           ? t({ en: "This run has no metabolism, so the population is not counted.", es: "Esta ejecución no tiene metabolismo, así que la población no se cuenta.", ca: "Aquesta execució no té metabolisme, així que la població no es compta." })
           : t({ en: "This run has no metabolism, so the water is not counted.", es: "Esta ejecución no tiene metabolismo, así que el agua no se cuenta.", ca: "Aquesta execució no té metabolisme, així que l'aigua no es compta." })}</p>
       ) : kind === "population" ? (
         <PopulationChart />
+      ) : kind === "phase" ? (
+        <PhaseSpaceChart />
       ) : (
         <WaterChart />
       )}
